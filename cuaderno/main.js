@@ -1435,32 +1435,44 @@ function renderPortada(){
     return `<a class="lp-p" href="${homeHref(p)}"><span class="lp-p-ic">${P_IC[p.id]||"📘"}</span><b>${esc(p.short)}</b><small>${esc(p.name)}</small>${pct?`<i style="--w:${pct}%"></i>`:""}</a>`}).join("");
   document.getElementById("view").innerHTML=`
   <section class="lp-hero">
-    <p class="lp-badge"><span></span>PAES 2026 · ${d>0?`faltan <b>${d} días</b>`:"30 de noviembre"}</p>
-    <p class="lp-q">¿No has estudiado nada para la PAES?</p>
-    <h1>Todavía estás <em>a tiempo.</em></h1>
-    <p class="lp-lead">Lecciones, ${fmtMil(S.total)}+ preguntas y ${S.ensayos} ensayos con reloj. Te corregimos al instante y te explicamos cada respuesta.</p>
-    <div class="lp-cta"><a class="btn primary lp-big" href="#pruebas">Empezar gratis →</a><a class="btn lp-big" href="#demo">Probar una pregunta</a></div>
-    <ul class="lp-checks"><li>Gratis</li><li>Sin registro</li><li>Celular y computador</li></ul>
+    <div class="lp-sheet">
+      <p class="lp-note">${d>0?`📌 Quedan <b>${d} días</b> para la PAES`:"📌 PAES 2026 · 30 de noviembre"}</p>
+      <h1>Tu PAES,<br><em>una página a la vez.</em></h1>
+      <p class="lp-lead">Un cuaderno digital con lecciones, ${fmtMil(S.total)}+ preguntas explicadas y ${S.ensayos} ensayos con reloj. Abres, practicas y te corrige al instante.</p>
+      <div class="lp-cta"><a class="btn primary lp-big" href="#pruebas">Abrir mi cuaderno ✏️</a><a class="btn lp-big" href="#demo">Hacer una pregunta de prueba</a></div>
+      <ul class="lp-checks"><li>100% gratis</li><li>Sin correo ni tarjeta</li><li>Funciona sin internet</li></ul>
+    </div>
   </section>
   <section class="lp-block" id="pruebas">
-    <h2>Elige tu prueba</h2>
+    <h2><span class="lp-n">01</span> ¿Qué vas a estudiar?</h2>
     <div class="lp-grid">${pruebas}<a class="lp-p lp-new" href="${L(CUR.id+"-crear")}"><span class="lp-p-ic">✨</span><b>Crea tu ensayo</b><small>Con el banco o con IA</small></a></div>
   </section>
-  <section class="lp-two">
-    <div class="lp-demo" id="demo"><p class="lp-demo-t">⚡ Pruébalo ahora</p><div id="demoQ" class="dq"></div></div>
+  <section class="lp-two" id="como">
+    <div class="lp-demo" id="demo"><p class="lp-demo-t">✏️ Pregunta de prueba · sin registrarte</p><div id="demoQ" class="dq"></div></div>
     <div class="lp-how">
-      <h2>Así funciona</h2>
+      <h2><span class="lp-n">02</span> Cómo se usa el cuaderno</h2>
       <ol class="lp-steps">
-        <li><b>Elige tu prueba</b><span>Lectora, M1, M2, Ciencias o Historia.</span></li>
-        <li><b>Aprende y practica</b><span>Temas en orden de lo que más sale, con corrección al tiro.</span></li>
-        <li><b>Haz ensayos con reloj</b><span>Ves tu puntaje y qué repasar.</span></li>
+        <li><b>Abre tu prueba</b><span>Lectora, M1, M2, Ciencias o Historia. Cambias cuando quieras.</span></li>
+        <li><b>Lee y practica</b><span>Los temas van en orden de lo que más sale. Cada respuesta trae su explicación.</span></li>
+        <li><b>Mide tu avance</b><span>Ensayos con reloj, puntaje estimado y qué temas repasar.</span></li>
       </ol>
       <div class="lp-nums"><span><b>${fmtMil(S.total)}+</b>preguntas</span><span><b>${S.ensayos}</b>ensayos</span><span><b>${S.pruebas}</b>pruebas</span><span><b>$0</b>gratis</span></div>
     </div>
   </section>
   ${planesHTML()}
-  <section class="lp-block">
-    <h2>Preguntas frecuentes</h2>
+  <section class="lp-block" id="nosotros">
+    <h2><span class="lp-n">04</span> Quiénes somos</h2>
+    <div class="lp-about">
+      <p class="lp-about-t">${esc(SITE.name)} es un proyecto <b>independiente y gratuito</b>, hecho en Chile. Creemos que prepararse para la PAES no debería depender de cuánto puedas pagar por un preu: por eso lo esencial es gratis y seguirá siéndolo.</p>
+      <div class="lp-vals">
+        <div><b>📖 Preguntas propias</b><span>Todas son originales, al estilo PAES. No copiamos material del DEMRE.</span></div>
+        <div><b>🔒 Tu privacidad primero</b><span>No pedimos correo ni nombre y no guardamos tu IP. <a href="${L("privacidad")}">Ver la política</a>.</span></div>
+        <div><b>🤝 Hecho para ayudar</b><span>Sin anuncios encima del contenido y sin trucos para que pagues.${validContact()?` ¿Ideas o errores? Escríbenos: ${contactHTML()}.`:""}</span></div>
+      </div>
+    </div>
+  </section>
+  <section class="lp-block" id="dudas">
+    <h2><span class="lp-n">05</span> Dudas comunes</h2>
     <div class="lp-faq">
       <details><summary>¿De verdad es gratis?</summary><p>Sí. Lecciones, preguntas y ensayos son gratis y sin límites. El Pase Pro costará $5.990 (pago único), pero es gratis para todos hasta el 5 de diciembre.</p></details>
       <details><summary>¿Necesito una cuenta?</summary><p>No. Tu avance queda en tu dispositivo. Con una cuenta gratis (solo usuario, contraseña y región) lo sigues en el celular y el computador.</p></details>
@@ -1468,7 +1480,8 @@ function renderPortada(){
       <details><summary>Me quedan pocos días, ¿me sirve?</summary><p>Sí. Empieza por los temas que más salen (aparecen primero) y haz un ensayo cada 2 o 3 días.</p></details>
     </div>
   </section>
-  <section class="lp-final"><h2>Hoy es un buen día para empezar.</h2><a class="btn primary lp-big" href="#pruebas">Elegir mi prueba →</a></section>`;
+  <section class="lp-final"><h2>Cada pregunta que haces hoy es un punto más en diciembre.</h2><a class="btn primary lp-big" href="#pruebas">Abrir mi cuaderno ✏️</a></section>`;
+  lavaStart();
   demoBind();
   appbar([
     {icon:"swap",label:"Pruebas",id:"abPrueba",onclick:()=>openSheet("pruebas")},
@@ -1476,17 +1489,32 @@ function renderPortada(){
   ]);
   updateScore();
 }
+/* Fondo "lámpara de lava" de la portada: manchas de color que flotan solas y una que sigue al mouse (o al dedo) con retraso.
+   Solo en la portada y se detiene al salir. Si la persona pidió menos movimiento en su sistema, las manchas no flotan solas
+   (CSS), pero la del mouse sí lo sigue, porque solo se mueve cuando la persona mueve el mouse. */
+let lavaRaf=0;
+function lavaStart(){
+  const m=document.getElementById("lavaM"); if(!m||lavaRaf) return;
+  let x=innerWidth*.7,y=innerHeight*.35,tx=x,ty=y;
+  const mv=e=>{const t=e.touches?e.touches[0]:e; if(t){tx=t.clientX;ty=t.clientY}};
+  window.addEventListener("pointermove",mv,{passive:true}); window.addEventListener("touchmove",mv,{passive:true});
+  const tick=()=>{
+    if(!document.body.classList.contains("landing")){window.removeEventListener("pointermove",mv);window.removeEventListener("touchmove",mv);lavaRaf=0;return}
+    x+=(tx-x)*.06; y+=(ty-y)*.06; m.style.transform=`translate(${(x-130).toFixed(1)}px,${(y-130).toFixed(1)}px)`;
+    lavaRaf=requestAnimationFrame(tick)};
+  lavaRaf=requestAnimationFrame(tick);
+}
 /* Planes: Gratis = lo que el sitio ya tiene. Pro: $5.990 pago único, gratis para todos hasta el 5 de diciembre. */
 function planesHTML(){
   const S=siteStats();
   const gratis=[`Lecciones de las ${S.pruebas} pruebas`,`${fmtMil(S.total)}+ preguntas con explicación`,`${S.ensayos} ensayos con reloj, ilimitados`,"Puntaje estimado y % de logro","Avance en PC y celular (cuenta opcional)"];
   const pro=["Ensayos nuevos creados con IA","Tutor con IA <small>(pronto)</small>","Puntaje para tu carrera <small>(pronto)</small>","Plan diario adaptativo <small>(pronto)</small>","Ensayos en PDF <small>(pronto)</small>"];
   return `<section class="lp-block" id="planes">
-    <h2>Planes</h2>
+    <h2><span class="lp-n">03</span> Planes</h2>
     <div class="lp-plans">
       <div class="plan"><p class="plan-k">Gratis</p><p class="plan-price"><b>$0</b><span>para siempre</span></p>
         <ul>${gratis.map(x=>`<li>${x}</li>`).join("")}</ul>
-        <a class="btn wide" href="#pruebas">Empezar gratis</a></div>
+        <a class="btn wide" href="#pruebas">Abrir mi cuaderno</a></div>
       <div class="plan pro"><p class="plan-k">Pase Pro <span class="pro-tag">🎁 gratis hasta el 5 dic</span></p><p class="plan-price"><b><s>$5.990</s> $0</b><span>pago único · sin tarjeta</span></p>
         <ul>${pro.map(x=>`<li>${x}</li>`).join("")}</ul>
         <a class="btn primary wide" href="${L(CUR.id+"-crear")}">✨ Crear un ensayo con IA</a></div>
