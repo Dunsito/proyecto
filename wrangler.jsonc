@@ -1,0 +1,11 @@
+// Configuración de Cloudflare (Workers con archivos estáticos).
+// Cloudflare corre "npm run build" (arma la carpeta pwa/) y publica solo esa carpeta.
+// pwa/_headers trae las reglas de seguridad (CSP, HSTS, etc.).
+{
+  "name": "dalepaes",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./pwa",
+    "not_found_handling": "404-page"
+  }
+}
