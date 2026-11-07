@@ -23,7 +23,7 @@ El dueño es principiante en programación: explícale los cambios en español s
 - `build_offline.py` — arma `pwa/` (lo que se publica): JS separado, CSP estricta, `_headers`, service worker con versión automática, robots/sitemap y `canonical` si existe `SITE_URL` (se define en Cloudflare Pages); con dominio propio marca `*.pages.dev` como `noindex`. También deja `build/paes-cuaderno.html` (archivo único).
 - `db/supabase.sql` — base de cuentas (versión 3): usuario, contraseña (bcrypt), región, día del último uso (sin hora) y avance de estudio (`privado.avance`, solo si la persona lo acepta). Cuentas sin uso por un año se borran solas. Rechaza contraseñas comunes. **Nunca** guardar IP ni user agent (pedido explícito del dueño). Se puede volver a ejecutar sin perder datos.
 - `db/admin.sql` — consultas de soporte.
-- Hosting: **Cloudflare Pages** (SSL automático). Comando de compilación `python3 build_index.py && python3 build_offline.py`, salida `pwa`, variables `SITE_URL` y `SKIP_DEPENDENCY_INSTALL=1`. Pasos en el README. `pwa/_headers` es el formato que lee Cloudflare Pages. `netlify.toml` queda solo mientras dura la mudanza desde Netlify.
+- Hosting: **Cloudflare** (Worker `dalepaes` con archivos estáticos, SSL automático). `wrangler.jsonc` le dice que publique `pwa/`; Cloudflare corre `npm run build`. Antes se describía como Pages; el flujo es equivalente. Comando de compilación `python3 build_index.py && python3 build_offline.py`, salida `pwa`, variables `SITE_URL` y `SKIP_DEPENDENCY_INSTALL=1`. Pasos en el README. `pwa/_headers` es el formato que lee Cloudflare Pages. `netlify.toml` queda solo mientras dura la mudanza desde Netlify.
 
 ## Comandos
 - `python3 build_index.py` — después de editar `cuaderno/main.js`.
