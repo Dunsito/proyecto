@@ -982,15 +982,12 @@ function renderEnsResult(p,E,e,st){
 /* ======================= navegación ======================= */
 function renderSide(cur){
   const p=CUR;
-  /* Selector de prueba tipo carrusel: ‹ anterior · ACTUAL · siguiente › (da la vuelta al llegar al final) */
-  const IC={cl:"📖",m1:"🔢",m2:"📐",bio:"🧬",fis:"🧲",qui:"🧪",his:"🌎"}, ic=x=>`<span class="pp-ic" aria-hidden="true">${IC[x.id]||"📘"}</span>`;
-  const k=PRUEBAS.indexOf(p), prv=PRUEBAS[(k-1+PRUEBAS.length)%PRUEBAS.length], nxt=PRUEBAS[(k+1)%PRUEBAS.length];
-  let h=`<div class="pp-car" role="group" aria-label="Cambiar de prueba">
-    <a class="pp-side prev" href="${homeHref(prv)}" aria-label="Prueba anterior: ${prv.name}"><i aria-hidden="true">‹</i>${ic(prv)}<span>${prv.short}</span></a>
-    <a class="pp-cur" href="${homeHref(p)}" aria-current="page" title="${p.name}">${ic(p)}<span class="pp-txt"><b>${p.short}</b><small>${k+1} de ${PRUEBAS.length}</small></span></a>
-    <a class="pp-side next" href="${homeHref(nxt)}" aria-label="Prueba siguiente: ${nxt.name}">${ic(nxt)}<span>${nxt.short}</span><i aria-hidden="true">›</i></a>
-  </div>
-  <div class="pp-dots" aria-hidden="true">${PRUEBAS.map(x=>`<i class="${x===p?"on":""}"></i>`).join("")}</div>`;
+  /* Selector de prueba: píldora grande (ícono + nombre) y abajo una fila de óvalos, uno por prueba */
+  const IC={cl:"📖",m1:"🔢",m2:"📐",bio:"🧬",fis:"🧲",qui:"🧪",his:"🌎"};
+  let h=`<div class="pp2">
+    <a class="pp2-cur" href="${homeHref(p)}" aria-current="page" title="${p.name}"><span class="pp2-ic" aria-hidden="true">${IC[p.id]||"📘"}</span><b>${p.short}</b></a>
+    <nav class="pp2-row" aria-label="Cambiar de prueba">${PRUEBAS.map(x=>`<a class="pp2-dot${x===p?" on":""}" href="${homeHref(x)}" title="${x.name}" aria-label="${x.name}"${x===p?' aria-current="page"':""}></a>`).join("")}</nav>
+  </div>`;
   h+=`<a href="${homeHref(p)}" class="home${cur==="inicio"?" on":""}"><span>Inicio ${p.short}</span></a>`;
   p.ejes.forEach(e=>{const ts=p.temas.filter(t=>t.eje===e.id);if(!ts.length) return;
     h+=`<h4>${e.name}</h4>`;
