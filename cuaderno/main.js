@@ -990,9 +990,11 @@ function renderSide(cur){
   </div>`;
   h+=`<a href="${homeHref(p)}" class="home${cur==="inicio"?" on":""}"><span>Inicio ${p.short}</span></a>`;
   p.ejes.forEach(e=>{const ts=p.temas.filter(t=>t.eje===e.id);if(!ts.length) return;
-    h+=`<h4>${e.name}</h4>`;
-    ts.forEach(t=>{const r=temaProgress(p,t);
-      h+=`<a href="${temaHref(p,t,"t")}" class="${cur===t.id?"on":""}${r.ok===r.n?" done":""}"><span>${t.n}. ${t.name}</span><small>${r.ok}/${r.n}</small></a>`});
+    const col=ejeColor(p,e.id);
+    h+=`<h4 class="tl-h"><i style="background:${col}"></i>${e.name}</h4>`;
+    ts.forEach(t=>{const r=temaProgress(p,t), pc=r.n?Math.round(r.ok/r.n*100):0, done=r.ok===r.n;
+      h+=`<a href="${temaHref(p,t,"t")}" class="tl${cur===t.id?" on":""}${done?" done":""}" style="--c:${col}" aria-label="${t.n}. ${t.name}: ${r.ok} de ${r.n} correctas">
+        <span class="tl-n">${done?"✓":t.n}</span><span class="tl-name">${t.name}<span class="tl-bar"><i style="width:${pc}%"></i></span></span><small>${r.ok}/${r.n}</small></a>`});
   });
   document.getElementById("side").innerHTML=h; requestAnimationFrame(()=>window.fitSticky&&fitSticky());
   /* botón ⚡ Ultra intensivo al centro de la barra superior */
