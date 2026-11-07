@@ -766,12 +766,7 @@ function renderIntensivo(p){
   <section class="block">
     <p class="eyebrow">Tus ensayos</p>
     <h2>Elige un ensayo</h2>
-    <div class="ens-list">${E.ensayos.map(e=>{const st=ensState(e),sc=st.done?ensScore(E,e,st):null,nA=Object.keys(st.a).length;
-      return `<div class="ens-card${st.done?" done":""}">
-        <div class="ens-n">${e.n}</div>
-        <div class="ens-info"><b>Ensayo ${e.n}</b><small>${st.done?`Terminado · ${sc.ok}/${e.qs.length} correctas · ${sc.puntaje?"~"+sc.puntaje+" puntos":sc.pct+"% de logro"}`:(st.started?`En curso · ${nA}/${e.qs.length} respondidas · ${fmtT(st.el)} usados`:"Sin empezar")}</small></div>
-        <div class="ens-act">${st.done?`<a class="btn" href="${ensHref(e)}">Resultado</a>`:`<a class="btn primary" href="${ensHref(e)}">${st.started?"Continuar":"Empezar"}</a>`}</div>
-      </div>`}).join("")}</div>
+    <div class="ens-list">${E.ensayos.map(e=>ensCardHTML(E,e)).join("")}</div>
     ${histHTML(E)}
   </section>
   <section class="block">
@@ -817,6 +812,37 @@ function histHTML(E){
     ${h.slice().reverse().slice(0,20).map(x=>`<tr><td>${fecha(x.f)}</td><td>${nOf(x.e)||"—"}</td><td>${x.ok}/${x.n}</td><td><b>${pts&&x.pts!==null?x.pts:x.pct+"%"}</b></td><td>${fmtT(x.el)}</td></tr>`).join("")}</table>
   </div>`;
 }
+/* Tarjeta de un ensayo: número, estado con barra de avance, cronómetro a la derecha y botón. */
+function ensCardHTML(E,e,cur){
+  const st=ensState(e), n=e.qs.length, nA=Object.keys(st.a).length, total=E.minutos*60, left=total-st.el;
+  const sc=st.done?ensScore(E,e,st):null;
+  const reloj=st.done?`<span class="ec-clock done"><small>Tiempo usado</small>${fmtT(st.el)}</span>`
+    :`<span class="ec-clock${left<0?" over":left<600?" low":""}"><small>${st.started?(left>=0?"Te quedan":"Pasado por"):"Duración"}</small>⏱ ${left>=0?fmtT(left):fmtT(-left)}</span>`;
+  const estado=st.done?`<b class="ec-score">${sc.puntaje?sc.puntaje+" pts":sc.pct+"%"}</b> · ${sc.ok}/${n} correctas`
+    :st.started?`En curso · ${nA}/${n} respondidas${st.mk.length?` · ${st.mk.length} ★`:""}`:`${n} preguntas · listo para empezar`;
+  return `<div class="ens-card${st.done?" done":st.started?" going":""}${cur?" cur":""}">
+    <div class="ens-n">${st.done?"✓":e.n}</div>
+    <div class="ens-info"><b>Ensayo ${e.n}${cur?` <em class="ec-here">estás aquí</em>`:""}</b><small>${estado}</small>
+      ${st.done?"":`<span class="ec-bar"><i style="width:${(nA/n*100).toFixed(1)}%"></i></span>`}</div>
+    ${reloj}
+    <div class="ens-act">${cur?`<button class="btn" type="button" data-close>Seguir aquí</button>`:st.done?`<a class="btn" href="${ensHref(e)}">Resultado</a>`:`<a class="btn primary" href="${ensHref(e)}">${st.started?"Continuar":"Empezar"}</a>`}</div>
+  </div>`;
+}
+/* Cambiar de ensayo sin salir del examen: el tiempo y las respuestas quedan guardados. */
+function ensSwitch(){
+  const v=ensView; if(!v) return; const {p,E,e,st}=v;
+  if(!v.rev) ensSave(e,st);
+  const body=document.getElementById("sheetBody");
+  document.getElementById("sheetTitle").textContent="Cambiar de ensayo";
+  const otras=PRUEBAS.filter(x=>x!==p&&ensOf(x)).map(x=>{const E2=ensOf(x),dn=E2.ensayos.filter(z=>ensState(z).done).length;
+    return `<a class="ec-other" href="${ensHomeHref(x)}"><b>${x.short}</b><small>${dn}/${E2.ensayos.length} hechos</small></a>`}).join("");
+  body.innerHTML=`<p class="sheet-note">Tu avance y tu tiempo quedan guardados: puedes volver a este ensayo cuando quieras. El cronómetro solo corre mientras el ensayo está abierto.</p>
+    <div class="ens-list ens-list-sheet">${E.ensayos.map(x=>ensCardHTML(E,x,x===e)).join("")}</div>
+    ${otras?`<h4>También puedes usar estos ensayos</h4><div class="ec-others">${otras}</div>`:""}`;
+  body.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>closeSheet()));
+  body.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeSheet);
+  sheet.hidden=false; backdrop.hidden=false; document.body.classList.add("locked"); document.getElementById("sheetClose").focus();
+}
 /* ---------- examen y revisión ---------- */
 let ensView=null;   // {p,E,e,st,rev,filter}
 function renderEnsayo(p,E,e,rev){
@@ -836,7 +862,7 @@ function renderEnsayo(p,E,e,rev){
 function ensClock(){
   const v=ensView; if(!v) return; const el=document.getElementById("ensClock"); if(!el) return;
   const left=v.E.minutos*60-v.st.el;
-  el.textContent=v.rev?"Revisión":(left>=0?fmtT(left):"+"+fmtT(-left)); el.classList.toggle("over",!v.rev&&left<0); el.classList.toggle("low",!v.rev&&left>=0&&left<600);
+  el.textContent=v.rev?"Revisión":"⏱ "+(left>=0?fmtT(left):"+"+fmtT(-left)); el.classList.toggle("over",!v.rev&&left<0); el.classList.toggle("low",!v.rev&&left>=0&&left<600);
 }
 function ensShow(){
   const v=ensView, {e,st,rev}=v, i=st.cur, q=e.qs[i], order=ensOrder(e,i), chosen=st.a[i], n=e.qs.length;
@@ -844,16 +870,15 @@ function ensShow(){
   document.getElementById("ensTop").innerHTML=`<div class="ens-bar">
     <span class="ens-pos"><b>${i+1}</b> / ${n}</span>
     <span class="ens-prog"><i style="width:${(nA/n*100).toFixed(1)}%"></i></span>
-    <span class="ens-clock" id="ensClock" aria-live="off"></span>
+    <button class="btn" type="button" id="ensSwitchBtn">Ensayos</button>
     <button class="btn" type="button" id="ensGridBtn">${rev?"Preguntas":"Grilla"}</button>
     ${rev?`<a class="btn" href="${ensHref(e)}">Resultado</a>`:`<button class="btn primary" type="button" id="ensEnd">Terminar</button>`}</div>`;
-  ensClock();
   let fb="";
   if(rev){const ok=chosen===corIdx(q), pos=order.indexOf(corIdx(q));
     fb=`<div class="feedback ${ok?"ok":"no"}"><span class="verdict">${chosen===undefined?`Sin responder. La respuesta es la ${LETTERS[pos]}.`:ok?"Correcta.":`Incorrecta. La respuesta es la ${LETTERS[pos]}.`}</span><span>${q.ex}</span></div>
       <p class="ens-tema">Tema: <a href="#${p_temaHref(v.p,(q.tp||"")+"|"+q.t)}">${temaName(v.p,(q.tp||"")+"|"+q.t)}</a>${e.piloto.includes(i+1)?" · <i>pregunta piloto (no contó para el puntaje)</i>":""}</p>`}
   document.getElementById("ensQ").innerHTML=`<div class="q ens-q">
-    <div class="q-top"><span class="q-num">Pregunta ${i+1}</span>${rev?"":`<button class="mk-btn${marked?" on":""}" type="button" id="ensMark" aria-pressed="${marked}">${marked?"★ Marcada":"☆ Marcar para revisar"}</button>`}</div>
+    <div class="q-top"><span class="q-num">Pregunta ${i+1}</span><span class="ens-clock" id="ensClock" aria-live="off" title="Tiempo restante"></span>${rev?"":`<button class="mk-btn${marked?" on":""}" type="button" id="ensMark" aria-pressed="${marked}">${marked?"★ Marcada":"☆ Marcar para revisar"}</button>`}</div>
     <div class="q-prompt">${wrapTables(q.p)}</div>
     <button class="btn board-btn wide" type="button" id="ensBoard" data-board="ens-${e.id}-${i}">${ICON.board} Abrir pizarra<span class="dot"></span></button>
     <div class="opts" role="radiogroup" aria-label="Alternativas">${order.map((oi,pos)=>{
@@ -871,6 +896,8 @@ function ensShow(){
   document.getElementById("ensPrev").onclick=()=>go(-1);
   document.getElementById("ensNext").onclick=()=>go(1);
   document.getElementById("ensGridBtn").onclick=ensGrid;
+  document.getElementById("ensSwitchBtn").onclick=ensSwitch;
+  ensClock();
   const openB=()=>openDrawer({title:`Ensayo ${e.n} · pregunta ${i+1}`,key:`ens-${e.id}-${i}`,opener:document.getElementById("ensBoard")});
   document.getElementById("ensBoard").onclick=openB;
   if(!drawer.hidden&&pad.key&&pad.key.startsWith(`ens-${e.id}-`)&&pad.key!==`ens-${e.id}-${i}`){pad.setKey(`ens-${e.id}-${i}`);padSync();drawer.setAttribute("aria-label",`Pizarra: Ensayo ${e.n} · pregunta ${i+1}`)}
