@@ -15,7 +15,7 @@ window.PAES_CONFIG = {
   contacto: "",
   supabaseUrl: "https://quiiamnervgonrgpbsac.supabase.co",
   supabaseKey: "sb_publishable_yiQDfuldnpIKQtbX_Tc4vQ_nNikNEZ6",
-  exigirCuenta: "todo",
+  exigirCuenta: "no",
   adManagerIzq: "",
   adManagerDer: "",
   adsenseCliente: "",
