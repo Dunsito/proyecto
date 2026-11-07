@@ -618,7 +618,9 @@ body.gated .rail,body.gated .rs-strip{display:none!important}
 /* Barra superior: izquierda (marca, prueba, sección) · centro (Ultra intensivo) · derecha (puntaje, cuenta) */
 .topbar-in{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px}
 .tb-left{display:flex;align-items:center;gap:10px;min-width:0}
-.tb-right{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.tb-left{grid-column:1}
+.tb-intens{grid-column:2}
+.tb-right{grid-column:3;display:flex;align-items:center;justify-content:flex-end;gap:8px}
 .tb-intens{display:none}
 @media (min-width:700px){
   .tb-intens:not([hidden]){display:inline-flex;align-items:center;gap:6px;justify-self:center;text-decoration:none;font-family:var(--f-display);font-weight:800;font-size:.95rem;
