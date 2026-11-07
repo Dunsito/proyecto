@@ -103,7 +103,7 @@ headers=f'''/*
 /sw.js
   Cache-Control: no-cache
 /*.js
-  Cache-Control: public, max-age=3600, must-revalidate
+  Cache-Control: public, max-age=0, must-revalidate
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
 '''
