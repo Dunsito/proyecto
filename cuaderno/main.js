@@ -1393,6 +1393,7 @@ async function generarIA(p,S,n,min){
 /* ======================= PORTADA (página principal del sitio) ======================= */
 /* Se muestra a quien entra por primera vez (sin prueba elegida) y en #portada.
    Todo lo que dice es real: las cifras se calculan con el contenido del sitio. */
+const P_COL={cl:"#ef4f6b",m1:"#3d7bff",m2:"#8b5cf6",bio:"#16a86a",fis:"#ff7a2f",qui:"#06b0cf",his:"#d9468f"};
 const P_IC={cl:"📖",m1:"🔢",m2:"📐",bio:"🧬",fis:"🧲",qui:"🧪",his:"🌎"};
 let _stats=null;
 function siteStats(){
@@ -1432,13 +1433,14 @@ function renderPortada(){
   document.getElementById("crumb").textContent="Inicio"; document.title=`${SITE.name} · Preu online gratis para la PAES`;
   const S=siteStats(), d=daysLeft();
   const pruebas=PRUEBAS.map(p=>{const r=pruebaProgress(p),pct=r.n?Math.round(r.done/r.n*100):0;
-    return `<a class="lp-p" href="${homeHref(p)}"><span class="lp-p-ic">${P_IC[p.id]||"📘"}</span><b>${esc(p.short)}</b><small>${esc(p.name)}</small>${pct?`<i style="--w:${pct}%"></i>`:""}</a>`}).join("");
+    return `<a class="lp-p" style="--pc:${P_COL[p.id]||"var(--accent)"}" href="${homeHref(p)}"><span class="lp-p-ic">${P_IC[p.id]||"📘"}</span><b>${esc(p.short)}</b><small>${esc(p.name)}</small>${pct?`<i style="--w:${pct}%"></i>`:""}</a>`}).join("");
   document.getElementById("view").innerHTML=`
   <section class="lp-hero">
     <div class="lp-sheet">
-      <p class="lp-note">${d>0?`📌 Quedan <b>${d} días</b> para la PAES`:"📌 PAES 2026 · 30 de noviembre"}</p>
-      <h1>Tu PAES,<br><em>una página a la vez.</em></h1>
-      <p class="lp-lead">Un cuaderno digital con lecciones, ${fmtMil(S.total)}+ preguntas explicadas y ${S.ensayos} ensayos con reloj. Abres, practicas y te corrige al instante.</p>
+      <p class="lp-note">${d>0?`⏰ Quedan <b>${d} días</b> para la PAES`:"⏰ PAES 2026 · 30 de noviembre"}</p>
+      <p class="lp-q">¿Aún no estudias para la PAES?</p>
+      <h1>¿Has estado solo <em>paseando al canario?</em> <span class="lp-bird" aria-hidden="true">🐤</span></h1>
+      <p class="lp-lead"><b>Aún estás a tiempo</b> con nuestros ensayos intensivos. Haz varios y vas a ver los resultados: ${S.ensayos} ensayos con reloj, ${fmtMil(S.total)}+ preguntas explicadas y lecciones de todas las pruebas.</p>
       <div class="lp-cta"><a class="btn primary lp-big" href="#pruebas">Abrir mi cuaderno ✏️</a><a class="btn lp-big" href="#demo">Hacer una pregunta de prueba</a></div>
       <ul class="lp-checks"><li>100% gratis</li><li>Sin correo ni tarjeta</li><li>Funciona sin internet</li></ul>
     </div>
