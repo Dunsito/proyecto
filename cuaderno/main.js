@@ -55,8 +55,10 @@ const PATHS=/^https?:$/.test(location.protocol);
 const L=h=>(PATHS?"/":"#")+h;
 const curH=()=>PATHS?decodeURIComponent(location.pathname.slice(1)).replace(/\/+$/,""):(location.hash||"").slice(1);
 function legacyH(h){
-  if(h==="portada") return "inicio"; if(h==="ensayos") return "m1-ensayos";
-  const m=h.match(/^([tp])-([a-z0-9]+)$/); return m?`m1-${m[1]}-${m[2]}`:h;
+  if(h==="portada") return ""; if(h==="ensayos") return "m1-ensayos";
+  if(PBY[h]) return "inicio"+h;                                   // /m1 → /iniciom1
+  let m=h.match(/^inicio-([a-z0-9]+)$/); if(m&&PBY[m[1]]) return "inicio"+m[1];
+  m=h.match(/^([tp])-([a-z0-9]+)$/); return m?`m1-${m[1]}-${m[2]}`:h;
 }
 function nav(h,replace){
   if(!PATHS){location.hash=h;return}
@@ -65,7 +67,7 @@ function nav(h,replace){
 }
 const navTo=href=>nav(String(href).replace(/^[#/]/,""));
 const pre=p=>p.legacy?"":p.id+"-";
-const homeHref=p=>L(p.id);
+const homeHref=p=>L("inicio"+p.id);
 const temaHref=(p,t,kind)=>L(`${p.id}-${kind==="p"?"p":"t"}-${t.id}`);
 const qidOf=(p,t,i)=>p.legacy?`${t.id}-${i+1}`:`${p.id}.${t.id}-${i+1}`;
 const parteKey=(p,t,i)=>p.legacy?`parte-${t.id}-${i+1}`:`parte-${p.id}.${t.id}-${i+1}`;
@@ -231,7 +233,7 @@ function openSheet(mode){
   sheet.hidden=false; backdrop.hidden=false; document.body.classList.add("locked");
   document.getElementById("sheetClose").focus();
 }
-function closeSheet(){if(PATHS&&curH()==="login") history.replaceState(null,"",L("inicio")); sheet.hidden=true;backdrop.hidden=true;document.body.classList.remove("locked")}
+function closeSheet(){if(PATHS&&curH()==="login") history.replaceState(null,"",L("")); sheet.hidden=true;backdrop.hidden=true;document.body.classList.remove("locked")}
 document.getElementById("sheetClose").onclick=closeSheet;
 backdrop.onclick=closeSheet;
 document.getElementById("pick").onclick=()=>openSheet("pruebas");
@@ -1060,7 +1062,7 @@ function renderSide(cur){
     const dn=E.ensayos.filter(e=>ensState(e).done).length; document.getElementById("tbIntensN").textContent=`${dn}/${E.ensayos.length}`;
     ti.setAttribute("aria-label",`Ultra intensivo de ${p.short}: ${dn} de ${E.ensayos.length} ensayos hechos`)}}
   document.getElementById("pickName").textContent=p.short;
-  document.getElementById("brand").href=homeHref(p);
+  document.getElementById("brand").href=L("");
 }
 function updateScore(){
   const r=pruebaProgress(CUR);
@@ -1096,12 +1098,12 @@ function route(){
   const pe=h==="ensayos"?PBY.m1:((em=h.match(/^([a-z0-9]+)-ensayos$/))&&PBY[em[1]]?PBY[em[1]]:null);
   if(pe&&ensOf(pe)){ if(gated("p")){renderGate();window.scrollTo(0,0);return}
     setPrueba(pe); renderIntensivo(pe); window.scrollTo(0,0); initAds(); return}
-  if(h==="inicio"||h==="planes"||h==="login"||(h===""&&!store.get("paes:prueba",null))){renderPortada();
+  if(h===""||h==="planes"||h==="login"){renderPortada();
     if(h==="planes"){const pl=document.getElementById("planes"); if(pl) requestAnimationFrame(()=>pl.scrollIntoView())} else window.scrollTo(0,0);
     if(h==="login") openSheet("cuenta"); initAds(); return}
   let m, p=null, kind=null, tid=null;
-  if(h===""){p=CUR;kind="home"}
-  else if(PBY[h]){p=PBY[h];kind="home"}
+  if(h==="inicio"){p=CUR;kind="home"}
+  else if((m=h.match(/^inicio([a-z0-9]+)$/))&&PBY[m[1]]){p=PBY[m[1]];kind="home"}
   else if((m=h.match(/^([tp])-([a-z0-9]+)$/))){p=PBY.m1;kind=m[1];tid=m[2]}
   else if((m=h.match(/^([a-z0-9]+)-([tp])-([a-z0-9]+)$/))&&PBY[m[1]]){p=PBY[m[1]];kind=m[2];tid=m[3]}
   if(!p){p=CUR;kind="home"}
@@ -1154,6 +1156,7 @@ window.addEventListener("hashchange",()=>{
   if(!h) return;
   nav(legacyH(h),true);
 });
+document.getElementById("brand").href=L("");   // el logo lleva a la portada
 window.addEventListener("popstate",()=>{if(PATHS&&location.pathname!==routedPath) route()});   // si solo cambió el #, es un salto dentro de la página
 document.addEventListener("click",e=>{
   if(!PATHS||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;

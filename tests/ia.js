@@ -97,7 +97,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 
   // 6) direcciones limpias: el servidor entrega la página en /m1, /login…, pero no inventa archivos
   const { esRutaApp } = await import('../worker/index.js');
-  ok(['/inicio', '/login', '/planes', '/m1', '/m2-crear', '/m1-t-enteros', '/bio-p-celula', '/ens-m1-3', '/ens-m1x-2-rev', '/privacidad', '/t-semejanza'].every(esRutaApp)
+  ok(['/inicio', '/iniciom1', '/inicio-his', '/login', '/planes', '/m1', '/m2-crear', '/m1-t-enteros', '/bio-p-celula', '/ens-m1-3', '/ens-m1x-2-rev', '/privacidad', '/t-semejanza'].every(esRutaApp)
     && !['/main.js', '/sw.js', '/api/ia/ensayo', '/m1/x', '/../etc', '/hola', '/icon-192.png'].some(esRutaApp), 'el servidor reconoce las direcciones limpias (/m1, /login…)');
   await b.close(); srv.close();
   if (errs.length) { console.error('\nFALLÓ:\n' + errs.join('\n')); process.exit(1) }
