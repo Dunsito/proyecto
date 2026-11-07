@@ -694,6 +694,24 @@ body.gated .rail,body.gated .rs-strip{display:none!important}
 @keyframes wIn{from{opacity:0}to{opacity:1}}
 @media (max-width:599px){ .welcome{place-items:end center;padding:0} .welcome-box{width:100%;border-radius:18px 18px 0 0;box-shadow:none;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))} }
 @media (prefers-reduced-motion:reduce){ .welcome{animation:none} }
+
+/* Selector de prueba en carrusel: ‹ CL (M1) M2 › */
+.pp-car{display:flex;align-items:center;justify-content:center;margin:2px 0 4px}
+.pp-car a{text-decoration:none;display:grid;place-items:center;font-family:var(--f-display);font-weight:800}
+.side .pp-car a{padding:0;justify-content:center;border-radius:999px}
+.pp-arrow{width:30px;height:30px;flex:none;font-size:1.5rem;line-height:1;color:var(--ink);border:1.5px solid var(--rule);background:var(--card)}
+.side .pp-car .pp-arrow:hover{background:var(--accent-soft);border-color:var(--ink)}
+.pp-side{width:46px;height:34px;flex:none;font-size:.82rem;color:var(--ink-soft);background:var(--card);border:1.5px solid var(--rule);opacity:.75;position:relative;z-index:1}
+.pp-car .pp-side:first-of-type{margin:0 -14px 0 6px;padding-right:10px!important}
+.pp-car .pp-side:last-of-type{margin:0 6px 0 -14px;padding-left:10px!important}
+.side .pp-car .pp-side:hover{opacity:1;color:var(--ink)}
+.pp-cur{position:relative;z-index:2;min-width:88px;height:48px;padding:0 14px!important;background:var(--marker);color:var(--marker-ink)!important;border:2px solid var(--ink);box-shadow:2px 3px 0 var(--ink);line-height:1}
+.pp-cur b{font-size:1.45rem;letter-spacing:.01em}
+.pp-cur small{font-family:var(--f-body);font-weight:700;font-size:.62rem;opacity:.75;margin-top:2px;color:var(--marker-ink)!important}
+.side .pp-car .pp-cur:hover{background:var(--marker)}
+.pp-dots{display:flex;justify-content:center;gap:5px;margin:4px 0 12px}
+.pp-dots i{width:6px;height:6px;border-radius:50%;background:var(--rule)}
+.pp-dots i.on{background:var(--ink);width:14px;border-radius:99px}
 </style>
 
 <button class="skip" type="button" id="skipLink">Saltar al contenido</button>
@@ -1723,7 +1741,16 @@ function renderEnsResult(p,E,e,st){
 /* ======================= navegación ======================= */
 function renderSide(cur){
   const p=CUR;
-  let h=`<div class="pp" role="group" aria-label="Pruebas">${PRUEBAS.map(x=>`<a href="${homeHref(x)}" class="${x===p?"on":""}" title="${x.name}">${x.short}</a>`).join("")}</div>`;
+  /* Selector de prueba tipo carrusel: ‹ anterior · ACTUAL · siguiente › (da la vuelta al llegar al final) */
+  const k=PRUEBAS.indexOf(p), prv=PRUEBAS[(k-1+PRUEBAS.length)%PRUEBAS.length], nxt=PRUEBAS[(k+1)%PRUEBAS.length];
+  let h=`<div class="pp-car" role="group" aria-label="Cambiar de prueba">
+    <a class="pp-arrow" href="${homeHref(prv)}" aria-label="Prueba anterior: ${prv.name}">‹</a>
+    <a class="pp-side" href="${homeHref(prv)}" tabindex="-1" aria-hidden="true">${prv.short}</a>
+    <a class="pp-cur" href="${homeHref(p)}" aria-current="page" title="${p.name}"><b>${p.short}</b><small>${k+1} de ${PRUEBAS.length}</small></a>
+    <a class="pp-side" href="${homeHref(nxt)}" tabindex="-1" aria-hidden="true">${nxt.short}</a>
+    <a class="pp-arrow" href="${homeHref(nxt)}" aria-label="Prueba siguiente: ${nxt.name}">›</a>
+  </div>
+  <div class="pp-dots" aria-hidden="true">${PRUEBAS.map(x=>`<i class="${x===p?"on":""}"></i>`).join("")}</div>`;
   h+=`<a href="${homeHref(p)}" class="home${cur==="inicio"?" on":""}"><span>Inicio ${p.short}</span></a>`;
   p.ejes.forEach(e=>{const ts=p.temas.filter(t=>t.eje===e.id);if(!ts.length) return;
     h+=`<h4>${e.name}</h4>`;
