@@ -1,11 +1,20 @@
-// Configuración de Cloudflare (Workers con archivos estáticos).
-// Cloudflare corre "npm run build" (arma la carpeta pwa/) y publica solo esa carpeta.
-// pwa/_headers trae las reglas de seguridad (CSP, HSTS, etc.).
+// Configuración de Cloudflare (Worker + archivos estáticos).
+// Cloudflare corre "npm run build" (arma pwa/ y worker/temas.json) y publica:
+//   - pwa/: el sitio (pwa/_headers trae las reglas de seguridad: CSP, HSTS, etc.)
+//   - worker/index.js: solo para /api/ia/ensayo (ensayos nuevos con IA).
+// El secreto DEEPSEEK_API_KEY se agrega en Cloudflare → Workers → dalepaes → Settings → Variables and Secrets (tipo Secret).
+// SUPABASE_URL y SUPABASE_KEY son públicos (la misma clave publishable que usa la página).
 {
   "name": "dalepaes",
   "compatibility_date": "2025-09-01",
+  "main": "worker/index.js",
   "assets": {
     "directory": "./pwa",
+    "binding": "ASSETS",
     "not_found_handling": "404-page"
+  },
+  "vars": {
+    "SUPABASE_URL": "https://quiiamnervgonrgpbsac.supabase.co",
+    "SUPABASE_KEY": "sb_publishable_yiQDfuldnpIKQtbX_Tc4vQ_nNikNEZ6"
   }
 }

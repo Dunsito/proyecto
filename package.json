@@ -2,10 +2,11 @@
   "name": "cuaderno-paes",
   "private": true,
   "scripts": {
-    "build": "python3 build_index.py && python3 build_offline.py",
+    "build": "python3 build_index.py && python3 build_offline.py && node worker/build-temas.mjs",
     "ensayos": "python3 ens/gen_m1.py && python3 ens/gen_extra.py",
     "test": "node tests/smoke.js",
-    "test:cuentas": "node tests/cuentas.js"
+    "test:cuentas": "node tests/cuentas.js",
+    "test:ia": "node tests/ia.js"
   },
   "devDependencies": {
     "playwright": "^1.47.0",

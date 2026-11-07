@@ -49,10 +49,24 @@ function cleanStrokes(a){if(!Array.isArray(a)) return [];
 const answers=cleanAnswers(store.get("m1v2:answers",{}));
 const curQ={};
 
-/* rutas: m1 conserva sus enlaces antiguos (#t-x, #p-x, #inicio) */
+/* rutas: direcciones limpias (/inicio, /login, /m1, /m1-t-x…). Abierto como archivo (file://) usa #m1 como antes.
+   Los enlaces antiguos con # (#inicio, #t-x, #p-x, #ensayos…) se convierten solos (legacyH). */
+const PATHS=/^https?:$/.test(location.protocol);
+const L=h=>(PATHS?"/":"#")+h;
+const curH=()=>PATHS?decodeURIComponent(location.pathname.slice(1)).replace(/\/+$/,""):(location.hash||"").slice(1);
+function legacyH(h){
+  if(h==="portada") return "inicio"; if(h==="ensayos") return "m1-ensayos";
+  const m=h.match(/^([tp])-([a-z0-9]+)$/); return m?`m1-${m[1]}-${m[2]}`:h;
+}
+function nav(h,replace){
+  if(!PATHS){location.hash=h;return}
+  if(curH()!==h||location.hash) history[replace?"replaceState":"pushState"](null,"",L(h));
+  route();
+}
+const navTo=href=>nav(String(href).replace(/^[#/]/,""));
 const pre=p=>p.legacy?"":p.id+"-";
-const homeHref=p=>p.legacy?"#inicio":"#"+p.id;
-const temaHref=(p,t,kind)=>`#${pre(p)}${kind==="p"?"p":"t"}-${t.id}`;
+const homeHref=p=>L(p.id);
+const temaHref=(p,t,kind)=>L(`${p.id}-${kind==="p"?"p":"t"}-${t.id}`);
 const qidOf=(p,t,i)=>p.legacy?`${t.id}-${i+1}`:`${p.id}.${t.id}-${i+1}`;
 const parteKey=(p,t,i)=>p.legacy?`parte-${t.id}-${i+1}`:`parte-${p.id}.${t.id}-${i+1}`;
 
@@ -217,7 +231,7 @@ function openSheet(mode){
   sheet.hidden=false; backdrop.hidden=false; document.body.classList.add("locked");
   document.getElementById("sheetClose").focus();
 }
-function closeSheet(){sheet.hidden=true;backdrop.hidden=true;document.body.classList.remove("locked")}
+function closeSheet(){if(PATHS&&curH()==="login") history.replaceState(null,"",L("inicio")); sheet.hidden=true;backdrop.hidden=true;document.body.classList.remove("locked")}
 document.getElementById("sheetClose").onclick=closeSheet;
 backdrop.onclick=closeSheet;
 document.getElementById("pick").onclick=()=>openSheet("pruebas");
@@ -246,7 +260,7 @@ const DOCS=Object.assign(Object.create(null),{
   <p>${SITE.name} es un proyecto independiente y gratuito de estudio para la PAES, responsable de los datos descritos aquí. Contacto: ${contactHTML()}.</p>
   <h2>2. Qué datos guardamos de tu cuenta</h2>
   <p>${mustAccount()?(ACCOUNT_MODE==="todo"?"Para usar el cuaderno debes crear una cuenta gratis (estas páginas legales se pueden leer sin cuenta).":"Para usar la sección de práctica debes crear una cuenta gratis; las lecciones se pueden leer sin cuenta."):"Crear una cuenta es opcional."} De tu cuenta guardamos solo:</p>
-  <ul><li><b>Usuario:</b> el nombre que elijas. Te recomendamos no usar tu nombre real.</li><li><b>Contraseña cifrada:</b> la transformamos con bcrypt antes de guardarla. Es un proceso de una sola vía: nadie, ni siquiera nosotros, puede ver tu contraseña.</li><li><b>Región:</b> la región de Chile que elijas.</li><li><b>Avance de estudio</b> (solo si lo aceptas al entrar o en <b>Mi cuenta</b>): qué alternativa marcaste en cada pregunta, tus ensayos y su historial de puntajes. Los dibujos de la pizarra no se suben: quedan solo en tu dispositivo.</li><li><b>Día de tu último ingreso:</b> solo la fecha, sin hora. Sirve únicamente para borrar las cuentas que nadie usa.</li></ul>
+  <ul><li><b>Usuario:</b> el nombre que elijas. Te recomendamos no usar tu nombre real.</li><li><b>Contraseña cifrada:</b> la transformamos con bcrypt antes de guardarla. Es un proceso de una sola vía: nadie, ni siquiera nosotros, puede ver tu contraseña.</li><li><b>Región:</b> la región de Chile que elijas.</li><li><b>Avance de estudio</b> (solo si lo aceptas al entrar o en <b>Mi cuenta</b>): qué alternativa marcaste en cada pregunta, tus ensayos y su historial de puntajes. Los dibujos de la pizarra no se suben: quedan solo en tu dispositivo.</li><li><b>Día de tu último ingreso:</b> solo la fecha, sin hora. Sirve únicamente para borrar las cuentas que nadie usa.</li><li><b>Ensayos con IA:</b> cuántos ensayos generaste con IA cada día (solo el número), para el tope diario. Se borra a los 7 días.</li></ul>
   <p>Para proteger tu cuenta de ataques, también se guardan dos datos técnicos: cuántos intentos fallidos de inicio de sesión lleva y, si corresponde, hasta cuándo está bloqueada (se bloquea 15 minutos tras 5 intentos fallidos).</p>
   <p><b>No guardamos</b> tu dirección IP, tu navegador o dispositivo, tu correo, tu nombre real ni tu fecha de nacimiento. Tampoco registramos a qué hora entras ni qué páginas visitas.</p>
   <h2>3. Para qué los usamos</h2>
@@ -300,7 +314,7 @@ ${ADS_REAL?`  <h2>5. Anuncios</h2>
   <p>No representamos al DEMRE, a la Universidad de Chile ni al Ministerio de Educación. Para fechas, inscripción, resultados y temarios oficiales, revisa siempre <a href="https://demre.cl" target="_blank" rel="noopener noreferrer">demre.cl</a> y <a href="https://acceso.mineduc.cl" target="_blank" rel="noopener noreferrer">acceso.mineduc.cl</a>.</p>
   <h2>Fuentes del contenido</h2>
   <ul><li>Temarios oficiales y pruebas publicadas por el DEMRE, usados para elegir los temas y estimar cuántas preguntas salen de cada uno.</li><li>Textos escolares y recursos del Ministerio de Educación (curriculumnacional.cl), enlazados como guías.</li><li>Guías de repaso de otras instituciones educativas, enlazadas en su sitio original.</li></ul>
-  <p>Las explicaciones y preguntas fueron redactadas con ayuda de inteligencia artificial y revisadas contra esas fuentes. Pueden contener errores: si encuentras uno, avísanos.</p>
+  <p>Las explicaciones y preguntas son originales y fueron redactadas con ayuda de inteligencia artificial a partir de los temarios públicos; no usan preguntas oficiales. En "Crea tu ensayo", las preguntas marcadas "✨ Generada con IA" las escribe DeepSeek en el momento y otra llamada a la IA las revisa; a la IA solo se le envían el tema y ejemplos propios del sitio, nunca datos tuyos. Pueden contener errores: si encuentras uno, avísanos.</p>
   <h2>Servicios usados</h2>
   <p>Alojamiento del sitio: Cloudflare Pages. Base de datos de cuentas: Supabase.${STATS_ON?" Estadísticas de visitas: Cloudflare Web Analytics.":""}${ADS_REAL?" Anuncios: Google "+(ADS_GAM?"Ad Manager":"AdSense")+".":""} Tipografías: Atkinson Hyperlegible (Braille Institute), Bricolage Grotesque y Caveat, con licencia SIL Open Font License, incluidas en el propio sitio.</p>
   <h2>Accesibilidad</h2>
@@ -314,7 +328,7 @@ function renderDataBox(){
   const b=document.getElementById("delData"); if(!b) return;
   b.onclick=()=>{document.getElementById("delWrap").innerHTML=`<span>Se borrarán tus respuestas y dibujos de todas las pruebas, y se cerrará tu sesión. ¿Seguro?</span><button class="btn danger" type="button" id="delYes">Sí, borrar</button><button class="btn" type="button" id="delNo">Cancelar</button>`;
     document.getElementById("delNo").onclick=renderDataBox;
-    document.getElementById("delYes").onclick=()=>{localKeys().forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.hash="#privacidad";location.reload()}};
+    document.getElementById("delYes").onclick=()=>{localKeys().forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.href=L("privacidad")}};
 }
 function renderDoc(id){
   const d=DOCS[id]; curTemaId=null; renderSide("doc");
@@ -330,7 +344,7 @@ function renderDoc(id){
 }
 function renderFoot(){
   const f=document.getElementById("siteFoot"); if(!f) return;
-  f.innerHTML=`<nav aria-label="Información legal"><a href="#privacidad">Privacidad</a><a href="#terminos">Términos de uso</a><a href="#aviso">Aviso legal y créditos</a></nav>
+  f.innerHTML=`<nav aria-label="Información legal"><a href="${L("privacidad")}">Privacidad</a><a href="${L("terminos")}">Términos de uso</a><a href="${L("aviso")}">Aviso legal y créditos</a></nav>
   <p>${SITE.name} es un proyecto independiente y gratuito. No está afiliado al DEMRE, a la Universidad de Chile ni al Ministerio de Educación.</p>
   <p class="install" id="installBox" hidden><button class="btn" type="button" id="installBtn">Instalar la app en este dispositivo</button><small>Funciona sin internet.</small></p>`;
   if(installEvt) document.getElementById("installBox").hidden=false;
@@ -426,7 +440,7 @@ function renderAccount(body){
       if(wipe&&!saved){b.disabled=false;b.textContent="Cerrar sesión";
         document.getElementById("syncLine").textContent="No pude guardar tu avance en la cuenta (¿sin internet?). Para no perderlo, no lo borré. Inténtalo de nuevo con conexión.";return}
       setSession(null);
-      if(wipe){wipeStudyLocal();localKeys().filter(k=>k.startsWith("m1v2:board:")||k===TOMB_KEY||k===AV_OK).forEach(k=>{try{localStorage.removeItem(k)}catch(_){}});location.hash="#inicio";location.reload();return}
+      if(wipe){wipeStudyLocal();localKeys().filter(k=>k.startsWith("m1v2:board:")||k===TOMB_KEY||k===AV_OK).forEach(k=>{try{localStorage.removeItem(k)}catch(_){}});location.href=L("inicio");return}
       if(document.contains(body)&&!body.closest("[hidden]")) renderAccount(body)};
     document.getElementById("dlData").onclick=async()=>{await syncNow();downloadMyData()};
     document.getElementById("wipeAv").onclick=()=>{
@@ -472,7 +486,7 @@ function renderAccount(body){
     <label>Contraseña<span class="pw"><input id="fPass" type="password" autocomplete="${signup?"new-password":"current-password"}" maxlength="72" required><button class="btn" type="button" id="pwShow" aria-label="Mostrar contraseña">Ver</button></span></label>
     ${signup?`<small>Mínimo 8 caracteres. <b>No se puede recuperar si la olvidas</b>: guárdala bien.</small>
     <label>Región<select id="fReg" required><option value="">Elige tu región</option>${REGIONES.map(r=>`<option>${esc(r)}</option>`).join("")}</select></label>
-    <label class="chk"><input type="checkbox" id="fTerms"><span>Acepto los <a href="#terminos">términos de uso</a> y la <a href="#privacidad">política de privacidad</a>.</span></label>
+    <label class="chk"><input type="checkbox" id="fTerms"><span>Acepto los <a href="${L("terminos")}">términos de uso</a> y la <a href="${L("privacidad")}">política de privacidad</a>.</span></label>
     <label class="chk"><input type="checkbox" id="fAge"><span>Tengo 14 años o más, o cuento con autorización de mi madre, padre o tutor.</span></label>`:""}
     ${signup?`<div class="hp" aria-hidden="true"><label>No completes este campo<input id="fWeb" tabindex="-1" autocomplete="off"></label></div>`:""}
     <p class="form-err" id="fErr" role="alert"></p>
@@ -670,37 +684,61 @@ if(ENS.m1){ENS.m1.groups=GRUPOS_M1;ENS.m1.desc="m1";ENS.m1.ensayos.forEach(e=>e.
 /* mix: baraja también las preguntas extra (ensayos nuevos). Sin mix el orden es el antiguo, para no cambiar ensayos ya publicados. */
 function bankPool(pid,g,mix){const P=PBY[pid];if(!P) return [];const out=[];
   P.temas.forEach(t=>{if((pid==="fis"||pid==="qui")&&t.id==="habilidades") return; t.qs.forEach((q,i)=>{const o=q.o.slice();let c=q.keep?q.a:0;
-    out.push({t:t.id,tp:pid,g,p:(t.textos&&q.tx&&t.textos[q.tx]?`<details class="texto" open><summary>Texto de lectura</summary><div class="tx">${t.textos[q.tx]}</div></details>`:"")+q.p,o,c,fixed:!!q.keep,ex:q.ex,key:pid+"."+t.id+"-"+i,tx:q.tx?t.id+q.tx:null})})});
+    out.push({t:t.id,tp:pid,g,p:(t.textos&&q.tx&&t.textos[q.tx]?`<details class="texto" open><summary>Texto de lectura</summary><div class="tx">${t.textos[q.tx]}</div></details>`:"")+q.p,o,c,fixed:!!q.keep,ex:q.ex,key:pid+"."+t.id+"-"+i,tx:q.tx?t.id+q.tx:null,lvl:q.lvl||2})})});
   const r=rng(hash("pool"+pid)); for(let j=out.length-1;j>0;j--){const k=Math.floor(r()*(j+1));[out[j],out[k]]=[out[k],out[j]]}
   const X=(window.ENS_EXTRA||{})[pid];
-  if(Array.isArray(X)) X.forEach((q,i)=>out.push({t:q.t,tp:pid,g,p:q.p,o:q.o,c:q.c||0,fixed:!!q.fixed,ex:q.ex,key:pid+".x"+i,tx:null}));
+  if(Array.isArray(X)) X.forEach((q,i)=>out.push({t:q.t,tp:pid,g,p:q.p,o:q.o,c:q.c||0,fixed:!!q.fixed,ex:q.ex,key:pid+".x"+i,tx:null,st:q.st||""}));
   if(mix){const r2=rng(hash("mix"+pid)); for(let j=out.length-1;j>0;j--){const k=Math.floor(r2()*(j+1));[out[j],out[k]]=[out[k],out[j]]}}
   if(pid==="cl"){const byTx={};out.forEach(q=>{(byTx[q.tx||q.key]=byTx[q.tx||q.key]||[]).push(q)});return Object.values(byTx).flat()}
   return out}
 function mkEns(id,k,qs){const pil=[];const r=rng(hash("pil"+id+k));while(pil.length<5){const v=1+Math.floor(r()*qs.length);if(!pil.includes(v)) pil.push(v)}
   return {id:`${id}-${k+1}`,n:k+1,qs,piloto:pil.sort((a,b)=>a-b)}}
-function bankEnsayos(id,spec,nEns,minutos,groups){
+/* "Molde" de una pregunta: dos preguntas del mismo molde son la misma pregunta con otros números o nombres
+   (por ejemplo, dos de "¿cuántos moles hay en…?"). En un ensayo va como máximo una de cada molde. */
+const moldeOf=q=>(q.tp||"")+"|"+String(q.p).replace(/<[^>]+>/g," ").replace(/[0-9₀-₉.,$%−-]+/g,"#").replace(/\s+/g," ").trim().toLowerCase();
+/* Reparte la lista entre los ensayos sin repetir molde dentro de un mismo ensayo (si alcanza el banco). */
+function dealUnique(pool,nEns,n){
+  /* 1) agrupa por molde; 2) reparte cada grupo entre ensayos distintos (el que tenga más espacio libre);
+     3) lo que no cabe sin repetir se usa solo si falta, y en el ensayo con menos copias de ese molde */
+  const idx=new Map(pool.map((q,i)=>[q,i])), groups=new Map();
+  pool.forEach(q=>{const m=moldeOf(q);(groups.get(m)||groups.set(m,[]).get(m)).push(q)});
+  const bins=[...Array(nEns)].map(()=>({qs:[],m:new Map()})), over=[];
+  [...groups.values()].sort((a,b)=>b.length-a.length).forEach(g=>g.forEach(q=>{const m=moldeOf(q);
+    const free=bins.filter(b=>b.qs.length<n&&!b.m.has(m)).sort((a,b)=>a.qs.length-b.qs.length)[0];
+    if(free){free.qs.push(q);free.m.set(m,1)} else over.push(q)}));
+  over.forEach(q=>{const m=moldeOf(q);const b=bins.filter(b=>b.qs.length<n).sort((a,b)=>(a.m.get(m)||0)-(b.m.get(m)||0)||a.qs.length-b.qs.length)[0];
+    if(b){b.qs.push(q);b.m.set(m,(b.m.get(m)||0)+1)}});
+  return bins.map((b,k)=>{const qs=b.qs.sort((x,y)=>idx.get(x)-idx.get(y));for(let x=0;qs.length<n;x++) qs.push(pool[(k*n+x)%pool.length]);return qs});
+}
+const qsHash=qs=>{let h=2166136261;qs.forEach(q=>{const s=String(q.p);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}});return (h>>>0).toString(36)};
+function bankEnsayos(id,spec,nEns,minutos,groups,unique){
   const pools=spec.map(s=>bankPool(s.pid,s.g,s.mix));
-  const ensayos=[...Array(nEns).keys()].map(k=>{const qs=[];spec.forEach((s,j)=>{const pool=pools[j];for(let x=0;x<s.n;x++) qs.push(pool[(k*s.n+x)%pool.length])});
-    return mkEns(id,k,qs)});
+  const dealt=unique?pools.map((pool,j)=>dealUnique(pool,nEns,spec[j].n)):null;
+  const ensayos=[...Array(nEns).keys()].map(k=>{const qs=[], old=[];spec.forEach((s,j)=>{const pool=pools[j];
+      for(let x=0;x<s.n;x++) old.push(pool[(k*s.n+x)%pool.length]);
+      qs.push(...(dealt?dealt[j][k]:old.slice(-s.n)))});
+    const e=mkEns(id,k,qs);
+    /* huella del contenido: si el ensayo cambió, el avance guardado de la versión anterior no se mezcla */
+    e.h=qsHash(qs); e.legacyChanged=true;   /* el avance guardado antes de este cambio (sin huella) no se mezcla con preguntas distintas */
+    return e});
   return {conv:null,minutos,groups,ensayos,desc:id};
 }
 if(PBY.cl){ENS.cl=bankEnsayos("cl",[{pid:"cl",g:"CL",n:65}],1,150,[{id:"CL",name:"Competencia Lectora"}]);
   const XC=(window.ENS_EXTRA||{}).cl;
   if(XC) XC.ens.forEach((arr,j)=>ENS.cl.ensayos.push(mkEns("cl",j+1,arr.map((q,i)=>({t:q.t,tp:"cl",g:"CL",p:`<details class="texto" open><summary>Texto de lectura</summary><div class="tx">${XC.tx[q.tx]}</div></details>`+q.p,o:q.o,c:0,ex:q.ex,key:"cl.x"+j+"-"+i,tx:q.tx})))))}
-if(PBY.m2) ENS.m2=bankEnsayos("m2",[{pid:"m2",g:"M2",n:55}],5,140,[{id:"M2",name:"Matemática 2"}]);
+if(PBY.m2) ENS.m2=bankEnsayos("m2",[{pid:"m2",g:"M2",n:55}],5,140,[{id:"M2",name:"Matemática 2"}],true);
 if(PBY.bio&&PBY.fis&&PBY.qui) ENS.bio=bankEnsayos("bio",[{pid:"bio",g:"BIO",n:44},{pid:"fis",g:"FIS",n:18},{pid:"qui",g:"QUI",n:18}],5,160,
-  [{id:"BIO",name:"Biología (común + electivo)"},{id:"FIS",name:"Física (módulo común)"},{id:"QUI",name:"Química (módulo común)"}]);
+  [{id:"BIO",name:"Biología (común + electivo)"},{id:"FIS",name:"Física (módulo común)"},{id:"QUI",name:"Química (módulo común)"}],true);
 /* Ciencias mención Física y mención Química: 80 preguntas (44 de la mención + 18 y 18 del módulo común de las otras dos), 2 h 40 min. */
 if(PBY.bio&&PBY.fis&&PBY.qui){
   ENS.fis=bankEnsayos("fis",[{pid:"fis",g:"FIS",n:44,mix:true},{pid:"bio",g:"BIO",n:18,mix:true},{pid:"qui",g:"QUI",n:18,mix:true}],5,160,
-    [{id:"FIS",name:"Física (común + electivo)"},{id:"BIO",name:"Biología (módulo común)"},{id:"QUI",name:"Química (módulo común)"}]);
+    [{id:"FIS",name:"Física (común + electivo)"},{id:"BIO",name:"Biología (módulo común)"},{id:"QUI",name:"Química (módulo común)"}],true);
   ENS.qui=bankEnsayos("qui",[{pid:"qui",g:"QUI",n:44,mix:true},{pid:"bio",g:"BIO",n:18,mix:true},{pid:"fis",g:"FIS",n:18,mix:true}],5,160,
-    [{id:"QUI",name:"Química (común + electivo)"},{id:"BIO",name:"Biología (módulo común)"},{id:"FIS",name:"Física (módulo común)"}]);
+    [{id:"QUI",name:"Química (común + electivo)"},{id:"BIO",name:"Biología (módulo común)"},{id:"FIS",name:"Física (módulo común)"}],true);
 }
 /* Historia y Ciencias Sociales: 65 preguntas, 2 h. El resultado se agrupa por los ejes de la prueba. */
 if(PBY.his){
-  ENS.his=bankEnsayos("his",[{pid:"his",g:"HIS",n:65,mix:true}],5,120,PBY.his.ejes.map(e=>({id:e.id,name:e.name})));
+  ENS.his=bankEnsayos("his",[{pid:"his",g:"HIS",n:65,mix:true}],5,120,PBY.his.ejes.map(e=>({id:e.id,name:e.name})),true);
   const ejeDe={}; PBY.his.temas.forEach(t=>ejeDe[t.id]=t.eje);
   ENS.his.ensayos.forEach(e=>{e.qs=e.qs.map(q=>Object.assign({},q,{g:ejeDe[q.t]||"K"}));
     const ord=PBY.his.ejes.map(x=>x.id); e.qs.sort((a,b)=>ord.indexOf(a.g)-ord.indexOf(b.g))});
@@ -709,23 +747,24 @@ const corIdx=q=>q.c||0;
 const GCOL=["var(--eN)","var(--eA)","var(--eG)","var(--eD)","var(--eE)"];
 const gColor=(E,g)=>GCOL[Math.max(0,E.groups.findIndex(x=>x.id===g))%GCOL.length];
 const ensOf=p=>ENS[p.id]&&Array.isArray(ENS[p.id].ensayos)?ENS[p.id]:null;
-const ensHomeHref=p=>p.legacy?"#ensayos":`#${p.id}-ensayos`;
-const ensHref=(e,rev)=>`#ens-${e.id}${rev?"-rev":""}`;
+const ensHomeHref=p=>L(`${p.id}-ensayos`);
+const ensHref=(e,rev)=>L(`ens-${e.id}${rev?"-rev":""}`);
 const ensKey=e=>"m1v2:ens:"+e.id;
-function ensFind(eid){for(const pid of Object.keys(ENS)){const e=(ENS[pid].ensayos||[]).find(x=>x.id===eid);if(e) return {p:PBY[pid],E:ENS[pid],e}}return null}
+function ensFind(eid){for(const pid of Object.keys(ENS)){const e=(ENS[pid].ensayos||[]).find(x=>x.id===eid);if(e) return {p:PBY[pid],E:ENS[pid],e}}return customFind(eid)}
 function ensClean(e,s){
   if(!s||typeof s!=="object"||Array.isArray(s)) return null;
+  if(e.h){ if(typeof s.h==="string"){ if(s.h!==e.h) return null } else if(e.legacyChanged) return null }
   const n=e.qs.length, a=Object.create(null);
   if(s.a&&typeof s.a==="object") Object.keys(s.a).forEach(k=>{const i=Number(k),v=s.a[k];if(Number.isInteger(i)&&i>=0&&i<n&&Number.isInteger(v)&&v>=0&&v<5) a[i]=v});
   return {a, mk:Array.isArray(s.mk)?[...new Set(s.mk.filter(i=>Number.isInteger(i)&&i>=0&&i<n))].slice(0,n):[],
     el:Number.isFinite(s.el)&&s.el>=0?Math.min(Math.round(s.el),86400):0, done:s.done===true,
-    cur:Number.isInteger(s.cur)&&s.cur>=0&&s.cur<n?s.cur:0, u:Number.isFinite(s.u)&&s.u>0?Math.round(s.u):0};
+    cur:Number.isInteger(s.cur)&&s.cur>=0&&s.cur<n?s.cur:0, u:Number.isFinite(s.u)&&s.u>0?Math.round(s.u):0, ...(e.h?{h:e.h}:{})};
 }
 function ensState(e){
   const s=ensClean(e,store.get(ensKey(e),null));
   return s?Object.assign(s,{started:true}):{a:Object.create(null),mk:[],el:0,done:false,cur:0,u:0,started:false};
 }
-const ensSave=(e,st)=>{store.set(ensKey(e),{a:st.a,mk:st.mk,el:Math.round(st.el),done:st.done,cur:st.cur,u:Date.now()});syncSoon()};
+const ensSave=(e,st)=>{store.set(ensKey(e),{a:st.a,mk:st.mk,el:Math.round(st.el),done:st.done,cur:st.cur,u:Date.now(),...(e.h?{h:e.h}:{})});syncSoon()};
 function ensOrder(e,i){const n=e.qs[i].o.length,o=[...Array(n).keys()];if(e.qs[i].fixed) return o;const r=rng(hash(e.id+"#"+i));for(let j=n-1;j>0;j--){const k=Math.floor(r()*(j+1));[o[j],o[k]]=[o[k],o[j]]}return o}
 function ensScore(E,e,st){
   let ok=0,okP=0,blank=0; const byEje={},byTema={};
@@ -767,6 +806,8 @@ function renderIntensivo(p){
       <div class="fact"><b>${E.conv?"Puntaje":"% de logro"}</b>${E.conv?"con la tabla oficial":"y temas a repasar"}</div>
     </div>
   </section>
+  <a class="crear-cta" href="${L(p.id+"-crear")}"><span class="cc-i">✨</span><span><small>Pase Pro · gratis hasta el 5 de diciembre</small><b>Crea tu propio ensayo</b><em>Elige temas, dificultad y cantidad de preguntas.</em></span><span class="cc-go">→</span></a>
+  ${customListHTML(p)}
   <section class="block">
     <p class="eyebrow">Tus ensayos</p>
     <h2>Elige un ensayo</h2>
@@ -852,7 +893,7 @@ let ensView=null;   // {p,E,e,st,rev,filter}
 function renderEnsayo(p,E,e,rev){
   ensStop(); curTemaId=null; renderSide("ensayos");
   const st=ensState(e);
-  if(rev&&!st.done){location.hash=ensHref(e);return}
+  if(rev&&!st.done){navTo(ensHref(e));return}
   if(st.done&&!rev){renderEnsResult(p,E,e,st);return}
   ensView={p,E,e,st,rev}; if(rev) st.cur=0; document.body.classList.toggle("exam",!rev);
   document.getElementById("crumb").textContent=`Ensayo ${e.n}${rev?" · revisión":""}`; document.title=`Ensayo ${e.n} · ${p.short}`;
@@ -880,9 +921,9 @@ function ensShow(){
   let fb="";
   if(rev){const ok=chosen===corIdx(q), pos=order.indexOf(corIdx(q));
     fb=`<div class="feedback ${ok?"ok":"no"}"><span class="verdict">${chosen===undefined?`Sin responder. La respuesta es la ${LETTERS[pos]}.`:ok?"Correcta.":`Incorrecta. La respuesta es la ${LETTERS[pos]}.`}</span><span>${q.ex}</span></div>
-      <p class="ens-tema">Tema: <a href="#${p_temaHref(v.p,(q.tp||"")+"|"+q.t)}">${temaName(v.p,(q.tp||"")+"|"+q.t)}</a>${e.piloto.includes(i+1)?" · <i>pregunta piloto (no contó para el puntaje)</i>":""}</p>`}
+      <p class="ens-tema">Tema: <a href="${L(p_temaHref(v.p,(q.tp||"")+"|"+q.t))}">${temaName(v.p,(q.tp||"")+"|"+q.t)}</a>${e.piloto.includes(i+1)?" · <i>pregunta piloto (no contó para el puntaje)</i>":""}</p>`}
   document.getElementById("ensQ").innerHTML=`<div class="q ens-q">
-    <div class="q-top"><span class="q-num">Pregunta ${i+1}</span><span class="ens-clock" id="ensClock" aria-live="off" title="Tiempo restante"></span>${rev?"":`<button class="mk-btn${marked?" on":""}" type="button" id="ensMark" aria-pressed="${marked}">${marked?"★ Marcada":"☆ Marcar para revisar"}</button>`}</div>
+    <div class="q-top"><span class="q-num">Pregunta ${i+1}${q.ia?`<span class="ia-tag" title="Pregunta nueva creada con IA y revisada automáticamente">✨ Generada con IA</span>`:""}</span><span class="ens-clock" id="ensClock" aria-live="off" title="Tiempo restante"></span>${rev?"":`<button class="mk-btn${marked?" on":""}" type="button" id="ensMark" aria-pressed="${marked}">${marked?"★ Marcada":"☆ Marcar para revisar"}</button>`}</div>
     <div class="q-prompt">${wrapTables(q.p)}</div>
     <button class="btn board-btn wide" type="button" id="ensBoard" data-board="ens-${e.id}-${i}">${ICON.board} Abrir pizarra<span class="dot"></span></button>
     <div class="opts" role="radiogroup" aria-label="Alternativas">${order.map((oi,pos)=>{
@@ -896,7 +937,7 @@ function ensShow(){
     document.getElementById("ensMark").onclick=()=>{const k=st.mk.indexOf(i); if(k>=0) st.mk.splice(k,1); else st.mk.push(i); ensSave(e,st); ensShow()};
     document.getElementById("ensEnd").onclick=ensAskEnd;
   }
-  const go=d=>{const j=i+d; if(j<0) return; if(j>=n){if(rev) location.hash=ensHref(e); else ensAskEnd(); return} st.cur=j; if(!rev) ensSave(e,st); ensShow(); window.scrollTo(0,0)};
+  const go=d=>{const j=i+d; if(j<0) return; if(j>=n){if(rev) navTo(ensHref(e)); else ensAskEnd(); return} st.cur=j; if(!rev) ensSave(e,st); ensShow(); window.scrollTo(0,0)};
   document.getElementById("ensPrev").onclick=()=>go(-1);
   document.getElementById("ensNext").onclick=()=>go(1);
   document.getElementById("ensGridBtn").onclick=ensGrid;
@@ -956,21 +997,21 @@ function renderEnsResult(p,E,e,st){
     <div class="res-main"><div class="res-score"><small>${sc.puntaje?"Puntaje estimado":"Logro"}</small><b>${sc.puntaje||sc.pct+"%"}</b><span>${sc.puntaje?"de 1.000":"de las que cuentan"}</span></div>
       <div class="res-side"><p><b>${sc.ok}</b> correctas de ${n}</p><p><b>${sc.okP}</b> de ${sc.cuentan} cuentan${sc.puntaje?" para el puntaje":""}<br><small>(5 piloto no cuentan, como en la PAES)</small></p><p>Tiempo: <b>${fmtT(st.el)}</b> de ${fmtT(E.minutos*60)}</p>${sc.blank?`<p>Sin responder: <b>${sc.blank}</b></p>`:""}</div></div>
     <p class="res-msg">${nivel}</p>
-    <div class="doc-actions"><a class="btn primary" href="${ensHref(e,true)}">Revisar preguntas</a><a class="btn" href="${ensHomeHref(p)}">Volver a los ensayos</a><button class="btn" type="button" id="ensRetry">Repetir ensayo</button></div>
+    <div class="doc-actions"><a class="btn primary" href="${ensHref(e,true)}">Revisar preguntas</a><a class="btn" href="${e.custom?L(`${p.id}-crear`):ensHomeHref(p)}">${e.custom?"Crear otro ensayo":"Volver a los ensayos"}</a><button class="btn" type="button" id="ensRetry">Repetir ensayo</button></div>
   </section>
   <section class="block">
     <p class="eyebrow">Por eje</p>
     <div class="panel res-ejes">${E.groups.filter(G=>sc.byEje[G.id]).map(G=>{const k=G.id,r=sc.byEje[k],pc=r.ok/r.n;
       return `<div class="re-row"><span>${G.name}</span><span class="re-bar"><i style="width:${(pc*100).toFixed(0)}%;background:${gColor(E,k)}"></i></span><b>${r.ok}/${r.n}</b></div>`}).join("")}</div>
-    ${weak.length?`<div class="panel callout-new"><h3>Repasa primero</h3><p>${weak.map(r=>`<a href="${"#"+p_temaHref(p,r.id)}">${temaName(p,r.id)}</a> (${r.ok}/${r.n})`).join(" · ")}</p></div>`:""}
+    ${weak.length?`<div class="panel callout-new"><h3>Repasa primero</h3><p>${weak.map(r=>`<a href="${L(p_temaHref(p,r.id))}">${temaName(p,r.id)}</a> (${r.ok}/${r.n})`).join(" · ")}</p></div>`:""}
     <p class="eyebrow" style="margin-top:20px">Por tema</p>
     <div class="panel pred-wrap" style="display:block"><table class="pred"><thead><tr><th>Tema</th><th>Correctas</th><th></th></tr></thead><tbody>
-      ${temaRows.map(r=>`<tr><td>${temaName(p,r.id)}</td><td class="num ${r.pc>=0.8?"good":r.pc<0.5?"bad":""}">${r.ok}/${r.n}</td><td><a class="btn" href="${"#"+p_temaHref(p,r.id)}">Repasar</a></td></tr>`).join("")}
+      ${temaRows.map(r=>`<tr><td>${temaName(p,r.id)}</td><td class="num ${r.pc>=0.8?"good":r.pc<0.5?"bad":""}">${r.ok}/${r.n}</td><td><a class="btn" href="${L(p_temaHref(p,r.id))}">Repasar</a></td></tr>`).join("")}
     </tbody></table></div>
     <p class="sources">${E.conv?`Puntaje estimado con la ${esc(E.convFuente)}. El puntaje real de diciembre depende de la tabla de ese año.`:"Logro = correctas sobre las preguntas que cuentan (5 son piloto)."}</p>
   </section>`;
   document.getElementById("ensRetry").onclick=()=>{const b=document.getElementById("ensRetry");
-    if(b.dataset.armed){try{localStorage.removeItem(ensKey(e))}catch(x){} tomb("e",e.id); syncSoon(); localKeys().filter(k=>k.startsWith(`m1v2:board:ens-${e.id}-`)).forEach(k=>{try{localStorage.removeItem(k)}catch(x){}}); location.hash=ensHref(e); route(); return}
+    if(b.dataset.armed){try{localStorage.removeItem(ensKey(e))}catch(x){} tomb("e",e.id); syncSoon(); localKeys().filter(k=>k.startsWith(`m1v2:board:ens-${e.id}-`)).forEach(k=>{try{localStorage.removeItem(k)}catch(x){}}); navTo(ensHref(e)); route(); return}
     b.dataset.armed="1"; b.textContent="¿Seguro? Se borra este intento (tu historial de puntajes se mantiene)"; b.classList.add("danger")};
   appbar([
     {icon:"home",label:"Ensayos",href:ensHomeHref(p)},
@@ -980,14 +1021,30 @@ function renderEnsResult(p,E,e,st){
 }
 
 /* ======================= navegación ======================= */
+/* Selector de prueba: píldora grande (ícono + nombre), flechas ‹ › (en PC) y una fila de óvalos, uno por prueba.
+   En celular se desliza con el dedo sobre la píldora (bindPP). */
+function ppSel(p,extra){
+  const k=PRUEBAS.indexOf(p), n=PRUEBAS.length, prev=PRUEBAS[(k-1+n)%n], next=PRUEBAS[(k+1)%n];
+  return `<div class="pp2${extra?" "+extra:""}" data-pp>
+    <div class="pp2-main">
+      <a class="pp2-arr" href="${homeHref(prev)}" aria-label="Prueba anterior: ${prev.name}" title="${prev.name}">‹</a>
+      <a class="pp2-cur" href="${homeHref(p)}" aria-current="page" title="${p.name}"><span class="pp2-ic" aria-hidden="true">${P_IC[p.id]||"📘"}</span><b>${p.short}</b></a>
+      <a class="pp2-arr" href="${homeHref(next)}" aria-label="Prueba siguiente: ${next.name}" title="${next.name}">›</a>
+    </div>
+    <nav class="pp2-row" aria-label="Cambiar de prueba">${PRUEBAS.map(x=>`<a class="pp2-dot${x===p?" on":""}" href="${homeHref(x)}" title="${x.name}" aria-label="${x.name}"${x===p?' aria-current="page"':""}></a>`).join("")}</nav>
+    <small class="pp2-hint">Desliza para cambiar de prueba</small>
+  </div>`;
+}
+/* Deslizar con el dedo: a la izquierda = siguiente prueba, a la derecha = anterior */
+document.addEventListener("touchstart",e=>{const pp=e.target.closest&&e.target.closest("[data-pp]"); if(!pp||e.touches.length!==1) return;
+  pp._t={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
+document.addEventListener("touchend",e=>{const pp=e.target.closest&&e.target.closest("[data-pp]"); if(!pp||!pp._t) return;
+  const dx=e.changedTouches[0].clientX-pp._t.x, dy=e.changedTouches[0].clientY-pp._t.y; pp._t=null;
+  if(Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy)*1.5) return;
+  const a=pp.querySelectorAll(".pp2-arr")[dx<0?1:0]; if(a){e.preventDefault(); navTo(a.getAttribute("href"))}});
 function renderSide(cur){
   const p=CUR;
-  /* Selector de prueba: píldora grande (ícono + nombre) y abajo una fila de óvalos, uno por prueba */
-  const IC={cl:"📖",m1:"🔢",m2:"📐",bio:"🧬",fis:"🧲",qui:"🧪",his:"🌎"};
-  let h=`<div class="pp2">
-    <a class="pp2-cur" href="${homeHref(p)}" aria-current="page" title="${p.name}"><span class="pp2-ic" aria-hidden="true">${IC[p.id]||"📘"}</span><b>${p.short}</b></a>
-    <nav class="pp2-row" aria-label="Cambiar de prueba">${PRUEBAS.map(x=>`<a class="pp2-dot${x===p?" on":""}" href="${homeHref(x)}" title="${x.name}" aria-label="${x.name}"${x===p?' aria-current="page"':""}></a>`).join("")}</nav>
-  </div>`;
+  let h=ppSel(p);
   h+=`<a href="${homeHref(p)}" class="home${cur==="inicio"?" on":""}"><span>Inicio ${p.short}</span></a>`;
   p.ejes.forEach(e=>{const ts=p.temas.filter(t=>t.eje===e.id);if(!ts.length) return;
     const col=ejeColor(p,e.id);
@@ -1018,23 +1075,32 @@ function appbar(items){
       :`<button class="${cls}" type="button" id="${it.id}"${it.disabled?" disabled":""}>${ICON[it.icon]}<span>${it.label}</span></button>`}).join("");
   items.forEach(it=>{if(it.onclick){const el=document.getElementById(it.id);if(el) el.onclick=it.onclick}});
 }
-function setPrueba(p){if(CUR!==p){CUR=p;store.set("paes:prueba",p.id)} document.title=`Cuaderno PAES · ${p.short}`}
+function setPrueba(p){if(CUR!==p||store.get("paes:prueba",null)!==p.id){CUR=p;store.set("paes:prueba",p.id)} document.title=`Cuaderno PAES · ${p.short}`}
 
+let routedPath="";
 function route(){
-  const h=(location.hash||"").slice(1);
+  let h=curH();
+  if(PATHS&&location.hash&&!h){const lh=legacyH(location.hash.slice(1)); if(!document.getElementById(lh)){history.replaceState(null,"",L(lh)); h=lh}}
+  else{const lh=legacyH(h); if(lh!==h){if(PATHS) history.replaceState(null,"",L(lh)); h=lh}}
+  routedPath=location.pathname;
   if(!drawer.hidden) closeDrawer();
   if(!sheet.hidden) closeSheet();
-  document.body.classList.remove("gated","exam");
+  document.body.classList.remove("gated","exam","landing");
   ensStop(); ensView=null;
   if(DOCS[h]){renderDoc(h);window.scrollTo(0,0);return}
   let em=h.match(/^ens-([a-z0-9]+-\d+)(-rev)?$/);
   if(em){const f=ensFind(em[1]); if(f&&f.p){ if(gated("p")){renderGate();window.scrollTo(0,0);return}
     setPrueba(f.p); renderEnsayo(f.p,f.E,f.e,!!em[2]); window.scrollTo(0,0); initAds(); return}}
+  const cm=h==="crear"?CUR:((em=h.match(/^([a-z0-9]+)-crear$/))&&PBY[em[1]]?PBY[em[1]]:null);
+  if(cm){ if(gated("p")){renderGate();window.scrollTo(0,0);return} setPrueba(cm); renderCrear(cm); window.scrollTo(0,0); initAds(); return}
   const pe=h==="ensayos"?PBY.m1:((em=h.match(/^([a-z0-9]+)-ensayos$/))&&PBY[em[1]]?PBY[em[1]]:null);
   if(pe&&ensOf(pe)){ if(gated("p")){renderGate();window.scrollTo(0,0);return}
     setPrueba(pe); renderIntensivo(pe); window.scrollTo(0,0); initAds(); return}
+  if(h==="inicio"||h==="planes"||h==="login"||(h===""&&!store.get("paes:prueba",null))){renderPortada();
+    if(h==="planes"){const pl=document.getElementById("planes"); if(pl) requestAnimationFrame(()=>pl.scrollIntoView())} else window.scrollTo(0,0);
+    if(h==="login") openSheet("cuenta"); initAds(); return}
   let m, p=null, kind=null, tid=null;
-  if(h===""||h==="inicio"){p=h===""?CUR:PBY.m1;kind="home"}
+  if(h===""){p=CUR;kind="home"}
   else if(PBY[h]){p=PBY[h];kind="home"}
   else if((m=h.match(/^([tp])-([a-z0-9]+)$/))){p=PBY.m1;kind=m[1];tid=m[2]}
   else if((m=h.match(/^([a-z0-9]+)-([tp])-([a-z0-9]+)$/))&&PBY[m[1]]){p=PBY[m[1]];kind=m[2];tid=m[3]}
@@ -1081,7 +1147,22 @@ function initAds(){
   document.head.appendChild(sc);
   q.push({}); q.push({});
 }
-window.addEventListener("hashchange",route);
+/* enlaces internos sin recargar la página; en modo archivo (file://) se usa el # como antes */
+window.addEventListener("hashchange",()=>{
+  const h=location.hash.slice(1); if(h&&document.getElementById(h)) return;   // #pruebas, #demo: saltos dentro de la página
+  if(!PATHS){route();return}
+  if(!h) return;
+  nav(legacyH(h),true);
+});
+window.addEventListener("popstate",()=>{if(PATHS&&location.pathname!==routedPath) route()});   // si solo cambió el #, es un salto dentro de la página
+document.addEventListener("click",e=>{
+  if(!PATHS||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
+  const a=e.target.closest&&e.target.closest("a[href]"); if(!a||a.target||a.hasAttribute("download")) return;
+  const u=new URL(a.href,location.href);
+  if(u.origin!==location.origin||/\.[a-z0-9]+$/i.test(u.pathname)||u.pathname.startsWith("/api/")) return;
+  if(u.pathname===location.pathname&&u.hash){return}   // ancla dentro de la misma página
+  e.preventDefault(); nav(decodeURIComponent(u.pathname.slice(1)).replace(/\/+$/,""));
+});
 function setTopbarHeight(){document.documentElement.style.setProperty("--tb",document.getElementById("topbar").offsetHeight+"px")}
 window.addEventListener("resize",setTopbarHeight);
 
@@ -1100,6 +1181,7 @@ function renderInicio(p){
   const avAsk=session&&accountsOn()&&store.get(AV_OK,null)===null;
   document.getElementById("view").innerHTML=`
   ${avAsk?`<div class="av-banner" role="region" aria-label="Novedad"><p><b>Novedad:</b> ahora tu avance (respuestas, ensayos y puntajes) puede guardarse en tu cuenta, para no perderlo si cambias de celular o computador. La pizarra sigue quedando solo en tu dispositivo. Puedes borrarlo cuando quieras en <b>Mi cuenta</b>.</p><div class="doc-actions"><button class="btn primary" type="button" id="avYes">Guardar mi avance en la cuenta</button><button class="btn" type="button" id="avNo">Ahora no</button></div></div>`:""}
+  ${ppSel(p,"pp2-m")}
   <section class="hero">
     <p class="hero-kicker">${p.kicker}</p>
     <h1>${p.h1}</h1>
@@ -1161,6 +1243,254 @@ function renderInicio(p){
   updateScore();
 }
 
+
+
+/* ======================= CREA TU ENSAYO (Pase Pro) ======================= */
+/* Arma un ensayo nuevo con el banco de preguntas de la prueba: temas, dificultad y cantidad a elección.
+   Los ensayos creados se guardan en este dispositivo ("paes:mis-ensayos"): solo la lista de preguntas. */
+const MINE_KEY="paes:mis-ensayos", LVLN={0:"Todas",1:"Básico",2:"Intermedio",3:"Nivel PAES"};
+const _pool={};
+/* banco de práctica + preguntas de los ensayos completos de esa prueba (sin repetir) */
+function crearPool(pid){
+  if(_pool[pid]) return _pool[pid];
+  const out=bankPool(pid,"X",false), seen=new Set(out.map(q=>q.p)), P=PBY[pid], temas=new Set(P.temas.map(t=>t.id));
+  ((ENS[pid]||{}).ensayos||[]).forEach(e=>e.qs.forEach((q,i)=>{if((q.tp||pid)!==pid||!temas.has(q.t)||seen.has(q.p)) return; seen.add(q.p);
+    out.push(Object.assign({},q,{tp:pid,key:e.id+"#"+i,lvl:q.lvl||3}))}));
+  return _pool[pid]=out;
+}
+/* Revisa una pregunta que llegó de la IA: solo se aceptan las etiquetas de formato que arma nuestro servidor. */
+const IA_TAG=/^<\/?(b|i|sup|sub|br|summary)>$|^<details class="texto" open>$|^<\/details>$|^<div class="tx">$|^<\/div>$/;
+const iaSegura=s=>typeof s==="string"&&s.length<=4000&&(s.match(/<[^>]*>/g)||[]).every(t=>IA_TAG.test(t));
+function iaQOk(q){return q&&typeof q==="object"&&typeof q.t==="string"&&iaSegura(q.p)&&Array.isArray(q.o)&&q.o.length===4&&q.o.every(iaSegura)&&iaSegura(q.ex||"")}
+function getMine(){const a=store.get(MINE_KEY,[]);return Array.isArray(a)?a.filter(x=>x&&PBY[x.pid]&&Number.isInteger(x.k)&&x.k>0&&x.k<100&&Number.isFinite(x.min)&&x.min>0&&x.min<=300
+  &&((Array.isArray(x.keys)&&x.keys.length&&x.keys.length<=80&&x.keys.every(k=>typeof k==="string"))||(Array.isArray(x.qs)&&x.qs.length&&x.qs.length<=40&&x.qs.every(iaQOk)))):[]}
+const _custom={};
+function customFind(eid){
+  const m=eid.match(/^([a-z0-9]+)x-(\d{1,2})$/); if(!m||!PBY[m[1]]) return null;
+  const pid=m[1], k=+m[2], d=getMine().find(x=>x.pid===pid&&x.k===k); if(!d) return null;
+  const sig=pid+"|"+k+"|"+d.c; if(_custom[eid]&&_custom[eid].sig===sig) return _custom[eid].f;
+  const P=PBY[pid], byKey={}; crearPool(pid).forEach(q=>byKey[q.key]=q);
+  const ejeDe={}; P.temas.forEach(t=>ejeDe[t.id]=t.eje);
+  const base=d.qs?d.qs.map((q,i)=>({t:P.temas.some(x=>x.id===q.t)?q.t:P.temas[0].id,tp:pid,p:q.p,o:q.o,c:0,ex:q.ex||"",key:`ia${k}-${i}`,lvl:q.lvl||2,ia:true})):d.keys.map(x=>byKey[x]).filter(Boolean);
+  const qs=base.map(q=>Object.assign({},q,{g:ejeDe[q.t]||P.ejes[0].id})); if(!qs.length) return null;
+  const e={id:eid,n:k,qs,piloto:[],custom:true,titulo:d.titulo};
+  const E={conv:null,minutos:d.min,groups:P.ejes.map(x=>({id:x.id,name:x.name})),ensayos:[e],desc:"",custom:true};
+  const f={p:P,E,e}; _custom[eid]={sig,f}; return f;
+}
+function customListHTML(p){
+  const mine=getMine().filter(x=>x.pid===p.id).sort((a,b)=>b.c-a.c); if(!mine.length) return "";
+  return `<section class="block"><p class="eyebrow">Creados por ti</p><h2>Tus ensayos a medida</h2>
+    <div class="ens-list">${mine.map(d=>{const f=customFind(`${p.id}x-${d.k}`);return f?ensCardHTML(f.E,f.e).replace(`<b>Ensayo ${d.k}`,`<b>${esc(d.titulo)}`):""}).join("")}</div></section>`;
+}
+let crearSel=null;
+function renderCrear(p){
+  curTemaId=null; renderSide("ensayos");
+  document.getElementById("crumb").textContent="Crea tu ensayo"; document.title=`Crea tu ensayo · ${p.short}`;
+  const pool=crearPool(p.id), E=ensOf(p), segQ=E?Math.round(E.minutos*60/E.ensayos[0].qs.length):120;
+  if(!crearSel||crearSel.pid!==p.id) crearSel={pid:p.id,temas:new Set(p.temas.filter(t=>pool.some(q=>q.t===t.id)).map(t=>t.id)),lvl:0,n:20,src:(crearSel&&crearSel.src)||"banco"};
+  const S=crearSel;
+  const avail=()=>pool.filter(q=>S.temas.has(q.t)&&(!S.lvl||(q.lvl||3)===S.lvl)).length;
+  const draw=()=>{
+    const ia=S.src==="ia"; if(ia&&![5,10,20,30].includes(S.n)) S.n=10;
+    const a=ia?99:avail(), n=ia?S.n:Math.min(S.n,a), min=Math.max(5,Math.round(n*segQ/60/5)*5);
+    document.getElementById("view").innerHTML=`
+    <section class="hero crear-hero"><p class="hero-kicker">✨ Pase Pro · gratis hasta el 5 de diciembre</p><h1>Crea tu <em>ensayo</em></h1>
+      <p class="hero-lead">Elige la prueba, los temas, la dificultad y cuántas preguntas quieres. Se arma al tiro, con cronómetro y corrección al final. Sin límites: crea todos los que quieras.</p></section>
+    <div class="crear">
+      <div class="cr-src">
+        <button type="button" class="cr-src-b${ia?"":" on"}" data-src="banco"><b>📚 Banco del sitio</b><small>Al instante · sin límites</small></button>
+        <button type="button" class="cr-src-b${ia?" on":""}" data-src="ia"><b>✨ Nuevas con IA</b><small>Preguntas que nunca has visto · Pase Pro gratis</small></button>
+      </div>
+      ${ia&&accountsOn()&&!session?`<div class="cr-need"><p><b>Para generar con IA necesitas una cuenta gratis.</b> Así cuidamos que nadie abuse de la IA. Solo pide usuario y contraseña.</p><button class="btn primary" type="button" data-acct>Crear cuenta o entrar</button></div>`:""}
+      <div class="cr-step"><h3><span>1</span> Prueba</h3><div class="cr-pills">${PRUEBAS.filter(x=>crearPool(x.id).length).map(x=>`<a class="cr-pill${x===p?" on":""}" href="${L(x.id+"-crear")}">${P_IC[x.id]||""} ${x.short}</a>`).join("")}</div></div>
+      <div class="cr-step"><h3><span>2</span> Temas <button class="btn cr-mini" type="button" id="crAll">Todos</button><button class="btn cr-mini" type="button" id="crNone">Ninguno</button></h3>
+        ${p.ejes.map(e=>{const ts=p.temas.filter(t=>t.eje===e.id&&pool.some(q=>q.t===t.id)); if(!ts.length) return "";
+          return `<p class="cr-eje"><i style="background:${ejeColor(p,e.id)}"></i>${e.name}</p><div class="cr-temas">${ts.map(t=>{const c=pool.filter(q=>q.t===t.id).length;
+            return `<label class="cr-tema${S.temas.has(t.id)?" on":""}"><input type="checkbox" data-t="${t.id}"${S.temas.has(t.id)?" checked":""}><span>${t.n}. ${esc(t.name)}</span><small>${c}</small></label>`}).join("")}</div>`}).join("")}</div>
+      <div class="cr-step"><h3><span>3</span> Dificultad</h3><div class="cr-pills">${[0,1,2,3].map(l=>`<button class="cr-pill${S.lvl===l?" on":""}" type="button" data-l="${l}">${LVLN[l]}</button>`).join("")}</div></div>
+      <div class="cr-step"><h3><span>4</span> Cantidad de preguntas</h3><div class="cr-pills">${(ia?[5,10,20,30]:[10,20,30,45,65]).map(x=>`<button class="cr-pill${S.n===x?" on":""}" type="button" data-n="${x}"${!ia&&x>a&&x!==10?" disabled":""}>${x}</button>`).join("")}</div>
+        <p class="cr-note">${ia?"La IA escribe preguntas nuevas de los temas que elegiste y otra IA las revisa antes de dártelas. Tarda entre 20 segundos y 1 minuto. Máximo 10 ensayos con IA al día.":a?`Hay <b>${a}</b> preguntas disponibles con lo que elegiste.`:"No hay preguntas con esa combinación: elige más temas u otra dificultad."}</p></div>
+      <div class="cr-go"><div><b>${n} preguntas</b><span>⏱ ${min} min · como en la PAES, ~${Math.round(segQ/6)/10} min por pregunta</span></div>
+        <button class="btn primary lp-big" type="button" id="crGo"${n&&S.temas.size&&!(ia&&accountsOn()&&!session)?"":" disabled"}>${ia?`✨ Generar ${n} preguntas con IA`:"✨ Crear y empezar"}</button></div>
+    </div>
+    ${customListHTML(p)}`;
+    document.querySelectorAll("[data-t]").forEach(c=>c.onchange=()=>{c.checked?S.temas.add(c.dataset.t):S.temas.delete(c.dataset.t);draw()});
+    document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{S.lvl=+b.dataset.l;draw()});
+    document.querySelectorAll("[data-src]").forEach(b=>b.onclick=()=>{S.src=b.dataset.src;draw()});
+    document.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{S.n=+b.dataset.n;draw()});
+    document.getElementById("crAll").onclick=()=>{p.temas.forEach(t=>{if(pool.some(q=>q.t===t.id)) S.temas.add(t.id)});draw()};
+    document.getElementById("crNone").onclick=()=>{S.temas.clear();draw()};
+    document.getElementById("crGo").onclick=()=>{
+      if(ia){generarIA(p,S,n,min);return}
+      /* prefiere preguntas que no has visto en tus otros ensayos creados */
+      const seen=new Set(); getMine().filter(x=>x.pid===p.id).forEach(x=>x.keys.forEach(k=>seen.add(k)));
+      const cand=pool.filter(q=>S.temas.has(q.t)&&(!S.lvl||(q.lvl||3)===S.lvl));
+      const mix=arr=>{for(let j=arr.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[arr[j],arr[r]]=[arr[r],arr[j]]}return arr};
+      const order=[...mix(cand.filter(q=>!seen.has(q.key))),...mix(cand.filter(q=>seen.has(q.key)))];
+      const pick=[], usedM=new Set();
+      order.forEach(q=>{if(pick.length<n&&!usedM.has(moldeOf(q))){usedM.add(moldeOf(q));pick.push(q)}});
+      order.forEach(q=>{if(pick.length<n&&!pick.includes(q)) pick.push(q)});
+      const ord=p.ejes.map(x=>x.id), ejeDe={}; p.temas.forEach(t=>ejeDe[t.id]=t.eje);
+      pick.sort((x,y)=>ord.indexOf(ejeDe[x.t])-ord.indexOf(ejeDe[y.t]));
+      const mine=getMine(), used=new Set(mine.filter(x=>x.pid===p.id).map(x=>x.k));
+      let k=1; while(used.has(k)&&k<99) k++;
+      if(used.has(k)){const old=mine.filter(x=>x.pid===p.id).sort((a,b)=>a.c-b.c)[0]; k=old.k; mine.splice(mine.indexOf(old),1); try{localStorage.removeItem(ensKey({id:`${p.id}x-${k}`}))}catch(e){}}
+      const temasTxt=S.temas.size===p.temas.length?"todos los temas":`${S.temas.size} tema${S.temas.size>1?"s":""}`;
+      mine.push({pid:p.id,k,keys:pick.map(q=>q.key),min,c:Date.now(),titulo:`Mi ensayo ${k} · ${n} preguntas, ${temasTxt}${S.lvl?", "+LVLN[S.lvl].toLowerCase():""}`});
+      store.set(MINE_KEY,mine); navTo(`#ens-${p.id}x-${k}`);
+    };
+  };
+  draw();
+  appbar([{icon:"home",label:"Ensayos",href:ensHomeHref(p)},{icon:"play",label:"Crear",id:"abCrear",primary:true,onclick:()=>document.getElementById("crGo").click()}]);
+  updateScore();
+}
+
+/* ---------- Ensayo nuevo con IA: lo pide al servidor del sitio y muestra una pantalla de carga ---------- */
+const IA_ERR={sesion:"Tu sesión venció. Vuelve a iniciar sesión para generar con IA.",limite_dia:"Hoy se alcanzó el máximo de ensayos con IA del sitio. Prueba mañana; mientras, el banco del sitio no tiene límites.",
+  no_configurado:"La generación con IA todavía no está activada en el sitio. Mientras, usa el banco del sitio.",ia_fallo:"La IA no logró armar preguntas que pasaran la revisión. Inténtalo de nuevo.",
+  red:"No hay conexión. Revisa tu internet e inténtalo de nuevo.",datos:"No se pudo generar con esa combinación. Prueba con otros temas.",servidor:"No se pudo generar el ensayo. Inténtalo de nuevo en un rato."};
+function iaLoading(on,n){
+  let el=document.getElementById("iaLoad");
+  if(!on){if(el){clearInterval(el._t);el.remove()} document.body.classList.remove("locked");return}
+  const pasos=["Escribiendo tus preguntas…","Pensando distractores tramposos…","Otra IA está revisando las respuestas…","Descartando las que no pasan la revisión…","Armando tu ensayo…"];
+  el=document.createElement("div"); el.id="iaLoad"; el.className="ia-load"; el.setAttribute("role","alertdialog"); el.setAttribute("aria-live","polite");
+  el.innerHTML=`<div class="ia-box"><div class="ia-spin" aria-hidden="true">✨</div><h3>Cargando tu ensayo…</h3><p id="iaPaso">${pasos[0]}</p>
+    <div class="ia-bar"><i></i></div><small id="iaSeg">${n} preguntas nuevas · 0 s</small><button class="btn" type="button" id="iaCancel">Cancelar</button></div>`;
+  document.body.appendChild(el); document.body.classList.add("locked");
+  const t0=Date.now(); el._t=setInterval(()=>{const s=Math.round((Date.now()-t0)/1000);
+    document.getElementById("iaPaso").textContent=pasos[Math.min(pasos.length-1,Math.floor(s/9))]; document.getElementById("iaSeg").textContent=`${n} preguntas nuevas · ${s} s`},1000);
+  return el;
+}
+async function generarIA(p,S,n,min){
+  if(!session){openSheet("cuenta");return}
+  const ctl=new AbortController(), el=iaLoading(true,n); let cancel=false;
+  el.querySelector("#iaCancel").onclick=()=>{cancel=true;ctl.abort()};
+  const timer=setTimeout(()=>ctl.abort(),150000);
+  let r;
+  try{
+    const res=await fetch("/api/ia/ensayo",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",cache:"no-store",signal:ctl.signal,
+      body:JSON.stringify({token:session.token,pid:p.id,temas:[...S.temas],lvl:S.lvl,n})});
+    r=await res.json().catch(()=>({ok:false,error:"servidor"}));
+  }catch(e){r={ok:false,error:cancel?"cancelado":"red"}}
+  finally{clearTimeout(timer); iaLoading(false)}
+  if(cancel) return;
+  if(!r||r.ok!==true){
+    if(r&&r.error==="sesion") setSession(null);
+    const msg=r&&r.error==="limite_cuenta"?`Hoy ya generaste ${r.limite||10} ensayos con IA, el máximo diario. Mañana puedes generar más; mientras, el banco del sitio no tiene límites.`:(IA_ERR[r&&r.error]||IA_ERR.servidor);
+    const note=document.querySelector(".cr-note"); if(note){note.innerHTML=`<b class="cr-err">${esc(msg)}</b>`; note.scrollIntoView({block:"center",behavior:"smooth"})} return;
+  }
+  const qs=(Array.isArray(r.qs)?r.qs:[]).filter(iaQOk).slice(0,40);
+  if(!qs.length){const note=document.querySelector(".cr-note"); if(note) note.innerHTML=`<b class="cr-err">${IA_ERR.ia_fallo}</b>`; return}
+  const mine=getMine(), used=new Set(mine.filter(x=>x.pid===p.id).map(x=>x.k)); let k=1; while(used.has(k)&&k<99) k++;
+  if(used.has(k)){const old=mine.filter(x=>x.pid===p.id).sort((a,b)=>a.c-b.c)[0]; k=old.k; mine.splice(mine.indexOf(old),1); try{localStorage.removeItem(ensKey({id:`${p.id}x-${k}`}))}catch(e){}}
+  const temasTxt=S.temas.size===p.temas.length?"todos los temas":`${S.temas.size} tema${S.temas.size>1?"s":""}`;
+  mine.push({pid:p.id,k,qs,min:Math.max(5,Math.round(qs.length*min/n/5)*5),c:Date.now(),titulo:`✨ Ensayo IA ${k} · ${qs.length} preguntas, ${temasTxt}`});
+  store.set(MINE_KEY,mine); navTo(`#ens-${p.id}x-${k}`);
+}
+/* ======================= PORTADA (página principal del sitio) ======================= */
+/* Se muestra a quien entra por primera vez (sin prueba elegida) y en #portada.
+   Todo lo que dice es real: las cifras se calculan con el contenido del sitio. */
+const P_IC={cl:"📖",m1:"🔢",m2:"📐",bio:"🧬",fis:"🧲",qui:"🧪",his:"🌎"};
+let _stats=null;
+function siteStats(){
+  if(_stats) return _stats;
+  const set=new Set(); let practica=0;
+  PRUEBAS.forEach(p=>p.temas.forEach(t=>t.qs.forEach(q=>{practica++;set.add(q.p)})));
+  let ensayos=0; Object.keys(ENS).forEach(k=>(ENS[k].ensayos||[]).forEach(e=>{ensayos++;e.qs.forEach(q=>set.add(q.p))}));
+  return _stats={practica,ensayos,total:set.size,pruebas:PRUEBAS.length,temas:PRUEBAS.reduce((a,p)=>a+p.temas.length,0)};
+}
+const fmtMil=n=>n>=1000?(Math.floor(n/100)*100).toLocaleString("es-CL"):String(n);
+/* Pregunta de prueba: elige preguntas básicas al azar de cualquier prueba (no se guardan) */
+let demo={ids:[],k:0,ans:null};
+function demoPick(){
+  const pool=Object.keys(QS).filter(id=>{const x=QS[id];return x.q.lvl===1&&!x.t.textos&&x.q.p.length<260&&x.q.o.every(o=>String(o).length<70)});
+  for(let j=pool.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[pool[j],pool[r]]=[pool[r],pool[j]]}
+  demo={ids:pool.slice(0,5),k:0,ans:null};
+}
+function demoHTML(){
+  if(!demo.ids.length) demoPick();
+  const id=demo.ids[demo.k], {p,t,q,correct,order}=QS[id], a=demo.ans;
+  return `<div class="dq-top"><span class="dq-badge">${P_IC[p.id]||""} ${p.short} · ${esc(t.name)}</span><span class="dq-n">${demo.k+1} de ${demo.ids.length}</span></div>
+    <div class="dq-p">${wrapTables(q.p)}</div>
+    <div class="dq-opts">${order.map((oi,pos)=>{let c="";if(a!==null){c=oi===correct?" right":(oi===a?" wrong":" dim")}
+      return `<button class="opt${c}" type="button" data-doi="${oi}"${a!==null?" disabled":""}><span class="L">${LETTERS[pos]}</span><span>${q.o[oi]}</span></button>`}).join("")}</div>
+    ${a!==null?`<div class="feedback ${a===correct?"ok":"no"}"><span class="verdict">${a===correct?"¡Correcta!":`Casi. La respuesta es la ${LETTERS[order.indexOf(correct)]}.`}</span><span>${q.ex}</span></div>
+      <div class="dq-act">${demo.k<demo.ids.length-1?`<button class="btn primary" type="button" id="dqNext">Otra pregunta →</button>`:`<a class="btn primary" href="${homeHref(p)}">Seguir practicando ${p.short} →</a>`}<a class="btn" href="${temaHref(p,t,"t")}">Ver la lección</a></div>`
+    :`<p class="dq-hint">Toca una alternativa: te corregimos al tiro y te explicamos por qué.</p>`}`;
+}
+function demoBind(){
+  const box=document.getElementById("demoQ"); if(!box) return;
+  box.innerHTML=demoHTML();
+  box.querySelectorAll("[data-doi]").forEach(b=>b.onclick=()=>{demo.ans=+b.dataset.doi;demoBind()});
+  const nx=document.getElementById("dqNext"); if(nx) nx.onclick=()=>{demo.k++;demo.ans=null;demoBind()};
+}
+function renderPortada(){
+  document.body.classList.add("landing"); curTemaId=null;
+  document.getElementById("crumb").textContent="Inicio"; document.title=`${SITE.name} · Preu online gratis para la PAES`;
+  const S=siteStats(), d=daysLeft();
+  const pruebas=PRUEBAS.map(p=>{const r=pruebaProgress(p),pct=r.n?Math.round(r.done/r.n*100):0;
+    return `<a class="lp-p" href="${homeHref(p)}"><span class="lp-p-ic">${P_IC[p.id]||"📘"}</span><b>${esc(p.short)}</b><small>${esc(p.name)}</small>${pct?`<i style="--w:${pct}%"></i>`:""}</a>`}).join("");
+  document.getElementById("view").innerHTML=`
+  <section class="lp-hero">
+    <p class="lp-badge"><span></span>PAES 2026 · ${d>0?`faltan <b>${d} días</b>`:"30 de noviembre"}</p>
+    <p class="lp-q">¿No has estudiado nada para la PAES?</p>
+    <h1>Todavía estás <em>a tiempo.</em></h1>
+    <p class="lp-lead">Lecciones, ${fmtMil(S.total)}+ preguntas y ${S.ensayos} ensayos con reloj. Te corregimos al instante y te explicamos cada respuesta.</p>
+    <div class="lp-cta"><a class="btn primary lp-big" href="#pruebas">Empezar gratis →</a><a class="btn lp-big" href="#demo">Probar una pregunta</a></div>
+    <ul class="lp-checks"><li>Gratis</li><li>Sin registro</li><li>Celular y computador</li></ul>
+  </section>
+  <section class="lp-block" id="pruebas">
+    <h2>Elige tu prueba</h2>
+    <div class="lp-grid">${pruebas}<a class="lp-p lp-new" href="${L(CUR.id+"-crear")}"><span class="lp-p-ic">✨</span><b>Crea tu ensayo</b><small>Con el banco o con IA</small></a></div>
+  </section>
+  <section class="lp-two">
+    <div class="lp-demo" id="demo"><p class="lp-demo-t">⚡ Pruébalo ahora</p><div id="demoQ" class="dq"></div></div>
+    <div class="lp-how">
+      <h2>Así funciona</h2>
+      <ol class="lp-steps">
+        <li><b>Elige tu prueba</b><span>Lectora, M1, M2, Ciencias o Historia.</span></li>
+        <li><b>Aprende y practica</b><span>Temas en orden de lo que más sale, con corrección al tiro.</span></li>
+        <li><b>Haz ensayos con reloj</b><span>Ves tu puntaje y qué repasar.</span></li>
+      </ol>
+      <div class="lp-nums"><span><b>${fmtMil(S.total)}+</b>preguntas</span><span><b>${S.ensayos}</b>ensayos</span><span><b>${S.pruebas}</b>pruebas</span><span><b>$0</b>gratis</span></div>
+    </div>
+  </section>
+  ${planesHTML()}
+  <section class="lp-block">
+    <h2>Preguntas frecuentes</h2>
+    <div class="lp-faq">
+      <details><summary>¿De verdad es gratis?</summary><p>Sí. Lecciones, preguntas y ensayos son gratis y sin límites. El Pase Pro costará $5.990 (pago único), pero es gratis para todos hasta el 5 de diciembre.</p></details>
+      <details><summary>¿Necesito una cuenta?</summary><p>No. Tu avance queda en tu dispositivo. Con una cuenta gratis (solo usuario, contraseña y región) lo sigues en el celular y el computador.</p></details>
+      <details><summary>¿Son las preguntas oficiales?</summary><p>No: son preguntas originales al estilo PAES. Las pruebas oficiales están en el sitio del DEMRE.</p></details>
+      <details><summary>Me quedan pocos días, ¿me sirve?</summary><p>Sí. Empieza por los temas que más salen (aparecen primero) y haz un ensayo cada 2 o 3 días.</p></details>
+    </div>
+  </section>
+  <section class="lp-final"><h2>Hoy es un buen día para empezar.</h2><a class="btn primary lp-big" href="#pruebas">Elegir mi prueba →</a></section>`;
+  demoBind();
+  appbar([
+    {icon:"swap",label:"Pruebas",id:"abPrueba",onclick:()=>openSheet("pruebas")},
+    {icon:"play",label:"Empezar",href:homeHref(CUR),primary:true}
+  ]);
+  updateScore();
+}
+/* Planes: Gratis = lo que el sitio ya tiene. Pro: $5.990 pago único, gratis para todos hasta el 5 de diciembre. */
+function planesHTML(){
+  const S=siteStats();
+  const gratis=[`Lecciones de las ${S.pruebas} pruebas`,`${fmtMil(S.total)}+ preguntas con explicación`,`${S.ensayos} ensayos con reloj, ilimitados`,"Puntaje estimado y % de logro","Avance en PC y celular (cuenta opcional)"];
+  const pro=["Ensayos nuevos creados con IA","Tutor con IA <small>(pronto)</small>","Puntaje para tu carrera <small>(pronto)</small>","Plan diario adaptativo <small>(pronto)</small>","Ensayos en PDF <small>(pronto)</small>"];
+  return `<section class="lp-block" id="planes">
+    <h2>Planes</h2>
+    <div class="lp-plans">
+      <div class="plan"><p class="plan-k">Gratis</p><p class="plan-price"><b>$0</b><span>para siempre</span></p>
+        <ul>${gratis.map(x=>`<li>${x}</li>`).join("")}</ul>
+        <a class="btn wide" href="#pruebas">Empezar gratis</a></div>
+      <div class="plan pro"><p class="plan-k">Pase Pro <span class="pro-tag">🎁 gratis hasta el 5 dic</span></p><p class="plan-price"><b><s>$5.990</s> $0</b><span>pago único · sin tarjeta</span></p>
+        <ul>${pro.map(x=>`<li>${x}</li>`).join("")}</ul>
+        <a class="btn primary wide" href="${L(CUR.id+"-crear")}">✨ Crear un ensayo con IA</a></div>
+    </div>
+  </section>`;
+}
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-lpstart]")) openSheet("pruebas")});
 /* ======================= TU RESUMEN (columna derecha en PC, tarjetas en celular) ======================= */
 const dayKey=ms=>{const d=new Date(ms);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 /* Actividad por día, calculada con lo que ya se guarda (hora de cada respuesta y ensayos terminados). No se guarda nada nuevo. */
@@ -1247,7 +1577,7 @@ function renderTema(p,t,tab){
   const idx=p.temas.indexOf(t), prev=p.temas[idx-1], next=p.temas[idx+1];
   const freq=t.freq||(t.inv===0&&t.level==="nuevo"?"Contenido nuevo":`${t.range} preguntas esperadas`);
   document.getElementById("view").innerHTML=`
-  <header class="tema-head" style="--band:${ejeColor(p,t.eje)}">
+  <header class="tema-head th-${tab}" style="--band:${ejeColor(p,t.eje)}">
     <p class="eje">${p.short} · ${eje.name} · tema ${t.n} de ${p.temas.length}</p>
     <h2>${t.name}</h2>
     <div class="chips"><span class="chip ${cls}">${lbl}</span><span class="chip aveces">${freq}</span>${t.book?`<span class="chip libro">${t.book}</span>`:""}</div>
@@ -1419,8 +1749,8 @@ window.addEventListener("resize",()=>requestAnimationFrame(fitSticky));
    Se recuerda en sessionStorage: vuelve a aparecer solo cuando se abre el sitio de nuevo. */
 function showWelcome(){
   let seen=false; try{seen=sessionStorage.getItem("paes:bienvenida")==="1"}catch(e){}
-  const h=(location.hash||"").slice(1);
-  if(seen||document.body.classList.contains("gated")||DOCS[h]||/^ens-/.test(h)) return;
+  const h=curH();
+  if(seen||document.body.classList.contains("gated")||document.body.classList.contains("landing")||DOCS[h]||/^ens-/.test(h)) return;
   try{sessionStorage.setItem("paes:bienvenida","1")}catch(e){}
   const d=daysLeft(), invitar=accountsOn()&&!session;
   if(d<=0&&!invitar) return;
