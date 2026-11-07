@@ -800,6 +800,90 @@ body.gated .rail,body.gated .rs-strip{display:none!important}
 .side a.tl.done .tl-n{background:var(--green);color:#fff}
 .side a.tl.done small{color:var(--green);font-weight:700}
 .side a.home{border-radius:10px;padding:7px 10px;font-weight:700}
+
+/* ======================= PORTADA ======================= */
+body.landing .layout{display:block;max-width:1200px}
+body.landing .side,body.landing .rail,body.landing .ad-rail{display:none!important}
+body.landing main{max-width:1200px;margin:0 auto}
+body.landing .site-foot{max-width:none}
+.lp-hero{display:grid;gap:22px;align-items:center;padding:8px 0 26px}
+@media (min-width:980px){ .lp-hero{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px;padding:24px 0 36px} }
+.lp-kicker{font-family:var(--f-hand);font-size:1.35rem;color:var(--accent);margin:0}
+.lp-kicker b{color:var(--red)}
+.lp-hero h1{font-size:clamp(2.1rem,5.4vw,3.6rem);font-weight:800;letter-spacing:-.025em;line-height:1.14;margin:6px 0 12px}
+.lp-hero h1 em{font-style:normal;background:var(--marker);color:var(--marker-ink);padding:.02em .14em 0;border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.lp-lead{font-size:1.08rem;max-width:56ch;margin:0 0 16px}
+.lp-cta{display:flex;flex-wrap:wrap;gap:10px}
+.lp-big{min-height:52px;padding:12px 22px;font-size:1rem}
+.lp-checks{list-style:none;display:flex;flex-wrap:wrap;gap:6px 16px;padding:0;margin:14px 0 0;font-size:.88rem;color:var(--ink-soft)}
+.lp-checks li::before{content:"✓ ";color:var(--green);font-weight:800}
+.lp-demo{background:var(--card);border:2px solid var(--ink);border-radius:20px;padding:16px;box-shadow:6px 6px 0 var(--ink);scroll-margin-top:calc(var(--tb) + 16px)}
+.lp-demo-t{margin:0 0 10px;font-weight:800;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+.dq{display:grid;gap:12px}
+.dq-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.dq-badge{font-size:.8rem;font-weight:700;background:var(--accent-soft);color:var(--ink);border-radius:999px;padding:3px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:75%}
+.dq-n{font-size:.8rem;color:var(--ink-soft)}
+.dq-p{font-size:1.02rem;font-weight:600}
+.dq-opts{display:grid;gap:8px}
+.dq-hint{margin:0;font-size:.84rem;color:var(--ink-soft)}
+.dq-act{display:flex;flex-wrap:wrap;gap:8px}
+.lp-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0 10px}
+@media (min-width:800px){ .lp-stats{grid-template-columns:repeat(4,minmax(0,1fr))} }
+.lp-stats div{background:var(--card);border:1.5px solid var(--ink);border-radius:16px;padding:14px 16px;display:grid;gap:2px}
+.lp-stats b{font-family:var(--f-display);font-weight:800;font-size:2rem;line-height:1}
+.lp-stats span{font-size:.86rem;color:var(--ink-soft)}
+.lp-sec{padding-top:44px}
+.lp-sec h2{font-size:clamp(1.6rem,3.4vw,2.4rem);margin:4px 0 16px;max-width:24ch}
+.lp-feat{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.lf{background:var(--card);border:1.5px solid var(--rule);border-radius:16px;padding:14px 16px;display:grid;gap:6px;align-content:start}
+.lf-i{font-size:1.6rem;line-height:1}
+.lf b{font-family:var(--f-display);font-size:1.08rem}
+.lf p{margin:0;font-size:.9rem;color:var(--ink-soft)}
+.lp-pruebas{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.pc{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1.5px solid var(--ink);border-radius:16px;padding:12px 14px;text-decoration:none;color:var(--ink)}
+.pc:hover{box-shadow:4px 4px 0 var(--marker);transform:translateY(-1px)}
+.pc-ic{width:52px;height:52px;border-radius:14px;background:var(--marker);display:grid;place-items:center;font-size:1.7rem;border:1.5px solid var(--ink)}
+.pc-t{display:grid;gap:1px;min-width:0}
+.pc-t small{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);font-weight:700}
+.pc-t b{font-family:var(--f-display);font-size:1.08rem}
+.pc-t em{font-style:normal;font-size:.84rem;color:var(--ink-soft)}
+.pc-go{font-size:1.3rem;font-weight:800}
+.lp-steps{list-style:none;counter-reset:st;padding:0;margin:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.lp-steps li{counter-increment:st;background:var(--card);border:1.5px solid var(--rule);border-radius:16px;padding:16px;display:grid;gap:6px}
+.lp-steps li::before{content:"0" counter(st);font-family:var(--f-display);font-weight:800;font-size:1.6rem;color:var(--accent)}
+.lp-steps b{font-family:var(--f-display);font-size:1.12rem}
+.lp-steps span{font-size:.92rem;color:var(--ink-soft)}
+.lp-vs{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.lp-vs>div{border-radius:16px;padding:16px 18px;border:1.5px solid var(--rule);background:var(--card)}
+.lp-vs h3{margin:0 0 8px;font-size:1.15rem}
+.lp-vs ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.vs-no li::before{content:"✕  ";color:var(--red);font-weight:800}
+.vs-si{border-color:var(--ink)!important;box-shadow:5px 5px 0 var(--green)}
+.vs-si li::before{content:"✓  ";color:var(--green);font-weight:800}
+.lp-plans{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));align-items:start}
+.plan{background:var(--card);border:2px solid var(--ink);border-radius:20px;padding:18px;display:grid;gap:10px}
+.plan.pro{background:linear-gradient(160deg,var(--card) 55%,var(--accent-soft));box-shadow:6px 6px 0 var(--marker)}
+.plan-k{margin:0;font-size:.74rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.plan.pro .plan-k{color:var(--accent)}
+.plan h3{margin:0;font-size:1.5rem}
+.plan-price{display:grid;margin:0}
+.plan-price b{font-family:var(--f-display);font-size:2rem;line-height:1.05}
+.plan.pro .plan-price b{font-size:1.4rem}
+.plan-price span{font-size:.85rem;color:var(--ink-soft)}
+.plan ul{list-style:none;padding:0;margin:4px 0;display:grid;gap:8px}
+.plan li{padding-left:24px;position:relative;font-size:.92rem;display:grid}
+.plan li::before{content:"✓";position:absolute;left:0;top:0;color:var(--green);font-weight:800}
+.plan.pro li::before{content:"★";color:var(--accent)}
+.plan li small{color:var(--ink-soft);font-size:.82rem}
+.plan-note{margin:0;font-size:.82rem;color:var(--ink-soft)}
+.lp-faq{display:grid;gap:8px;max-width:860px}
+.lp-faq details{background:var(--card);border:1.5px solid var(--rule);border-radius:14px;padding:12px 16px}
+.lp-faq summary{font-weight:700;cursor:pointer}
+.lp-faq p{margin:8px 0 0;color:var(--ink-soft)}
+.lp-final{margin:48px 0 10px;text-align:center;background:var(--marker);color:var(--marker-ink);border:2px solid var(--ink);border-radius:22px;padding:30px 18px;box-shadow:6px 6px 0 var(--ink);display:grid;gap:10px;justify-items:center}
+.lp-final h2{margin:0;font-size:clamp(1.6rem,4vw,2.4rem)}
+.lp-final h2 em{font-style:normal}
+.lp-final p{margin:0}
 </style>
 
 <button class="skip" type="button" id="skipLink">Saltar al contenido</button>
@@ -1896,13 +1980,13 @@ function appbar(items){
       :`<button class="${cls}" type="button" id="${it.id}"${it.disabled?" disabled":""}>${ICON[it.icon]}<span>${it.label}</span></button>`}).join("");
   items.forEach(it=>{if(it.onclick){const el=document.getElementById(it.id);if(el) el.onclick=it.onclick}});
 }
-function setPrueba(p){if(CUR!==p){CUR=p;store.set("paes:prueba",p.id)} document.title=`Cuaderno PAES · ${p.short}`}
+function setPrueba(p){if(CUR!==p||store.get("paes:prueba",null)!==p.id){CUR=p;store.set("paes:prueba",p.id)} document.title=`Cuaderno PAES · ${p.short}`}
 
 function route(){
   const h=(location.hash||"").slice(1);
   if(!drawer.hidden) closeDrawer();
   if(!sheet.hidden) closeSheet();
-  document.body.classList.remove("gated","exam");
+  document.body.classList.remove("gated","exam","landing");
   ensStop(); ensView=null;
   if(DOCS[h]){renderDoc(h);window.scrollTo(0,0);return}
   let em=h.match(/^ens-([a-z0-9]+-\d+)(-rev)?$/);
@@ -1911,6 +1995,7 @@ function route(){
   const pe=h==="ensayos"?PBY.m1:((em=h.match(/^([a-z0-9]+)-ensayos$/))&&PBY[em[1]]?PBY[em[1]]:null);
   if(pe&&ensOf(pe)){ if(gated("p")){renderGate();window.scrollTo(0,0);return}
     setPrueba(pe); renderIntensivo(pe); window.scrollTo(0,0); initAds(); return}
+  if(h==="portada"||(h===""&&!store.get("paes:prueba",null))){renderPortada();window.scrollTo(0,0);initAds();return}
   let m, p=null, kind=null, tid=null;
   if(h===""||h==="inicio"){p=h===""?CUR:PBY.m1;kind="home"}
   else if(PBY[h]){p=PBY[h];kind="home"}
@@ -2039,6 +2124,138 @@ function renderInicio(p){
   updateScore();
 }
 
+
+/* ======================= PORTADA (página principal del sitio) ======================= */
+/* Se muestra a quien entra por primera vez (sin prueba elegida) y en #portada.
+   Todo lo que dice es real: las cifras se calculan con el contenido del sitio. */
+const P_IC={cl:"📖",m1:"🔢",m2:"📐",bio:"🧬",fis:"🧲",qui:"🧪",his:"🌎"};
+let _stats=null;
+function siteStats(){
+  if(_stats) return _stats;
+  const set=new Set(); let practica=0;
+  PRUEBAS.forEach(p=>p.temas.forEach(t=>t.qs.forEach(q=>{practica++;set.add(q.p)})));
+  let ensayos=0; Object.keys(ENS).forEach(k=>(ENS[k].ensayos||[]).forEach(e=>{ensayos++;e.qs.forEach(q=>set.add(q.p))}));
+  return _stats={practica,ensayos,total:set.size,pruebas:PRUEBAS.length,temas:PRUEBAS.reduce((a,p)=>a+p.temas.length,0)};
+}
+const fmtMil=n=>n>=1000?(Math.floor(n/100)*100).toLocaleString("es-CL"):String(n);
+/* Pregunta de prueba: elige preguntas básicas al azar de cualquier prueba (no se guardan) */
+let demo={ids:[],k:0,ans:null};
+function demoPick(){
+  const pool=Object.keys(QS).filter(id=>{const x=QS[id];return x.q.lvl===1&&!x.t.textos&&x.q.p.length<260&&x.q.o.every(o=>String(o).length<70)});
+  for(let j=pool.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[pool[j],pool[r]]=[pool[r],pool[j]]}
+  demo={ids:pool.slice(0,5),k:0,ans:null};
+}
+function demoHTML(){
+  if(!demo.ids.length) demoPick();
+  const id=demo.ids[demo.k], {p,t,q,correct,order}=QS[id], a=demo.ans;
+  return `<div class="dq-top"><span class="dq-badge">${P_IC[p.id]||""} ${p.short} · ${esc(t.name)}</span><span class="dq-n">${demo.k+1} de ${demo.ids.length}</span></div>
+    <div class="dq-p">${wrapTables(q.p)}</div>
+    <div class="dq-opts">${order.map((oi,pos)=>{let c="";if(a!==null){c=oi===correct?" right":(oi===a?" wrong":" dim")}
+      return `<button class="opt${c}" type="button" data-doi="${oi}"${a!==null?" disabled":""}><span class="L">${LETTERS[pos]}</span><span>${q.o[oi]}</span></button>`}).join("")}</div>
+    ${a!==null?`<div class="feedback ${a===correct?"ok":"no"}"><span class="verdict">${a===correct?"¡Correcta!":`Casi. La respuesta es la ${LETTERS[order.indexOf(correct)]}.`}</span><span>${q.ex}</span></div>
+      <div class="dq-act">${demo.k<demo.ids.length-1?`<button class="btn primary" type="button" id="dqNext">Otra pregunta →</button>`:`<a class="btn primary" href="${homeHref(p)}">Seguir practicando ${p.short} →</a>`}<a class="btn" href="${temaHref(p,t,"t")}">Ver la lección</a></div>`
+    :`<p class="dq-hint">Toca una alternativa: te corregimos al tiro y te explicamos por qué.</p>`}`;
+}
+function demoBind(){
+  const box=document.getElementById("demoQ"); if(!box) return;
+  box.innerHTML=demoHTML();
+  box.querySelectorAll("[data-doi]").forEach(b=>b.onclick=()=>{demo.ans=+b.dataset.doi;demoBind()});
+  const nx=document.getElementById("dqNext"); if(nx) nx.onclick=()=>{demo.k++;demo.ans=null;demoBind()};
+}
+function renderPortada(){
+  document.body.classList.add("landing"); curTemaId=null;
+  document.getElementById("crumb").textContent="Inicio"; document.title=`${SITE.name} · Preu online gratis para la PAES`;
+  const S=siteStats(), d=daysLeft();
+  const pruebas=PRUEBAS.map(p=>{const E=ensOf(p),nq=p.temas.reduce((a,t)=>a+t.qs.length,0);
+    return `<a class="pc" href="${homeHref(p)}"><span class="pc-ic">${P_IC[p.id]||"📘"}</span><span class="pc-t"><small>${esc(p.tipo||"")}</small><b>${esc(p.name)}</b><em>${p.temas.length} temas · ${nq} preguntas${E?` · ${E.ensayos.length} ensayos`:""}</em></span><span class="pc-go">→</span></a>`}).join("");
+  const feat=[["📚","Lecciones paso a paso","Cada tema explicado por partes, con ejemplos resueltos. No solo preguntas: aprendes antes de practicar."],
+    ["✅","Corrección al instante","Sabes al tiro si está bien y por qué. Cada pregunta trae su explicación."],
+    ["⏱","Ensayos completos con reloj","Mismo número de preguntas y mismo tiempo que la PAES real, en las 7 pruebas."],
+    ["🎯","Puntaje estimado","En M1 calculamos tu puntaje con la tabla oficial de transformación. En las demás, tu % de logro por eje."],
+    ["✏️","Pizarra en cada pregunta","Haz tus cálculos al lado de la pregunta, con el dedo, lápiz o mouse."],
+    ["☁️","Celular y computador","Con una cuenta gratis tu avance se guarda y sigue en cualquier dispositivo."],
+    ["📶","Funciona sin internet","Instálalo como app y estudia en la micro aunque no tengas señal."],
+    ["🔒","Sin rastreo","No pedimos correo ni nombre, no guardamos tu IP y no vendemos tus datos."]];
+  document.getElementById("view").innerHTML=`
+  <section class="lp-hero">
+    <div class="lp-hero-txt">
+      <p class="lp-kicker">PAES 2026 · 30 de noviembre${d>0?` · <b>quedan ${d} días</b>`:""}</p>
+      <h1>¿No has estudiado para la PAES? <em>Todavía estás a tiempo.</em></h1>
+      <p class="lp-lead">Lecciones, ${fmtMil(S.total)}+ preguntas y ${S.ensayos} ensayos completos de las ${S.pruebas} pruebas. Te corregimos al instante y te explicamos cada respuesta. <b>100% gratis y sin registrarte.</b></p>
+      <div class="lp-cta"><button class="btn primary lp-big" type="button" id="lpStart">Empezar gratis</button><a class="btn lp-big" href="#demo">Probar una pregunta</a></div>
+      <ul class="lp-checks"><li>Gratis de verdad</li><li>Sin registro ni tarjeta</li><li>Celular, tablet y computador</li></ul>
+    </div>
+    <div class="lp-demo" id="demo"><p class="lp-demo-t">⚡ Pruébalo ahora · sin registrarte</p><div id="demoQ" class="dq"></div></div>
+  </section>
+  <section class="lp-stats">
+    <div><b>${fmtMil(S.total)}+</b><span>preguntas estilo PAES</span></div>
+    <div><b>${S.pruebas}</b><span>pruebas: Lectora, M1, M2, Biología, Física, Química e Historia</span></div>
+    <div><b>${S.ensayos}</b><span>ensayos completos con cronómetro</span></div>
+    <div><b>$0</b><span>gratis, sin tarjeta</span></div>
+  </section>
+  <section class="lp-sec">
+    <p class="eyebrow">Todo en un solo lugar</p><h2>Todo lo que necesitas para llegar a la PAES</h2>
+    <div class="lp-feat">${feat.map(([i,t,x])=>`<div class="lf"><span class="lf-i">${i}</span><b>${t}</b><p>${x}</p></div>`).join("")}</div>
+  </section>
+  <section class="lp-sec">
+    <p class="eyebrow">Las ${S.pruebas} pruebas</p><h2>Elige por dónde empezar</h2>
+    <div class="lp-pruebas">${pruebas}</div>
+  </section>
+  <section class="lp-sec">
+    <p class="eyebrow">Cómo funciona</p><h2>De «no sé por dónde empezar» a «hoy toca esto»</h2>
+    <ol class="lp-steps">
+      <li><b>Elige tu prueba</b><span>Lectora, M1, M2, Ciencias o Historia. Puedes cambiar cuando quieras.</span></li>
+      <li><b>Aprende y practica</b><span>Los temas vienen ordenados por cuánto salen en la PAES. Lee la lección y practica con corrección inmediata.</span></li>
+      <li><b>Haz ensayos con reloj</b><span>Al terminar ves tu puntaje o % de logro y qué temas repasar. Tu plan se ajusta a los días que quedan.</span></li>
+    </ol>
+  </section>
+  <section class="lp-sec">
+    <p class="eyebrow">¿Por qué ${esc(SITE.name)}?</p><h2>Estudiar solo cuesta. Con una ruta, no tanto.</h2>
+    <div class="lp-vs">
+      <div class="vs-no"><h3>Por tu cuenta</h3><ul><li>No sabes por dónde empezar</li><li>Haces un ensayo y solo ves un número</li><li>Te quedas con la duda</li><li>Un preu cuesta caro y tiene horarios fijos</li></ul></div>
+      <div class="vs-si"><h3>Con ${esc(SITE.name)}</h3><ul><li>Temas en orden de prioridad y un plan para los días que quedan</li><li>Ves en qué te equivocaste, por eje y por tema</li><li>Cada pregunta trae su explicación</li><li>Gratis, cuando quieras y desde tu celular</li></ul></div>
+    </div>
+  </section>
+  ${planesHTML()}
+  <section class="lp-sec">
+    <p class="eyebrow">Hablemos claro</p><h2>Preguntas frecuentes</h2>
+    <div class="lp-faq">
+      <details><summary>¿De verdad es gratis?</summary><p>Sí. Todas las lecciones, preguntas y ensayos de hoy son gratis y sin registro. Si algún día hay un plan pagado, será con cosas nuevas: lo que ya es gratis seguirá siéndolo.</p></details>
+      <details><summary>¿Necesito crear una cuenta?</summary><p>No. Tu avance se guarda en tu dispositivo. La cuenta es opcional y sirve para seguir tu avance entre el celular y el computador. Solo pide un usuario, una contraseña y tu región.</p></details>
+      <details><summary>Me quedan pocos días, ¿me sirve?</summary><p>Sí. Empieza por los temas que más salen (aparecen primero) y haz un ensayo completo cada 2 o 3 días. La sección Práctica intensiva te arma el plan con los días que quedan.</p></details>
+      <details><summary>¿Las preguntas son las oficiales de la PAES?</summary><p>No. Son preguntas originales al estilo PAES. Las pruebas oficiales del DEMRE las enlazamos en su sitio para que las practiques allí.</p></details>
+      <details><summary>¿El puntaje que me da es el real?</summary><p>Es una estimación. En M1 usamos la tabla oficial de transformación de una PAES anterior; el puntaje real depende de la tabla de cada año. En las demás pruebas mostramos tu % de logro.</p></details>
+      <details><summary>¿Funciona en el celular?</summary><p>Sí, en celular, tablet y computador. Además puedes instalarlo como app y usarlo sin internet.</p></details>
+    </div>
+  </section>
+  <section class="lp-final"><h2>La PAES es el 30 de noviembre.<br><em>Hoy es un buen día para empezar.</em></h2><p>No tienes que saberlo todo. Solo dar el primer paso.</p><button class="btn primary lp-big" type="button" id="lpStart2">Empezar gratis</button></section>`;
+  const start=()=>openSheet("pruebas");
+  document.getElementById("lpStart").onclick=start; document.getElementById("lpStart2").onclick=start;
+  demoBind();
+  appbar([
+    {icon:"swap",label:"Pruebas",id:"abPrueba",onclick:start},
+    {icon:"play",label:"Empezar",href:homeHref(CUR),primary:true}
+  ]);
+  updateScore();
+}
+/* Planes: el gratis es lo que el sitio ya tiene; Pro es una propuesta "próximamente" (sin cobros ni precio publicado). */
+function planesHTML(){
+  const S=siteStats();
+  const gratis=[`Lecciones de las ${S.pruebas} pruebas, ${S.temas} temas`,`${fmtMil(S.total)}+ preguntas con explicación`,`${S.ensayos} ensayos completos con cronómetro`,"Puntaje estimado (M1) y % de logro por eje","Práctica intensiva: plan según los días que quedan","Historial de puntajes y racha","Pizarra, modo sin internet y app instalable","Avance en la nube con cuenta gratis (opcional)"];
+  const pro=[["Ensayos ilimitados","Se generan al momento y nunca se repiten (M1, M2 y Ciencias)."],["Tutor con IA","Pregunta lo que no entiendas, paso a paso, con uso justo diario."],["Puntaje para tu carrera","Puntaje ponderado y distancia al corte de las carreras que te interesan."],["Plan diario adaptativo","Cada día te dice qué estudiar según tus errores (repaso espaciado)."],["Ensayos express de 10 preguntas","Para cuando tienes 15 minutos."],["Recordatorios","Por correo o WhatsApp, solo si los activas, a la hora que elijas."],["Ensayos en PDF","Descárgalos para imprimir y hacerlos en papel."]];
+  return `<section class="lp-sec" id="planes">
+    <p class="eyebrow">Planes</p><h2>Empieza gratis. Va en serio desde el día 1.</h2>
+    <div class="lp-plans">
+      <div class="plan"><p class="plan-k">Gratis · hoy</p><h3>Cuaderno</h3><p class="plan-price"><b>$0</b><span>para siempre</span></p>
+        <ul>${gratis.map(x=>`<li>${x}</li>`).join("")}</ul>
+        <button class="btn primary wide" type="button" data-lpstart>Empezar gratis</button></div>
+      <div class="plan pro"><p class="plan-k">Pro · próximamente</p><h3>Cuaderno Pro</h3><p class="plan-price"><b>Todo lo gratis +</b><span>sin cobros todavía</span></p>
+        <ul>${pro.map(([a,b])=>`<li><b>${a}</b><small>${b}</small></li>`).join("")}</ul>
+        <p class="plan-note">Lo que hoy es gratis seguirá siendo gratis.</p></div>
+    </div>
+  </section>`;
+}
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-lpstart]")) openSheet("pruebas")});
 /* ======================= TU RESUMEN (columna derecha en PC, tarjetas en celular) ======================= */
 const dayKey=ms=>{const d=new Date(ms);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 /* Actividad por día, calculada con lo que ya se guarda (hora de cada respuesta y ensayos terminados). No se guarda nada nuevo. */
@@ -2298,7 +2515,7 @@ window.addEventListener("resize",()=>requestAnimationFrame(fitSticky));
 function showWelcome(){
   let seen=false; try{seen=sessionStorage.getItem("paes:bienvenida")==="1"}catch(e){}
   const h=(location.hash||"").slice(1);
-  if(seen||document.body.classList.contains("gated")||DOCS[h]||/^ens-/.test(h)) return;
+  if(seen||document.body.classList.contains("gated")||document.body.classList.contains("landing")||DOCS[h]||/^ens-/.test(h)) return;
   try{sessionStorage.setItem("paes:bienvenida","1")}catch(e){}
   const d=daysLeft(), invitar=accountsOn()&&!session;
   if(d<=0&&!invitar) return;
