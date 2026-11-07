@@ -23,9 +23,20 @@ export default {
       try { return await generar(req, env, url) } catch (e) { console.error("ia:", e && e.message); return json({ ok: false, error: "servidor" }) }
     }
     if (url.pathname.startsWith("/api/")) return json({ ok: false, error: "no_existe" }, 404);
+    // Direcciones limpias de la app (/inicio, /login, /m1, /m1-t-funciones, /ens-m1-1…): entregan la misma página.
+    if ((req.method === "GET" || req.method === "HEAD") && esRutaApp(url.pathname)) {
+      const r = await env.ASSETS.fetch(new Request(new URL("/", url), { method: req.method, headers: req.headers }));
+      const h = new Headers(r.headers); h.set("Cache-Control", "no-cache");
+      return new Response(r.body, { status: r.status, headers: h });
+    }
     return env.ASSETS.fetch(req);
   }
 };
+
+// Un solo tramo, sin punto (los archivos como main.js o icon.png no entran aquí), y con forma de ruta conocida.
+const PIDS = Object.keys(TEMAS).join("|");
+const RUTA = new RegExp(`^/(inicio|portada|login|planes|crear|ensayos|privacidad|terminos|aviso|(${PIDS})(-crear|-ensayos|-[tp]-[a-z0-9]+)?|[tp]-[a-z0-9]+|ens-[a-z0-9]+-\\d+(-rev)?)/?$`);
+export const esRutaApp = p => RUTA.test(p);
 
 // ---------- utilidades (exportadas para las pruebas) ----------
 export const strip = s => String(s ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();

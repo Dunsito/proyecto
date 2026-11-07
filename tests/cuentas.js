@@ -26,7 +26,8 @@ const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'
     }
     if(u.pathname==='/config.js'){res.writeHead(200,{'Content-Type':'text/javascript'});
       return res.end(`window.PAES_CONFIG={contacto:"",supabaseUrl:"http://127.0.0.1:${port}",supabaseKey:"sb_publishable_clave_de_prueba_123456",exigirCuenta:"no"};`)}
-    const f=path.join(PWA,u.pathname==='/'?'index.html':decodeURIComponent(u.pathname));
+    let f=path.join(PWA,u.pathname==='/'?'index.html':decodeURIComponent(u.pathname));
+    if(!fs.existsSync(f)&&!/\.[a-z0-9]+$/i.test(u.pathname)) f=path.join(PWA,'index.html');   // direcciones limpias (/m1, /login…)
     if(!f.startsWith(PWA)||!fs.existsSync(f)){res.writeHead(404);return res.end()}
     res.writeHead(200,{'Content-Type':TYPES[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(res);
   });

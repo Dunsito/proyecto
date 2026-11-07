@@ -51,7 +51,8 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
       res.writeHead(r.status, Object.fromEntries(r.headers)); return res.end(await r.text()) }
     if (u.pathname === '/config.js') { res.writeHead(200, { 'Content-Type': 'text/javascript' });
       return res.end(`window.PAES_CONFIG={supabaseUrl:"http://127.0.0.1:${port}",supabaseKey:"sb_publishable_clave_de_prueba_123456",exigirCuenta:"no"};`) }
-    const f = path.join(PWA, u.pathname === '/' ? 'index.html' : decodeURIComponent(u.pathname));
+    let f = path.join(PWA, u.pathname === '/' ? 'index.html' : decodeURIComponent(u.pathname));
+    if (!fs.existsSync(f) && !/\.[a-z0-9]+$/i.test(u.pathname)) f = path.join(PWA, 'index.html');   // direcciones limpias (/m1, /login…)
     if (!f.startsWith(PWA) || !fs.existsSync(f)) { res.writeHead(404); return res.end() }
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
   });
@@ -71,7 +72,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
   await pg.reload(); await pg.waitForSelector('.cr-src'); await pg.click('[data-src="ia"]'); await pg.click('[data-n="5"]');
   await pg.click('#crGo');
   ok(await pg.waitForSelector('#iaLoad', { timeout: 3000 }).then(() => true).catch(() => false), 'aparece la pantalla "Cargando tu ensayo…"');
-  await pg.waitForFunction(() => /^#ens-m1x-\d+$/.test(location.hash), null, { timeout: 30000 });
+  await pg.waitForFunction(() => /^\/ens-m1x-\d+$/.test(location.pathname), null, { timeout: 30000 });
   const info = await pg.evaluate(() => ({ n: ensView.e.qs.length, ia: ensView.e.qs.every(q => q.ia), tag: !!document.querySelector('.ia-tag'), img: !!document.querySelector('#ensQ img'), xss: !!window.__xss }));
   ok(info.n === 5 && info.ia, 'abre un ensayo de 5 preguntas nuevas');
   ok(info.tag, 'cada pregunta lleva la etiqueta "✨ Generada con IA"');
@@ -94,6 +95,10 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
   const r = await worker.fetch(new Request(`http://127.0.0.1:${port}/api/ia/ensayo`, { method: 'POST', headers: { Origin: 'https://otro-sitio.com' }, body: '{}' }), { DEEPSEEK_API_KEY: 'x', SUPABASE_URL: 'x', SUPABASE_KEY: 'x' }, {});
   ok(r.status === 403, 'otro sitio web no puede usar la IA del sitio');
 
+  // 6) direcciones limpias: el servidor entrega la página en /m1, /login…, pero no inventa archivos
+  const { esRutaApp } = await import('../worker/index.js');
+  ok(['/inicio', '/login', '/planes', '/m1', '/m2-crear', '/m1-t-enteros', '/bio-p-celula', '/ens-m1-3', '/ens-m1x-2-rev', '/privacidad', '/t-semejanza'].every(esRutaApp)
+    && !['/main.js', '/sw.js', '/api/ia/ensayo', '/m1/x', '/../etc', '/hola', '/icon-192.png'].some(esRutaApp), 'el servidor reconoce las direcciones limpias (/m1, /login…)');
   await b.close(); srv.close();
   if (errs.length) { console.error('\nFALLÓ:\n' + errs.join('\n')); process.exit(1) }
   console.log('\nOK: ensayos con IA funcionan de punta a punta'); process.exit(0);
