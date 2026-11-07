@@ -1,4 +1,4 @@
-<title>Cuaderno PAES</title>
+<title>DalePAES</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#f6f8fc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#132420" media="(prefers-color-scheme: dark)">
@@ -66,8 +66,26 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1.5px solid var(--ink)}
 .topbar-in{display:flex;align-items:center;gap:10px;max-width:1440px;margin:0 auto;padding-block:10px;min-height:var(--tb);
   padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px))}
-.brand{font-family:var(--f-display);font-weight:800;font-size:1.05rem;white-space:nowrap;text-decoration:none;color:var(--ink)}
-.brand span{font-family:var(--f-hand);font-weight:700;color:var(--accent);font-size:1.25rem;margin-left:4px}
+.brand{font-family:var(--f-display);font-weight:800;font-size:1.2rem;white-space:nowrap;text-decoration:none;color:var(--ink)}
+/* Logo DalePAES: "dale" escrito a mano con degradado, "PAES" en una etiqueta inclinada y un "!" que salta */
+.brand{display:inline-flex;align-items:center;gap:1px;line-height:1}
+.brand .b-dale{font-family:var(--f-hand);font-weight:700;font-size:1.55em;background:linear-gradient(90deg,#ef4f6b,#ff7a2f);-webkit-background-clip:text;background-clip:text;color:transparent;transform:rotate(-8deg) translateY(-2px);display:inline-block;padding-right:3px}
+.brand .b-paes{font-family:var(--f-display);font-weight:800;letter-spacing:.02em;color:#fff;background:linear-gradient(120deg,#8b5cf6,#3d7bff);border:2px solid var(--ink);border-radius:8px;padding:3px 7px 2px;transform:rotate(3deg);box-shadow:2px 2px 0 var(--ink);display:inline-block}
+.brand .b-x{font-family:var(--f-display);font-weight:800;font-size:1.3em;color:#ff7a2f;display:inline-block;margin-left:2px;transform-origin:bottom center;animation:bx 2.6s ease-in-out infinite}
+@keyframes bx{0%,70%,100%{transform:rotate(8deg)}78%{transform:rotate(-14deg) translateY(-3px)}86%{transform:rotate(16deg)}}
+.brand:hover .b-paes{transform:rotate(-3deg) scale(1.06)}
+.brand:hover .b-dale{transform:rotate(-14deg) translateY(-3px)}
+.brand .b-dale,.brand .b-paes{transition:transform .2s}
+@media (prefers-reduced-motion:reduce){ .brand .b-x{animation:none} }
+/* Pantalla de carga: se ve mientras se descarga el sitio; main.js la reemplaza al dibujar la primera página */
+.boot{min-height:60vh;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center}
+.boot-logo{font-size:2.6rem;margin:0;animation:bootPop .9s ease-in-out infinite alternate}
+@keyframes bootPop{from{transform:scale(1)}to{transform:scale(1.07)}}
+.boot-t{margin:0;font-family:var(--f-hand);font-size:1.5rem;color:var(--ink-soft)}
+.boot-bar{width:200px;height:8px;border-radius:999px;background:var(--rule);overflow:hidden}
+.boot-bar i{display:block;height:100%;width:40%;border-radius:999px;background:linear-gradient(90deg,#ef4f6b,#ff7a2f,#8b5cf6,#3d7bff);animation:bootBar 1.1s ease-in-out infinite}
+@keyframes bootBar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+body:has(#boot) #pick,body:has(#boot) #crumb,body:has(#boot) #score,body:has(#boot) #acct,body:has(#boot) #tbIntens,body:has(#boot) .side,body:has(#boot) .rail,body:has(#boot) .site-foot{visibility:hidden}
 .crumb{flex:1;min-width:0;font-weight:700;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-soft)}
 .score{display:flex;align-items:center;gap:6px;white-space:nowrap;font-weight:700;font-size:.85rem;border:1.5px solid var(--ink);border-radius:999px;padding:3px 10px 3px 4px;font-variant-numeric:tabular-nums;background:var(--card)}
 .score .ring{width:26px;height:26px}
@@ -360,7 +378,7 @@ details.ej[open] .ej-top em{background:var(--rule);color:var(--ink)}
 /* selector de pruebas */
 .pick{display:inline-flex;align-items:center;gap:4px;min-height:38px;padding:4px 10px 4px 12px;border-radius:999px;border:1.5px solid var(--ink);background:var(--marker);color:var(--marker-ink);font-family:var(--f-display);font-weight:800;font-size:1rem;cursor:pointer;white-space:nowrap}
 .pick svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-@media (max-width:420px){ .brand span{display:none} }
+@media (max-width:420px){ .topbar .brand{font-size:.9rem} }
 .tn-p{background:var(--ink);color:var(--paper);font-size:.82rem}
 .tn-p .i{width:18px;height:18px}
 .sheet-note{font-size:.88rem;color:var(--ink-soft);margin:0 0 10px}
@@ -1007,7 +1025,7 @@ body.landing #pick,body.landing #crumb,body.landing #score,body.landing #tbInten
 <header class="topbar" id="topbar">
   <div class="topbar-in">
     <div class="tb-left">
-      <a class="brand" href="#" id="brand">PAES<span>cuaderno</span></a>
+      <a class="brand" href="#" id="brand" aria-label="DalePAES, ir a la portada"><span class="b-dale">dale</span><span class="b-paes">PAES</span><span class="b-x">!</span></a>
       <button class="pick" type="button" id="pick" aria-label="Cambiar de prueba"><span id="pickName">M1</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
       <span class="crumb" id="crumb"></span>
     </div>
@@ -1026,7 +1044,7 @@ body.landing #pick,body.landing #crumb,body.landing #score,body.landing #tbInten
 <div class="layout">
   <aside class="ad-rail" id="adL" aria-label="Publicidad"></aside>
   <nav class="side" id="side" aria-label="Temas"></nav>
-  <main><div id="view" tabindex="-1"></div><footer class="site-foot" id="siteFoot"></footer></main>
+  <main><div id="view" tabindex="-1"><div class="boot" id="boot" role="status"><p class="boot-logo brand"><span class="b-dale">dale</span><span class="b-paes">PAES</span><span class="b-x">!</span></p><p class="boot-t">Abriendo tu cuaderno…</p><div class="boot-bar"><i></i></div><noscript><p>Para usar DalePAES activa JavaScript en tu navegador.</p></noscript></div></div><footer class="site-foot" id="siteFoot"></footer></main>
   <aside class="rail" id="rail" aria-label="Tu resumen"></aside>
   <aside class="ad-rail" id="adR" aria-label="Publicidad"></aside>
 </div>
@@ -1332,7 +1350,7 @@ const ADS_GAM=GAM_RE.test(String(CFG.adManagerIzq))&&GAM_RE.test(String(CFG.adMa
 const ADS_ADSENSE=!ADS_GAM&&/^ca-pub-\d{10,20}$/.test(String(CFG.adsenseCliente))&&/^\d{6,12}$/.test(String(CFG.adsenseSlotIzq))&&/^\d{6,12}$/.test(String(CFG.adsenseSlotDer));
 const ADS_REAL=ADS_GAM||ADS_ADSENSE;
 const ACCOUNT_MODE=["todo","practica","no"].includes(CFG.exigirCuenta)?CFG.exigirCuenta:"todo";
-const SITE={name:"Cuaderno PAES",contact:String(CFG.contacto||"").trim(),updated:"6 de noviembre de 2026"};
+const SITE={name:"DalePAES",contact:String(CFG.contacto||"").trim(),updated:"6 de noviembre de 2026"};
 const contactHTML=()=>/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(SITE.contact)?`<a href="mailto:${esc(SITE.contact)}">${esc(SITE.contact)}</a>`:`<b>(correo de contacto pendiente)</b>`;
 const validContact=()=>/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(SITE.contact);
 const reportHref=(p,t,i,id)=>"mailto:"+SITE.contact+"?subject="+encodeURIComponent(`Error en ${p.short} · ${t.name} · pregunta ${i+1}`)+"&body="+encodeURIComponent(`Código: ${id}\n\nQué está mal:\n`);
@@ -1609,7 +1627,7 @@ const gated=kind=>mustAccount()&&!session&&(ACCOUNT_MODE==="todo"||kind==="p");
 let gateTabSet=false;
 function renderGate(){
   document.body.classList.add("gated"); curTemaId=null;
-  document.getElementById("crumb").textContent="Crea tu cuenta"; document.title="Cuaderno PAES · Crea tu cuenta gratis";
+  document.getElementById("crumb").textContent="Crea tu cuenta"; document.title="DalePAES · Crea tu cuenta gratis";
   const nq=PRUEBAS.reduce((a,p)=>a+p.temas.reduce((b,t)=>b+t.qs.length,0),0);
   if(!gateTabSet){gateTabSet=true; if(!store.get("paes:visto",false)) acctTab="signup"}
   document.getElementById("view").innerHTML=`<section class="gate">
@@ -2160,7 +2178,7 @@ function appbar(items){
       :`<button class="${cls}" type="button" id="${it.id}"${it.disabled?" disabled":""}>${ICON[it.icon]}<span>${it.label}</span></button>`}).join("");
   items.forEach(it=>{if(it.onclick){const el=document.getElementById(it.id);if(el) el.onclick=it.onclick}});
 }
-function setPrueba(p){if(CUR!==p||store.get("paes:prueba",null)!==p.id){CUR=p;store.set("paes:prueba",p.id)} document.title=`Cuaderno PAES · ${p.short}`}
+function setPrueba(p){if(CUR!==p||store.get("paes:prueba",null)!==p.id){CUR=p;store.set("paes:prueba",p.id)} document.title=`DalePAES · ${p.short}`}
 
 let routedPath="";
 function route(){

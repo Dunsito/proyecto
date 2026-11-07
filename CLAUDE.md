@@ -1,6 +1,6 @@
-# Cuaderno PAES — guía para Claude Code
+# DalePAES (antes "Cuaderno PAES") — guía para Claude Code
 
-Sitio gratuito de estudio para la PAES (Chile, Admisión 2027): lecciones, 656 preguntas de práctica, pizarra flotante,
+Sitio gratuito de estudio para la PAES, marca **DalePAES** (logo `.brand`: "dale" + "PAES" + "!"; pantalla de carga `#boot` en `index.html` mientras bajan los scripts) (Chile, Admisión 2027): lecciones, 656 preguntas de práctica, pizarra flotante,
 cuentas opcionales (Supabase) que guardan el avance, y una sección "Ultra intensivo" con 5 ensayos completos por prueba
 (M1, CL, M2, Historia, Ciencias mención Biología, Física y Química). El inicio de cada prueba tiene un bloque "PRÁCTICA INTENSIVA".
 El dueño es principiante en programación: explícale los cambios en español simple y sin jerga.
