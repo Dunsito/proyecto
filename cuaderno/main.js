@@ -249,7 +249,7 @@ const ADS_GAM=GAM_RE.test(String(CFG.adManagerIzq))&&GAM_RE.test(String(CFG.adMa
 const ADS_ADSENSE=!ADS_GAM&&/^ca-pub-\d{10,20}$/.test(String(CFG.adsenseCliente))&&/^\d{6,12}$/.test(String(CFG.adsenseSlotIzq))&&/^\d{6,12}$/.test(String(CFG.adsenseSlotDer));
 const ADS_REAL=ADS_GAM||ADS_ADSENSE;
 const ACCOUNT_MODE=["todo","practica","no"].includes(CFG.exigirCuenta)?CFG.exigirCuenta:"todo";
-const SITE={name:"Cuaderno PAES",contact:String(CFG.contacto||"").trim(),updated:"6 de noviembre de 2026"};
+const SITE={name:"DalePAES",contact:String(CFG.contacto||"").trim(),updated:"6 de noviembre de 2026"};
 const contactHTML=()=>/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(SITE.contact)?`<a href="mailto:${esc(SITE.contact)}">${esc(SITE.contact)}</a>`:`<b>(correo de contacto pendiente)</b>`;
 const validContact=()=>/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(SITE.contact);
 const reportHref=(p,t,i,id)=>"mailto:"+SITE.contact+"?subject="+encodeURIComponent(`Error en ${p.short} · ${t.name} · pregunta ${i+1}`)+"&body="+encodeURIComponent(`Código: ${id}\n\nQué está mal:\n`);
@@ -526,7 +526,7 @@ const gated=kind=>mustAccount()&&!session&&(ACCOUNT_MODE==="todo"||kind==="p");
 let gateTabSet=false;
 function renderGate(){
   document.body.classList.add("gated"); curTemaId=null;
-  document.getElementById("crumb").textContent="Crea tu cuenta"; document.title="Cuaderno PAES · Crea tu cuenta gratis";
+  document.getElementById("crumb").textContent="Crea tu cuenta"; document.title="DalePAES · Crea tu cuenta gratis";
   const nq=PRUEBAS.reduce((a,p)=>a+p.temas.reduce((b,t)=>b+t.qs.length,0),0);
   if(!gateTabSet){gateTabSet=true; if(!store.get("paes:visto",false)) acctTab="signup"}
   document.getElementById("view").innerHTML=`<section class="gate">
@@ -1077,7 +1077,7 @@ function appbar(items){
       :`<button class="${cls}" type="button" id="${it.id}"${it.disabled?" disabled":""}>${ICON[it.icon]}<span>${it.label}</span></button>`}).join("");
   items.forEach(it=>{if(it.onclick){const el=document.getElementById(it.id);if(el) el.onclick=it.onclick}});
 }
-function setPrueba(p){if(CUR!==p||store.get("paes:prueba",null)!==p.id){CUR=p;store.set("paes:prueba",p.id)} document.title=`Cuaderno PAES · ${p.short}`}
+function setPrueba(p){if(CUR!==p||store.get("paes:prueba",null)!==p.id){CUR=p;store.set("paes:prueba",p.id)} document.title=`DalePAES · ${p.short}`}
 
 let routedPath="";
 function route(){

@@ -1,7 +1,7 @@
 {
-  "name": "Cuaderno PAES",
-  "short_name": "PAES",
-  "description": "Cuaderno PAES 2027: Competencia Lectora, M1, M2, Biología, Física, Química e Historia. Lecciones con ejemplos, 656 preguntas estilo PAES y pizarra. Gratis y sin registro.",
+  "name": "DalePAES",
+  "short_name": "DalePAES",
+  "description": "DalePAES 2027, preu online gratis: Competencia Lectora, M1, M2, Biología, Física, Química e Historia. Lecciones con ejemplos, 656 preguntas estilo PAES y pizarra. Gratis y sin registro.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

@@ -14,7 +14,7 @@ VER="paes-cuaderno-"+_h.hexdigest()[:10]
 shutil.rmtree(out,ignore_errors=True); shutil.copytree('static',out)
 os.makedirs('build',exist_ok=True)
 src=open(d+'index.html',encoding='utf-8').read()
-desc="Cuaderno PAES 2027: Competencia Lectora, M1, M2, Biología, Física, Química e Historia. Lecciones con ejemplos, 656 preguntas estilo PAES y pizarra. Gratis y sin registro."
+desc="DalePAES 2027, preu online gratis: Competencia Lectora, M1, M2, Biología, Física, Química e Historia. Lecciones con ejemplos, 656 preguntas estilo PAES y pizarra. Gratis y sin registro."
 inline=re.findall(r'<script>\n?(.*?)</script>',src,flags=re.S)
 assert len(inline)==2, len(inline)   # helpers + main
 helpers,main=inline
@@ -38,7 +38,7 @@ def page_head(pwa,csp_meta):
 <meta http-equiv="Content-Security-Policy" content="{csp_meta}">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="description" content="{desc}">
-<meta property="og:title" content="Cuaderno PAES">
+<meta property="og:title" content="DalePAES · preu online gratis">
 <meta property="og:description" content="{desc}">
 <meta property="og:type" content="website">
 <meta property="og:image" content="{SITE+'/' if SITE else ''}og-image.png">{f'<link rel="canonical" href="{SITE}/"><meta property="og:url" content="{SITE}/">' if SITE else ''}
@@ -122,10 +122,10 @@ open(out+'ads.txt','w',encoding='utf-8').write('# Cuando AdSense apruebe el siti
 open(out+'404.html','w',encoding='utf-8').write('''<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Página no encontrada · Cuaderno PAES</title>
+<title>Página no encontrada · DalePAES</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#f6f8fc;color:#1a2342;text-align:center;padding:24px}
 @media (prefers-color-scheme:dark){body{background:#132420;color:#e7eee9}a{color:#8db6ff}}a{color:#2a56d6;font-weight:700}h1{font-size:2.4rem;margin:0 0 8px}</style></head>
-<body><main><h1>Esta página no existe</h1><p>Puede que el enlace esté mal escrito.</p><p><a href="/">Volver al Cuaderno PAES</a></p></main></body></html>
+<body><main><h1>Esta página no existe</h1><p>Puede que el enlace esté mal escrito.</p><p><a href="/">Volver a DalePAES</a></p></main></body></html>
 ''')
 m=json.load(open(out+'manifest.webmanifest',encoding='utf-8')); m['description']=desc
 json.dump(m,open(out+'manifest.webmanifest','w',encoding='utf-8'),ensure_ascii=False,indent=2)
