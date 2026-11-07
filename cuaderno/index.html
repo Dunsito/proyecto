@@ -884,6 +884,11 @@ body.landing .site-foot{max-width:none}
 .lp-final h2{margin:0;font-size:clamp(1.6rem,4vw,2.4rem)}
 .lp-final h2 em{font-style:normal}
 .lp-final p{margin:0}
+
+.pro-pill{display:inline-flex;align-items:center;gap:6px;width:max-content;max-width:100%;text-decoration:none;font-weight:800;font-size:.88rem;color:var(--marker-ink);background:var(--marker);border:1.5px solid var(--ink);border-radius:999px;padding:5px 12px;margin-bottom:8px;box-shadow:2px 2px 0 var(--ink)}
+.pro-banner{margin:-6px 0 16px;background:var(--marker-soft);border:1.5px solid var(--ink);border-radius:12px;padding:10px 14px;max-width:760px}
+.plan-price s{opacity:.55;font-size:.7em;margin-right:6px}
+.pro-free{color:var(--green)}
 </style>
 
 <button class="skip" type="button" id="skipLink">Saltar al contenido</button>
@@ -2179,6 +2184,7 @@ function renderPortada(){
   document.getElementById("view").innerHTML=`
   <section class="lp-hero">
     <div class="lp-hero-txt">
+      <a class="pro-pill" href="#planes">🎁 Pase Pro gratis hasta el 5 de diciembre</a>
       <p class="lp-kicker">PAES 2026 · 30 de noviembre${d>0?` · <b>quedan ${d} días</b>`:""}</p>
       <h1>¿No has estudiado para la PAES? <em>Todavía estás a tiempo.</em></h1>
       <p class="lp-lead">Lecciones, ${fmtMil(S.total)}+ preguntas y ${S.ensayos} ensayos completos de las ${S.pruebas} pruebas. Te corregimos al instante y te explicamos cada respuesta. <b>100% gratis y sin registrarte.</b></p>
@@ -2220,7 +2226,7 @@ function renderPortada(){
   <section class="lp-sec">
     <p class="eyebrow">Hablemos claro</p><h2>Preguntas frecuentes</h2>
     <div class="lp-faq">
-      <details><summary>¿De verdad es gratis?</summary><p>Sí. Todas las lecciones, preguntas y ensayos de hoy son gratis y sin registro. Si algún día hay un plan pagado, será con cosas nuevas: lo que ya es gratis seguirá siéndolo.</p></details>
+      <details><summary>¿De verdad es gratis?</summary><p>Sí. Lecciones, preguntas y ensayos son gratis, sin registro y sin límites. El Pase Pro (crear ensayos con IA y tutor con IA) costará $5.990 pago único, pero es gratis para todos hasta el 5 de diciembre. Lo que hoy es gratis seguirá siéndolo.</p></details>
       <details><summary>¿Necesito crear una cuenta?</summary><p>No. Tu avance se guarda en tu dispositivo. La cuenta es opcional y sirve para seguir tu avance entre el celular y el computador. Solo pide un usuario, una contraseña y tu región.</p></details>
       <details><summary>Me quedan pocos días, ¿me sirve?</summary><p>Sí. Empieza por los temas que más salen (aparecen primero) y haz un ensayo completo cada 2 o 3 días. La sección Práctica intensiva te arma el plan con los días que quedan.</p></details>
       <details><summary>¿Las preguntas son las oficiales de la PAES?</summary><p>No. Son preguntas originales al estilo PAES. Las pruebas oficiales del DEMRE las enlazamos en su sitio para que las practiques allí.</p></details>
@@ -2241,17 +2247,18 @@ function renderPortada(){
 /* Planes: el gratis es lo que el sitio ya tiene; Pro es una propuesta "próximamente" (sin cobros ni precio publicado). */
 function planesHTML(){
   const S=siteStats();
-  const gratis=[`Lecciones de las ${S.pruebas} pruebas, ${S.temas} temas`,`${fmtMil(S.total)}+ preguntas con explicación`,`${S.ensayos} ensayos completos con cronómetro`,"Puntaje estimado (M1) y % de logro por eje","Práctica intensiva: plan según los días que quedan","Historial de puntajes y racha","Pizarra, modo sin internet y app instalable","Avance en la nube con cuenta gratis (opcional)"];
-  const pro=[["Ensayos ilimitados","Se generan al momento y nunca se repiten (M1, M2 y Ciencias)."],["Tutor con IA","Pregunta lo que no entiendas, paso a paso, con uso justo diario."],["Puntaje para tu carrera","Puntaje ponderado y distancia al corte de las carreras que te interesan."],["Plan diario adaptativo","Cada día te dice qué estudiar según tus errores (repaso espaciado)."],["Ensayos express de 10 preguntas","Para cuando tienes 15 minutos."],["Recordatorios","Por correo o WhatsApp, solo si los activas, a la hora que elijas."],["Ensayos en PDF","Descárgalos para imprimir y hacerlos en papel."]];
+  const gratis=[`Lecciones de las ${S.pruebas} pruebas, ${S.temas} temas`,`${fmtMil(S.total)}+ preguntas con explicación`,`${S.ensayos} ensayos completos con cronómetro, ilimitados: repítelos cuantas veces quieras`,"Puntaje estimado (M1) y % de logro por eje","Práctica intensiva: plan según los días que quedan","Historial de puntajes y racha","Pizarra, modo sin internet y app instalable","Avance en la nube con cuenta gratis (opcional)"];
+  const pro=[["Crea tus ensayos con IA","Elige prueba, temas y dificultad, y la IA te arma un ensayo nuevo cada vez."],["Tutor con IA","Pregunta lo que no entiendas y te lo explica paso a paso."],["Puntaje para tu carrera","Puntaje ponderado y distancia al corte de las carreras que te interesan."],["Plan diario adaptativo","Cada día te dice qué estudiar según tus errores (repaso espaciado)."],["Ensayos express de 10 preguntas","Para cuando tienes 15 minutos."],["Recordatorios","Por correo o WhatsApp, solo si los activas, a la hora que elijas."],["Ensayos en PDF","Descárgalos para imprimir y hacerlos en papel."]];
   return `<section class="lp-sec" id="planes">
     <p class="eyebrow">Planes</p><h2>Empieza gratis. Va en serio desde el día 1.</h2>
+    <p class="pro-banner">🎁 <b>Pase Pro gratis hasta el 5 de diciembre.</b> Sin tarjeta y sin límites.</p>
     <div class="lp-plans">
       <div class="plan"><p class="plan-k">Gratis · hoy</p><h3>Cuaderno</h3><p class="plan-price"><b>$0</b><span>para siempre</span></p>
         <ul>${gratis.map(x=>`<li>${x}</li>`).join("")}</ul>
         <button class="btn primary wide" type="button" data-lpstart>Empezar gratis</button></div>
-      <div class="plan pro"><p class="plan-k">Pro · próximamente</p><h3>Cuaderno Pro</h3><p class="plan-price"><b>Todo lo gratis +</b><span>sin cobros todavía</span></p>
+      <div class="plan pro"><p class="plan-k">Pase Pro</p><h3>Cuaderno Pro</h3><p class="plan-price"><b><s>$5.990</s> $0</b><span>pago único · <b class="pro-free">gratis hasta el 5 de diciembre</b></span></p>
         <ul>${pro.map(([a,b])=>`<li><b>${a}</b><small>${b}</small></li>`).join("")}</ul>
-        <p class="plan-note">Lo que hoy es gratis seguirá siendo gratis.</p></div>
+        <p class="plan-note">🎁 Por la PAES, el Pase Pro es gratis para todos hasta el 5 de diciembre. Sus funciones se activan a medida que estén listas. Sin límites ni saldo: nadie cuenta tus ensayos.</p></div>
     </div>
   </section>`;
 }
