@@ -784,6 +784,22 @@ body.gated .rail,body.gated .rs-strip{display:none!important}
 .side .pp2 .pp2-dot{display:block;width:22px;height:12px;border:1.5px solid var(--ink-soft);background:transparent}
 .side .pp2 .pp2-dot:hover{background:var(--accent-soft);border-color:var(--ink)}
 .side .pp2 .pp2-dot.on{background:var(--ink);border-color:var(--ink)}
+
+/* Menú de temas: número con el color del eje, barra de avance y tema actual destacado */
+.side .tl-h{display:flex;align-items:center;gap:7px;margin:16px 0 6px;font-size:.7rem;letter-spacing:.13em}
+.side .tl-h i{width:10px;height:10px;border-radius:3px;flex:none}
+.side a.tl{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:9px;padding:6px 8px;margin:1px 0;border-radius:10px;border:1.5px solid transparent;font-size:.86rem;line-height:1.25}
+.side a.tl:hover{background:var(--card);border-color:var(--rule)}
+.tl-n{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:var(--c);color:#1a2342;font-family:var(--f-display);font-weight:800;font-size:.78rem}
+.tl-name{display:grid;gap:4px;min-width:0}
+.tl-bar{display:block;height:3px;border-radius:99px;background:var(--rule);overflow:hidden}
+.tl-bar i{display:block;height:100%;background:var(--c)}
+.side a.tl small{font-size:.72rem}
+.side a.tl.on{background:var(--card);border-color:var(--ink);box-shadow:2px 2px 0 var(--c);color:var(--ink)}
+.side a.tl.on small{color:var(--ink-soft)}
+.side a.tl.done .tl-n{background:var(--green);color:#fff}
+.side a.tl.done small{color:var(--green);font-weight:700}
+.side a.home{border-radius:10px;padding:7px 10px;font-weight:700}
 </style>
 
 <button class="skip" type="button" id="skipLink">Saltar al contenido</button>
@@ -1852,9 +1868,11 @@ function renderSide(cur){
   </div>`;
   h+=`<a href="${homeHref(p)}" class="home${cur==="inicio"?" on":""}"><span>Inicio ${p.short}</span></a>`;
   p.ejes.forEach(e=>{const ts=p.temas.filter(t=>t.eje===e.id);if(!ts.length) return;
-    h+=`<h4>${e.name}</h4>`;
-    ts.forEach(t=>{const r=temaProgress(p,t);
-      h+=`<a href="${temaHref(p,t,"t")}" class="${cur===t.id?"on":""}${r.ok===r.n?" done":""}"><span>${t.n}. ${t.name}</span><small>${r.ok}/${r.n}</small></a>`});
+    const col=ejeColor(p,e.id);
+    h+=`<h4 class="tl-h"><i style="background:${col}"></i>${e.name}</h4>`;
+    ts.forEach(t=>{const r=temaProgress(p,t), pc=r.n?Math.round(r.ok/r.n*100):0, done=r.ok===r.n;
+      h+=`<a href="${temaHref(p,t,"t")}" class="tl${cur===t.id?" on":""}${done?" done":""}" style="--c:${col}" aria-label="${t.n}. ${t.name}: ${r.ok} de ${r.n} correctas">
+        <span class="tl-n">${done?"✓":t.n}</span><span class="tl-name">${t.name}<span class="tl-bar"><i style="width:${pc}%"></i></span></span><small>${r.ok}/${r.n}</small></a>`});
   });
   document.getElementById("side").innerHTML=h; requestAnimationFrame(()=>window.fitSticky&&fitSticky());
   /* botón ⚡ Ultra intensivo al centro de la barra superior */
