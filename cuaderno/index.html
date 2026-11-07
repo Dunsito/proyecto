@@ -772,6 +772,18 @@ body.gated .rail,body.gated .rs-strip{display:none!important}
 .pp-cur{gap:6px;padding:0 12px 0 10px!important;min-width:0}
 .pp-cur .pp-ic{font-size:1.45rem}
 .pp-cur b{font-size:1.25rem}
+
+/* Selector de prueba simple: píldora + fila de óvalos (reglas propias, sin heredar las de .side a) */
+.side .pp2{display:grid;justify-items:center;gap:12px;margin:2px 0 14px}
+.side .pp2 a{padding:0;border-radius:999px;line-height:1}
+.side .pp2 .pp2-cur{display:flex;align-items:center;justify-content:center;gap:10px;width:150px;height:56px;background:var(--marker);color:var(--marker-ink);border:2px solid var(--ink);box-shadow:2px 3px 0 var(--ink);text-decoration:none}
+.side .pp2 .pp2-cur:hover{background:var(--marker)}
+.pp2-ic{font-size:1.6rem;line-height:1}
+.pp2-cur b{font-family:var(--f-display);font-weight:800;font-size:1.5rem;letter-spacing:.01em}
+.side .pp2-row{display:flex;gap:6px;justify-content:center}
+.side .pp2 .pp2-dot{display:block;width:22px;height:12px;border:1.5px solid var(--ink-soft);background:transparent}
+.side .pp2 .pp2-dot:hover{background:var(--accent-soft);border-color:var(--ink)}
+.side .pp2 .pp2-dot.on{background:var(--ink);border-color:var(--ink)}
 </style>
 
 <button class="skip" type="button" id="skipLink">Saltar al contenido</button>
@@ -1832,15 +1844,12 @@ function renderEnsResult(p,E,e,st){
 /* ======================= navegación ======================= */
 function renderSide(cur){
   const p=CUR;
-  /* Selector de prueba tipo carrusel: ‹ anterior · ACTUAL · siguiente › (da la vuelta al llegar al final) */
-  const IC={cl:"📖",m1:"🔢",m2:"📐",bio:"🧬",fis:"🧲",qui:"🧪",his:"🌎"}, ic=x=>`<span class="pp-ic" aria-hidden="true">${IC[x.id]||"📘"}</span>`;
-  const k=PRUEBAS.indexOf(p), prv=PRUEBAS[(k-1+PRUEBAS.length)%PRUEBAS.length], nxt=PRUEBAS[(k+1)%PRUEBAS.length];
-  let h=`<div class="pp-car" role="group" aria-label="Cambiar de prueba">
-    <a class="pp-side prev" href="${homeHref(prv)}" aria-label="Prueba anterior: ${prv.name}"><i aria-hidden="true">‹</i>${ic(prv)}<span>${prv.short}</span></a>
-    <a class="pp-cur" href="${homeHref(p)}" aria-current="page" title="${p.name}">${ic(p)}<span class="pp-txt"><b>${p.short}</b><small>${k+1} de ${PRUEBAS.length}</small></span></a>
-    <a class="pp-side next" href="${homeHref(nxt)}" aria-label="Prueba siguiente: ${nxt.name}">${ic(nxt)}<span>${nxt.short}</span><i aria-hidden="true">›</i></a>
-  </div>
-  <div class="pp-dots" aria-hidden="true">${PRUEBAS.map(x=>`<i class="${x===p?"on":""}"></i>`).join("")}</div>`;
+  /* Selector de prueba: píldora grande (ícono + nombre) y abajo una fila de óvalos, uno por prueba */
+  const IC={cl:"📖",m1:"🔢",m2:"📐",bio:"🧬",fis:"🧲",qui:"🧪",his:"🌎"};
+  let h=`<div class="pp2">
+    <a class="pp2-cur" href="${homeHref(p)}" aria-current="page" title="${p.name}"><span class="pp2-ic" aria-hidden="true">${IC[p.id]||"📘"}</span><b>${p.short}</b></a>
+    <nav class="pp2-row" aria-label="Cambiar de prueba">${PRUEBAS.map(x=>`<a class="pp2-dot${x===p?" on":""}" href="${homeHref(x)}" title="${x.name}" aria-label="${x.name}"${x===p?' aria-current="page"':""}></a>`).join("")}</nav>
+  </div>`;
   h+=`<a href="${homeHref(p)}" class="home${cur==="inicio"?" on":""}"><span>Inicio ${p.short}</span></a>`;
   p.ejes.forEach(e=>{const ts=p.temas.filter(t=>t.eje===e.id);if(!ts.length) return;
     h+=`<h4>${e.name}</h4>`;
