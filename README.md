@@ -35,3 +35,13 @@ Cada vez que cambie `db/supabase.sql`, cópialo entero en Supabase → SQL Edito
 
 ## Trabajar con Claude Code
 Abre la carpeta con Claude Code y pídele cambios en español. El archivo `CLAUDE.md` le explica cómo está armado el proyecto.
+
+## Ensayos nuevos con IA (DeepSeek)
+En "Crea tu ensayo", la opción **✨ Nuevas con IA** pide a DeepSeek un ensayo nuevo en el momento (pide cuenta gratis; máximo 10 por cuenta al día).
+Para activarla:
+1. Crea una cuenta en **platform.deepseek.com**, carga saldo (con pocos dólares alcanza para miles de preguntas) y crea una **API key**.
+2. En Cloudflare: **Workers y Pages → dalepaes → Settings → Variables and Secrets → Add** → tipo **Secret**,
+   nombre `DEEPSEEK_API_KEY`, valor: la clave. Guarda. (No la pongas en el código ni la compartas.)
+3. En Supabase → SQL Editor, vuelve a ejecutar `db/supabase.sql` (versión 4: agrega el tope diario).
+Para cambiar los topes, edita `privado.ia_topes` en `db/supabase.sql` (por cuenta y total por día) y ejecútalo de nuevo.
+

@@ -246,7 +246,7 @@ const DOCS=Object.assign(Object.create(null),{
   <p>${SITE.name} es un proyecto independiente y gratuito de estudio para la PAES, responsable de los datos descritos aquí. Contacto: ${contactHTML()}.</p>
   <h2>2. Qué datos guardamos de tu cuenta</h2>
   <p>${mustAccount()?(ACCOUNT_MODE==="todo"?"Para usar el cuaderno debes crear una cuenta gratis (estas páginas legales se pueden leer sin cuenta).":"Para usar la sección de práctica debes crear una cuenta gratis; las lecciones se pueden leer sin cuenta."):"Crear una cuenta es opcional."} De tu cuenta guardamos solo:</p>
-  <ul><li><b>Usuario:</b> el nombre que elijas. Te recomendamos no usar tu nombre real.</li><li><b>Contraseña cifrada:</b> la transformamos con bcrypt antes de guardarla. Es un proceso de una sola vía: nadie, ni siquiera nosotros, puede ver tu contraseña.</li><li><b>Región:</b> la región de Chile que elijas.</li><li><b>Avance de estudio</b> (solo si lo aceptas al entrar o en <b>Mi cuenta</b>): qué alternativa marcaste en cada pregunta, tus ensayos y su historial de puntajes. Los dibujos de la pizarra no se suben: quedan solo en tu dispositivo.</li><li><b>Día de tu último ingreso:</b> solo la fecha, sin hora. Sirve únicamente para borrar las cuentas que nadie usa.</li></ul>
+  <ul><li><b>Usuario:</b> el nombre que elijas. Te recomendamos no usar tu nombre real.</li><li><b>Contraseña cifrada:</b> la transformamos con bcrypt antes de guardarla. Es un proceso de una sola vía: nadie, ni siquiera nosotros, puede ver tu contraseña.</li><li><b>Región:</b> la región de Chile que elijas.</li><li><b>Avance de estudio</b> (solo si lo aceptas al entrar o en <b>Mi cuenta</b>): qué alternativa marcaste en cada pregunta, tus ensayos y su historial de puntajes. Los dibujos de la pizarra no se suben: quedan solo en tu dispositivo.</li><li><b>Día de tu último ingreso:</b> solo la fecha, sin hora. Sirve únicamente para borrar las cuentas que nadie usa.</li><li><b>Ensayos con IA:</b> cuántos ensayos generaste con IA cada día (solo el número), para el tope diario. Se borra a los 7 días.</li></ul>
   <p>Para proteger tu cuenta de ataques, también se guardan dos datos técnicos: cuántos intentos fallidos de inicio de sesión lleva y, si corresponde, hasta cuándo está bloqueada (se bloquea 15 minutos tras 5 intentos fallidos).</p>
   <p><b>No guardamos</b> tu dirección IP, tu navegador o dispositivo, tu correo, tu nombre real ni tu fecha de nacimiento. Tampoco registramos a qué hora entras ni qué páginas visitas.</p>
   <h2>3. Para qué los usamos</h2>
@@ -300,7 +300,7 @@ ${ADS_REAL?`  <h2>5. Anuncios</h2>
   <p>No representamos al DEMRE, a la Universidad de Chile ni al Ministerio de Educación. Para fechas, inscripción, resultados y temarios oficiales, revisa siempre <a href="https://demre.cl" target="_blank" rel="noopener noreferrer">demre.cl</a> y <a href="https://acceso.mineduc.cl" target="_blank" rel="noopener noreferrer">acceso.mineduc.cl</a>.</p>
   <h2>Fuentes del contenido</h2>
   <ul><li>Temarios oficiales y pruebas publicadas por el DEMRE, usados para elegir los temas y estimar cuántas preguntas salen de cada uno.</li><li>Textos escolares y recursos del Ministerio de Educación (curriculumnacional.cl), enlazados como guías.</li><li>Guías de repaso de otras instituciones educativas, enlazadas en su sitio original.</li></ul>
-  <p>Las explicaciones y preguntas fueron redactadas con ayuda de inteligencia artificial y revisadas contra esas fuentes. Pueden contener errores: si encuentras uno, avísanos.</p>
+  <p>Las explicaciones y preguntas son originales y fueron redactadas con ayuda de inteligencia artificial a partir de los temarios públicos; no usan preguntas oficiales. En "Crea tu ensayo", las preguntas marcadas "✨ Generada con IA" las escribe DeepSeek en el momento y otra llamada a la IA las revisa; a la IA solo se le envían el tema y ejemplos propios del sitio, nunca datos tuyos. Pueden contener errores: si encuentras uno, avísanos.</p>
   <h2>Servicios usados</h2>
   <p>Alojamiento del sitio: Cloudflare Pages. Base de datos de cuentas: Supabase.${STATS_ON?" Estadísticas de visitas: Cloudflare Web Analytics.":""}${ADS_REAL?" Anuncios: Google "+(ADS_GAM?"Ad Manager":"AdSense")+".":""} Tipografías: Atkinson Hyperlegible (Braille Institute), Bricolage Grotesque y Caveat, con licencia SIL Open Font License, incluidas en el propio sitio.</p>
   <h2>Accesibilidad</h2>
@@ -909,7 +909,7 @@ function ensShow(){
     fb=`<div class="feedback ${ok?"ok":"no"}"><span class="verdict">${chosen===undefined?`Sin responder. La respuesta es la ${LETTERS[pos]}.`:ok?"Correcta.":`Incorrecta. La respuesta es la ${LETTERS[pos]}.`}</span><span>${q.ex}</span></div>
       <p class="ens-tema">Tema: <a href="#${p_temaHref(v.p,(q.tp||"")+"|"+q.t)}">${temaName(v.p,(q.tp||"")+"|"+q.t)}</a>${e.piloto.includes(i+1)?" · <i>pregunta piloto (no contó para el puntaje)</i>":""}</p>`}
   document.getElementById("ensQ").innerHTML=`<div class="q ens-q">
-    <div class="q-top"><span class="q-num">Pregunta ${i+1}</span><span class="ens-clock" id="ensClock" aria-live="off" title="Tiempo restante"></span>${rev?"":`<button class="mk-btn${marked?" on":""}" type="button" id="ensMark" aria-pressed="${marked}">${marked?"★ Marcada":"☆ Marcar para revisar"}</button>`}</div>
+    <div class="q-top"><span class="q-num">Pregunta ${i+1}${q.ia?`<span class="ia-tag" title="Pregunta nueva creada con IA y revisada automáticamente">✨ Generada con IA</span>`:""}</span><span class="ens-clock" id="ensClock" aria-live="off" title="Tiempo restante"></span>${rev?"":`<button class="mk-btn${marked?" on":""}" type="button" id="ensMark" aria-pressed="${marked}">${marked?"★ Marcada":"☆ Marcar para revisar"}</button>`}</div>
     <div class="q-prompt">${wrapTables(q.p)}</div>
     <button class="btn board-btn wide" type="button" id="ensBoard" data-board="ens-${e.id}-${i}">${ICON.board} Abrir pizarra<span class="dot"></span></button>
     <div class="opts" role="radiogroup" aria-label="Alternativas">${order.map((oi,pos)=>{
@@ -1206,7 +1206,12 @@ function crearPool(pid){
     out.push(Object.assign({},q,{tp:pid,key:e.id+"#"+i,lvl:q.lvl||3}))}));
   return _pool[pid]=out;
 }
-function getMine(){const a=store.get(MINE_KEY,[]);return Array.isArray(a)?a.filter(x=>x&&PBY[x.pid]&&Number.isInteger(x.k)&&x.k>0&&x.k<100&&Array.isArray(x.keys)&&x.keys.length&&x.keys.length<=80&&x.keys.every(k=>typeof k==="string")&&Number.isFinite(x.min)&&x.min>0&&x.min<=300):[]}
+/* Revisa una pregunta que llegó de la IA: solo se aceptan las etiquetas de formato que arma nuestro servidor. */
+const IA_TAG=/^<\/?(b|i|sup|sub|br|summary)>$|^<details class="texto" open>$|^<\/details>$|^<div class="tx">$|^<\/div>$/;
+const iaSegura=s=>typeof s==="string"&&s.length<=4000&&(s.match(/<[^>]*>/g)||[]).every(t=>IA_TAG.test(t));
+function iaQOk(q){return q&&typeof q==="object"&&typeof q.t==="string"&&iaSegura(q.p)&&Array.isArray(q.o)&&q.o.length===4&&q.o.every(iaSegura)&&iaSegura(q.ex||"")}
+function getMine(){const a=store.get(MINE_KEY,[]);return Array.isArray(a)?a.filter(x=>x&&PBY[x.pid]&&Number.isInteger(x.k)&&x.k>0&&x.k<100&&Number.isFinite(x.min)&&x.min>0&&x.min<=300
+  &&((Array.isArray(x.keys)&&x.keys.length&&x.keys.length<=80&&x.keys.every(k=>typeof k==="string"))||(Array.isArray(x.qs)&&x.qs.length&&x.qs.length<=40&&x.qs.every(iaQOk)))):[]}
 const _custom={};
 function customFind(eid){
   const m=eid.match(/^([a-z0-9]+)x-(\d{1,2})$/); if(!m||!PBY[m[1]]) return null;
@@ -1214,7 +1219,8 @@ function customFind(eid){
   const sig=pid+"|"+k+"|"+d.c; if(_custom[eid]&&_custom[eid].sig===sig) return _custom[eid].f;
   const P=PBY[pid], byKey={}; crearPool(pid).forEach(q=>byKey[q.key]=q);
   const ejeDe={}; P.temas.forEach(t=>ejeDe[t.id]=t.eje);
-  const qs=d.keys.map(x=>byKey[x]).filter(Boolean).map(q=>Object.assign({},q,{g:ejeDe[q.t]||P.ejes[0].id})); if(!qs.length) return null;
+  const base=d.qs?d.qs.map((q,i)=>({t:P.temas.some(x=>x.id===q.t)?q.t:P.temas[0].id,tp:pid,p:q.p,o:q.o,c:0,ex:q.ex||"",key:`ia${k}-${i}`,lvl:q.lvl||2,ia:true})):d.keys.map(x=>byKey[x]).filter(Boolean);
+  const qs=base.map(q=>Object.assign({},q,{g:ejeDe[q.t]||P.ejes[0].id})); if(!qs.length) return null;
   const e={id:eid,n:k,qs,piloto:[],custom:true,titulo:d.titulo};
   const E={conv:null,minutos:d.min,groups:P.ejes.map(x=>({id:x.id,name:x.name})),ensayos:[e],desc:"",custom:true};
   const f={p:P,E,e}; _custom[eid]={sig,f}; return f;
@@ -1229,33 +1235,41 @@ function renderCrear(p){
   curTemaId=null; renderSide("ensayos");
   document.getElementById("crumb").textContent="Crea tu ensayo"; document.title=`Crea tu ensayo · ${p.short}`;
   const pool=crearPool(p.id), E=ensOf(p), segQ=E?Math.round(E.minutos*60/E.ensayos[0].qs.length):120;
-  if(!crearSel||crearSel.pid!==p.id) crearSel={pid:p.id,temas:new Set(p.temas.filter(t=>pool.some(q=>q.t===t.id)).map(t=>t.id)),lvl:0,n:20};
+  if(!crearSel||crearSel.pid!==p.id) crearSel={pid:p.id,temas:new Set(p.temas.filter(t=>pool.some(q=>q.t===t.id)).map(t=>t.id)),lvl:0,n:20,src:(crearSel&&crearSel.src)||"banco"};
   const S=crearSel;
   const avail=()=>pool.filter(q=>S.temas.has(q.t)&&(!S.lvl||(q.lvl||3)===S.lvl)).length;
   const draw=()=>{
-    const a=avail(), n=Math.min(S.n,a), min=Math.max(5,Math.round(n*segQ/60/5)*5);
+    const ia=S.src==="ia"; if(ia&&![5,10,20,30].includes(S.n)) S.n=10;
+    const a=ia?99:avail(), n=ia?S.n:Math.min(S.n,a), min=Math.max(5,Math.round(n*segQ/60/5)*5);
     document.getElementById("view").innerHTML=`
     <section class="hero crear-hero"><p class="hero-kicker">✨ Pase Pro · gratis hasta el 5 de diciembre</p><h1>Crea tu <em>ensayo</em></h1>
       <p class="hero-lead">Elige la prueba, los temas, la dificultad y cuántas preguntas quieres. Se arma al tiro, con cronómetro y corrección al final. Sin límites: crea todos los que quieras.</p></section>
     <div class="crear">
+      <div class="cr-src">
+        <button type="button" class="cr-src-b${ia?"":" on"}" data-src="banco"><b>📚 Banco del sitio</b><small>Al instante · sin límites</small></button>
+        <button type="button" class="cr-src-b${ia?" on":""}" data-src="ia"><b>✨ Nuevas con IA</b><small>Preguntas que nunca has visto · Pase Pro gratis</small></button>
+      </div>
+      ${ia&&accountsOn()&&!session?`<div class="cr-need"><p><b>Para generar con IA necesitas una cuenta gratis.</b> Así cuidamos que nadie abuse de la IA. Solo pide usuario y contraseña.</p><button class="btn primary" type="button" data-acct>Crear cuenta o entrar</button></div>`:""}
       <div class="cr-step"><h3><span>1</span> Prueba</h3><div class="cr-pills">${PRUEBAS.filter(x=>crearPool(x.id).length).map(x=>`<a class="cr-pill${x===p?" on":""}" href="#${x.id}-crear">${P_IC[x.id]||""} ${x.short}</a>`).join("")}</div></div>
       <div class="cr-step"><h3><span>2</span> Temas <button class="btn cr-mini" type="button" id="crAll">Todos</button><button class="btn cr-mini" type="button" id="crNone">Ninguno</button></h3>
         ${p.ejes.map(e=>{const ts=p.temas.filter(t=>t.eje===e.id&&pool.some(q=>q.t===t.id)); if(!ts.length) return "";
           return `<p class="cr-eje"><i style="background:${ejeColor(p,e.id)}"></i>${e.name}</p><div class="cr-temas">${ts.map(t=>{const c=pool.filter(q=>q.t===t.id).length;
             return `<label class="cr-tema${S.temas.has(t.id)?" on":""}"><input type="checkbox" data-t="${t.id}"${S.temas.has(t.id)?" checked":""}><span>${t.n}. ${esc(t.name)}</span><small>${c}</small></label>`}).join("")}</div>`}).join("")}</div>
       <div class="cr-step"><h3><span>3</span> Dificultad</h3><div class="cr-pills">${[0,1,2,3].map(l=>`<button class="cr-pill${S.lvl===l?" on":""}" type="button" data-l="${l}">${LVLN[l]}</button>`).join("")}</div></div>
-      <div class="cr-step"><h3><span>4</span> Cantidad de preguntas</h3><div class="cr-pills">${[10,20,30,45,65].map(x=>`<button class="cr-pill${S.n===x?" on":""}" type="button" data-n="${x}"${x>a&&x!==10?" disabled":""}>${x}</button>`).join("")}</div>
-        <p class="cr-note">${a?`Hay <b>${a}</b> preguntas disponibles con lo que elegiste.`:"No hay preguntas con esa combinación: elige más temas u otra dificultad."}</p></div>
+      <div class="cr-step"><h3><span>4</span> Cantidad de preguntas</h3><div class="cr-pills">${(ia?[5,10,20,30]:[10,20,30,45,65]).map(x=>`<button class="cr-pill${S.n===x?" on":""}" type="button" data-n="${x}"${!ia&&x>a&&x!==10?" disabled":""}>${x}</button>`).join("")}</div>
+        <p class="cr-note">${ia?"La IA escribe preguntas nuevas de los temas que elegiste y otra IA las revisa antes de dártelas. Tarda entre 20 segundos y 1 minuto. Máximo 10 ensayos con IA al día.":a?`Hay <b>${a}</b> preguntas disponibles con lo que elegiste.`:"No hay preguntas con esa combinación: elige más temas u otra dificultad."}</p></div>
       <div class="cr-go"><div><b>${n} preguntas</b><span>⏱ ${min} min · como en la PAES, ~${Math.round(segQ/6)/10} min por pregunta</span></div>
-        <button class="btn primary lp-big" type="button" id="crGo"${n?"":" disabled"}>✨ Crear y empezar</button></div>
+        <button class="btn primary lp-big" type="button" id="crGo"${n&&S.temas.size&&!(ia&&accountsOn()&&!session)?"":" disabled"}>${ia?`✨ Generar ${n} preguntas con IA`:"✨ Crear y empezar"}</button></div>
     </div>
     ${customListHTML(p)}`;
     document.querySelectorAll("[data-t]").forEach(c=>c.onchange=()=>{c.checked?S.temas.add(c.dataset.t):S.temas.delete(c.dataset.t);draw()});
     document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{S.lvl=+b.dataset.l;draw()});
+    document.querySelectorAll("[data-src]").forEach(b=>b.onclick=()=>{S.src=b.dataset.src;draw()});
     document.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{S.n=+b.dataset.n;draw()});
     document.getElementById("crAll").onclick=()=>{p.temas.forEach(t=>{if(pool.some(q=>q.t===t.id)) S.temas.add(t.id)});draw()};
     document.getElementById("crNone").onclick=()=>{S.temas.clear();draw()};
     document.getElementById("crGo").onclick=()=>{
+      if(ia){generarIA(p,S,n,min);return}
       /* prefiere preguntas que no has visto en tus otros ensayos creados */
       const seen=new Set(); getMine().filter(x=>x.pid===p.id).forEach(x=>x.keys.forEach(k=>seen.add(k)));
       const cand=pool.filter(q=>S.temas.has(q.t)&&(!S.lvl||(q.lvl||3)===S.lvl));
@@ -1277,6 +1291,49 @@ function renderCrear(p){
   draw();
   appbar([{icon:"home",label:"Ensayos",href:ensHomeHref(p)},{icon:"play",label:"Crear",id:"abCrear",primary:true,onclick:()=>document.getElementById("crGo").click()}]);
   updateScore();
+}
+
+/* ---------- Ensayo nuevo con IA: lo pide al servidor del sitio y muestra una pantalla de carga ---------- */
+const IA_ERR={sesion:"Tu sesión venció. Vuelve a iniciar sesión para generar con IA.",limite_dia:"Hoy se alcanzó el máximo de ensayos con IA del sitio. Prueba mañana; mientras, el banco del sitio no tiene límites.",
+  no_configurado:"La generación con IA todavía no está activada en el sitio. Mientras, usa el banco del sitio.",ia_fallo:"La IA no logró armar preguntas que pasaran la revisión. Inténtalo de nuevo.",
+  red:"No hay conexión. Revisa tu internet e inténtalo de nuevo.",datos:"No se pudo generar con esa combinación. Prueba con otros temas.",servidor:"No se pudo generar el ensayo. Inténtalo de nuevo en un rato."};
+function iaLoading(on,n){
+  let el=document.getElementById("iaLoad");
+  if(!on){if(el){clearInterval(el._t);el.remove()} document.body.classList.remove("locked");return}
+  const pasos=["Escribiendo tus preguntas…","Pensando distractores tramposos…","Otra IA está revisando las respuestas…","Descartando las que no pasan la revisión…","Armando tu ensayo…"];
+  el=document.createElement("div"); el.id="iaLoad"; el.className="ia-load"; el.setAttribute("role","alertdialog"); el.setAttribute("aria-live","polite");
+  el.innerHTML=`<div class="ia-box"><div class="ia-spin" aria-hidden="true">✨</div><h3>Cargando tu ensayo…</h3><p id="iaPaso">${pasos[0]}</p>
+    <div class="ia-bar"><i></i></div><small id="iaSeg">${n} preguntas nuevas · 0 s</small><button class="btn" type="button" id="iaCancel">Cancelar</button></div>`;
+  document.body.appendChild(el); document.body.classList.add("locked");
+  const t0=Date.now(); el._t=setInterval(()=>{const s=Math.round((Date.now()-t0)/1000);
+    document.getElementById("iaPaso").textContent=pasos[Math.min(pasos.length-1,Math.floor(s/9))]; document.getElementById("iaSeg").textContent=`${n} preguntas nuevas · ${s} s`},1000);
+  return el;
+}
+async function generarIA(p,S,n,min){
+  if(!session){openSheet("cuenta");return}
+  const ctl=new AbortController(), el=iaLoading(true,n); let cancel=false;
+  el.querySelector("#iaCancel").onclick=()=>{cancel=true;ctl.abort()};
+  const timer=setTimeout(()=>ctl.abort(),150000);
+  let r;
+  try{
+    const res=await fetch("/api/ia/ensayo",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",cache:"no-store",signal:ctl.signal,
+      body:JSON.stringify({token:session.token,pid:p.id,temas:[...S.temas],lvl:S.lvl,n})});
+    r=await res.json().catch(()=>({ok:false,error:"servidor"}));
+  }catch(e){r={ok:false,error:cancel?"cancelado":"red"}}
+  finally{clearTimeout(timer); iaLoading(false)}
+  if(cancel) return;
+  if(!r||r.ok!==true){
+    if(r&&r.error==="sesion") setSession(null);
+    const msg=r&&r.error==="limite_cuenta"?`Hoy ya generaste ${r.limite||10} ensayos con IA, el máximo diario. Mañana puedes generar más; mientras, el banco del sitio no tiene límites.`:(IA_ERR[r&&r.error]||IA_ERR.servidor);
+    const note=document.querySelector(".cr-note"); if(note){note.innerHTML=`<b class="cr-err">${esc(msg)}</b>`; note.scrollIntoView({block:"center",behavior:"smooth"})} return;
+  }
+  const qs=(Array.isArray(r.qs)?r.qs:[]).filter(iaQOk).slice(0,40);
+  if(!qs.length){const note=document.querySelector(".cr-note"); if(note) note.innerHTML=`<b class="cr-err">${IA_ERR.ia_fallo}</b>`; return}
+  const mine=getMine(), used=new Set(mine.filter(x=>x.pid===p.id).map(x=>x.k)); let k=1; while(used.has(k)&&k<99) k++;
+  if(used.has(k)){const old=mine.filter(x=>x.pid===p.id).sort((a,b)=>a.c-b.c)[0]; k=old.k; mine.splice(mine.indexOf(old),1); try{localStorage.removeItem(ensKey({id:`${p.id}x-${k}`}))}catch(e){}}
+  const temasTxt=S.temas.size===p.temas.length?"todos los temas":`${S.temas.size} tema${S.temas.size>1?"s":""}`;
+  mine.push({pid:p.id,k,qs,min:Math.max(5,Math.round(qs.length*min/n/5)*5),c:Date.now(),titulo:`✨ Ensayo IA ${k} · ${qs.length} preguntas, ${temasTxt}`});
+  store.set(MINE_KEY,mine); location.hash=`#ens-${p.id}x-${k}`;
 }
 /* ======================= PORTADA (página principal del sitio) ======================= */
 /* Se muestra a quien entra por primera vez (sin prueba elegida) y en #portada.
@@ -1396,7 +1453,7 @@ function renderPortada(){
 function planesHTML(){
   const S=siteStats();
   const gratis=[`Lecciones de las ${S.pruebas} pruebas, ${S.temas} temas`,`${fmtMil(S.total)}+ preguntas con explicación`,`${S.ensayos} ensayos completos con cronómetro, ilimitados: repítelos cuantas veces quieras`,"Puntaje estimado (M1) y % de logro por eje","Práctica intensiva: plan según los días que quedan","Historial de puntajes y racha","Pizarra, modo sin internet y app instalable","Avance en la nube con cuenta gratis (opcional)"];
-  const pro=[["Crea tus ensayos","Ya disponible: elige prueba, temas, dificultad y cantidad. Pronto, con preguntas nuevas generadas por IA."],["Tutor con IA","Pregunta lo que no entiendas y te lo explica paso a paso."],["Puntaje para tu carrera","Puntaje ponderado y distancia al corte de las carreras que te interesan."],["Plan diario adaptativo","Cada día te dice qué estudiar según tus errores (repaso espaciado)."],["Ensayos express de 10 preguntas","Para cuando tienes 15 minutos."],["Recordatorios","Por correo o WhatsApp, solo si los activas, a la hora que elijas."],["Ensayos en PDF","Descárgalos para imprimir y hacerlos en papel."]];
+  const pro=[["Crea tus ensayos con IA","Ya disponible: elige prueba, temas y dificultad, y la IA te escribe un ensayo nuevo en menos de un minuto. También puedes armarlos al instante con el banco del sitio."],["Tutor con IA","Pregunta lo que no entiendas y te lo explica paso a paso."],["Puntaje para tu carrera","Puntaje ponderado y distancia al corte de las carreras que te interesan."],["Plan diario adaptativo","Cada día te dice qué estudiar según tus errores (repaso espaciado)."],["Ensayos express de 10 preguntas","Para cuando tienes 15 minutos."],["Recordatorios","Por correo o WhatsApp, solo si los activas, a la hora que elijas."],["Ensayos en PDF","Descárgalos para imprimir y hacerlos en papel."]];
   return `<section class="lp-sec" id="planes">
     <p class="eyebrow">Planes</p><h2>Empieza gratis. Va en serio desde el día 1.</h2>
     <p class="pro-banner">🎁 <b>Pase Pro gratis hasta el 5 de diciembre.</b> Sin tarjeta y sin límites.</p>

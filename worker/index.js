@@ -1,0 +1,139 @@
+// Servidor del sitio en Cloudflare (Worker).
+// - Todo lo que es archivo (páginas, JS, fuentes) lo sirve Cloudflare directo desde pwa/.
+// - POST /api/ia/ensayo: genera un ensayo NUEVO con IA (DeepSeek) cuando la persona lo pide.
+//   La clave de DeepSeek vive solo aquí (secreto DEEPSEEK_API_KEY en Cloudflare): nunca llega al navegador.
+//
+// Protecciones: pide sesión (cuenta gratis), tope diario por cuenta y total (en Supabase), solo temas reales
+// del sitio (la IA no se puede usar para otra cosa), una segunda llamada resuelve cada pregunta sin saber la
+// respuesta (si no coincide, se descarta) y el texto se limpia (solo <b> <i> <sup> <sub> <br>).
+// Nunca se envía a la IA material del DEMRE ni datos de la persona: solo el tema y ejemplos propios del sitio.
+import TEMAS from "./temas.json" with { type: "json" };
+
+const API = "https://api.deepseek.com/chat/completions", MODELO = "deepseek-flash";
+const POR_LLAMADA = 5, N_PERMITIDOS = [5, 10, 15, 20, 30];
+
+const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: {
+  "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "no-referrer", "Cross-Origin-Resource-Policy": "same-origin" } });
+
+export default {
+  async fetch(req, env, ctx) {
+    const url = new URL(req.url);
+    if (url.pathname === "/api/ia/ensayo") {
+      try { return await generar(req, env, url) } catch (e) { console.error("ia:", e && e.message); return json({ ok: false, error: "servidor" }) }
+    }
+    if (url.pathname.startsWith("/api/")) return json({ ok: false, error: "no_existe" }, 404);
+    return env.ASSETS.fetch(req);
+  }
+};
+
+// ---------- utilidades (exportadas para las pruebas) ----------
+export const strip = s => String(s ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+export function limpiar(s, max) {
+  let t = esc(String(s ?? "").slice(0, max)).replace(/\r?\n/g, "<br>");
+  return t.replace(/&lt;(\/?)(b|i|sup|sub)&gt;/g, "<$1$2>").replace(/&lt;br\s*\/?&gt;/g, "<br>").trim();
+}
+export const molde = p => strip(p).replace(/[0-9₀-₉.,$%−-]+/g, "#").replace(/\s+/g, " ").trim().toLowerCase();
+function valida(q) {
+  if (!q || typeof q !== "object") return false;
+  const o = [q.correcta, ...(Array.isArray(q.incorrectas) ? q.incorrectas : [])].map(strip);
+  return strip(q.enunciado).length >= 15 && strip(q.enunciado).length <= 700 && o.length === 4 && o.every(x => x.length >= 1 && x.length <= 220)
+    && new Set(o.map(x => x.toLowerCase())).size === 4 && strip(q.explicacion).length >= 10 && (!q.texto || strip(q.texto).length <= 1600);
+}
+
+async function deepseek(env, sistema, usuario, maxTokens) {
+  for (let intento = 0; intento < 2; intento++) {
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 55000);
+    try {
+      const r = await fetch(API, { method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json", Authorization: "Bearer " + env.DEEPSEEK_API_KEY },
+        body: JSON.stringify({ model: MODELO, max_tokens: maxTokens, response_format: { type: "json_object" },
+          messages: [{ role: "system", content: sistema }, { role: "user", content: usuario }] }) });
+      if (r.status === 429 || r.status >= 500) continue;
+      if (!r.ok) return null;
+      const j = await r.json(), txt = j?.choices?.[0]?.message?.content || "";
+      if (!txt.trim()) continue;                  // a veces responde vacío: se reintenta
+      try { return JSON.parse(txt) } catch { continue }
+    } catch { /* tiempo agotado o red: se reintenta */ } finally { clearTimeout(timer) }
+  }
+  return null;
+}
+
+const SISTEMA = `Eres autor de preguntas para la PAES (prueba de acceso a la universidad en Chile, admisión 2027).
+Escribes preguntas ORIGINALES de selección múltiple, en español de Chile, al estilo de la PAES.
+Reglas: nunca copies ni parafrasees preguntas oficiales del DEMRE; una sola alternativa correcta; 3 distractores plausibles
+basados en errores típicos; datos y hechos verificables y correctos; sin imágenes ni gráficos (si necesitas datos, usa una
+tabla en texto). Formato permitido dentro del texto: <b> <i> <sup> <sub>. Responde SOLO en json.`;
+const NIVEL = { 0: "de dificultad variada (1 básico, 2 intermedio, 3 nivel PAES)", 1: "de nivel básico (nivel 1)", 2: "de nivel intermedio (nivel 2)", 3: "de nivel PAES, exigentes (nivel 3)" };
+
+function pedido(P, temas, n, lvl) {
+  const desc = temas.map(([id, t]) => `- ${t.name} (id "${id}")${t.partes ? `: ${t.partes}` : ""}${t.ejemplos.length ? `\n  Ejemplos de estilo (no los repitas): ${t.ejemplos.join(" | ")}` : ""}`).join("\n");
+  const lect = P.lectura;
+  return `Prueba: ${P.name}.
+Temas (reparte las preguntas entre ellos):
+${desc}
+Escribe ${n} preguntas nuevas y distintas entre sí, ${NIVEL[lvl] || NIVEL[0]}.
+${lect ? "Si la pregunta necesita un texto o fuente, inclúyelo en \"texto\" (original, máximo 180 palabras); si no, deja \"texto\" vacío." : "Deja \"texto\" vacío."}
+Devuelve json con este formato exacto:
+{"preguntas":[{"tema":"id del tema","texto":"","enunciado":"...","correcta":"...","incorrectas":["...","...","..."],"explicacion":"explicación breve, paso a paso","nivel":2}]}`;
+}
+
+async function verificar(env, P, lista) {
+  const L = "ABCD";
+  const items = lista.map((q, i) => {
+    const o = [q.correcta, ...q.incorrectas], ord = [0, 1, 2, 3].sort(() => Math.random() - .5);
+    q._letra = L[ord.indexOf(0)];
+    return `${i + 1}. ${q.texto ? "Texto: " + strip(q.texto) + "\n" : ""}${strip(q.enunciado)}\n${ord.map((k, j) => `${L[j]}) ${strip(o[k])}`).join("\n")}`;
+  });
+  const r = await deepseek(env, `Eres un profesor experto de ${P.name}. Resuelve cada pregunta con cuidado. Responde SOLO en json.`,
+    `Resuelve estas preguntas. Para cada una indica la letra correcta y si estás seguro (true/false).\n${items.join("\n\n")}\nFormato json: {"respuestas":[{"n":1,"letra":"A","seguro":true}]}`, 1500);
+  const R = Array.isArray(r?.respuestas) ? r.respuestas : [];
+  return lista.filter((q, i) => { const a = R.find(x => +x.n === i + 1); return a && a.seguro === true && String(a.letra).toUpperCase() === q._letra });
+}
+
+async function supa(env, fn, args) {
+  const r = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: "POST",
+    headers: { "Content-Type": "application/json", apikey: env.SUPABASE_KEY, ...(String(env.SUPABASE_KEY).startsWith("eyJ") ? { Authorization: "Bearer " + env.SUPABASE_KEY } : {}) },
+    body: JSON.stringify(args) });
+  if (!r.ok) return { ok: false, error: "servidor" };
+  return await r.json();
+}
+
+async function generar(req, env, url) {
+  if (req.method !== "POST") return json({ ok: false, error: "metodo" }, 405);
+  const origin = req.headers.get("Origin");
+  if (origin && origin !== url.origin) return json({ ok: false, error: "origen" }, 403);       // solo desde el propio sitio
+  if (!env.DEEPSEEK_API_KEY || !env.SUPABASE_URL || !env.SUPABASE_KEY) return json({ ok: false, error: "no_configurado" });
+  const raw = await req.text(); if (raw.length > 4000) return json({ ok: false, error: "datos" }, 400);
+  let b; try { b = JSON.parse(raw) } catch { return json({ ok: false, error: "datos" }, 400) }
+  const P = TEMAS[b?.pid]; const n = +b?.n, lvl = [0, 1, 2, 3].includes(+b?.lvl) ? +b.lvl : 0;
+  if (!P || !N_PERMITIDOS.includes(n) || typeof b.token !== "string" || b.token.length > 200 || !Array.isArray(b.temas)) return json({ ok: false, error: "datos" }, 400);
+  const temas = [...new Set(b.temas)].filter(id => typeof id === "string" && P.temas[id]).map(id => [id, P.temas[id]]);
+  if (!temas.length) return json({ ok: false, error: "datos" }, 400);
+
+  // ¿tiene sesión y le queda cupo hoy?
+  const perm = await supa(env, "ia_permiso", { p_token: b.token });
+  if (!perm || perm.ok !== true) return json({ ok: false, error: perm?.error || "servidor", limite: perm?.limite });
+
+  // genera en paralelo, de a POR_LLAMADA preguntas, repartiendo los temas
+  const vistos = new Set(), out = [];
+  for (let ronda = 0; ronda < 2 && out.length < n; ronda++) {
+    const faltan = n - out.length, llamadas = Math.ceil(faltan / POR_LLAMADA);
+    const lotes = await Promise.all([...Array(llamadas)].map(async (_, k) => {
+      const sub = temas.filter((_, i) => i % llamadas === k); const usar = sub.length ? sub : [temas[k % temas.length]];
+      const r = await deepseek(env, SISTEMA, pedido(P, usar, Math.min(POR_LLAMADA, faltan - k * POR_LLAMADA) || POR_LLAMADA, lvl), 4000);
+      const lista = Array.isArray(r?.preguntas) ? r.preguntas.filter(valida) : [];
+      return lista.length ? await verificar(env, P, lista).then(ok => ok.map(q => ({ q, temaDef: usar[0][0] }))) : [];
+    }));
+    for (const { q, temaDef } of lotes.flat()) {
+      if (out.length >= n) break;
+      const p = (q.texto ? `<details class="texto" open><summary>Texto</summary><div class="tx">${limpiar(q.texto, 1600)}</div></details>` : "") + limpiar(q.enunciado, 700);
+      const m = molde(p); if (vistos.has(m)) continue; vistos.add(m);
+      out.push({ t: P.temas[q.tema] ? q.tema : temaDef, p, o: [q.correcta, ...q.incorrectas].map(x => limpiar(x, 220)), c: 0,
+        ex: limpiar(q.explicacion, 900), lvl: [1, 2, 3].includes(+q.nivel) ? +q.nivel : 2 });
+    }
+  }
+  if (out.length < Math.min(5, n)) return json({ ok: false, error: "ia_fallo" });
+  const reg = await supa(env, "ia_registrar", { p_token: b.token, p_preguntas: out.length });
+  return json({ ok: true, qs: out, restantes: reg?.restantes ?? null });
+}

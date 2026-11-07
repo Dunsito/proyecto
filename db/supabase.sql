@@ -1,18 +1,19 @@
 -- =====================================================================
--- Cuaderno PAES · base de datos de cuentas (Supabase / PostgreSQL) · versión 3
+-- Cuaderno PAES · base de datos de cuentas (Supabase / PostgreSQL) · versión 4
 -- Pega todo este archivo en Supabase → SQL Editor → Run.
 -- Se puede volver a ejecutar sin perder las cuentas existentes.
 --
 -- Qué guarda: usuario, contraseña cifrada con bcrypt (hash), región, el día
 -- del último uso (sin hora) y el avance de estudio (respuestas, ensayos y
 -- puntajes). Las cuentas sin uso por más de un año se borran solas.
+-- Versión 4: cuántos ensayos con IA generó cada cuenta por día (para el tope diario; se borra a los 7 días).
 -- Además, datos técnicos sin información personal: intentos fallidos,
 -- bloqueo temporal, versión de sesión (para cerrar sesiones al cambiar
 -- la contraseña) y un contador de registros por minuto (sin datos de
 -- nadie). NO guarda IP, navegador, correo, nombre real ni edad.
 --
 -- La tabla vive en un esquema "privado" que la API pública de Supabase
--- no expone. La página solo puede usar las 8 funciones de abajo.
+-- no expone. La página solo puede usar las 10 funciones de abajo.
 -- =====================================================================
 
 create extension if not exists pgcrypto with schema extensions;
@@ -79,6 +80,22 @@ create or replace function privado.limpiar_inactivas()
 returns void language sql security definer set search_path = '' as $$
   delete from privado.cuentas where ultimo_uso < current_date - 365;
 $$;
+
+-- ---------- versión 4: tope diario de ensayos generados con IA ----------
+-- Solo se cuenta cuántos ensayos con IA pide cada cuenta por día (no qué preguntas ni nada más).
+create table if not exists privado.ia_uso (
+  cuenta_id uuid not null references privado.cuentas(id) on delete cascade,
+  dia       date not null default current_date,
+  ensayos   integer not null default 0,
+  preguntas integer not null default 0,
+  primary key (cuenta_id, dia)
+);
+alter table privado.ia_uso enable row level security;
+create table if not exists privado.ia_dia (
+  dia     date primary key,
+  ensayos integer not null default 0
+);
+alter table privado.ia_dia enable row level security;
 
 revoke all on all tables in schema privado from public;
 do $$ begin
@@ -320,7 +337,47 @@ begin
   return json_build_object('ok', true);
 end $$;
 
--- Solo estas 8 funciones quedan disponibles para la página.
+-- ---------- ensayos con IA: tope diario ----------
+-- Topes: por cuenta y en total por día (protege el saldo de la IA). Cambia los números aquí si quieres.
+create or replace function privado.ia_topes(out por_cuenta integer, out por_dia integer)
+language sql immutable set search_path = '' as $$ select 10, 800 $$;
+
+-- ¿Puede generar un ensayo con IA ahora? (no cuenta nada; solo revisa)
+create or replace function public.ia_permiso(p_token text)
+returns json language plpgsql security definer set search_path = '' as $$
+declare
+  v_id uuid := privado.verificar_token(p_token);
+  v_cuenta integer; v_total integer; t record;
+begin
+  if v_id is null then return json_build_object('ok', false, 'error', 'sesion'); end if;
+  select * into t from privado.ia_topes();
+  delete from privado.ia_uso where dia < current_date - 7;
+  delete from privado.ia_dia where dia < current_date - 30;
+  select coalesce(sum(ensayos), 0) into v_cuenta from privado.ia_uso where cuenta_id = v_id and dia = current_date;
+  select coalesce(sum(ensayos), 0) into v_total from privado.ia_dia where dia = current_date;
+  if v_cuenta >= t.por_cuenta then return json_build_object('ok', false, 'error', 'limite_cuenta', 'limite', t.por_cuenta); end if;
+  if v_total >= t.por_dia then return json_build_object('ok', false, 'error', 'limite_dia'); end if;
+  return json_build_object('ok', true, 'restantes', t.por_cuenta - v_cuenta);
+end $$;
+
+-- Anota un ensayo con IA ya generado (lo llama el servidor del sitio después de generarlo).
+create or replace function public.ia_registrar(p_token text, p_preguntas integer)
+returns json language plpgsql security definer set search_path = '' as $$
+declare
+  v_id uuid := privado.verificar_token(p_token);
+  v_cuenta integer; t record;
+begin
+  if v_id is null then return json_build_object('ok', false, 'error', 'sesion'); end if;
+  select * into t from privado.ia_topes();
+  insert into privado.ia_uso as u (cuenta_id, dia, ensayos, preguntas) values (v_id, current_date, 1, greatest(0, least(coalesce(p_preguntas, 0), 100)))
+    on conflict (cuenta_id, dia) do update set ensayos = u.ensayos + 1, preguntas = u.preguntas + excluded.preguntas
+    returning ensayos into v_cuenta;
+  insert into privado.ia_dia as d (dia, ensayos) values (current_date, 1)
+    on conflict (dia) do update set ensayos = d.ensayos + 1;
+  return json_build_object('ok', true, 'restantes', greatest(0, t.por_cuenta - v_cuenta));
+end $$;
+
+-- Solo estas 10 funciones quedan disponibles para la página.
 revoke execute on function public.crear_cuenta(text, text, text) from public;
 revoke execute on function public.iniciar_sesion(text, text) from public;
 revoke execute on function public.mi_cuenta(text) from public;
@@ -329,6 +386,8 @@ revoke execute on function public.cambiar_clave(text, text, text) from public;
 revoke execute on function public.leer_avance(text) from public;
 revoke execute on function public.guardar_avance(text, jsonb, integer) from public;
 revoke execute on function public.borrar_avance(text) from public;
+revoke execute on function public.ia_permiso(text) from public;
+revoke execute on function public.ia_registrar(text, integer) from public;
 do $$ begin
   if exists (select 1 from pg_roles where rolname = 'anon') then
     execute 'grant execute on function public.crear_cuenta(text, text, text) to anon, authenticated';
@@ -339,6 +398,8 @@ do $$ begin
     execute 'grant execute on function public.leer_avance(text) to anon, authenticated';
     execute 'grant execute on function public.guardar_avance(text, jsonb, integer) to anon, authenticated';
     execute 'grant execute on function public.borrar_avance(text) to anon, authenticated';
+    execute 'grant execute on function public.ia_permiso(text) to anon, authenticated';
+    execute 'grant execute on function public.ia_registrar(text, integer) to anon, authenticated';
     execute 'revoke execute on all functions in schema privado from anon, authenticated';
   end if;
 end $$;
