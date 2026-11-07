@@ -1,0 +1,127 @@
+"""Arma la versión pública segura (pwa/, para Netlify o Cloudflare Pages) y el archivo único paes-cuaderno.html."""
+import re,json,os,shutil,hashlib,base64
+ROOT=os.path.dirname(os.path.abspath(__file__)); os.chdir(ROOT)
+d='cuaderno/'; out='pwa/'
+# Dominio del sitio. En Netlify llega solo (variable URL = tu dominio principal). Para probar en tu compu: SITE_URL=https://midominio.cl python3 build_offline.py
+SITE=(os.environ.get("SITE_URL") or os.environ.get("URL") or "").rstrip("/")
+# El caché del teléfono se renueva solo cuando cambia algún archivo.
+_h=hashlib.sha256()
+for f in sorted(os.listdir(d)): _h.update(open(d+f,'rb').read())
+VER="paes-cuaderno-"+_h.hexdigest()[:10]
+shutil.rmtree(out,ignore_errors=True); shutil.copytree('static',out)
+os.makedirs('build',exist_ok=True)
+src=open(d+'index.html',encoding='utf-8').read()
+desc="Cuaderno PAES 2027: Competencia Lectora, M1, M2, Biología, Física, Química e Historia. Lecciones con ejemplos, 656 preguntas estilo PAES y pizarra. Gratis y sin registro."
+inline=re.findall(r'<script>\n?(.*?)</script>',src,flags=re.S)
+assert len(inline)==2, len(inline)   # helpers + main
+helpers,main=inline
+srcs=re.findall(r'<script src="((?:d-[^"]+|config)\.js)"></script>',src)
+j=src.index('<button class="skip"') if '<button class="skip"' in src else src.index('<header class="topbar"')
+head_part,body_part=src[:j],src[j:]
+body_noscript=body_part[:body_part.index('<script>')]   # html del cuerpo, sin scripts
+FONT_CSS="https://fonts.googleapis.com"; FONT_FILES="https://fonts.gstatic.com"
+def csp(script_src,meta):
+    ADS="https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.gstatic.com https://*.adtrafficquality.google https://fundingchoicesmessages.google.com"
+    parts=["default-src 'self'",f"script-src {script_src} https://static.cloudflareinsights.com {ADS}",f"style-src 'self' 'unsafe-inline' {FONT_CSS}",f"font-src 'self' {FONT_FILES}",
+      "img-src 'self' data: https:",f"connect-src 'self' {FONT_CSS} {FONT_FILES} https://*.supabase.co https://cloudflareinsights.com {ADS}",f"frame-src {ADS}",
+      "manifest-src 'self'","worker-src 'self'","object-src 'none'","base-uri 'none'","form-action 'none'"]
+    if not meta: parts+=["frame-ancestors 'none'","upgrade-insecure-requests"]
+    return "; ".join(parts)
+def page_head(pwa,csp_meta):
+    h=f'''<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="{csp_meta}">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="{desc}">
+<meta property="og:title" content="Cuaderno PAES">
+<meta property="og:description" content="{desc}">
+<meta property="og:type" content="website">
+<meta property="og:image" content="{SITE+'/' if SITE else ''}og-image.png">{f'<link rel="canonical" href="{SITE}/"><meta property="og:url" content="{SITE}/">' if SITE else ''}
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_CL">
+<meta name="twitter:card" content="summary_large_image">
+'''
+    if pwa: h+='<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="apple-touch-icon.png">\n<meta name="apple-mobile-web-app-title" content="PAES">\n<link rel="icon" href="icon-192.png">\n'
+    return h+head_part
+# ---------- versión pública (multi-archivo, sin scripts inline) ----------
+for f in os.listdir(out):
+    if f.endswith('.js') and f!='sw.js': os.remove(out+f)
+open(out+'helpers.js','w',encoding='utf-8').write(helpers)
+open(out+'main.js','w',encoding='utf-8').write(main)
+open(out+'register-sw.js','w',encoding='utf-8').write('if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}\n')
+for f in srcs: shutil.copy(d+f,out+f)
+scripts=['helpers.js']+srcs+['main.js','register-sw.js']
+html=page_head(True,csp("'self'",True))+'</head>\n<body>\n'+body_noscript+''.join(f'<script src="{s}"></script>\n' for s in scripts)+'</body>\n</html>\n'
+assert '<script>' not in html
+open(out+'index.html','w',encoding='utf-8').write(html)
+sw=f'''/* Guarda la app en el teléfono para que funcione sin internet. Solo guarda archivos del propio sitio y las fuentes de Google. */
+const CACHE = "{VER}";
+const ASSETS = {json.dumps(["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png"]+["./"+s for s in scripts])};
+const FONT_HOSTS = ["fonts.googleapis.com","fonts.gstatic.com"];
+self.addEventListener("install", e => {{
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+}});
+self.addEventListener("activate", e => {{
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+}});
+self.addEventListener("fetch", e => {{
+  if (e.request.method !== "GET") return;
+  const url = new URL(e.request.url);
+  const same = url.origin === self.location.origin, font = FONT_HOSTS.includes(url.hostname);
+  if (!same && !font) return;
+  e.respondWith(
+    caches.match(e.request, {{ignoreSearch: same}}).then(hit => {{
+      const net = fetch(e.request).then(res => {{
+        if (res && res.ok && (res.type === "basic" || res.type === "cors")) {{
+          const copy = res.clone();
+          caches.open(CACHE).then(c => c.put(e.request, copy));
+        }}
+        return res;
+      }}).catch(() => hit || (e.request.mode === "navigate" ? caches.match("./index.html") : undefined));
+      return hit || net;
+    }})
+  );
+}});
+'''
+open(out+'sw.js','w',encoding='utf-8').write(sw)
+headers=f'''/*
+  Content-Security-Policy: {csp("'self'",False)}
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+/index.html
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache
+/*.js
+  Cache-Control: public, max-age=3600, must-revalidate
+'''
+open(out+'_headers','w',encoding='utf-8').write(headers)
+open(out+'robots.txt','w',encoding='utf-8').write('User-agent: *\nAllow: /\n'+(f'Sitemap: {SITE}/sitemap.xml\n' if SITE else ''))
+if SITE: open(out+'sitemap.xml','w',encoding='utf-8').write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{SITE}/</loc></url></urlset>\n')
+open(out+'ads.txt','w',encoding='utf-8').write('# Cuando AdSense apruebe el sitio, borra el # de la linea de abajo y pon tu numero de editor (pub-...).\n# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0\n')
+open(out+'404.html','w',encoding='utf-8').write('''<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Página no encontrada · Cuaderno PAES</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#f6f8fc;color:#1a2342;text-align:center;padding:24px}
+@media (prefers-color-scheme:dark){body{background:#132420;color:#e7eee9}a{color:#8db6ff}}a{color:#2a56d6;font-weight:700}h1{font-size:2.4rem;margin:0 0 8px}</style></head>
+<body><main><h1>Esta página no existe</h1><p>Puede que el enlace esté mal escrito.</p><p><a href="/">Volver al Cuaderno PAES</a></p></main></body></html>
+''')
+m=json.load(open(out+'manifest.webmanifest',encoding='utf-8')); m['description']=desc
+json.dump(m,open(out+'manifest.webmanifest','w',encoding='utf-8'),ensure_ascii=False,indent=2)
+# ---------- archivo único (para abrir directo, sin servidor) ----------
+blocks=[helpers]+[open(d+f,encoding='utf-8').read() for f in srcs]+[main]
+blocks=[b.replace('</script>','<\\/script>') for b in blocks]
+hashes=" ".join("'sha256-"+base64.b64encode(hashlib.sha256(b.encode('utf-8')).digest()).decode()+"'" for b in blocks)
+single=page_head(False,csp(hashes,True))+'</head>\n<body>\n'+body_noscript+''.join(f'<script>{b}</script>\n' for b in blocks)+'</body>\n</html>\n'
+open('build/paes-cuaderno.html','w',encoding='utf-8').write(single)
+print('ok', len(scripts),'scripts;', 'single', len(single)//1024,'KB')

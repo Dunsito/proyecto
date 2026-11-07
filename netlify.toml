@@ -1,0 +1,14 @@
+# Netlify arma el sitio solo cada vez que subes cambios a GitHub.
+[build]
+  command = "python3 build_offline.py"
+  publish = "pwa"
+
+[build.environment]
+  PYTHON_VERSION = "3.11"
+
+# Si alguien entra por el dominio de Netlify, lo manda a tu dominio (activar cuando el dominio esté listo):
+# [[redirects]]
+#   from = "https://dunsitopaes.netlify.app/*"
+#   to = "https://TU-DOMINIO.cl/:splat"
+#   status = 301
+#   force = true

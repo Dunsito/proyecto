@@ -1,0 +1,1070 @@
+/* ======================= pruebas ======================= */
+(function buildM1(){
+  const temas=(window.TEMAS||[]).sort((a,b)=>a.n-b.n);
+  temas.forEach(t=>{
+    const ex=(window.EXPLICA||{})[t.id]||[];
+    t.partes.forEach((p,i)=>{if(ex[i]) p.body=ex[i]});
+    t.guias=((window.GUIAS||{})[t.id])||[];
+    t.qs.forEach(q=>{if(!q.st&&q.style) q.st=q.style});
+  });
+  window.PRUEBAS=window.PRUEBAS||{};
+  window.PRUEBAS.m1={
+    id:"m1",short:"M1",name:"Competencia Matemática 1",tipo:"Obligatoria",legacy:true,
+    kicker:"Obligatoria · diciembre 2026",h1:`Competencia<br>Matemática <em>1</em>`,
+    lead:`Los 16 temas que entran este año, explicados parte por parte con ejemplos, y preguntas estilo PAES que se corrigen solas. Cada pregunta tiene su pizarra.`,
+    facts:[["65","preguntas (60 cuentan)"],["2 h 20 min","≈ 2 min c/u"],["Sin calculadora","practica a mano"],["Sin descuento","no dejes en blanco"]],
+    ejes:[{id:"N",name:"Números"},{id:"A",name:"Álgebra y funciones"},{id:"G",name:"Geometría"},{id:"D",name:"Probabilidad y estadística"}],
+    invCol:"Junio 2025",
+    radar:{rows:[{label:"Regular · Adm. 2024",sub:"rendida fines de 2023",parts:[["N",21],["A",19],["G",12],["D",13]]},{label:"Invierno · Adm. 2026",sub:"rendida junio 2025",parts:[["N",22],["A",18],["G",10],["D",15]]},{label:"Invierno · Adm. 2027",sub:"rendida junio 2026 (aprox.)",parts:[["N",18],["A",20],["G",11],["D",16]]}],total:65,
+      note:`La columna de preguntas por tema usa la prueba de junio 2025, que revisé pregunta por pregunta. La de junio 2026 está clasificada de forma aproximada.`},
+    novedades:`El DEMRE agregó <mark>semejanza y escalas</mark> y <mark>cilindros</mark>. Nunca han salido en una PAES y tu libro Moraleja (septiembre 2025) usa el temario anterior. Están completos en el <a href="#t-semejanza">tema 12</a> y el <a href="#t-cuerpos">tema 11</a>.`,
+    formatos:[["Análisis de error","Un desarrollo por pasos: ¿en cuál está el primer error?"],["¿Cuál afirmación es verdadera?","Revisa todas las alternativas."],["Traducir un enunciado","De palabras a una expresión o ecuación."],["Leer tablas y gráficos","Casi un tercio de la prueba."]],
+    extra:["Sobre los \"10 años anteriores\"","La PAES existe desde fines de 2022; antes, la PDT y la PSU tenían otro temario. Por eso la predicción usa solo pruebas PAES. Las PSU antiguas sirven para practicar porcentajes, potencias, Pitágoras, probabilidad y semejanza; sáltate logaritmos, trigonometría, Euclides y ángulos en la circunferencia."],
+    plan:[["Semana 1","Temas 1, 2, 3 y 14. Casi un 40% de la prueba."],["Semana 2","Temas 13, 10, 5 y 6, más los nuevos 11 y 12."],["Semana 3","Temas 16, 8, 4, 9, 15 y 7."],["Última semana","Ensayos oficiales con reloj (2 h 20 min) y repaso de lo que fallaste."]],
+    ensayos:[["PAES de Invierno M1, Adm. 2027 (junio 2026)","https://demre.cl/publicaciones/pdf/2027-26-06-17-paes-invierno-oficial-matematica1-p2027.pdf"],["PAES de Invierno M1, Adm. 2026","https://portaldemre.demre.cl/publicaciones/pdf/2026-25-06-18-paes-invierno-oficial-matematica1-p2026.pdf"],["PAES Regular M1, Adm. 2024","https://demre.cl/publicaciones/pdf/2024-23-11-29-paes-regular-oficial-matematica1-p2024.pdf"],["Respuestas PAES Regular M1, Adm. 2026","https://portaldemre.demre.cl/publicaciones/pdf/2026-26-01-05-clavijero-paes-regular-m1.pdf"],["Temario oficial M1, Adm. 2027","https://demre.cl/publicaciones/pdf/2027-26-03-19-temario-paes-regular-m1.pdf"]],
+    temas
+  };
+})();
+const ORDER=["cl","m1","m2","bio","fis","qui","his"];
+const rangeTxt=t=>t.freq||`${t.range} preg.`;
+const PRUEBAS=ORDER.map(id=>window.PRUEBAS[id]).filter(Boolean);
+PRUEBAS.forEach(p=>{p.temas.sort((a,b)=>a.n-b.n);p.priority=[...p.temas].sort((a,b)=>b.mid-a.mid||a.n-b.n);p.maxMid=Math.max(...p.temas.map(t=>t.mid));p.invCol=p.invCol||"Junio 2026"});
+const PBY=Object.create(null); PRUEBAS.forEach(p=>PBY[p.id]=p);
+const LEVEL={siempre:["siempre","Sale siempre"],frecuente:["frecuente","Frecuente"],aveces:["aveces","A veces"],nuevo:["nuevo","Nuevo 2026"]};
+const LVL={1:"Básico",2:"Intermedio",3:"Nivel PAES"};
+const LETTERS=["A","B","C","D","E"];
+const PALETTE=["var(--eN)","var(--eA)","var(--eG)","var(--eD)","var(--eE)"];
+const ejeIdx=(p,id)=>Math.max(0,p.ejes.findIndex(e=>e.id===id));
+const ejeColor=(p,id)=>PALETTE[ejeIdx(p,id)%PALETTE.length];
+
+const store={
+  get(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+/* Lo que se lee del navegador se valida antes de usarlo: si alguien lo altera, se descarta lo que no tenga la forma esperada. */
+function cleanAnswers(a){const out=Object.create(null);if(a&&typeof a==="object"&&!Array.isArray(a)) Object.keys(a).forEach(k=>{const v=a[k];if(/^[a-z0-9.\-]{1,60}$/.test(k)&&Number.isInteger(v)&&v>=0&&v<6) out[k]=v});return out}
+function cleanStrokes(a){if(!Array.isArray(a)) return [];
+  return a.filter(s=>s&&typeof s==="object"&&typeof s.c==="string"&&/^#[0-9a-fA-F]{3,8}$/.test(s.c)&&typeof s.w==="number"&&s.w>0&&s.w<100&&Array.isArray(s.p)&&s.p.length<=40000&&s.p.every(n=>typeof n==="number"&&isFinite(n)))
+    .slice(-3000).map(s=>({c:s.c,w:s.w,e:!!s.e,p:s.p}))}
+const answers=cleanAnswers(store.get("m1v2:answers",{}));
+const curQ={};
+
+/* rutas: m1 conserva sus enlaces antiguos (#t-x, #p-x, #inicio) */
+const pre=p=>p.legacy?"":p.id+"-";
+const homeHref=p=>p.legacy?"#inicio":"#"+p.id;
+const temaHref=(p,t,kind)=>`#${pre(p)}${kind==="p"?"p":"t"}-${t.id}`;
+const qidOf=(p,t,i)=>p.legacy?`${t.id}-${i+1}`:`${p.id}.${t.id}-${i+1}`;
+const parteKey=(p,t,i)=>p.legacy?`parte-${t.id}-${i+1}`:`parte-${p.id}.${t.id}-${i+1}`;
+
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const QS={};
+PRUEBAS.forEach(p=>p.temas.forEach(t=>t.qs.forEach((q,i)=>{
+  const id=qidOf(p,t,i), correct=q.keep?q.a:0;
+  let order=q.o.map((_,j)=>j);
+  if(!q.keep){const r=rng(hash(id));for(let j=order.length-1;j>0;j--){const k=Math.floor(r()*(j+1));[order[j],order[k]]=[order[k],order[j]]}}
+  QS[id]={p,t,q,i,correct,order};
+})));
+const isRight=id=>answers[id]!==undefined&&answers[id]===QS[id].correct;
+function temaProgress(p,t){let ok=0,done=0;t.qs.forEach((q,i)=>{const id=qidOf(p,t,i);if(answers[id]!==undefined){done++;if(isRight(id))ok++}});return{ok,done,n:t.qs.length}}
+function pruebaProgress(p){let ok=0,done=0,n=0;p.temas.forEach(t=>{const r=temaProgress(p,t);ok+=r.ok;done+=r.done;n+=r.n});return{ok,done,n}}
+function ring(ok,n,size){const r=15,c=2*Math.PI*r,f=n?ok/n:0;return `<svg class="ring" viewBox="0 0 40 40" ${size?`style="width:${size}px;height:${size}px"`:""} aria-hidden="true"><circle class="bg" cx="20" cy="20" r="${r}"/><circle class="fg" cx="20" cy="20" r="${r}" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}"/>${size?"":`<text x="20" y="24" text-anchor="middle">${ok}/${n}</text>`}</svg>`}
+
+const ICON={
+  home:'<svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  list:'<svg class="i" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>',
+  book:'<svg class="i" viewBox="0 0 24 24"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></svg>',
+  pencil:'<svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>',
+  board:'<svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20l2-4M16 20l-2-4M7 9l3 2 4-4"/></svg>',
+  left:'<svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',
+  right:'<svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
+  play:'<svg class="i" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>',
+  swap:'<svg class="i" viewBox="0 0 24 24"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>'
+};
+
+/* ======================= pizarra ======================= */
+/* Pizarra verde simple: lápiz negro, deshacer, borrar y cerrar. Los trazos se guardan en coordenadas de un ancho fijo de 1000,
+   así se ven igual aunque la ventana cambie de tamaño. */
+const strokesMem={};
+function getStrokes(k){if(!strokesMem[k]) strokesMem[k]=cleanStrokes(store.get("m1v2:board:"+k,[]));return strokesMem[k]}
+function saveStrokes(k){store.set("m1v2:board:"+k,getStrokes(k))}
+const CHALK="#141414", LW=6;
+class Pad{
+  constructor(canvas){
+    this.c=canvas; this.ctx=canvas.getContext("2d"); this.key=null; this.drawing=null; this.s=1; this.dpr=1;
+    canvas.addEventListener("pointerdown",e=>this.down(e));
+    canvas.addEventListener("pointermove",e=>this.move(e));
+    canvas.addEventListener("pointerup",()=>this.up());
+    canvas.addEventListener("pointercancel",()=>this.up());
+    new ResizeObserver(()=>this.fit()).observe(canvas);
+  }
+  fit(){
+    const cw=this.c.clientWidth, ch=this.c.clientHeight; if(!cw||!ch) return;
+    this.dpr=Math.min(window.devicePixelRatio||1,2.5);
+    this.c.width=Math.round(cw*this.dpr); this.c.height=Math.round(ch*this.dpr);
+    this.s=cw/1000; this.redraw();
+  }
+  setKey(k){this.key=k;this.drawing=null;this.fit()}
+  pt(e){const r=this.c.getBoundingClientRect();return[Math.round((e.clientX-r.left)/this.s*10)/10,Math.round((e.clientY-r.top)/this.s*10)/10]}
+  down(e){
+    if(!this.key) return; e.preventDefault(); this.c.setPointerCapture(e.pointerId);
+    const w=e.pointerType==="pen"&&e.pressure?Math.max(2,LW*(0.6+e.pressure*0.8)):LW;
+    this.drawing={c:CHALK,w,e:false,p:this.pt(e)}; this.stroke(this.drawing);
+  }
+  move(e){
+    if(!this.drawing) return; e.preventDefault();
+    (e.getCoalescedEvents?e.getCoalescedEvents():[e]).forEach(ev=>this.drawing.p.push(...this.pt(ev)));
+    this.redraw(); this.stroke(this.drawing);
+  }
+  up(){if(!this.drawing) return; getStrokes(this.key).push(this.drawing); this.drawing=null; saveStrokes(this.key); padSync(); inkDots()}
+  undo(){const st=this.key&&getStrokes(this.key); if(st&&st.length){st.pop();saveStrokes(this.key);this.redraw();padSync();inkDots()}}
+  clear(){if(!this.key) return; strokesMem[this.key]=[]; saveStrokes(this.key); this.redraw(); padSync(); inkDots()}
+  stroke(s){
+    const p=s.p, ctx=this.ctx; if(p.length<2) return;
+    ctx.globalCompositeOperation=s.e?"destination-out":"source-over";
+    ctx.strokeStyle=s.c; ctx.fillStyle=s.c; ctx.lineWidth=s.w; ctx.lineCap="round"; ctx.lineJoin="round";
+    if(p.length===2){ctx.beginPath();ctx.arc(p[0],p[1],s.w/2,0,Math.PI*2);ctx.fill();ctx.globalCompositeOperation="source-over";return}
+    ctx.beginPath(); ctx.moveTo(p[0],p[1]);
+    for(let i=2;i<p.length-2;i+=2){ctx.quadraticCurveTo(p[i],p[i+1],(p[i]+p[i+2])/2,(p[i+1]+p[i+3])/2)}
+    ctx.lineTo(p[p.length-2],p[p.length-1]); ctx.stroke(); ctx.globalCompositeOperation="source-over";
+  }
+  redraw(){const k=this.dpr*this.s, ctx=this.ctx; ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,this.c.width,this.c.height); ctx.setTransform(k,0,0,k,0,0); (this.key?getStrokes(this.key):[]).forEach(s=>this.stroke(s))}
+}
+
+/* textos de lectura */
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function wrapTables(h){return h.replace(/<table/g,'<div class="tbl-wrap"><table').replace(/<\/table>/g,'</table></div>')}
+function textoBlock(t,q,open){
+  if(!q.tx||!t.textos||!t.textos[q.tx]) return "";
+  return `<details class="texto"${open?" open":""}><summary>Texto de lectura</summary><div class="tx">${t.textos[q.tx]}</div></details>`;
+}
+
+/* pizarra flotante: se mueve desde la barra de arriba y se agranda desde la esquina */
+const drawer=document.getElementById("drawer");
+const pad=new Pad(document.getElementById("pzCanvas"));
+let drawerOpener=null, drawerQid=null;
+function padSync(){const n=pad.key?getStrokes(pad.key).length:0;document.getElementById("pzUndo").disabled=!n;document.getElementById("pzClear").disabled=!n;resetClear()}
+let clearArmed=null;
+function resetClear(){const b=document.getElementById("pzClear");b.classList.remove("armed");b.querySelector("span").textContent="";clearTimeout(clearArmed);clearArmed=null}
+let geo=(g=>g&&["x","y","w","h"].every(k=>typeof g[k]==="number"&&isFinite(g[k]))?{x:g.x,y:g.y,w:g.w,h:g.h}:null)(store.get("paes:pip",null));
+function vp(){return{w:window.innerWidth,h:window.innerHeight}}
+function bottomSpace(){const ab=document.getElementById("appbar");return ab&&getComputedStyle(ab).display!=="none"?ab.offsetHeight:0}
+function defaultGeo(){const {w:vw,h:vh}=vp();const w=Math.min(380,vw-24),h=Math.min(Math.round(vh*0.42),460);return{x:vw-w-12,y:Math.max(70,vh-h-bottomSpace()-12),w,h}}
+function clampGeo(g){const {w:vw,h:vh}=vp();g.w=Math.max(Math.min(200,vw-16),Math.min(g.w,vw-16));g.h=Math.max(Math.min(170,vh-16),Math.min(g.h,vh-16));
+  g.x=Math.max(8,Math.min(g.x,vw-g.w-8));g.y=Math.max(8,Math.min(g.y,vh-g.h-8));return g}
+function applyGeo(){if(!geo) geo=defaultGeo();clampGeo(geo);Object.assign(drawer.style,{left:geo.x+"px",top:geo.y+"px",width:geo.w+"px",height:geo.h+"px"})}
+function saveGeo(){store.set("paes:pip",geo)}
+function openDrawer({title,key,qid,opener}){
+  drawerOpener=opener||null; drawerQid=qid||null;
+  drawer.setAttribute("aria-label","Pizarra: "+title);
+  drawer.hidden=false; applyGeo();
+  requestAnimationFrame(()=>{pad.setKey(key);padSync()});
+}
+/* en Practica la pizarra sigue a la pregunta que estás viendo */
+function syncDrawerToQ(qid,title){
+  if(drawer.hidden||!drawerQid||drawerQid===qid) return;
+  drawerQid=qid; drawer.setAttribute("aria-label","Pizarra: "+title); pad.setKey("q-"+qid); padSync();
+}
+function closeDrawer(){drawer.hidden=true;pad.key=null;drawerQid=null;if(drawerOpener&&document.contains(drawerOpener)) drawerOpener.focus({preventScroll:true})}
+document.getElementById("drawerClose").onclick=closeDrawer;
+document.getElementById("pzUndo").onclick=()=>pad.undo();
+document.getElementById("pzClear").onclick=()=>{const b=document.getElementById("pzClear");
+  if(clearArmed){pad.clear();return}
+  b.classList.add("armed");b.querySelector("span").textContent="¿Borrar todo?";clearArmed=setTimeout(resetClear,3000)};
+(function pipDrag(){
+  const head=document.getElementById("pipHead"), rs=document.getElementById("pipResize");
+  let st=null;
+  head.addEventListener("pointerdown",e=>{
+    if(e.target.closest("button")) return;
+    e.preventDefault(); head.setPointerCapture(e.pointerId);
+    st={mx:e.clientX,my:e.clientY,x:geo.x,y:geo.y}; drawer.classList.add("dragging");
+  });
+  head.addEventListener("pointermove",e=>{if(!st) return;geo.x=st.x+e.clientX-st.mx;geo.y=st.y+e.clientY-st.my;clampGeo(geo);drawer.style.left=geo.x+"px";drawer.style.top=geo.y+"px"});
+  const end=()=>{if(!st) return;st=null;drawer.classList.remove("dragging");saveGeo()};
+  head.addEventListener("pointerup",end); head.addEventListener("pointercancel",end);
+  let rz=null;
+  rs.addEventListener("pointerdown",e=>{e.preventDefault();rs.setPointerCapture(e.pointerId);rz={mx:e.clientX,my:e.clientY,w:geo.w,h:geo.h};drawer.classList.add("dragging")});
+  rs.addEventListener("pointermove",e=>{if(!rz) return;geo.w=rz.w+e.clientX-rz.mx;geo.h=rz.h+e.clientY-rz.my;clampGeo(geo);applyGeo()});
+  const rend=()=>{if(!rz) return;rz=null;drawer.classList.remove("dragging");saveGeo()};
+  rs.addEventListener("pointerup",rend); rs.addEventListener("pointercancel",rend);
+  window.addEventListener("resize",()=>{if(!drawer.hidden) applyGeo()});
+})();
+function inkDots(){document.querySelectorAll("[data-board]").forEach(b=>b.classList.toggle("has-ink",getStrokes(b.dataset.board).length>0))}
+
+/* hojas: temas y pruebas */
+const sheet=document.getElementById("sheet"), backdrop=document.getElementById("backdrop");
+let CUR=PBY[String(store.get("paes:prueba","m1"))]||PBY.m1, curTemaId=null;
+function openSheet(mode){
+  const body=document.getElementById("sheetBody");
+  if(mode==="cuenta"){renderAccount(body)}
+  else if(mode==="pruebas"){
+    document.getElementById("sheetTitle").textContent="Elige la prueba";
+    body.innerHTML=`<p class="sheet-note">Tu avance se guarda por separado en cada prueba.</p>`+PRUEBAS.map(p=>{const r=pruebaProgress(p);
+      return `<a class="trow${p===CUR?" on":""}" href="${homeHref(p)}"><span class="tn tn-p">${p.short}</span><span class="tname">${p.name}<small>${p.tipo} · ${p.temas.length} temas · ${r.n} preguntas</small></span>${ring(r.ok,r.n)}</a>`}).join("");
+  } else {
+    const p=CUR;
+    document.getElementById("sheetTitle").textContent=`Temas · ${p.short}`;
+    body.innerHTML=(ensOf(p)?`<a class="trow" href="${ensHomeHref(p)}"><span class="tn tn-p" style="background:var(--marker);color:var(--marker-ink)">⚡</span><span class="tname">Ultra intensivo<small>${ensOf(p).ensayos.length} ensayos completos con puntaje</small></span><span></span></a>`:"")+p.ejes.map(e=>{const ts=p.temas.filter(t=>t.eje===e.id);if(!ts.length) return "";
+      return `<h4><i style="background:${ejeColor(p,e.id)}"></i>${e.name}</h4>`+ts.map(t=>{const r=temaProgress(p,t);const [,lbl]=LEVEL[t.level];
+      return `<a class="trow${t.id===curTemaId?" on":""}" href="${temaHref(p,t,"t")}"><span class="tn" style="background:${ejeColor(p,t.eje)}">${t.n}</span><span class="tname">${t.name}<small>${lbl} · ${rangeTxt(t)}</small></span>${ring(r.ok,r.n)}</a>`}).join("")}).join("")+
+      `<a class="trow" href="#" data-switch><span class="tn tn-p">${ICON.swap}</span><span class="tname">Cambiar de prueba<small>Lectora, M1, M2, Ciencias, Historia</small></span><span></span></a>`;
+    const sw=body.querySelector("[data-switch]"); if(sw) sw.onclick=e=>{e.preventDefault();openSheet("pruebas")};
+  }
+  sheet.hidden=false; backdrop.hidden=false; document.body.classList.add("locked");
+  document.getElementById("sheetClose").focus();
+}
+function closeSheet(){sheet.hidden=true;backdrop.hidden=true;document.body.classList.remove("locked")}
+document.getElementById("sheetClose").onclick=closeSheet;
+backdrop.onclick=closeSheet;
+document.getElementById("pick").onclick=()=>openSheet("pruebas");
+document.getElementById("acct").onclick=()=>openSheet("cuenta");
+document.addEventListener("keydown",e=>{if(e.key!=="Escape") return; if(!sheet.hidden) closeSheet(); else if(!drawer.hidden) closeDrawer()});
+
+/* ======================= páginas legales y datos ======================= */
+const CFG=Object.assign({contacto:"",supabaseUrl:"",supabaseKey:"",exigirCuenta:"todo",adManagerIzq:"",adManagerDer:"",adsenseCliente:"",adsenseSlotIzq:"",adsenseSlotDer:"",anunciosDemo:false,estadisticasCloudflare:""},window.PAES_CONFIG||{});
+const STATS_ON=/^[a-f0-9]{32}$/.test(String(CFG.estadisticasCloudflare));
+/* Anuncios: Google Ad Manager (rutas como "/1234567/paes_izquierda") o AdSense (ca-pub-… y números de bloque). Si están los dos, se usa Ad Manager. */
+const GAM_RE=/^\/\d{3,15}(\/[A-Za-z0-9_.\-]{1,100}){1,5}$/;
+const ADS_GAM=GAM_RE.test(String(CFG.adManagerIzq))&&GAM_RE.test(String(CFG.adManagerDer));
+const ADS_ADSENSE=!ADS_GAM&&/^ca-pub-\d{10,20}$/.test(String(CFG.adsenseCliente))&&/^\d{6,12}$/.test(String(CFG.adsenseSlotIzq))&&/^\d{6,12}$/.test(String(CFG.adsenseSlotDer));
+const ADS_REAL=ADS_GAM||ADS_ADSENSE;
+const ACCOUNT_MODE=["todo","practica","no"].includes(CFG.exigirCuenta)?CFG.exigirCuenta:"todo";
+const SITE={name:"Cuaderno PAES",contact:String(CFG.contacto||"").trim(),updated:"2 de noviembre de 2026"};
+const contactHTML=()=>/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(SITE.contact)?`<a href="mailto:${esc(SITE.contact)}">${esc(SITE.contact)}</a>`:`<b>(correo de contacto pendiente)</b>`;
+const validContact=()=>/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(SITE.contact);
+const reportHref=(p,t,i,id)=>"mailto:"+SITE.contact+"?subject="+encodeURIComponent(`Error en ${p.short} · ${t.name} · pregunta ${i+1}`)+"&body="+encodeURIComponent(`Código: ${id}\n\nQué está mal:\n`);
+const STORAGE_PREFIXES=["m1v2:","m1:","paes:"];
+function localKeys(){const ks=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(STORAGE_PREFIXES.some(p=>k.startsWith(p))) ks.push(k)}}catch(e){}return ks}
+const DOCS=Object.assign(Object.create(null),{
+ privacidad:{title:"Política de privacidad",body:()=>`
+  <p class="doc-lead">Resumen: ${mustAccount()?(ACCOUNT_MODE==="todo"?"para usar el cuaderno":"para practicar")+" necesitas una <b>cuenta gratis</b>. De ella":"si creas una cuenta,"} solo guardamos tu <b>usuario</b>, tu <b>contraseña cifrada</b> y tu <b>región</b>. No guardamos tu IP, tu navegador, tu correo ni tu nombre. Tu avance se queda en tu dispositivo.${ADS_REAL?" En pantallas grandes se muestran anuncios de Google en los costados; Google sí recibe datos técnicos de tu conexión (ver punto 6).":""}</p>
+  <h2>1. Quiénes somos</h2>
+  <p>${SITE.name} es un proyecto independiente y gratuito de estudio para la PAES, responsable de los datos descritos aquí. Contacto: ${contactHTML()}.</p>
+  <h2>2. Qué datos guardamos de tu cuenta</h2>
+  <p>${mustAccount()?(ACCOUNT_MODE==="todo"?"Para usar el cuaderno debes crear una cuenta gratis (estas páginas legales se pueden leer sin cuenta).":"Para usar la sección de práctica debes crear una cuenta gratis; las lecciones se pueden leer sin cuenta."):"Crear una cuenta es opcional."} De tu cuenta guardamos solo:</p>
+  <ul><li><b>Usuario:</b> el nombre que elijas. Te recomendamos no usar tu nombre real.</li><li><b>Contraseña cifrada:</b> la transformamos con bcrypt antes de guardarla. Es un proceso de una sola vía: nadie, ni siquiera nosotros, puede ver tu contraseña.</li><li><b>Región:</b> la región de Chile que elijas.</li></ul>
+  <p>Para proteger tu cuenta de ataques, también se guardan dos datos técnicos: cuántos intentos fallidos de inicio de sesión lleva y, si corresponde, hasta cuándo está bloqueada (se bloquea 15 minutos tras 5 intentos fallidos).</p>
+  <p><b>No guardamos</b> tu dirección IP, tu navegador o dispositivo, tu correo, tu nombre real, tu fecha de nacimiento ni tus respuestas.</p>
+  <h2>3. Para qué los usamos</h2>
+  <ul><li>Usuario y contraseña: para que puedas entrar a tu cuenta.</li><li>Región: para saber, en forma agregada, desde qué regiones se usa el cuaderno y mejorarlo.</li></ul>
+  <p>No vendemos, arrendamos ni compartimos tus datos con nadie, ni los usamos para publicidad.</p>
+  <h2>4. Dónde se guardan y por cuánto tiempo</h2>
+  <p>Las cuentas se guardan en una base de datos de Supabase, nuestro proveedor, cuyos servidores pueden estar fuera de Chile. Se conservan mientras tengas la cuenta: puedes borrarla en cualquier momento desde <b>Mi cuenta</b> y se elimina para siempre.</p>
+  <p>Como cualquier servicio en internet, Supabase y el servicio que aloja el sitio procesan datos técnicos de cada conexión (como la dirección IP) para entregar la página y protegerse de ataques, y los conservan por un tiempo limitado según sus propias políticas. Nosotros no los guardamos en nuestra base de datos ni los usamos.</p>
+  <h2>5. Qué se guarda en tu dispositivo</h2>
+  <p>Tu avance queda en el <b>almacenamiento local</b> de tu navegador: las alternativas que marcaste, lo que dibujaste en la pizarra, la última prueba que abriste y, si iniciaste sesión, tu sesión (que dura 30 días). Esta información no se envía a ningún servidor.</p>
+  <div class="doc-box" id="dataBox"></div>
+  <h2>6. Servicios de terceros${ADS_REAL?" y anuncios":""}</h2>
+  <ul>${ADS_REAL?`<li><b>Anuncios de Google:</b> en pantallas grandes mostramos anuncios en los costados de la página. Nunca bloquean el contenido y no es obligatorio verlos. Para mostrarlos, medirlos y evitar fraudes, Google recibe tu dirección IP y datos de tu navegador y usa cookies. Pedimos a Google anuncios <b>no personalizados</b>, es decir, que no se basen en tu historial de navegación. Nosotros no recibimos de Google datos que te identifiquen. Más información en <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">cómo usa Google la información de los sitios que usan sus servicios</a>.</li>`:""}${STATS_ON?`<li><b>Estadísticas de visitas:</b> usamos Cloudflare Web Analytics para saber cuántas personas visitan el sitio, desde qué país y qué secciones se usan, siempre en forma agregada. No usa cookies, no guarda nada en tu dispositivo y no te sigue entre sitios. Ver la <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">política de privacidad de Cloudflare</a>.</li>`:""}<li><b>Fuentes tipográficas:</b> las letras del sitio se descargan desde Google Fonts, por lo que tu navegador se conecta a servidores de Google, que pueden ver tu IP. Ver la <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">política de privacidad de Google</a>.</li><li><b>Enlaces externos:</b> las guías y pruebas oficiales están en sitios del DEMRE, del Ministerio de Educación y de otras instituciones, con sus propias políticas.</li></ul>
+  <h2>7. Menores de edad</h2>
+  <p>El sitio está pensado para estudiantes, muchos menores de 18 años. Para crear una cuenta debes declarar que tienes 14 años o más, o que cuentas con autorización de tu madre, padre o tutor. Pedimos el mínimo de datos y ninguno permite identificarte directamente si no usas tu nombre real como usuario.</p>
+  <h2>8. Tus derechos</h2>
+  <p>En Chile la protección de datos personales se rige por la Ley N° 19.628 y por la Ley N° 21.719, cuya entrada en vigencia está prevista para el 1 de diciembre de 2026. Tienes derecho a acceder a tus datos, rectificarlos, suprimirlos y oponerte a su tratamiento. En <b>Mi cuenta</b> puedes ver tu usuario y región y borrar tu cuenta. Para otras solicitudes, escríbenos; te pediremos iniciar sesión para comprobar que la cuenta es tuya.</p>
+  <h2>9. Seguridad</h2>
+  <ul><li>Las contraseñas se guardan con bcrypt y nunca en texto legible.</li><li>La tabla de cuentas no es accesible desde internet: la página solo puede usar cuatro funciones (crear cuenta, iniciar sesión, ver tu cuenta y borrarla).</li><li>Las sesiones van firmadas y vencen a los 30 días.</li><li>El sitio se sirve por HTTPS y su política de seguridad impide ejecutar código de otros sitios.</li></ul>
+  <h2>10. Cambios</h2>
+  <p>Si cambiamos esta política, actualizaremos la fecha de arriba. Si un cambio implica guardar datos nuevos, lo avisaremos antes de forma visible.</p>`},
+ terminos:{title:"Términos de uso",body:()=>`
+  <p class="doc-lead">Al usar ${SITE.name} aceptas estos términos. Son cortos: léelos.</p>
+  <h2>1. Qué es este sitio</h2>
+  <p>Material de estudio gratuito para la PAES: explicaciones, ejemplos, preguntas de práctica y enlaces a documentos oficiales. Las preguntas y textos del sitio son <b>originales, de estilo PAES</b>; no son preguntas oficiales ni filtradas.</p>
+  <h2>2. Sin garantías</h2>
+  <p>Hacemos nuestro mejor esfuerzo para que el contenido sea correcto y esté al día con los temarios oficiales, pero puede tener errores. No garantizamos ningún puntaje ni resultado. Las predicciones sobre qué temas saldrán son estimaciones basadas en pruebas anteriores. Ante cualquier duda, manda la información oficial del DEMRE. Si encuentras un error, avísanos.</p>
+  <h2>3. No afiliación</h2>
+  <p>${SITE.name} no pertenece ni está asociado al DEMRE, a la Universidad de Chile, al Ministerio de Educación ni a ninguna institución oficial. La PAES es aplicada por el DEMRE de la Universidad de Chile. Los nombres de instituciones se usan solo para identificar sus documentos.</p>
+  <h2>4. Cuentas</h2>
+  <ul><li>${mustAccount()?(ACCOUNT_MODE==="todo"?"Para usar el cuaderno necesitas una cuenta gratis.":"Para usar la práctica necesitas una cuenta gratis."):"La cuenta es opcional."} Es personal y eres responsable de cuidar tu contraseña.</li><li><b>No podemos recuperar contraseñas olvidadas</b>, porque no guardamos tu correo y no conocemos tu contraseña. Guárdala en un lugar seguro.</li><li>No uses nombres de usuario ofensivos, que suplanten a otra persona o que incluyan datos personales. Podemos eliminar cuentas que no cumplan estos términos.</li><li>Puedes borrar tu cuenta cuando quieras desde <b>Mi cuenta</b>.</li></ul>
+${ADS_REAL?`  <h2>5. Anuncios</h2>
+  <p>El sitio se financia con anuncios de Google que aparecen a los costados en pantallas grandes. No respaldamos los productos ni servicios anunciados. No hagas clic en anuncios para ayudarnos: va contra las reglas de Google y puede dejarnos sin anuncios.</p>
+`:""}  <h2>${ADS_REAL?"6":"5"}. Uso permitido</h2>
+  <p>Puedes usar el sitio para estudiar, solo o con tu curso, y compartir el enlace. No está permitido:</p>
+  <ul><li>Copiar el sitio o su contenido para venderlo o publicarlo como propio.</li><li>Extraer el contenido o crear cuentas de forma masiva o automatizada.</li><li>Intentar vulnerar la seguridad del sitio, acceder a cuentas ajenas o usarlo para dañar a otras personas.</li></ul>
+  <h2>6. Propiedad intelectual</h2>
+  <p>Los textos, explicaciones, preguntas y el diseño del sitio son de ${SITE.name}. Los documentos enlazados (pruebas oficiales, temarios y textos escolares) pertenecen a sus autores e instituciones, y se enlazan sin copiarlos.</p>
+  <h2>7. Enlaces externos</h2>
+  <p>No controlamos los sitios a los que enlazamos ni respondemos por su contenido o disponibilidad.</p>
+  <h2>8. Disponibilidad y tu avance</h2>
+  <p>El sitio puede cambiar, mejorar o dejar de estar disponible. Tu avance se guarda en tu navegador: si borras los datos de navegación, cambias de dispositivo o usas modo incógnito, se pierde.</p>
+  <h2>9. Cambios y ley aplicable</h2>
+  <p>Podemos actualizar estos términos; la fecha de arriba indica la última versión. Se rigen por las leyes de Chile.</p>
+  <h2>10. Contacto</h2>
+  <p>${contactHTML()}</p>`},
+ aviso:{title:"Aviso legal y créditos",body:()=>`
+  <h2>Identificación</h2>
+  <p>${SITE.name}: proyecto independiente y gratuito de preparación para la PAES. Contacto: ${contactHTML()}.</p>
+  <h2>No es un sitio oficial</h2>
+  <p>No representamos al DEMRE, a la Universidad de Chile ni al Ministerio de Educación. Para fechas, inscripción, resultados y temarios oficiales, revisa siempre <a href="https://demre.cl" target="_blank" rel="noopener noreferrer">demre.cl</a> y <a href="https://acceso.mineduc.cl" target="_blank" rel="noopener noreferrer">acceso.mineduc.cl</a>.</p>
+  <h2>Fuentes del contenido</h2>
+  <ul><li>Temarios oficiales y pruebas publicadas por el DEMRE, usados para elegir los temas y estimar cuántas preguntas salen de cada uno.</li><li>Textos escolares y recursos del Ministerio de Educación (curriculumnacional.cl), enlazados como guías.</li><li>Guías de repaso de otras instituciones educativas, enlazadas en su sitio original.</li></ul>
+  <p>Las explicaciones y preguntas fueron redactadas con ayuda de inteligencia artificial y revisadas contra esas fuentes. Pueden contener errores: si encuentras uno, avísanos.</p>
+  <h2>Servicios usados</h2>
+  <p>Base de datos de cuentas: Supabase.${STATS_ON?" Estadísticas de visitas: Cloudflare Web Analytics.":""}${ADS_REAL?" Anuncios: Google "+(ADS_GAM?"Ad Manager":"AdSense")+".":""} Tipografías: Atkinson Hyperlegible (Braille Institute), Bricolage Grotesque y Caveat, con licencia SIL Open Font License, servidas por Google Fonts.</p>
+  <h2>Accesibilidad</h2>
+  <p>El sitio usa una tipografía diseñada para baja visión, buen contraste y modo oscuro automático, y se puede usar con teclado. Si algo no te funciona, escríbenos.</p>`}
+});
+function renderDataBox(){
+  const box=document.getElementById("dataBox"); if(!box) return;
+  const n=localKeys().length;
+  box.innerHTML=`<h3>Tus datos en este dispositivo</h3><p>${n?`Hay <b>${n}</b> registros guardados por este sitio en tu navegador.`:"No hay nada guardado por este sitio en tu navegador."} Borrarlos no elimina tu cuenta; para eso usa <b>Mi cuenta</b>.</p>
+    <div class="doc-actions" id="delWrap">${n?`<button class="btn" type="button" id="delData">Borrar todo mi avance</button>`:""}</div>`;
+  const b=document.getElementById("delData"); if(!b) return;
+  b.onclick=()=>{document.getElementById("delWrap").innerHTML=`<span>Se borrarán tus respuestas y dibujos de todas las pruebas, y se cerrará tu sesión. ¿Seguro?</span><button class="btn danger" type="button" id="delYes">Sí, borrar</button><button class="btn" type="button" id="delNo">Cancelar</button>`;
+    document.getElementById("delNo").onclick=renderDataBox;
+    document.getElementById("delYes").onclick=()=>{localKeys().forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.hash="#privacidad";location.reload()}};
+}
+function renderDoc(id){
+  const d=DOCS[id]; curTemaId=null; renderSide("doc");
+  document.getElementById("crumb").textContent=d.title; document.title=`${d.title} · ${SITE.name}`;
+  document.getElementById("view").innerHTML=`<article class="doc"><p class="eyebrow">${SITE.name}</p><h1>${d.title}</h1><p class="doc-date">Última actualización: ${SITE.updated}</p>${d.body()}</article>`;
+  renderDataBox();
+  appbar([
+    {icon:"swap",label:"Prueba",id:"abPrueba",onclick:()=>openSheet("pruebas")},
+    {icon:"list",label:"Temas",id:"abTemas",onclick:()=>openSheet("temas")},
+    {icon:"home",label:"Inicio",href:homeHref(CUR),primary:true}
+  ]);
+  updateScore();
+}
+function renderFoot(){
+  const f=document.getElementById("siteFoot"); if(!f) return;
+  f.innerHTML=`<nav aria-label="Información legal"><a href="#privacidad">Privacidad</a><a href="#terminos">Términos de uso</a><a href="#aviso">Aviso legal y créditos</a></nav>
+  <p>${SITE.name} es un proyecto independiente y gratuito. No está afiliado al DEMRE, a la Universidad de Chile ni al Ministerio de Educación.</p>
+  <p class="install" id="installBox" hidden><button class="btn" type="button" id="installBtn">Instalar la app en este dispositivo</button><small>Funciona sin internet.</small></p>`;
+  if(installEvt) document.getElementById("installBox").hidden=false;
+  document.getElementById("installBtn").onclick=async()=>{if(!installEvt) return; installEvt.prompt(); try{await installEvt.userChoice}catch(e){} installEvt=null; document.getElementById("installBox").hidden=true};
+}
+/* botón "instalar app" (Android y computador; en iPhone se instala desde Compartir → Agregar a inicio) */
+let installEvt=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;const b=document.getElementById("installBox");if(b) b.hidden=false});
+window.addEventListener("appinstalled",()=>{installEvt=null;const b=document.getElementById("installBox");if(b) b.hidden=true});
+
+/* ======================= cuentas ======================= */
+/* Las cuentas viven en Supabase. La página solo llama a 5 funciones de la base (ver supabase.sql).
+   Aquí no se cifra nada: la contraseña viaja por HTTPS y la base la transforma con bcrypt. */
+const REGIONES=["Arica y Parinacota","Tarapacá","Antofagasta","Atacama","Coquimbo","Valparaíso","Metropolitana","O'Higgins","Maule","Ñuble","Biobío","La Araucanía","Los Ríos","Los Lagos","Aysén","Magallanes","Fuera de Chile"];
+const USER_RE=/^[a-z0-9_.]{3,20}$/, TOKEN_RE=/^[0-9a-f-]{36}\.[0-9]{1,9}\.[0-9]{10}\.[0-9a-f]{64}$/;
+function apiBase(){const u=String(CFG.supabaseUrl||"").replace(/\/+$/,"");
+  if(/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(u)) return u;
+  if(/^http:\/\/127\.0\.0\.1:\d+$/.test(u)&&location.hostname==="127.0.0.1") return u;  /* solo para pruebas locales */
+  return null}
+const accountsOn=()=>!!apiBase()&&String(CFG.supabaseKey||"").length>20;
+let session=(s=>s&&typeof s.token==="string"&&TOKEN_RE.test(s.token)&&typeof s.usuario==="string"&&USER_RE.test(s.usuario)&&REGIONES.includes(s.region)?{token:s.token,usuario:s.usuario,region:s.region}:null)(store.get("paes:sesion",null));
+function setSession(s){const was=!!session; session=s; if(s){store.set("paes:sesion",s);store.set("paes:visto",true)} else {try{localStorage.removeItem("paes:sesion")}catch(e){}} renderAcctBtn(); if(mustAccount()&&was!==!!s) route()}
+async function rpc(fn,args){
+  const key=String(CFG.supabaseKey), headers={"Content-Type":"application/json","apikey":key};
+  if(key.startsWith("eyJ")) headers.Authorization="Bearer "+key;
+  const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),15000);
+  try{
+    const r=await fetch(`${apiBase()}/rest/v1/rpc/${fn}`,{method:"POST",headers,body:JSON.stringify(args),signal:ctl.signal,credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer"});
+    if(!r.ok) return {ok:false,error:"servidor"};
+    const j=await r.json(); return j&&typeof j==="object"?j:{ok:false,error:"servidor"};
+  }catch(e){return {ok:false,error:"red"}}
+  finally{clearTimeout(timer)}
+}
+const ERR={usuario_invalido:"El usuario debe tener entre 3 y 20 caracteres: letras minúsculas, números, punto o guion bajo.",
+  clave_invalida:"La contraseña debe tener entre 8 y 72 caracteres.",clave_actual:"Tu contraseña actual no es correcta.",
+  no_coinciden:"Las dos contraseñas nuevas no coinciden.",misma_clave:"La contraseña nueva debe ser distinta de la actual.",
+  muchos_registros:"Se están creando muchas cuentas en este momento. Espera un minuto e inténtalo de nuevo.",clave_con_usuario:"La contraseña no puede contener tu nombre de usuario.",
+  usuario_ocupado:"Ese usuario ya existe. Prueba con otro.",region_invalida:"Elige una región de la lista.",
+  credenciales:"Usuario o contraseña incorrectos.",sesion:"Tu sesión venció. Vuelve a iniciar sesión.",
+  red:"No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.",servidor:"El servidor no respondió bien. Inténtalo en un rato.",
+  terminos:"Para crear la cuenta debes aceptar los términos y la política de privacidad.",edad:"Para crear la cuenta debes confirmar tu edad o la autorización de tu madre, padre o tutor."};
+const errText=r=>r.error==="bloqueada"?`Demasiados intentos fallidos. Espera ${Math.max(1,Math.min(15,Number(r.minutos)||15))} minutos e inténtalo de nuevo.`:(ERR[r.error]||ERR.servidor);
+const ICON_USER='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
+function renderAcctBtn(){const b=document.getElementById("acct"); if(!b) return;
+  b.classList.toggle("in",!!session);
+  b.innerHTML=session?`<span>${esc(session.usuario[0].toUpperCase())}</span>`:ICON_USER;
+  b.setAttribute("aria-label",session?`Mi cuenta: ${session.usuario}`:"Mi cuenta");}
+let acctTab="login";
+function renderAccount(body){
+  document.getElementById("sheetTitle").textContent="Mi cuenta";
+  if(!accountsOn()){
+    body.innerHTML=`<p class="sheet-note">Las cuentas todavía no están activadas en este sitio. Puedes usar todo el cuaderno sin cuenta: tu avance se guarda en este dispositivo.</p>`;return}
+  if(session){
+    body.innerHTML=`<div class="acct-card"><span class="avatar">${esc(session.usuario[0].toUpperCase())}</span><div><b>${esc(session.usuario)}</b><small>${esc(session.region)}</small></div></div>
+    <p class="sheet-note">Tu avance sigue guardado en este dispositivo.</p>
+    <button class="btn wide" type="button" id="logout">Cerrar sesión</button>
+    <details class="acct-more"><summary>Cambiar contraseña</summary>
+      <form id="pwForm" class="acct-form" novalidate>
+        <label>Contraseña actual<input id="pwOld" type="password" autocomplete="current-password" maxlength="72" required></label>
+        <label>Contraseña nueva<input id="pwNew" type="password" autocomplete="new-password" maxlength="72" required></label>
+        <label>Repite la contraseña nueva<input id="pwNew2" type="password" autocomplete="new-password" maxlength="72" required></label>
+        <small>Al cambiarla se cierran tus sesiones en otros dispositivos.</small>
+        <p class="form-err" id="pwErr" role="alert"></p>
+        <button class="btn primary wide" type="submit" id="pwGo">Cambiar contraseña</button>
+      </form></details>
+    <details class="danger-zone"><summary>Borrar mi cuenta</summary>
+      <p>Se eliminan tu usuario, tu contraseña y tu región para siempre. No se puede deshacer.</p>
+      <form id="delForm" class="acct-form" novalidate>
+        <label>Escribe tu contraseña para confirmar<input id="delPass" type="password" autocomplete="current-password" maxlength="72" required></label>
+        <p class="form-err" id="delErr" role="alert"></p>
+        <button class="btn danger wide" type="submit" id="delGo">Borrar mi cuenta para siempre</button>
+      </form></details>`;
+    document.getElementById("logout").onclick=()=>{setSession(null);if(document.contains(body)&&!body.closest("[hidden]")) renderAccount(body)};
+    document.getElementById("pwForm").onsubmit=async e=>{e.preventDefault();
+      const er=document.getElementById("pwErr"), go=document.getElementById("pwGo");
+      const old=document.getElementById("pwOld").value, nw=document.getElementById("pwNew").value, nw2=document.getElementById("pwNew2").value;
+      let bad=null;
+      if(!old) bad="clave_actual";
+      else if(nw.length<8||new TextEncoder().encode(nw).length>72) bad="clave_invalida";
+      else if(nw!==nw2) bad="no_coinciden";
+      else if(nw===old) bad="misma_clave";
+      else if(nw.toLowerCase().includes(session.usuario)) bad="clave_con_usuario";
+      if(bad){er.textContent=ERR[bad];er.classList.remove("ok");return}
+      go.disabled=true; go.textContent="Cambiando…"; er.textContent="";
+      const r=await rpc("cambiar_clave",{p_token:session.token,p_clave_actual:old,p_clave_nueva:nw});
+      go.disabled=false; go.textContent="Cambiar contraseña";
+      if(r.ok&&typeof r.token==="string"&&TOKEN_RE.test(r.token)){session.token=r.token;store.set("paes:sesion",session);
+        e.target.reset();er.classList.add("ok");er.textContent="Listo: tu contraseña cambió.";return}
+      if(r.error==="sesion"){setSession(null);if(document.contains(body)&&!body.closest("[hidden]")) renderAccount(body);return}
+      er.classList.remove("ok");er.textContent=errText(r)};
+    document.getElementById("delForm").onsubmit=async e=>{e.preventDefault();
+      const go=document.getElementById("delGo"), er=document.getElementById("delErr"), pw=document.getElementById("delPass").value;
+      if(!pw){er.textContent="Escribe tu contraseña.";return}
+      go.disabled=true; go.textContent="Borrando…"; er.textContent="";
+      const r=await rpc("borrar_cuenta",{p_token:session.token,p_clave:pw});
+      if(r.ok){body.innerHTML=`<p class="sheet-note"><b>Tu cuenta fue eliminada.</b> Tu avance en este dispositivo no se borró.</p>`;const keep=mustAccount();session=null;try{localStorage.removeItem("paes:sesion")}catch(e){}renderAcctBtn();if(keep) setTimeout(route,1800);return}
+      if(r.error==="sesion"){setSession(null);renderAccount(body);return}
+      er.textContent=errText(r); go.disabled=false; go.textContent="Borrar mi cuenta para siempre"};
+    return;
+  }
+  const signup=acctTab==="signup";
+  body.innerHTML=`<div class="acct-tabs" role="tablist"><button type="button" role="tab" data-tab="login" aria-selected="${!signup}" class="${signup?"":"on"}">Iniciar sesión</button><button type="button" role="tab" data-tab="signup" aria-selected="${signup}" class="${signup?"on":""}">Crear cuenta</button></div>
+  <form id="acctForm" class="acct-form" novalidate>
+    <label>Usuario<input id="fUser" autocomplete="username" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" required></label>
+    ${signup?`<small>3 a 20 caracteres: letras minúsculas, números, punto o guion bajo. No uses tu nombre real.</small>`:""}
+    <label>Contraseña<span class="pw"><input id="fPass" type="password" autocomplete="${signup?"new-password":"current-password"}" maxlength="72" required><button class="btn" type="button" id="pwShow" aria-label="Mostrar contraseña">Ver</button></span></label>
+    ${signup?`<small>Mínimo 8 caracteres. <b>No se puede recuperar si la olvidas</b>: guárdala bien.</small>
+    <label>Región<select id="fReg" required><option value="">Elige tu región</option>${REGIONES.map(r=>`<option>${esc(r)}</option>`).join("")}</select></label>
+    <label class="chk"><input type="checkbox" id="fTerms"><span>Acepto los <a href="#terminos">términos de uso</a> y la <a href="#privacidad">política de privacidad</a>.</span></label>
+    <label class="chk"><input type="checkbox" id="fAge"><span>Tengo 14 años o más, o cuento con autorización de mi madre, padre o tutor.</span></label>`:""}
+    ${signup?`<div class="hp" aria-hidden="true"><label>No completes este campo<input id="fWeb" tabindex="-1" autocomplete="off"></label></div>`:""}
+    <p class="form-err" id="fErr" role="alert"></p>
+    <button class="btn primary wide" type="submit" id="fGo">${signup?"Crear cuenta":"Entrar"}</button>
+  </form>
+  <p class="sheet-note">${signup?"Solo guardamos tu usuario, tu contraseña cifrada y tu región. Nada más.":mustAccount()?"¿Primera vez? Toca <b>Crear cuenta</b>: es gratis.":"La cuenta es opcional: puedes estudiar sin ella."}</p>`;
+  body.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{acctTab=b.dataset.tab;renderAccount(body)});
+  const pass=document.getElementById("fPass");
+  document.getElementById("pwShow").onclick=e=>{const show=pass.type==="password";pass.type=show?"text":"password";e.currentTarget.textContent=show?"Ocultar":"Ver";e.currentTarget.setAttribute("aria-label",show?"Ocultar contraseña":"Mostrar contraseña")};
+  document.getElementById("acctForm").onsubmit=async e=>{e.preventDefault();
+    const er=document.getElementById("fErr"), go=document.getElementById("fGo");
+    const user=document.getElementById("fUser").value.trim().toLowerCase(), pw=pass.value;
+    let bad=null;
+    if(!USER_RE.test(user)) bad=signup?"usuario_invalido":"credenciales";
+    else if(signup&&(pw.length<8||new TextEncoder().encode(pw).length>72)) bad="clave_invalida";
+    else if(signup&&pw.toLowerCase().includes(user)) bad="clave_con_usuario";
+    else if(!signup&&!pw) bad="credenciales";
+    else if(signup&&!REGIONES.includes(document.getElementById("fReg").value)) bad="region_invalida";
+    else if(signup&&!document.getElementById("fTerms").checked) bad="terminos";
+    else if(signup&&!document.getElementById("fAge").checked) bad="edad";
+    if(!bad&&signup&&document.getElementById("fWeb").value) bad="servidor";   /* campo trampa: solo lo llenan los bots */
+    if(bad){er.textContent=ERR[bad];return}
+    go.disabled=true; go.textContent=signup?"Creando…":"Entrando…"; er.textContent="";
+    const r=signup?await rpc("crear_cuenta",{p_usuario:user,p_clave:pw,p_region:document.getElementById("fReg").value})
+                  :await rpc("iniciar_sesion",{p_usuario:user,p_clave:pw});
+    if(r.ok&&typeof r.token==="string"&&TOKEN_RE.test(r.token)&&USER_RE.test(r.usuario)&&REGIONES.includes(r.region)){
+      setSession({token:r.token,usuario:r.usuario,region:r.region}); if(document.contains(body)&&!body.closest("[hidden]")) renderAccount(body); return}
+    er.textContent=errText(r); go.disabled=false; go.textContent=signup?"Crear cuenta":"Entrar";
+  };
+}
+const mustAccount=()=>accountsOn()&&ACCOUNT_MODE!=="no";
+const gated=kind=>mustAccount()&&!session&&(ACCOUNT_MODE==="todo"||kind==="p");
+let gateTabSet=false;
+function renderGate(){
+  document.body.classList.add("gated"); curTemaId=null;
+  document.getElementById("crumb").textContent="Crea tu cuenta"; document.title="Cuaderno PAES · Crea tu cuenta gratis";
+  const nq=PRUEBAS.reduce((a,p)=>a+p.temas.reduce((b,t)=>b+t.qs.length,0),0);
+  if(!gateTabSet){gateTabSet=true; if(!store.get("paes:visto",false)) acctTab="signup"}
+  document.getElementById("view").innerHTML=`<section class="gate">
+    <div class="gate-intro">
+      <p class="hero-kicker">Gratis · PAES diciembre 2026</p>
+      <h1>Cuaderno <em>PAES</em></h1>
+      <p class="hero-lead">${ACCOUNT_MODE==="todo"?"Crea tu cuenta gratis para empezar.":"Para practicar necesitas una cuenta gratis."} Solo te pedimos usuario, contraseña y región: nada de correo ni nombre.</p>
+      <ul class="gate-list"><li><b>${PRUEBAS.length} pruebas:</b> Lectora, M1, M2, Biología, Física, Química e Historia</li><li><b>${nq} preguntas</b> estilo PAES que se corrigen solas</li><li>Explicaciones con ejemplos, guías y pizarra para cada pregunta</li></ul>
+    </div>
+    <div class="gate-form" id="gateForm"></div>
+  </section>`;
+  renderAccount(document.getElementById("gateForm"));
+  document.getElementById("appbar").innerHTML="";
+}
+async function checkSession(){
+  if(!session||!accountsOn()) return;
+  const r=await rpc("mi_cuenta",{p_token:session.token});
+  if(r.ok&&USER_RE.test(r.usuario)&&REGIONES.includes(r.region)) setSession({token:typeof r.token==="string"&&TOKEN_RE.test(r.token)?r.token:session.token,usuario:r.usuario,region:r.region});
+  else if(r.error==="sesion") setSession(null);
+}
+
+/* ======================= ultra intensivo: ensayos completos ======================= */
+const ENS=window.ENSAYOS||{};
+const GRUPOS_M1=[{id:"N",name:"Números"},{id:"A",name:"Álgebra y funciones"},{id:"G",name:"Geometría"},{id:"D",name:"Probabilidad y estadística"}];
+if(ENS.m1){ENS.m1.groups=GRUPOS_M1;ENS.m1.desc="m1";ENS.m1.ensayos.forEach(e=>e.qs.forEach(q=>{q.g=q.eje}))}
+/* Ensayos armados con el banco de preguntas de cada prueba: se reparten sin repetir mientras alcance el banco. */
+function bankPool(pid,g){const P=PBY[pid];if(!P) return [];const out=[];
+  P.temas.forEach(t=>{if((pid==="fis"||pid==="qui")&&t.id==="habilidades") return; t.qs.forEach((q,i)=>{const o=q.o.slice();let c=q.keep?q.a:0;
+    out.push({t:t.id,tp:pid,g,p:(t.textos&&q.tx&&t.textos[q.tx]?`<details class="texto" open><summary>Texto de lectura</summary><div class="tx">${t.textos[q.tx]}</div></details>`:"")+q.p,o,c,fixed:!!q.keep,ex:q.ex,key:pid+"."+t.id+"-"+i,tx:q.tx?t.id+q.tx:null})})});
+  const r=rng(hash("pool"+pid)); for(let j=out.length-1;j>0;j--){const k=Math.floor(r()*(j+1));[out[j],out[k]]=[out[k],out[j]]}
+  const X=(window.ENS_EXTRA||{})[pid];
+  if(Array.isArray(X)) X.forEach((q,i)=>out.push({t:q.t,tp:pid,g,p:q.p,o:q.o,c:q.c||0,fixed:!!q.fixed,ex:q.ex,key:pid+".x"+i,tx:null}));
+  if(pid==="cl"){const byTx={};out.forEach(q=>{(byTx[q.tx||q.key]=byTx[q.tx||q.key]||[]).push(q)});return Object.values(byTx).flat()}
+  return out}
+function mkEns(id,k,qs){const pil=[];const r=rng(hash("pil"+id+k));while(pil.length<5){const v=1+Math.floor(r()*qs.length);if(!pil.includes(v)) pil.push(v)}
+  return {id:`${id}-${k+1}`,n:k+1,qs,piloto:pil.sort((a,b)=>a-b)}}
+function bankEnsayos(id,spec,nEns,minutos,groups){
+  const pools=spec.map(s=>bankPool(s.pid,s.g));
+  const ensayos=[...Array(nEns).keys()].map(k=>{const qs=[];spec.forEach((s,j)=>{const pool=pools[j];for(let x=0;x<s.n;x++) qs.push(pool[(k*s.n+x)%pool.length])});
+    return mkEns(id,k,qs)});
+  return {conv:null,minutos,groups,ensayos,desc:id};
+}
+if(PBY.cl){ENS.cl=bankEnsayos("cl",[{pid:"cl",g:"CL",n:65}],1,150,[{id:"CL",name:"Competencia Lectora"}]);
+  const XC=(window.ENS_EXTRA||{}).cl;
+  if(XC) XC.ens.forEach((arr,j)=>ENS.cl.ensayos.push(mkEns("cl",j+1,arr.map((q,i)=>({t:q.t,tp:"cl",g:"CL",p:`<details class="texto" open><summary>Texto de lectura</summary><div class="tx">${XC.tx[q.tx]}</div></details>`+q.p,o:q.o,c:0,ex:q.ex,key:"cl.x"+j+"-"+i,tx:q.tx})))))}
+if(PBY.m2) ENS.m2=bankEnsayos("m2",[{pid:"m2",g:"M2",n:55}],5,140,[{id:"M2",name:"Matemática 2"}]);
+if(PBY.bio&&PBY.fis&&PBY.qui) ENS.bio=bankEnsayos("bio",[{pid:"bio",g:"BIO",n:44},{pid:"fis",g:"FIS",n:18},{pid:"qui",g:"QUI",n:18}],5,160,
+  [{id:"BIO",name:"Biología (común + electivo)"},{id:"FIS",name:"Física (módulo común)"},{id:"QUI",name:"Química (módulo común)"}]);
+const corIdx=q=>q.c||0;
+const GCOL=["var(--eN)","var(--eA)","var(--eG)","var(--eD)","var(--eE)"];
+const gColor=(E,g)=>GCOL[Math.max(0,E.groups.findIndex(x=>x.id===g))%GCOL.length];
+const ensOf=p=>ENS[p.id]&&Array.isArray(ENS[p.id].ensayos)?ENS[p.id]:null;
+const ensHomeHref=p=>p.legacy?"#ensayos":`#${p.id}-ensayos`;
+const ensHref=(e,rev)=>`#ens-${e.id}${rev?"-rev":""}`;
+const ensKey=e=>"m1v2:ens:"+e.id;
+function ensFind(eid){for(const pid of Object.keys(ENS)){const e=(ENS[pid].ensayos||[]).find(x=>x.id===eid);if(e) return {p:PBY[pid],E:ENS[pid],e}}return null}
+function ensState(e){
+  const s=store.get(ensKey(e),null), ok=s&&typeof s==="object"&&!Array.isArray(s), n=e.qs.length, a=Object.create(null);
+  if(ok&&s.a&&typeof s.a==="object") Object.keys(s.a).forEach(k=>{const i=Number(k),v=s.a[k];if(Number.isInteger(i)&&i>=0&&i<n&&Number.isInteger(v)&&v>=0&&v<5) a[i]=v});
+  return {a, mk:ok&&Array.isArray(s.mk)?s.mk.filter(i=>Number.isInteger(i)&&i>=0&&i<n).slice(0,n):[],
+    el:ok&&Number.isFinite(s.el)&&s.el>=0?Math.min(s.el,86400):0, done:!!(ok&&s.done===true),
+    cur:ok&&Number.isInteger(s.cur)&&s.cur>=0&&s.cur<n?s.cur:0, started:!!ok};
+}
+const ensSave=(e,st)=>store.set(ensKey(e),{a:st.a,mk:st.mk,el:Math.round(st.el),done:st.done,cur:st.cur});
+function ensOrder(e,i){const n=e.qs[i].o.length,o=[...Array(n).keys()];if(e.qs[i].fixed) return o;const r=rng(hash(e.id+"#"+i));for(let j=n-1;j>0;j--){const k=Math.floor(r()*(j+1));[o[j],o[k]]=[o[k],o[j]]}return o}
+function ensScore(E,e,st){
+  let ok=0,okP=0,blank=0; const byEje={},byTema={};
+  e.qs.forEach((q,i)=>{const good=st.a[i]===corIdx(q), pil=e.piloto.includes(i+1);
+    if(st.a[i]===undefined) blank++; if(good){ok++;if(!pil) okP++}
+    (byEje[q.g]=byEje[q.g]||{ok:0,n:0}).n++; if(good) byEje[q.g].ok++;
+    const tk=(q.tp||"")+"|"+q.t;(byTema[tk]=byTema[tk]||{ok:0,n:0}).n++; if(good) byTema[tk].ok++});
+  const cuentan=e.qs.length-e.piloto.length;
+  return {ok,okP,blank,cuentan,pct:Math.round(okP/cuentan*100),puntaje:E.conv?E.conv[Math.min(okP,E.conv.length-1)]:null,byEje,byTema};
+}
+const fmtT=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+":":"")+String(m).padStart(h?2:1,"0")+":"+String(x).padStart(2,"0")};
+let ensTimer=null;
+function ensStop(){if(ensTimer){clearInterval(ensTimer);ensTimer=null}}
+
+/* ---------- página del apartado ---------- */
+function renderIntensivo(p){
+  const E=ensOf(p); curTemaId=null; renderSide("ensayos");
+  document.getElementById("crumb").textContent="Ultra intensivo"; document.title=`Ultra intensivo · ${p.short}`;
+  const dist={}; E.ensayos[0].qs.forEach(q=>dist[q.g]=(dist[q.g]||0)+1);
+  const temas={}; E.ensayos[0].qs.forEach(q=>{const k=(q.tp||"")+"|"+q.t;temas[k]=(temas[k]||0)+1});
+  const tname=id=>temaName(p,id);
+  const N0=E.ensayos[0].qs.length;
+  const DESC={m1:"Cada ensayo reparte las preguntas por eje y tema igual que las PAES oficiales más recientes (la de junio 2026 trajo cerca de N 18 · A 20 · G 11 · D 16), e incluye lo nuevo del temario 2027: semejanza, escalas y cilindros. Los formatos son los que más se repiten: análisis de error, \"¿cuál es verdadera?\", traducir enunciados y leer tablas y gráficos.",
+    cl:"Igual que la prueba real: 65 preguntas agrupadas por texto, para localizar, interpretar y evaluar, con los textos completos.",
+    m2:"55 preguntas como la PAES real, con todo el temario 2027 de M2, incluidas suficiencia de datos, rectas en el plano y esfera.",
+    bio:"Como la PAES de Ciencias mención Biología: 80 preguntas, 44 de Biología (módulo común + electivo) y 18 de Física y 18 de Química del módulo común."};
+  document.getElementById("view").innerHTML=`
+  <section class="hero intens-hero">
+    <p class="hero-kicker">⚡ Ultra intensivo · ${p.short}</p>
+    <h1>Ensayos <em>PAES</em></h1>
+    <p class="hero-lead">${E.ensayos.length} ensayo${E.ensayos.length>1?"s":""} completo${E.ensayos.length>1?"s":""}, armado${E.ensayos.length>1?"s":""} como la prueba real: ${N0} preguntas, ${Math.floor(E.minutos/60)} h ${E.minutos%60} min, sin ver la respuesta hasta que termines. Al final te doy ${E.conv?"tu <b>puntaje estimado</b> con la tabla oficial del DEMRE":"tu <b>porcentaje de logro</b>"} y qué temas repasar.</p>
+    <div class="facts">
+      <div class="fact"><b>${E.ensayos[0].qs.length}</b>preguntas por ensayo</div>
+      <div class="fact"><b>${Math.floor(E.minutos/60)} h ${E.minutos%60} min</b>con cronómetro</div>
+      <div class="fact"><b>5 piloto</b>no cuentan, como en la PAES</div>
+      <div class="fact"><b>${E.conv?"Puntaje":"% de logro"}</b>${E.conv?"con la tabla oficial":"y temas a repasar"}</div>
+    </div>
+  </section>
+  <section class="block">
+    <p class="eyebrow">Tus ensayos</p>
+    <h2>Elige un ensayo</h2>
+    <div class="ens-list">${E.ensayos.map(e=>{const st=ensState(e),sc=st.done?ensScore(E,e,st):null,nA=Object.keys(st.a).length;
+      return `<div class="ens-card${st.done?" done":""}">
+        <div class="ens-n">${e.n}</div>
+        <div class="ens-info"><b>Ensayo ${e.n}</b><small>${st.done?`Terminado · ${sc.ok}/${e.qs.length} correctas · ${sc.puntaje?"~"+sc.puntaje+" puntos":sc.pct+"% de logro"}`:(st.started?`En curso · ${nA}/${e.qs.length} respondidas · ${fmtT(st.el)} usados`:"Sin empezar")}</small></div>
+        <div class="ens-act">${st.done?`<a class="btn" href="${ensHref(e)}">Resultado</a>`:`<a class="btn primary" href="${ensHref(e)}">${st.started?"Continuar":"Empezar"}</a>`}</div>
+      </div>`}).join("")}</div>
+  </section>
+  <section class="block">
+    <p class="eyebrow">Cómo están hechos</p>
+    <h2>Lo más probable de diciembre</h2>
+    <p class="sub">${DESC[E.desc]||""}</p>
+    <div class="panel"><div class="stack"><div class="stack-row"><div class="stack-label">Cada ensayo<small>${E.ensayos[0].qs.length} preguntas</small></div>
+      <div class="bar">${E.groups.map(G=>`<span style="width:${(dist[G.id]/N0*100).toFixed(2)}%;background:${gColor(E,G.id)}">${dist[G.id]}</span>`).join("")}</div></div></div>
+      <div class="legend">${E.groups.map(G=>`<span><i style="background:${gColor(E,G.id)}"></i>${G.name}</span>`).join("")}</div></div>
+    <details class="panel ens-temas"><summary>Ver preguntas por tema</summary><table class="qtable"><tr><th>Tema</th><th>Preguntas</th></tr>${Object.keys(temas).map(id=>`<tr><td style="text-align:left">${tname(id)}</td><td>${temas[id]}</td></tr>`).join("")}</table></details>
+    <section class="closing">
+      <h3>Cómo sacarles el jugo</h3>
+      <ul><li><b>Hazlo como el día de la prueba:</b> sin calculadora, en un lugar tranquilo y de una sola vez.</li><li><b>No dejes ninguna en blanco:</b> en la PAES no se descuenta por error.</li><li><b>Después, repasa solo lo que fallaste</b> con el botón "Repasar tema" del resultado.</li><li><b>Uno cada 2 o 3 días</b> hasta la prueba: así llegas con 5 ensayos hechos.</li></ul>
+    </section>
+    <p class="sources" style="margin-top:14px">Las preguntas son originales, de estilo PAES, y no son preguntas oficiales: nadie conoce las de diciembre. ${E.conv?`El puntaje se estima con la ${esc(E.convFuente)}; el real depende de la tabla de cada año.`:"Para esta prueba no doy puntaje: muestro tu porcentaje de logro, porque no tengo la tabla oficial de conversión."}</p>
+  </section>`;
+  appbar([
+    {icon:"swap",label:"Prueba",id:"abPrueba",onclick:()=>openSheet("pruebas")},
+    {icon:"home",label:"Inicio",href:homeHref(p)},
+    {icon:"play",label:"Ensayo",href:ensHref(E.ensayos.find(e=>!ensState(e).done)||E.ensayos[0]),primary:true}
+  ]);
+  updateScore();
+}
+
+/* ---------- examen y revisión ---------- */
+let ensView=null;   // {p,E,e,st,rev,filter}
+function renderEnsayo(p,E,e,rev){
+  ensStop(); curTemaId=null; renderSide("ensayos");
+  const st=ensState(e);
+  if(rev&&!st.done){location.hash=ensHref(e);return}
+  if(st.done&&!rev){renderEnsResult(p,E,e,st);return}
+  ensView={p,E,e,st,rev}; if(rev) st.cur=0;
+  document.getElementById("crumb").textContent=`Ensayo ${e.n}${rev?" · revisión":""}`; document.title=`Ensayo ${e.n} · ${p.short}`;
+  document.getElementById("view").innerHTML=`<div class="ens-top" id="ensTop"></div><div id="ensQ"></div>`;
+  ensShow();
+  if(!rev){
+    let last=Date.now();
+    ensTimer=setInterval(()=>{const now=Date.now();if(document.visibilityState==="visible") st.el+=(now-last)/1000; last=now; ensClock(); if(Math.round(st.el)%5===0) ensSave(e,st)},1000);
+  }
+}
+function ensClock(){
+  const v=ensView; if(!v) return; const el=document.getElementById("ensClock"); if(!el) return;
+  const left=v.E.minutos*60-v.st.el;
+  el.textContent=v.rev?"Revisión":(left>=0?fmtT(left):"+"+fmtT(-left)); el.classList.toggle("over",!v.rev&&left<0); el.classList.toggle("low",!v.rev&&left>=0&&left<600);
+}
+function ensShow(){
+  const v=ensView, {e,st,rev}=v, i=st.cur, q=e.qs[i], order=ensOrder(e,i), chosen=st.a[i], n=e.qs.length;
+  const nA=Object.keys(st.a).length, marked=st.mk.includes(i);
+  document.getElementById("ensTop").innerHTML=`<div class="ens-bar">
+    <span class="ens-pos"><b>${i+1}</b> / ${n}</span>
+    <span class="ens-prog"><i style="width:${(nA/n*100).toFixed(1)}%"></i></span>
+    <span class="ens-clock" id="ensClock" aria-live="off"></span>
+    <button class="btn" type="button" id="ensGridBtn">${rev?"Preguntas":"Grilla"}</button>
+    ${rev?`<a class="btn" href="${ensHref(e)}">Resultado</a>`:`<button class="btn primary" type="button" id="ensEnd">Terminar</button>`}</div>`;
+  ensClock();
+  let fb="";
+  if(rev){const ok=chosen===corIdx(q), pos=order.indexOf(corIdx(q));
+    fb=`<div class="feedback ${ok?"ok":"no"}"><span class="verdict">${chosen===undefined?`Sin responder. La respuesta es la ${LETTERS[pos]}.`:ok?"Correcta.":`Incorrecta. La respuesta es la ${LETTERS[pos]}.`}</span><span>${q.ex}</span></div>
+      <p class="ens-tema">Tema: <a href="#${p_temaHref(v.p,(q.tp||"")+"|"+q.t)}">${temaName(v.p,(q.tp||"")+"|"+q.t)}</a>${e.piloto.includes(i+1)?" · <i>pregunta piloto (no contó para el puntaje)</i>":""}</p>`}
+  document.getElementById("ensQ").innerHTML=`<div class="q ens-q">
+    <div class="q-top"><span class="q-num">Pregunta ${i+1}</span>${rev?"":`<button class="mk-btn${marked?" on":""}" type="button" id="ensMark" aria-pressed="${marked}">${marked?"★ Marcada":"☆ Marcar para revisar"}</button>`}</div>
+    <div class="q-prompt">${wrapTables(q.p)}</div>
+    <button class="btn board-btn wide" type="button" id="ensBoard" data-board="ens-${e.id}-${i}">${ICON.board} Abrir pizarra<span class="dot"></span></button>
+    <div class="opts" role="radiogroup" aria-label="Alternativas">${order.map((oi,pos)=>{
+      let c=""; if(rev){c=oi===corIdx(q)?" right":(oi===chosen?" wrong":" dim")} else if(oi===chosen) c=" sel";
+      return `<button class="opt${c}" type="button" role="radio" aria-checked="${oi===chosen}" data-oi="${oi}"${rev?" disabled":""}><span class="L">${LETTERS[pos]}</span><span>${q.o[oi]}</span></button>`}).join("")}</div>
+    ${fb}
+    <div class="q-actions"><button class="btn" type="button" id="ensPrev"${i===0?" disabled":""}>← Anterior</button><button class="btn primary" type="button" id="ensNext">${i===n-1?(rev?"Ver resultado":"Terminar"):"Siguiente →"}</button></div>
+  </div>`;
+  if(!rev){
+    document.querySelectorAll("#ensQ .opt").forEach(b=>b.onclick=()=>{const oi=+b.dataset.oi; if(st.a[i]===oi) delete st.a[i]; else st.a[i]=oi; ensSave(e,st); ensShow()});
+    document.getElementById("ensMark").onclick=()=>{const k=st.mk.indexOf(i); if(k>=0) st.mk.splice(k,1); else st.mk.push(i); ensSave(e,st); ensShow()};
+    document.getElementById("ensEnd").onclick=ensAskEnd;
+  }
+  const go=d=>{const j=i+d; if(j<0) return; if(j>=n){if(rev) location.hash=ensHref(e); else ensAskEnd(); return} st.cur=j; if(!rev) ensSave(e,st); ensShow(); window.scrollTo(0,0)};
+  document.getElementById("ensPrev").onclick=()=>go(-1);
+  document.getElementById("ensNext").onclick=()=>go(1);
+  document.getElementById("ensGridBtn").onclick=ensGrid;
+  const openB=()=>openDrawer({title:`Ensayo ${e.n} · pregunta ${i+1}`,key:`ens-${e.id}-${i}`,opener:document.getElementById("ensBoard")});
+  document.getElementById("ensBoard").onclick=openB;
+  if(!drawer.hidden&&pad.key&&pad.key.startsWith(`ens-${e.id}-`)&&pad.key!==`ens-${e.id}-${i}`){pad.setKey(`ens-${e.id}-${i}`);padSync();drawer.setAttribute("aria-label",`Pizarra: Ensayo ${e.n} · pregunta ${i+1}`)}
+  inkDots();
+  appbar([
+    {icon:"list",label:rev?"Preguntas":"Grilla",id:"abGrid",onclick:ensGrid},
+    {icon:"left",label:"Anterior",id:"abPrev",disabled:i===0,onclick:()=>go(-1)},
+    {icon:"board",label:"Pizarra",id:"abBoard",chalk:true,onclick:openB},
+    {icon:"right",label:i===n-1?(rev?"Resultado":"Terminar"):"Siguiente",id:"abNext",primary:true,onclick:()=>go(1)}
+  ]);
+}
+const splitT=(p,id)=>{const [a,b]=id.includes("|")?id.split("|"):["",id];return [PBY[a]||p,b]};
+const temaName=(p,id)=>{const [P,t0]=splitT(p,id);const t=P.temas.find(x=>x.id===t0);return t?`${P!==p?P.short+" · ":""}${t.n}. ${t.name}`:t0};
+const p_temaHref=(p,id)=>{const [P,t0]=splitT(p,id);const t=P.temas.find(x=>x.id===t0);return t?temaHref(P,t,"t").slice(1):""};
+function ensGrid(){
+  const v=ensView; if(!v) return; const {e,st,rev}=v;
+  const body=document.getElementById("sheetBody");
+  document.getElementById("sheetTitle").textContent=rev?"Revisar preguntas":`Ensayo ${e.n}`;
+  const cls=i=>{if(rev) return st.a[i]===undefined?" blank":(st.a[i]===corIdx(e.qs[i])?" ok":" no"); return (st.a[i]!==undefined?" ans":"")+(st.mk.includes(i)?" mk":"")};
+  const nA=Object.keys(st.a).length;
+  body.innerHTML=`<p class="sheet-note">${rev?"Verde: correcta · Rojo: incorrecta · Gris: sin responder.":`${nA} de ${e.qs.length} respondidas${st.mk.length?` · ${st.mk.length} marcadas ★`:""}. Toca un número para ir a esa pregunta.`}</p>
+    ${v.E.groups.map(G=>{const ej=G.id;const idx=e.qs.map((q,i)=>q.g===ej?i:-1).filter(i=>i>=0); if(!idx.length) return "";
+      return `<h4><i style="background:${gColor(v.E,ej)}"></i>${G.name}</h4><div class="ens-grid">${idx.map(i=>`<button type="button" class="eg${cls(i)}${i===st.cur?" cur":""}" data-i="${i}">${i+1}</button>`).join("")}</div>`}).join("")}
+    ${rev?"":`<button class="btn primary wide" type="button" id="gridEnd" style="margin-top:14px">Terminar ensayo</button>`}`;
+  body.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{st.cur=+b.dataset.i; if(!rev) ensSave(e,st); closeSheet(); ensShow(); window.scrollTo(0,0)});
+  const ge=document.getElementById("gridEnd"); if(ge) ge.onclick=()=>{closeSheet();ensAskEnd()};
+  sheet.hidden=false; backdrop.hidden=false; document.body.classList.add("locked"); document.getElementById("sheetClose").focus();
+}
+function ensAskEnd(){
+  const v=ensView; if(!v||v.rev) return; const {e,st}=v, blank=e.qs.length-Object.keys(st.a).length;
+  const body=document.getElementById("sheetBody");
+  document.getElementById("sheetTitle").textContent="¿Terminar el ensayo?";
+  body.innerHTML=`<p class="sheet-note">${blank?`Te quedan <b>${blank}</b> pregunta${blank>1?"s":""} sin responder. En la PAES no se descuenta por error: conviene marcar algo en todas.`:"Respondiste todas las preguntas."}${st.mk.length?` Tienes ${st.mk.length} marcada${st.mk.length>1?"s":""} para revisar.`:""}</p>
+    <div class="doc-actions"><button class="btn primary" type="button" id="endYes">Terminar y ver mi puntaje</button><button class="btn" type="button" id="endNo">Seguir respondiendo</button></div>`;
+  document.getElementById("endNo").onclick=closeSheet;
+  document.getElementById("endYes").onclick=()=>{st.done=true; ensSave(e,st); ensStop(); closeSheet(); renderEnsResult(v.p,v.E,e,st); window.scrollTo(0,0)};
+  sheet.hidden=false; backdrop.hidden=false; document.body.classList.add("locked"); document.getElementById("endYes").focus();
+}
+
+/* ---------- resultado ---------- */
+function renderEnsResult(p,E,e,st){
+  ensStop(); ensView=null;
+  const sc=ensScore(E,e,st), n=e.qs.length;
+  document.getElementById("crumb").textContent=`Ensayo ${e.n} · resultado`;
+  const temaRows=Object.keys(sc.byTema).map(id=>({id,...sc.byTema[id],pc:sc.byTema[id].ok/sc.byTema[id].n})).sort((a,b)=>a.pc-b.pc||b.n-a.n);
+  const weak=temaRows.filter(r=>r.pc<0.6).slice(0,4);
+  const lv=sc.puntaje||(sc.pct>=85?800:sc.pct>=65?650:sc.pct>=45?500:0);const nivel=lv>=800?"Excelente: estás en el nivel de las carreras más exigentes.":lv>=650?"Muy bien. Afinando tus temas débiles puedes subir harto.":lv>=500?"Vas bien encaminado. Repasa los temas en rojo y haz otro ensayo en 2 o 3 días.":"Hay que reforzar la base. Repasa los temas en rojo antes del próximo ensayo.";
+  document.getElementById("view").innerHTML=`
+  <section class="ens-res">
+    <p class="hero-kicker">Ensayo ${e.n} · ${p.short}</p>
+    <div class="res-main"><div class="res-score"><small>${sc.puntaje?"Puntaje estimado":"Logro"}</small><b>${sc.puntaje||sc.pct+"%"}</b><span>${sc.puntaje?"de 1.000":"de las que cuentan"}</span></div>
+      <div class="res-side"><p><b>${sc.ok}</b> correctas de ${n}</p><p><b>${sc.okP}</b> de ${sc.cuentan} cuentan${sc.puntaje?" para el puntaje":""}<br><small>(5 piloto no cuentan, como en la PAES)</small></p><p>Tiempo: <b>${fmtT(st.el)}</b> de ${fmtT(E.minutos*60)}</p>${sc.blank?`<p>Sin responder: <b>${sc.blank}</b></p>`:""}</div></div>
+    <p class="res-msg">${nivel}</p>
+    <div class="doc-actions"><a class="btn primary" href="${ensHref(e,true)}">Revisar preguntas</a><a class="btn" href="${ensHomeHref(p)}">Volver a los ensayos</a><button class="btn" type="button" id="ensRetry">Repetir ensayo</button></div>
+  </section>
+  <section class="block">
+    <p class="eyebrow">Por eje</p>
+    <div class="panel res-ejes">${E.groups.filter(G=>sc.byEje[G.id]).map(G=>{const k=G.id,r=sc.byEje[k],pc=r.ok/r.n;
+      return `<div class="re-row"><span>${G.name}</span><span class="re-bar"><i style="width:${(pc*100).toFixed(0)}%;background:${gColor(E,k)}"></i></span><b>${r.ok}/${r.n}</b></div>`}).join("")}</div>
+    ${weak.length?`<div class="panel callout-new"><h3>Repasa primero</h3><p>${weak.map(r=>`<a href="${"#"+p_temaHref(p,r.id)}">${temaName(p,r.id)}</a> (${r.ok}/${r.n})`).join(" · ")}</p></div>`:""}
+    <p class="eyebrow" style="margin-top:20px">Por tema</p>
+    <div class="panel pred-wrap" style="display:block"><table class="pred"><thead><tr><th>Tema</th><th>Correctas</th><th></th></tr></thead><tbody>
+      ${temaRows.map(r=>`<tr><td>${temaName(p,r.id)}</td><td class="num ${r.pc>=0.8?"good":r.pc<0.5?"bad":""}">${r.ok}/${r.n}</td><td><a class="btn" href="${"#"+p_temaHref(p,r.id)}">Repasar</a></td></tr>`).join("")}
+    </tbody></table></div>
+    <p class="sources">${E.conv?`Puntaje estimado con la ${esc(E.convFuente)}. El puntaje real de diciembre depende de la tabla de ese año.`:"Logro = correctas sobre las preguntas que cuentan (5 son piloto)."}</p>
+  </section>`;
+  document.getElementById("ensRetry").onclick=()=>{const b=document.getElementById("ensRetry");
+    if(b.dataset.armed){try{localStorage.removeItem(ensKey(e))}catch(x){} Object.keys(localStorage).filter(k=>k.startsWith(`m1v2:board:ens-${e.id}-`)).forEach(k=>{try{localStorage.removeItem(k)}catch(x){}}); location.hash=ensHref(e); route(); return}
+    b.dataset.armed="1"; b.textContent="¿Seguro? Se borra tu resultado"; b.classList.add("danger")};
+  appbar([
+    {icon:"home",label:"Ensayos",href:ensHomeHref(p)},
+    {icon:"book",label:"Revisar",href:ensHref(e,true),primary:true}
+  ]);
+  updateScore();
+}
+
+/* ======================= navegación ======================= */
+function renderSide(cur){
+  const p=CUR;
+  let h=`<div class="pp" role="group" aria-label="Pruebas">${PRUEBAS.map(x=>`<a href="${homeHref(x)}" class="${x===p?"on":""}" title="${x.name}">${x.short}</a>`).join("")}</div>`;
+  h+=`<a href="${homeHref(p)}" class="home${cur==="inicio"?" on":""}"><span>Inicio ${p.short}</span></a>`;
+  if(ensOf(p)) h+=`<a href="${ensHomeHref(p)}" class="home${cur==="ensayos"?" on":""}"><span>⚡ Ultra intensivo</span><small>${ensOf(p).ensayos.length} ensayos</small></a>`;
+  p.ejes.forEach(e=>{const ts=p.temas.filter(t=>t.eje===e.id);if(!ts.length) return;
+    h+=`<h4>${e.name}</h4>`;
+    ts.forEach(t=>{const r=temaProgress(p,t);
+      h+=`<a href="${temaHref(p,t,"t")}" class="${cur===t.id?"on":""}${r.ok===r.n?" done":""}"><span>${t.n}. ${t.name}</span><small>${r.ok}/${r.n}</small></a>`});
+  });
+  document.getElementById("side").innerHTML=h;
+  document.getElementById("pickName").textContent=p.short;
+  document.getElementById("brand").href=homeHref(p);
+}
+function updateScore(){
+  const r=pruebaProgress(CUR);
+  document.getElementById("score").innerHTML=`${ring(r.ok,r.n,26)}<span><b>${r.ok}</b><span class="long"> correctas</span> / ${r.n}</span>`;
+}
+function continueTarget(p){return p.priority.find(t=>temaProgress(p,t).done<t.qs.length)||p.priority.find(t=>temaProgress(p,t).ok<t.qs.length)||null}
+function appbar(items){
+  document.getElementById("appbar").innerHTML=items.map(it=>{
+    const cls=`ab${it.on?" on":""}${it.primary?" primary":""}${it.chalk?" chalk":""}`;
+    return it.href?`<a class="${cls}" href="${it.href}">${ICON[it.icon]}<span>${it.label}</span></a>`
+      :`<button class="${cls}" type="button" id="${it.id}"${it.disabled?" disabled":""}>${ICON[it.icon]}<span>${it.label}</span></button>`}).join("");
+  items.forEach(it=>{if(it.onclick){const el=document.getElementById(it.id);if(el) el.onclick=it.onclick}});
+}
+function setPrueba(p){if(CUR!==p){CUR=p;store.set("paes:prueba",p.id)} document.title=`Cuaderno PAES · ${p.short}`}
+
+function route(){
+  const h=(location.hash||"").slice(1);
+  if(!drawer.hidden) closeDrawer();
+  if(!sheet.hidden) closeSheet();
+  document.body.classList.remove("gated");
+  ensStop(); ensView=null;
+  if(DOCS[h]){renderDoc(h);window.scrollTo(0,0);return}
+  let em=h.match(/^ens-([a-z0-9]+-\d+)(-rev)?$/);
+  if(em){const f=ensFind(em[1]); if(f&&f.p){ if(gated("p")){renderGate();window.scrollTo(0,0);return}
+    setPrueba(f.p); renderEnsayo(f.p,f.E,f.e,!!em[2]); window.scrollTo(0,0); initAds(); return}}
+  const pe=h==="ensayos"?PBY.m1:((em=h.match(/^([a-z0-9]+)-ensayos$/))&&PBY[em[1]]?PBY[em[1]]:null);
+  if(pe&&ensOf(pe)){ if(gated("p")){renderGate();window.scrollTo(0,0);return}
+    setPrueba(pe); renderIntensivo(pe); window.scrollTo(0,0); initAds(); return}
+  let m, p=null, kind=null, tid=null;
+  if(h===""||h==="inicio"){p=h===""?CUR:PBY.m1;kind="home"}
+  else if(PBY[h]){p=PBY[h];kind="home"}
+  else if((m=h.match(/^([tp])-([a-z0-9]+)$/))){p=PBY.m1;kind=m[1];tid=m[2]}
+  else if((m=h.match(/^([a-z0-9]+)-([tp])-([a-z0-9]+)$/))&&PBY[m[1]]){p=PBY[m[1]];kind=m[2];tid=m[3]}
+  if(!p){p=CUR;kind="home"}
+  if(gated(kind)){renderGate();window.scrollTo(0,0);return}
+  setPrueba(p);
+  const t=tid&&p.temas.find(x=>x.id===tid);
+  if(t) renderTema(p,t,kind==="p"?"practica":"aprende"); else renderInicio(p);
+  window.scrollTo(0,0);
+  initAds();
+}
+/* ======================= anuncios a los costados (solo pantallas grandes, nunca bloquean) ======================= */
+let adsInit=false;
+function initAds(){
+  if(!ADS_REAL&&CFG.anunciosDemo!==true) return;
+  document.body.classList.add("ads");
+  if(adsInit) return;
+  const mq=window.matchMedia("(min-width:1280px)");
+  if(!mq.matches){mq.addEventListener("change",function once(){if(mq.matches){mq.removeEventListener("change",once);initAds()}});return}
+  adsInit=true;
+  const fill=(id,slot)=>{document.getElementById(id).innerHTML=`<p class="ad-lbl">Publicidad</p>`+(ADS_GAM
+    ?`<div id="${id}-slot" class="ad-slot"></div>`
+    :ADS_ADSENSE?`<ins class="adsbygoogle" style="display:inline-block;width:160px;height:600px" data-ad-client="${esc(CFG.adsenseCliente)}" data-ad-slot="${esc(slot)}"></ins>`
+    :`<div class="ad-demo">Espacio para anuncio<br><small>160 × 600</small></div>`)};
+  fill("adL",CFG.adsenseSlotIzq); fill("adR",CFG.adsenseSlotDer);
+  if(ADS_GAM){
+    const g=window.googletag=window.googletag||{cmd:[]};
+    const sc=document.createElement("script"); sc.async=true; sc.crossOrigin="anonymous";
+    sc.src="https://securepubads.g.doubleclick.net/tag/js/gpt.js"; document.head.appendChild(sc);
+    g.cmd.push(()=>{
+      g.defineSlot(CFG.adManagerIzq,[[160,600],[120,600]],"adL-slot").addService(g.pubads());
+      g.defineSlot(CFG.adManagerDer,[[160,600],[120,600]],"adR-slot").addService(g.pubads());
+      g.pubads().setPrivacySettings({nonPersonalizedAds:true});
+      g.pubads().enableSingleRequest(); g.pubads().collapseEmptyDivs();
+      g.enableServices(); g.display("adL-slot"); g.display("adR-slot");
+    });
+    return;
+  }
+  if(!ADS_ADSENSE) return;
+  const q=window.adsbygoogle=window.adsbygoogle||[];
+  q.requestNonPersonalizedAds=1;
+  const sc=document.createElement("script"); sc.async=true; sc.crossOrigin="anonymous";
+  sc.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+encodeURIComponent(CFG.adsenseCliente);
+  document.head.appendChild(sc);
+  q.push({}); q.push({});
+}
+window.addEventListener("hashchange",route);
+function setTopbarHeight(){document.documentElement.style.setProperty("--tb",document.getElementById("topbar").offsetHeight+"px")}
+window.addEventListener("resize",setTopbarHeight);
+
+/* ======================= inicio de cada prueba ======================= */
+function meter(p,mid){const on=Math.max(1,Math.round(Math.min(5,mid/p.maxMid*5)));return `<span class="meter" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i class="${i<on?'on':''}"></i>`).join("")}</span>`}
+function daysLeft(){return Math.ceil((new Date("2026-11-30T08:00:00-03:00")-new Date())/86400000)}
+function ensayosList(p,title){
+  if(!p.ensayos||!p.ensayos.length) return "";
+  return `<section class="guias"><p class="eyebrow">Repaso total</p><h3>${title}</h3><ul>${p.ensayos.map(([n,u])=>`<li><a href="${u}" target="_blank" rel="noopener noreferrer">${n}<span>PDF ↓</span></a></li>`).join("")}</ul></section>`;
+}
+function renderInicio(p){
+  curTemaId=null; renderSide("inicio");
+  document.getElementById("crumb").textContent=p.name;
+  const totalQ=p.temas.reduce((a,t)=>a+t.qs.length,0), d=daysLeft(), nx=continueTarget(p);
+  const legend=p.ejes.map(e=>`<span><i style="background:${ejeColor(p,e.id)}"></i>${e.name}</span>`).join("");
+  document.getElementById("view").innerHTML=`
+  <section class="hero">
+    <p class="hero-kicker">${p.kicker}</p>
+    <h1>${p.h1}</h1>
+    <p class="hero-lead">${p.lead} ${p.temas.length} temas y ${totalQ} preguntas.</p>
+    <div class="countdown">${d>0?`<span class="n">${d}</span><p><b>días</b> para el inicio de la PAES Regular<br>30 de noviembre al 2 de diciembre</p>`:`<p>La PAES Regular se rinde entre el 30 de noviembre y el 2 de diciembre de 2026.</p>`}</div>
+    ${nx?`<a class="continue" href="${temaHref(p,nx,temaProgress(p,nx).done?"p":"t")}"><span><small>${temaProgress(p,nx).done?"Sigue practicando":"Empieza por aquí"}</small><b>${nx.n}. ${nx.name}</b></span>${ICON.play}</a>`:""}
+    ${ensOf(p)?`<a class="continue intens-cta" href="${ensHomeHref(p)}"><span><small>⚡ Ultra intensivo</small><b>${ensOf(p).ensayos.length} ensayo${ensOf(p).ensayos.length>1?"s":""} completo${ensOf(p).ensayos.length>1?"s":""} estilo PAES</b></span>${ICON.play}</a>`:""}
+    <div class="facts">${p.facts.map(([b,s])=>`<div class="fact"><b>${b}</b>${s}</div>`).join("")}</div>
+    <button class="btn" type="button" id="heroSwitch">${ICON.swap} Cambiar de prueba</button>
+  </section>
+
+  <section class="block">
+    <p class="eyebrow">Tu ruta</p>
+    <h2>Temas en orden de prioridad</h2>
+    <p class="sub">Primero los que más preguntas traen. "${p.invCol}" es lo que salió en la PAES de Invierno de esa fecha; la estimación para diciembre es mía, basada en las pruebas oficiales.</p>
+    <div class="rank-list">${p.priority.map((t,i)=>{const [cls,lbl]=LEVEL[t.level];const r=temaProgress(p,t);
+      return `<a class="rcard" href="${temaHref(p,t,"t")}"><span class="rk">${i+1}</span><span><span class="nm">${t.n}. ${t.name}</span><span class="meta"><span class="chip ${cls}">${lbl}</span>${meter(p,t.mid)} ${rangeTxt(t)}</span></span>${ring(r.ok,r.n)}</a>`}).join("")}</div>
+    <div class="panel pred-wrap"><table class="pred">
+      <thead><tr><th></th><th>Tema</th><th>${p.invCol}</th><th>Estimación dic.</th><th>Prioridad</th><th>Tu avance</th></tr></thead>
+      <tbody>${p.priority.map((t,i)=>{const [cls,lbl]=LEVEL[t.level];const r=temaProgress(p,t);return `<tr>
+        <td class="rank">${i+1}</td><td><a href="${temaHref(p,t,"t")}">${t.n}. ${t.name}</a></td>
+        <td class="num">${t.inv===0?"—":t.inv}</td><td class="num">${meter(p,t.mid)} ${t.range}</td>
+        <td><span class="chip ${cls}">${lbl}</span></td>
+        <td class="prog${r.ok===r.n?" done":""}">${r.ok}/${r.n}</td></tr>`}).join("")}</tbody>
+    </table></div>
+  </section>
+
+  <section class="block">
+    <p class="eyebrow">Análisis de pruebas oficiales</p>
+    <h2>Radar: qué sale y cuánto</h2>
+    <div class="panel">
+      <h3>Preguntas por eje en pruebas reales</h3>
+      <p class="note">${p.radar.note}</p>
+      <div class="stack">${p.radar.rows.map(row=>{const tot=row.parts.reduce((a,x)=>a+x[1],0);return `<div class="stack-row"><div class="stack-label">${row.label}<small>${row.sub}</small></div>
+        <div class="bar" role="img" aria-label="${row.label}: ${row.parts.map(([id,v])=>(p.ejes.find(e=>e.id===id)||{}).name+' '+v).join(', ')}">${row.parts.map(([id,v])=>`<span style="width:${(v/tot*100).toFixed(2)}%;background:${ejeColor(p,id)}">${v}</span>`).join("")}</div></div>`}).join("")}</div>
+      <div class="legend">${legend}</div>
+    </div>
+    <div class="panel callout-new"><h3>Lo nuevo de diciembre 2026</h3><p>${p.novedades}</p></div>
+    <div class="twocol">
+      <div class="panel"><h3>Formatos que se repiten</h3><ul class="styles">${p.formatos.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join("")}</ul></div>
+      ${p.extra?`<div class="panel"><h3>${p.extra[0]}</h3><p style="font-size:.95rem">${p.extra[1]}</p></div>`:`<div class="panel"><h3>Cómo usar esta sección</h3><p style="font-size:.95rem">Cada tema tiene dos pestañas: en <b>Aprende</b> lees las partes con sus ejemplos; en <b>Practica</b> respondes de a una pregunta, de básicas a nivel PAES, con la pizarra al lado.</p></div>`}
+    </div>
+    <section class="closing">
+      <h3>Plan para las semanas que quedan</h3>
+      <ul>${p.plan.map(([a,b])=>`<li><b>${a}:</b> ${b}</li>`).join("")}</ul>
+    </section>
+    ${ensayosList(p,"Ensayos oficiales DEMRE para descargar")}
+    <p class="sources" style="margin-top:14px;max-width:820px">Fuentes: temarios oficiales y pruebas publicadas por el DEMRE. Las preguntas y textos de este cuaderno son originales, al estilo PAES.</p>
+  </section>`;
+  document.getElementById("heroSwitch").onclick=()=>openSheet("pruebas");
+  appbar([
+    {icon:"swap",label:"Prueba",id:"abPrueba",onclick:()=>openSheet("pruebas")},
+    {icon:"list",label:"Temas",id:"abTemas",onclick:()=>openSheet("temas")},
+    nx?{icon:"play",label:"Continuar",href:temaHref(p,nx,temaProgress(p,nx).done?"p":"t"),primary:true}:{icon:"play",label:"Repasar",href:temaHref(p,p.temas[0],"t"),primary:true}
+  ]);
+  updateScore();
+}
+
+/* ======================= tema ======================= */
+function renderTema(p,t,tab){
+  curTemaId=t.id; renderSide(t.id);
+  document.getElementById("crumb").textContent=`${t.n}. ${t.name}`;
+  const [cls,lbl]=LEVEL[t.level];
+  const eje=p.ejes.find(e=>e.id===t.eje)||{name:""};
+  const idx=p.temas.indexOf(t), prev=p.temas[idx-1], next=p.temas[idx+1];
+  const freq=t.freq||(t.inv===0&&t.level==="nuevo"?"Contenido nuevo":`${t.range} preguntas esperadas`);
+  document.getElementById("view").innerHTML=`
+  <header class="tema-head" style="--band:${ejeColor(p,t.eje)}">
+    <p class="eje">${p.short} · ${eje.name} · tema ${t.n} de ${p.temas.length}</p>
+    <h2>${t.name}</h2>
+    <div class="chips"><span class="chip ${cls}">${lbl}</span><span class="chip aveces">${freq}</span>${t.book?`<span class="chip libro">${t.book}</span>`:""}</div>
+    <p class="tema-intro">${t.intro}</p>
+  </header>
+  <div class="tabs" role="tablist">
+    <a class="tab${tab==="aprende"?" on":""}" role="tab" aria-selected="${tab==="aprende"}" href="${temaHref(p,t,"t")}">Aprende<small>${t.partes.length} partes</small></a>
+    <a class="tab${tab==="practica"?" on":""}" role="tab" aria-selected="${tab==="practica"}" href="${temaHref(p,t,"p")}">Practica<small>${t.qs.length} preguntas</small></a>
+  </div>
+  <div id="tabBody"></div>
+  <nav class="temanav" aria-label="Cambiar de tema">
+    ${prev?`<a class="btn" href="${temaHref(p,prev,"t")}">← ${prev.n}. ${prev.name}</a>`:`<a class="btn" href="${homeHref(p)}">← Inicio ${p.short}</a>`}
+    ${next?`<a class="btn" href="${temaHref(p,next,"t")}">${next.n}. ${next.name} →</a>`:`<a class="btn" href="${homeHref(p)}">Volver al inicio →</a>`}
+  </nav>`;
+  if(tab==="aprende") renderAprende(p,t); else renderPractica(p,t);
+  updateScore();
+}
+
+function renderAprende(p,t){
+  const body=document.getElementById("tabBody");
+  const guias=t.guias||[];
+  body.innerHTML=`
+  <div class="parts-index" id="partsIndex">${t.partes.map((x,i)=>`<button type="button" data-goto="parte-${i+1}">${i+1}. ${x.t}</button>`).join("")}</div>
+  ${t.partes.map((x,i)=>`
+  <section class="parte" id="parte-${i+1}">
+    <p class="parte-num">parte ${i+1} de ${t.partes.length}</p>
+    <h3>${x.t}</h3>
+    <div class="parte-body">${x.body}</div>
+    ${x.ej&&x.ej.length?`<div class="ejs"><p class="ejs-title">Ejemplos · intenta antes de abrir la solución</p>
+      ${x.ej.map((e,j)=>`<details class="ej"><summary><span class="ej-top"><span>ejemplo ${i+1}.${j+1}</span><em>Ver solución</em></span><span class="enun">${e.e}</span></summary><div class="ej-sol"><ol>${e.s.map(s=>`<li>${s}</li>`).join("")}</ol><p class="res">Resultado: <b>${e.r}</b></p></div></details>`).join("")}
+    </div>`:""}
+    <div class="parte-foot"><button class="btn board-btn" type="button" data-board="${parteKey(p,t,i)}" data-title="${p.short} · ${esc(x.t)}">${ICON.board} Pizarra de esta parte<span class="dot"></span></button></div>
+  </section>`).join("")}
+  <section class="resumen">
+    <p class="eyebrow">Para repasar antes de la prueba</p>
+    <h3>Resumen del tema</h3>
+    <div class="formulas"><h4>${p.id==="cl"||p.id==="his"?"Claves":"Fórmulas y claves"}</h4><ul>${t.formulas.map(([f,s])=>`<li>${f}${s?`<small>${s}</small>`:""}</li>`).join("")}</ul></div>
+    <div class="notes">
+      <div class="truco"><span class="lbl">Truco PAES</span><p>${t.truco}</p></div>
+      <div class="error"><span class="lbl">Errores clásicos</span>${t.errores.map(er=>`<div><p><span class="bad">${er.bad}</span><span class="good">${er.good}</span></p><p class="why">${er.why}</p></div>`).join("")}</div>
+    </div>
+  </section>
+  ${guias.length?`<section class="guias"><p class="eyebrow">Repaso total del tema</p><h3>Guías para descargar</h3><ul>${guias.map(([n,u])=>`<li><a href="${u}" target="_blank" rel="noopener noreferrer">${n}<span>PDF ↓</span></a></li>`).join("")}</ul></section>`:""}
+  ${ensayosList(p,guias.length?"Ensayos oficiales para repasar todo":"Repasa con ensayos oficiales DEMRE")}
+  <div class="cta"><a class="btn primary wide" href="${temaHref(p,t,"p")}">Practicar: ${t.qs.length} preguntas →</a></div>`;
+  const chips=[...body.querySelectorAll("[data-goto]")];
+  chips.forEach(b=>b.onclick=()=>document.getElementById(b.dataset.goto).scrollIntoView({behavior:"smooth",block:"start"}));
+  body.querySelectorAll("[data-board]").forEach(b=>b.onclick=()=>openDrawer({title:b.dataset.title,key:b.dataset.board,opener:b}));
+  const io=new IntersectionObserver(ents=>{ents.forEach(en=>{if(en.isIntersecting){const id=en.target.id;chips.forEach(c=>{const on=c.dataset.goto===id;c.classList.toggle("on",on);if(on) c.scrollIntoView({inline:"center",block:"nearest"})})}})},{rootMargin:"-30% 0px -60% 0px"});
+  body.querySelectorAll(".parte").forEach(s=>io.observe(s));
+  inkDots();
+  appbar([
+    {icon:"list",label:"Temas",id:"abTemas",onclick:()=>openSheet("temas")},
+    {icon:"book",label:"Aprende",href:temaHref(p,t,"t"),on:true},
+    {icon:"pencil",label:"Practica",href:temaHref(p,t,"p"),primary:true}
+  ]);
+}
+
+function firstPending(p,t){for(let i=0;i<t.qs.length;i++){if(answers[qidOf(p,t,i)]===undefined) return i}return 0}
+const ckey=(p,t)=>p.id+"."+t.id;
+
+function renderPractica(p,t){
+  if(curQ[ckey(p,t)]===undefined) curQ[ckey(p,t)]=firstPending(p,t);
+  document.getElementById("tabBody").innerHTML=`<div class="prac">
+    <div class="prac-top"><div class="dots" id="dots" role="group" aria-label="Preguntas del tema"></div><p class="prac-count" id="pracCount"></p></div>
+    <div class="prac-grid">
+      <div id="qbox"></div>
+    </div>
+    <div id="pracSummary"></div>
+  </div>`;
+  showQ(p,t);
+}
+
+function answerQ(id,oi){
+  answers[id]=oi; store.set("m1v2:answers",answers);
+  const {p,t}=QS[id]; showQ(p,t); updateScore(); renderSide(t.id);
+  try{navigator.vibrate&&navigator.vibrate(oi===QS[id].correct?15:[30,40,30])}catch(e){}
+  const fb=document.querySelector("#qbox .feedback"); if(fb) fb.scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+function goQ(p,t,i){curQ[ckey(p,t)]=i;showQ(p,t);document.getElementById("dots").scrollIntoView({block:"nearest",behavior:"smooth"})}
+
+function showQ(p,t){
+  const i=curQ[ckey(p,t)], id=qidOf(p,t,i), {q,correct,order}=QS[id];
+  const chosen=answers[id];
+  const dots=document.getElementById("dots");
+  dots.innerHTML=t.qs.map((_,j)=>{const qid=qidOf(p,t,j);const st=answers[qid]===undefined?"":(isRight(qid)?" ok":" no");
+    return `<button class="qdot${st}${j===i?" cur":""}" type="button" data-j="${j}" aria-label="Pregunta ${j+1}${st===" ok"?", correcta":st===" no"?", incorrecta":""}">${j+1}</button>`}).join("");
+  dots.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>goQ(p,t,+b.dataset.j));
+  const cur=dots.querySelector(".cur"); if(cur) cur.scrollIntoView({inline:"center",block:"nearest"});
+  const r=temaProgress(p,t);
+  document.getElementById("pracCount").innerHTML=`<b>${r.ok}</b> correctas de <b>${r.n}</b>`;
+  let fb="";
+  if(chosen!==undefined){
+    const ok=chosen===correct, pos=order.indexOf(correct);
+    fb=`<div class="feedback ${ok?"ok":"no"}"><span class="verdict">${ok?"Correcta.":`Incorrecta. La respuesta es la ${LETTERS[pos]}.`}</span><span>${q.ex}</span></div>`;
+  }
+  const last=i===t.qs.length-1;
+  document.getElementById("qbox").innerHTML=`<div class="q">
+    <div class="q-top"><span class="q-num">Pregunta ${i+1} de ${t.qs.length}</span><span class="lvl lvl-${q.lvl}">${LVL[q.lvl]}</span></div>
+    <p class="q-style">${q.st||""}</p>
+    ${textoBlock(t,q,true)}
+    <div class="q-prompt">${wrapTables(q.p)}</div>
+    <button class="btn board-btn wide" type="button" id="qBoard" data-board="q-${id}">${ICON.board} Abrir pizarra<span class="dot"></span></button>
+    <div class="opts" role="group" aria-label="Alternativas">${order.map((oi,pos)=>{
+      let c=""; if(chosen!==undefined){c=oi===correct?" right":(oi===chosen?" wrong":" dim")}
+      return `<button class="opt${c}" type="button" data-oi="${oi}"${chosen!==undefined?" disabled":""}><span class="L">${LETTERS[pos]}</span><span>${q.o[oi]}</span></button>`}).join("")}</div>
+    ${fb}
+    ${chosen!==undefined&&validContact()?`<p class="q-report"><a href="${reportHref(p,t,i,id)}">¿Ves un error en esta pregunta? Avísanos</a></p>`:""}
+    <div class="q-actions">
+      ${chosen!==undefined&&chosen!==correct?`<button class="btn" type="button" id="qRetry">Intentar de nuevo</button>`:"<span></span>"}
+      <button class="btn primary" type="button" id="qNextIn">${last?"Ver resultado":"Siguiente →"}</button>
+    </div>
+  </div>`;
+  syncDrawerToQ(id,`Pregunta ${i+1} · ${t.name}`);
+  const openQB=()=>openDrawer({title:`Pregunta ${i+1} · ${t.name}`,key:"q-"+id,qid:id,opener:document.getElementById("qBoard")});
+  document.getElementById("qBoard").onclick=openQB;
+  document.querySelectorAll("#qbox .opt").forEach(b=>b.onclick=()=>answerQ(id,+b.dataset.oi));
+  const rt=document.getElementById("qRetry"); if(rt) rt.onclick=()=>{delete answers[id];store.set("m1v2:answers",answers);showQ(p,t);updateScore();renderSide(t.id)};
+  const next=()=>{if(!last) goQ(p,t,i+1); else showSummary(p,t)};
+  document.getElementById("qNextIn").onclick=next;
+  document.getElementById("pracSummary").innerHTML="";
+  inkDots();
+  appbar([
+    {icon:"list",label:"Temas",id:"abTemas",onclick:()=>openSheet("temas")},
+    {icon:"left",label:"Anterior",id:"abPrev",disabled:i===0,onclick:()=>{if(i>0) goQ(p,t,i-1)}},
+    {icon:"board",label:"Pizarra",id:"abBoard",chalk:true,onclick:openQB},
+    {icon:"right",label:last?"Resultado":"Siguiente",id:"abNext",primary:true,onclick:next}
+  ]);
+}
+
+function showSummary(p,t){
+  const r=temaProgress(p,t);
+  const idxs=t.qs.map((_,j)=>j);
+  const wrong=idxs.filter(j=>answers[qidOf(p,t,j)]!==undefined&&!isRight(qidOf(p,t,j)));
+  const pending=idxs.filter(j=>answers[qidOf(p,t,j)]===undefined);
+  const next=p.temas[p.temas.indexOf(t)+1];
+  const el=document.getElementById("pracSummary");
+  el.innerHTML=`<div class="summary">
+    <p class="eyebrow">Resultado del tema ${t.n}</p>
+    <p class="big">${r.ok} / ${r.n}</p>
+    <p>${r.ok===r.n?"Tema dominado. Pasa al siguiente.":r.ok>=r.n*0.7?"Bien. Repasa las que fallaste y vuelve a intentarlas.":"Vuelve a Aprende, revisa las partes de las preguntas que fallaste y vuelve a intentarlo."}</p>
+    ${wrong.length?`<p><b>Para repasar:</b></p><div class="jump">${wrong.map(j=>`<button class="btn" type="button" data-go="${j}">Pregunta ${j+1}</button>`).join("")}</div>`:""}
+    ${pending.length?`<p><b>Sin responder:</b></p><div class="jump">${pending.map(j=>`<button class="btn" type="button" data-go="${j}">Pregunta ${j+1}</button>`).join("")}</div>`:""}
+    <div class="cta" style="margin-top:4px"><a class="btn" href="${temaHref(p,t,"t")}">Repasar la lección</a>${next?`<a class="btn primary" href="${temaHref(p,next,"t")}">Siguiente: ${next.name} →</a>`:`<a class="btn primary" href="${homeHref(p)}">Volver al inicio</a>`}</div>
+  </div>`;
+  el.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>goQ(p,t,+b.dataset.go));
+  el.scrollIntoView({block:"start",behavior:"smooth"});
+}
+
+document.getElementById("skipLink").onclick=()=>{const v=document.getElementById("view");v.focus();v.scrollIntoView()};
+if(STATS_ON){const sc=document.createElement("script");sc.defer=true;sc.src="https://static.cloudflareinsights.com/beacon.min.js";
+  sc.setAttribute("data-cf-beacon",JSON.stringify({token:CFG.estadisticasCloudflare,spa:true}));document.head.appendChild(sc);}
+renderFoot();
+renderAcctBtn();
+setTopbarHeight();
+route();
+checkSession();
