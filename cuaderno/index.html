@@ -792,19 +792,33 @@ body.gated .rail,body.gated .rs-strip{display:none!important}
 .pp-cur b{font-size:1.25rem}
 
 /* Selector de prueba simple: píldora + fila de óvalos (reglas propias, sin heredar las de .side a) */
-.pp2{display:grid;justify-items:center;gap:12px;margin:2px 0 14px;touch-action:pan-y;user-select:none}
+.pp2{display:grid;justify-items:center;gap:10px;margin:2px 0 14px;touch-action:pan-y;user-select:none}
 .pp2 a{padding:0;border-radius:999px;line-height:1}
 .pp2-main{display:flex;align-items:center;gap:8px}
-.pp2 .pp2-cur{display:flex;align-items:center;justify-content:center;gap:10px;width:150px;height:56px;background:var(--marker);color:var(--marker-ink);border:2px solid var(--ink);box-shadow:2px 3px 0 var(--ink);text-decoration:none}
-.pp2 .pp2-cur:hover{background:var(--marker)}
-.pp2-ic{font-size:1.6rem;line-height:1}
-.pp2-cur b{font-family:var(--f-display);font-weight:800;font-size:1.5rem;letter-spacing:.01em}
-.pp2 .pp2-arr{display:grid;place-items:center;width:34px;height:34px;font-size:1.5rem;font-weight:800;color:var(--ink);text-decoration:none;border:1.5px solid var(--rule);background:var(--card);padding-bottom:3px}
-.pp2 .pp2-arr:hover{border-color:var(--ink);background:var(--accent-soft)}
-.pp2-row{display:flex;gap:6px;justify-content:center}
-.pp2 .pp2-dot{display:block;width:22px;height:12px;border:1.5px solid var(--ink-soft);background:transparent}
-.pp2 .pp2-dot:hover{background:var(--accent-soft);border-color:var(--ink)}
-.pp2 .pp2-dot.on{background:var(--ink);border-color:var(--ink)}
+/* píldora con el color de la prueba, ícono en burbuja y tipo de prueba debajo del nombre */
+.pp2 .pp2-cur{display:flex;align-items:center;gap:10px;min-width:150px;height:60px;padding:0 18px 0 8px;text-decoration:none;color:#fff;
+  background:linear-gradient(135deg,var(--pc),color-mix(in srgb,var(--pc) 62%,#fff));border:2px solid var(--ink);box-shadow:3px 4px 0 var(--ink);
+  transform:rotate(-2deg);animation:ppIn .4s cubic-bezier(.3,1.6,.5,1)}
+.pp2 .pp2-cur:hover{transform:rotate(1deg) scale(1.04);background:linear-gradient(135deg,var(--pc),color-mix(in srgb,var(--pc) 62%,#fff))}
+.pp2 .pp2-cur{transition:transform .18s}
+@keyframes ppIn{from{transform:rotate(-8deg) scale(.7);opacity:0}to{transform:rotate(-2deg) scale(1);opacity:1}}
+.pp2-ic{font-size:1.45rem;line-height:1;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
+.pp2-txt{display:grid;gap:2px;text-align:left}
+.pp2-txt b{font-family:var(--f-display);font-weight:800;font-size:1.45rem;letter-spacing:.01em;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.pp2-txt small{font-size:.7rem;font-weight:800;text-shadow:0 1px 1px rgba(0,0,0,.3);text-transform:uppercase;letter-spacing:.06em}
+.pp2 .pp2-arr{display:grid;place-items:center;width:36px;height:36px;font-size:1.5rem;font-weight:800;color:var(--pc);text-decoration:none;border:2px solid var(--pc);background:var(--card);padding-bottom:3px;transition:transform .15s,background .15s,color .15s}
+.pp2 .pp2-arr:hover{background:var(--pc);color:#fff;transform:scale(1.12)}
+.pp2-row{display:flex;gap:6px;justify-content:center;align-items:center}
+.pp2 .pp2-dot{display:block;width:14px;height:14px;border:2px solid var(--dc);background:transparent;transition:width .2s,background .2s}
+.pp2 .pp2-dot:hover{background:color-mix(in srgb,var(--dc) 45%,transparent)}
+.pp2 .pp2-dot.on{width:30px;background:var(--dc)}
+@media (prefers-reduced-motion:reduce){ .pp2 .pp2-cur{animation:none} }
+/* en el menú lateral hay menos espacio */
+.side .pp2-main{gap:5px}
+.side .pp2 .pp2-cur{min-width:0;height:54px;padding:0 14px 0 6px;gap:8px}
+.side .pp2-ic{width:40px;height:40px;font-size:1.3rem}
+.side .pp2-txt b{font-size:1.3rem}
+.side .pp2 .pp2-arr{width:30px;height:30px;font-size:1.3rem}
 .pp2-hint{display:none;font-size:.78rem;color:var(--ink-soft);margin-top:-4px}
 .pp2-m{display:none}
 /* En pantallas táctiles sin mouse: sin flechas, se desliza con el dedo */
@@ -890,6 +904,8 @@ body.landing .layout{display:block;max-width:1080px}
 body.landing .side,body.landing .rail,body.landing .ad-rail{display:none!important}
 body.landing main{max-width:1080px;margin:0 auto}
 body.landing .site-foot{max-width:none}
+/* El botón de prueba de la barra de arriba se quitó: se cambia con el selector de colores (menú o inicio) y la barra de abajo */
+#pick{display:none!important}
 /* En la portada, arriba solo el logo y la cuenta: sin selector de prueba, sin "Inicio" ni contador */
 body.landing #pick,body.landing #crumb,body.landing #score,body.landing #tbIntens{display:none!important}
 .lp-hero{text-align:center;display:grid;justify-items:center;gap:10px;padding:14px 0 22px}
@@ -2128,13 +2144,13 @@ function renderEnsResult(p,E,e,st){
    En celular se desliza con el dedo sobre la píldora (bindPP). */
 function ppSel(p,extra){
   const k=PRUEBAS.indexOf(p), n=PRUEBAS.length, prev=PRUEBAS[(k-1+n)%n], next=PRUEBAS[(k+1)%n];
-  return `<div class="pp2${extra?" "+extra:""}" data-pp>
+  return `<div class="pp2${extra?" "+extra:""}" data-pp style="--pc:${P_COL[p.id]||"#3d7bff"}">
     <div class="pp2-main">
       <a class="pp2-arr" href="${homeHref(prev)}" aria-label="Prueba anterior: ${prev.name}" title="${prev.name}">‹</a>
-      <a class="pp2-cur" href="${homeHref(p)}" aria-current="page" title="${p.name}"><span class="pp2-ic" aria-hidden="true">${P_IC[p.id]||"📘"}</span><b>${p.short}</b></a>
+      <a class="pp2-cur" href="${homeHref(p)}" aria-current="page" title="${p.name}"><span class="pp2-ic" aria-hidden="true">${P_IC[p.id]||"📘"}</span><span class="pp2-txt"><b>${p.short}</b><small>${esc(p.tipo||p.name)}</small></span></a>
       <a class="pp2-arr" href="${homeHref(next)}" aria-label="Prueba siguiente: ${next.name}" title="${next.name}">›</a>
     </div>
-    <nav class="pp2-row" aria-label="Cambiar de prueba">${PRUEBAS.map(x=>`<a class="pp2-dot${x===p?" on":""}" href="${homeHref(x)}" title="${x.name}" aria-label="${x.name}"${x===p?' aria-current="page"':""}></a>`).join("")}</nav>
+    <nav class="pp2-row" aria-label="Cambiar de prueba">${PRUEBAS.map(x=>`<a class="pp2-dot${x===p?" on":""}" style="--dc:${P_COL[x.id]||"#3d7bff"}" href="${homeHref(x)}" title="${x.name}" aria-label="${x.name}"${x===p?' aria-current="page"':""}></a>`).join("")}</nav>
     <small class="pp2-hint">Desliza para cambiar de prueba</small>
   </div>`;
 }
