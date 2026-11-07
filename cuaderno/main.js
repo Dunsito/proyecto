@@ -229,7 +229,7 @@ const ADS_GAM=GAM_RE.test(String(CFG.adManagerIzq))&&GAM_RE.test(String(CFG.adMa
 const ADS_ADSENSE=!ADS_GAM&&/^ca-pub-\d{10,20}$/.test(String(CFG.adsenseCliente))&&/^\d{6,12}$/.test(String(CFG.adsenseSlotIzq))&&/^\d{6,12}$/.test(String(CFG.adsenseSlotDer));
 const ADS_REAL=ADS_GAM||ADS_ADSENSE;
 const ACCOUNT_MODE=["todo","practica","no"].includes(CFG.exigirCuenta)?CFG.exigirCuenta:"todo";
-const SITE={name:"Cuaderno PAES",contact:String(CFG.contacto||"").trim(),updated:"2 de noviembre de 2026"};
+const SITE={name:"Cuaderno PAES",contact:String(CFG.contacto||"").trim(),updated:"6 de noviembre de 2026"};
 const contactHTML=()=>/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(SITE.contact)?`<a href="mailto:${esc(SITE.contact)}">${esc(SITE.contact)}</a>`:`<b>(correo de contacto pendiente)</b>`;
 const validContact=()=>/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(SITE.contact);
 const reportHref=(p,t,i,id)=>"mailto:"+SITE.contact+"?subject="+encodeURIComponent(`Error en ${p.short} · ${t.name} · pregunta ${i+1}`)+"&body="+encodeURIComponent(`Código: ${id}\n\nQué está mal:\n`);
@@ -237,31 +237,31 @@ const STORAGE_PREFIXES=["m1v2:","m1:","paes:"];
 function localKeys(){const ks=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(STORAGE_PREFIXES.some(p=>k.startsWith(p))) ks.push(k)}}catch(e){}return ks}
 const DOCS=Object.assign(Object.create(null),{
  privacidad:{title:"Política de privacidad",body:()=>`
-  <p class="doc-lead">Resumen: ${mustAccount()?(ACCOUNT_MODE==="todo"?"para usar el cuaderno":"para practicar")+" necesitas una <b>cuenta gratis</b>. De ella":"si creas una cuenta,"} solo guardamos tu <b>usuario</b>, tu <b>contraseña cifrada</b> y tu <b>región</b>. No guardamos tu IP, tu navegador, tu correo ni tu nombre. Tu avance se queda en tu dispositivo.${ADS_REAL?" En pantallas grandes se muestran anuncios de Google en los costados; Google sí recibe datos técnicos de tu conexión (ver punto 6).":""}</p>
+  <p class="doc-lead">Resumen: ${mustAccount()?(ACCOUNT_MODE==="todo"?"para usar el cuaderno":"para practicar")+" necesitas una <b>cuenta gratis</b>. De ella":"si creas una cuenta,"} solo guardamos tu <b>usuario</b>, tu <b>contraseña cifrada</b>, tu <b>región</b> y, si lo aceptas, tu <b>avance de estudio</b>. No guardamos tu IP, tu navegador, tu correo ni tu nombre. Si no usas tu cuenta en un año, se borra sola.${ADS_REAL?" En pantallas grandes se muestran anuncios de Google en los costados; Google sí recibe datos técnicos de tu conexión (ver punto 6).":""}</p>
   <h2>1. Quiénes somos</h2>
   <p>${SITE.name} es un proyecto independiente y gratuito de estudio para la PAES, responsable de los datos descritos aquí. Contacto: ${contactHTML()}.</p>
   <h2>2. Qué datos guardamos de tu cuenta</h2>
   <p>${mustAccount()?(ACCOUNT_MODE==="todo"?"Para usar el cuaderno debes crear una cuenta gratis (estas páginas legales se pueden leer sin cuenta).":"Para usar la sección de práctica debes crear una cuenta gratis; las lecciones se pueden leer sin cuenta."):"Crear una cuenta es opcional."} De tu cuenta guardamos solo:</p>
-  <ul><li><b>Usuario:</b> el nombre que elijas. Te recomendamos no usar tu nombre real.</li><li><b>Contraseña cifrada:</b> la transformamos con bcrypt antes de guardarla. Es un proceso de una sola vía: nadie, ni siquiera nosotros, puede ver tu contraseña.</li><li><b>Región:</b> la región de Chile que elijas.</li></ul>
+  <ul><li><b>Usuario:</b> el nombre que elijas. Te recomendamos no usar tu nombre real.</li><li><b>Contraseña cifrada:</b> la transformamos con bcrypt antes de guardarla. Es un proceso de una sola vía: nadie, ni siquiera nosotros, puede ver tu contraseña.</li><li><b>Región:</b> la región de Chile que elijas.</li><li><b>Avance de estudio</b> (solo si lo aceptas al entrar o en <b>Mi cuenta</b>): qué alternativa marcaste en cada pregunta, tus ensayos y su historial de puntajes. Los dibujos de la pizarra no se suben: quedan solo en tu dispositivo.</li><li><b>Día de tu último ingreso:</b> solo la fecha, sin hora. Sirve únicamente para borrar las cuentas que nadie usa.</li></ul>
   <p>Para proteger tu cuenta de ataques, también se guardan dos datos técnicos: cuántos intentos fallidos de inicio de sesión lleva y, si corresponde, hasta cuándo está bloqueada (se bloquea 15 minutos tras 5 intentos fallidos).</p>
-  <p><b>No guardamos</b> tu dirección IP, tu navegador o dispositivo, tu correo, tu nombre real, tu fecha de nacimiento ni tus respuestas.</p>
+  <p><b>No guardamos</b> tu dirección IP, tu navegador o dispositivo, tu correo, tu nombre real ni tu fecha de nacimiento. Tampoco registramos a qué hora entras ni qué páginas visitas.</p>
   <h2>3. Para qué los usamos</h2>
-  <ul><li>Usuario y contraseña: para que puedas entrar a tu cuenta.</li><li>Región: para saber, en forma agregada, desde qué regiones se usa el cuaderno y mejorarlo.</li></ul>
+  <ul><li>Usuario y contraseña: para que puedas entrar a tu cuenta.</li><li>Región: para saber, en forma agregada, desde qué regiones se usa el cuaderno y mejorarlo.</li><li>Avance: para que lo recuperes en cualquier dispositivo donde inicies sesión. Nadie más lo ve y no lo usamos para nada más.</li></ul>
   <p>No vendemos, arrendamos ni compartimos tus datos con nadie, ni los usamos para publicidad.</p>
   <h2>4. Dónde se guardan y por cuánto tiempo</h2>
-  <p>Las cuentas se guardan en una base de datos de Supabase, nuestro proveedor, cuyos servidores pueden estar fuera de Chile. Se conservan mientras tengas la cuenta: puedes borrarla en cualquier momento desde <b>Mi cuenta</b> y se elimina para siempre.</p>
-  <p>Como cualquier servicio en internet, Supabase y el servicio que aloja el sitio procesan datos técnicos de cada conexión (como la dirección IP) para entregar la página y protegerse de ataques, y los conservan por un tiempo limitado según sus propias políticas. Nosotros no los guardamos en nuestra base de datos ni los usamos.</p>
+  <p>Las cuentas se guardan en una base de datos de Supabase, nuestro proveedor, cuyos servidores pueden estar fuera de Chile. Se conservan mientras tengas la cuenta: puedes borrarla en cualquier momento desde <b>Mi cuenta</b> y se elimina para siempre, con tu avance. <b>Si no inicias sesión durante un año, la cuenta y su avance se borran solos.</b> En <b>Mi cuenta</b> también puedes borrar solo tu avance o dejar de guardarlo.</p>
+  <p>Como cualquier servicio en internet, Supabase y Cloudflare (que aloja el sitio) procesan datos técnicos de cada conexión (como la dirección IP) para entregar la página y protegerse de ataques, y los conservan por un tiempo limitado según sus propias políticas. Nosotros no los guardamos en nuestra base de datos ni los usamos.</p>
   <h2>5. Qué se guarda en tu dispositivo</h2>
-  <p>Tu avance queda en el <b>almacenamiento local</b> de tu navegador: las alternativas que marcaste, lo que dibujaste en la pizarra, la última prueba que abriste y, si iniciaste sesión, tu sesión (que dura 30 días). Esta información no se envía a ningún servidor.</p>
+  <p>Tu avance queda en el <b>almacenamiento local</b> de tu navegador: las alternativas que marcaste, lo que dibujaste en la pizarra, la última prueba que abriste y, si iniciaste sesión, tu sesión (que dura 30 días). Si no tienes cuenta, nada de esto sale de tu dispositivo. Si tienes cuenta y aceptaste guardar tu avance, las respuestas, ensayos y puntajes también se copian a tu cuenta (la pizarra no). En computadores compartidos, al cerrar sesión puedes borrar el avance de ese equipo.</p>
   <div class="doc-box" id="dataBox"></div>
   <h2>6. Servicios de terceros${ADS_REAL?" y anuncios":""}</h2>
-  <ul>${ADS_REAL?`<li><b>Anuncios de Google:</b> en pantallas grandes mostramos anuncios en los costados de la página. Nunca bloquean el contenido y no es obligatorio verlos. Para mostrarlos, medirlos y evitar fraudes, Google recibe tu dirección IP y datos de tu navegador y usa cookies. Pedimos a Google anuncios <b>no personalizados</b>, es decir, que no se basen en tu historial de navegación. Nosotros no recibimos de Google datos que te identifiquen. Más información en <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">cómo usa Google la información de los sitios que usan sus servicios</a>.</li>`:""}${STATS_ON?`<li><b>Estadísticas de visitas:</b> usamos Cloudflare Web Analytics para saber cuántas personas visitan el sitio, desde qué país y qué secciones se usan, siempre en forma agregada. No usa cookies, no guarda nada en tu dispositivo y no te sigue entre sitios. Ver la <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">política de privacidad de Cloudflare</a>.</li>`:""}<li><b>Fuentes tipográficas:</b> las letras del sitio se descargan desde Google Fonts, por lo que tu navegador se conecta a servidores de Google, que pueden ver tu IP. Ver la <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">política de privacidad de Google</a>.</li><li><b>Enlaces externos:</b> las guías y pruebas oficiales están en sitios del DEMRE, del Ministerio de Educación y de otras instituciones, con sus propias políticas.</li></ul>
+  <ul>${ADS_REAL?`<li><b>Anuncios de Google:</b> en pantallas grandes mostramos anuncios en los costados de la página. Nunca bloquean el contenido y no es obligatorio verlos. Para mostrarlos, medirlos y evitar fraudes, Google recibe tu dirección IP y datos de tu navegador y usa cookies. Pedimos a Google anuncios <b>no personalizados</b>, es decir, que no se basen en tu historial de navegación. Nosotros no recibimos de Google datos que te identifiquen. Más información en <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">cómo usa Google la información de los sitios que usan sus servicios</a>.</li>`:""}${STATS_ON?`<li><b>Estadísticas de visitas:</b> usamos Cloudflare Web Analytics para saber cuántas personas visitan el sitio, desde qué país y qué secciones se usan, siempre en forma agregada. No usa cookies, no guarda nada en tu dispositivo y no te sigue entre sitios. Ver la <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">política de privacidad de Cloudflare</a>.</li>`:""}<li><b>Fuentes tipográficas:</b> las letras vienen incluidas en el propio sitio, así que tu navegador no se conecta a Google Fonts ni a otros servidores para mostrarlas.</li><li><b>Enlaces externos:</b> las guías y pruebas oficiales están en sitios del DEMRE, del Ministerio de Educación y de otras instituciones, con sus propias políticas.</li></ul>
   <h2>7. Menores de edad</h2>
   <p>El sitio está pensado para estudiantes, muchos menores de 18 años. Para crear una cuenta debes declarar que tienes 14 años o más, o que cuentas con autorización de tu madre, padre o tutor. Pedimos el mínimo de datos y ninguno permite identificarte directamente si no usas tu nombre real como usuario.</p>
   <h2>8. Tus derechos</h2>
-  <p>En Chile la protección de datos personales se rige por la Ley N° 19.628 y por la Ley N° 21.719, cuya entrada en vigencia está prevista para el 1 de diciembre de 2026. Tienes derecho a acceder a tus datos, rectificarlos, suprimirlos y oponerte a su tratamiento. En <b>Mi cuenta</b> puedes ver tu usuario y región y borrar tu cuenta. Para otras solicitudes, escríbenos; te pediremos iniciar sesión para comprobar que la cuenta es tuya.</p>
+  <p>En Chile la protección de datos personales se rige por la Ley N° 19.628 y por la Ley N° 21.719, cuya entrada en vigencia está prevista para el 1 de diciembre de 2026. Tienes derecho a acceder a tus datos, rectificarlos, suprimirlos y oponerte a su tratamiento. En <b>Mi cuenta → Mis datos</b> puedes <b>descargar</b> todo lo que guardamos de ti, borrar tu avance o borrar tu cuenta completa. Para otras solicitudes, escríbenos; te pediremos iniciar sesión para comprobar que la cuenta es tuya.</p>
   <h2>9. Seguridad</h2>
-  <ul><li>Las contraseñas se guardan con bcrypt y nunca en texto legible.</li><li>La tabla de cuentas no es accesible desde internet: la página solo puede usar cuatro funciones (crear cuenta, iniciar sesión, ver tu cuenta y borrarla).</li><li>Las sesiones van firmadas y vencen a los 30 días.</li><li>El sitio se sirve por HTTPS y su política de seguridad impide ejecutar código de otros sitios.</li></ul>
+  <ul><li>Las contraseñas se guardan con bcrypt y nunca en texto legible.</li><li>Las tablas no son accesibles desde internet: la página solo puede usar ocho funciones (crear cuenta, iniciar sesión, ver tu cuenta, cambiar la contraseña, borrar la cuenta, y leer, guardar o borrar tu avance). Cada una exige tu sesión y solo actúa sobre tu propia cuenta.</li><li>Rechazamos las contraseñas más usadas (como 12345678) y bloqueamos la cuenta 15 minutos tras 5 intentos fallidos.</li><li>El avance que llega a la base se revisa: si no tiene la forma esperada o es demasiado grande, se rechaza.</li><li>Las sesiones van firmadas y vencen a los 30 días.</li><li>El sitio se sirve por HTTPS y su política de seguridad impide ejecutar código de otros sitios.</li></ul>
   <h2>10. Cambios</h2>
   <p>Si cambiamos esta política, actualizaremos la fecha de arriba. Si un cambio implica guardar datos nuevos, lo avisaremos antes de forma visible.</p>`},
  terminos:{title:"Términos de uso",body:()=>`
@@ -284,7 +284,7 @@ ${ADS_REAL?`  <h2>5. Anuncios</h2>
   <h2>7. Enlaces externos</h2>
   <p>No controlamos los sitios a los que enlazamos ni respondemos por su contenido o disponibilidad.</p>
   <h2>8. Disponibilidad y tu avance</h2>
-  <p>El sitio puede cambiar, mejorar o dejar de estar disponible. Tu avance se guarda en tu navegador: si borras los datos de navegación, cambias de dispositivo o usas modo incógnito, se pierde.</p>
+  <p>El sitio puede cambiar, mejorar o dejar de estar disponible. Sin cuenta, tu avance se guarda solo en tu navegador: si borras los datos de navegación, cambias de dispositivo o usas modo incógnito, se pierde. Con cuenta (y el guardado activado), se recupera al iniciar sesión.</p>
   <h2>9. Cambios y ley aplicable</h2>
   <p>Podemos actualizar estos términos; la fecha de arriba indica la última versión. Se rigen por las leyes de Chile.</p>
   <h2>10. Contacto</h2>
@@ -298,14 +298,14 @@ ${ADS_REAL?`  <h2>5. Anuncios</h2>
   <ul><li>Temarios oficiales y pruebas publicadas por el DEMRE, usados para elegir los temas y estimar cuántas preguntas salen de cada uno.</li><li>Textos escolares y recursos del Ministerio de Educación (curriculumnacional.cl), enlazados como guías.</li><li>Guías de repaso de otras instituciones educativas, enlazadas en su sitio original.</li></ul>
   <p>Las explicaciones y preguntas fueron redactadas con ayuda de inteligencia artificial y revisadas contra esas fuentes. Pueden contener errores: si encuentras uno, avísanos.</p>
   <h2>Servicios usados</h2>
-  <p>Base de datos de cuentas: Supabase.${STATS_ON?" Estadísticas de visitas: Cloudflare Web Analytics.":""}${ADS_REAL?" Anuncios: Google "+(ADS_GAM?"Ad Manager":"AdSense")+".":""} Tipografías: Atkinson Hyperlegible (Braille Institute), Bricolage Grotesque y Caveat, con licencia SIL Open Font License, servidas por Google Fonts.</p>
+  <p>Alojamiento del sitio: Cloudflare Pages. Base de datos de cuentas: Supabase.${STATS_ON?" Estadísticas de visitas: Cloudflare Web Analytics.":""}${ADS_REAL?" Anuncios: Google "+(ADS_GAM?"Ad Manager":"AdSense")+".":""} Tipografías: Atkinson Hyperlegible (Braille Institute), Bricolage Grotesque y Caveat, con licencia SIL Open Font License, incluidas en el propio sitio.</p>
   <h2>Accesibilidad</h2>
   <p>El sitio usa una tipografía diseñada para baja visión, buen contraste y modo oscuro automático, y se puede usar con teclado. Si algo no te funciona, escríbenos.</p>`}
 });
 function renderDataBox(){
   const box=document.getElementById("dataBox"); if(!box) return;
   const n=localKeys().length;
-  box.innerHTML=`<h3>Tus datos en este dispositivo</h3><p>${n?`Hay <b>${n}</b> registros guardados por este sitio en tu navegador.`:"No hay nada guardado por este sitio en tu navegador."} Borrarlos no elimina tu cuenta; para eso usa <b>Mi cuenta</b>.</p>
+  box.innerHTML=`<h3>Tus datos en este dispositivo</h3><p>${n?`Hay <b>${n}</b> registros guardados por este sitio en tu navegador.`:"No hay nada guardado por este sitio en tu navegador."} Borrarlos no elimina tu cuenta ni el avance guardado en ella; para eso usa <b>Mi cuenta → Mis datos</b>.</p>
     <div class="doc-actions" id="delWrap">${n?`<button class="btn" type="button" id="delData">Borrar todo mi avance</button>`:""}</div>`;
   const b=document.getElementById("delData"); if(!b) return;
   b.onclick=()=>{document.getElementById("delWrap").innerHTML=`<span>Se borrarán tus respuestas y dibujos de todas las pruebas, y se cerrará tu sesión. ¿Seguro?</span><button class="btn danger" type="button" id="delYes">Sí, borrar</button><button class="btn" type="button" id="delNo">Cancelar</button>`;
@@ -341,6 +341,9 @@ window.addEventListener("appinstalled",()=>{installEvt=null;const b=document.get
 /* Las cuentas viven en Supabase. La página solo llama a 5 funciones de la base (ver supabase.sql).
    Aquí no se cifra nada: la contraseña viaja por HTTPS y la base la transforma con bcrypt. */
 const REGIONES=["Arica y Parinacota","Tarapacá","Antofagasta","Atacama","Coquimbo","Valparaíso","Metropolitana","O'Higgins","Maule","Ñuble","Biobío","La Araucanía","Los Ríos","Los Lagos","Aysén","Magallanes","Fuera de Chile"];
+/* Las mismas contraseñas comunes que rechaza la base (privado.clave_comun en supabase.sql). */
+const COMMON_PW=new Set(["12345678","123456789","1234567890","12345678910","87654321","11111111","00000000","12341234","password","password1","contraseña","contrasena","qwertyui","qwerty123","asdfghjk","abcd1234","iloveyou","teamo123","chile123","chilechile","colocolo","universidad","uchile123","paes2026","paes2027","estudiante","12121212","123123123","abc12345","11223344"]);
+const commonPw=pw=>COMMON_PW.has(pw.toLowerCase());
 const USER_RE=/^[a-z0-9_.]{3,20}$/, TOKEN_RE=/^[0-9a-f-]{36}\.[0-9]{1,9}\.[0-9]{10}\.[0-9a-f]{64}$/;
 function apiBase(){const u=String(CFG.supabaseUrl||"").replace(/\/+$/,"");
   if(/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(u)) return u;
@@ -348,13 +351,14 @@ function apiBase(){const u=String(CFG.supabaseUrl||"").replace(/\/+$/,"");
   return null}
 const accountsOn=()=>!!apiBase()&&String(CFG.supabaseKey||"").length>20;
 let session=(s=>s&&typeof s.token==="string"&&TOKEN_RE.test(s.token)&&typeof s.usuario==="string"&&USER_RE.test(s.usuario)&&REGIONES.includes(s.region)?{token:s.token,usuario:s.usuario,region:s.region}:null)(store.get("paes:sesion",null));
-function setSession(s){const was=!!session; session=s; if(s){store.set("paes:sesion",s);store.set("paes:visto",true)} else {try{localStorage.removeItem("paes:sesion")}catch(e){}} renderAcctBtn(); if(mustAccount()&&was!==!!s) route()}
+function setSession(s){const was=!!session; session=s; if(s){store.set("paes:sesion",s);store.set("paes:visto",true)} else {try{localStorage.removeItem("paes:sesion")}catch(e){} try{localStorage.removeItem("paes:sync")}catch(e){}} renderAcctBtn(); if(mustAccount()&&was!==!!s) route(); if(s&&!was) syncNow(true)}
 async function rpc(fn,args){
   const key=String(CFG.supabaseKey), headers={"Content-Type":"application/json","apikey":key};
   if(key.startsWith("eyJ")) headers.Authorization="Bearer "+key;
-  const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),15000);
+  const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),15000), body=JSON.stringify(args);
   try{
-    const r=await fetch(`${apiBase()}/rest/v1/rpc/${fn}`,{method:"POST",headers,body:JSON.stringify(args),signal:ctl.signal,credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer"});
+    /* keepalive: deja terminar el envío aunque se cierre la pestaña (solo para envíos chicos) */
+    const r=await fetch(`${apiBase()}/rest/v1/rpc/${fn}`,{method:"POST",headers,body,signal:ctl.signal,credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",keepalive:body.length<60000});
     if(!r.ok) return {ok:false,error:"servidor"};
     const j=await r.json(); return j&&typeof j==="object"?j:{ok:false,error:"servidor"};
   }catch(e){return {ok:false,error:"red"}}
@@ -367,6 +371,7 @@ const ERR={usuario_invalido:"El usuario debe tener entre 3 y 20 caracteres: letr
   usuario_ocupado:"Ese usuario ya existe. Prueba con otro.",region_invalida:"Elige una región de la lista.",
   credenciales:"Usuario o contraseña incorrectos.",sesion:"Tu sesión venció. Vuelve a iniciar sesión.",
   red:"No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.",servidor:"El servidor no respondió bien. Inténtalo en un rato.",
+  clave_comun:"Esa contraseña es de las más usadas y se adivina fácil. Elige otra.",datos_invalidos:"No se pudo guardar tu avance en la cuenta. Sigue guardado en este dispositivo.",
   terminos:"Para crear la cuenta debes aceptar los términos y la política de privacidad.",edad:"Para crear la cuenta debes confirmar tu edad o la autorización de tu madre, padre o tutor."};
 const errText=r=>r.error==="bloqueada"?`Demasiados intentos fallidos. Espera ${Math.max(1,Math.min(15,Number(r.minutos)||15))} minutos e inténtalo de nuevo.`:(ERR[r.error]||ERR.servidor);
 const ICON_USER='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
@@ -381,8 +386,15 @@ function renderAccount(body){
     body.innerHTML=`<p class="sheet-note">Las cuentas todavía no están activadas en este sitio. Puedes usar todo el cuaderno sin cuenta: tu avance se guarda en este dispositivo.</p>`;return}
   if(session){
     body.innerHTML=`<div class="acct-card"><span class="avatar">${esc(session.usuario[0].toUpperCase())}</span><div><b>${esc(session.usuario)}</b><small>${esc(session.region)}</small></div></div>
-    <p class="sheet-note">Tu avance sigue guardado en este dispositivo.</p>
+    <div class="sync-box"><p id="syncLine" class="sync-line" role="status"></p>${avOn()?`<button class="btn" type="button" id="syncGo">Guardar ahora</button>`:`<button class="btn primary" type="button" id="avOnBtn">Activar</button>`}</div>
+    <label class="chk"><input type="checkbox" id="logoutWipe"><span>Al cerrar sesión, borrar también mi avance de este dispositivo. <small>${avOn()?"Recomendado en computadores compartidos: queda a salvo en tu cuenta.":"Ojo: como el guardado en la cuenta está desactivado, ese avance se perdería."}</small></span></label>
     <button class="btn wide" type="button" id="logout">Cerrar sesión</button>
+    <details class="acct-more"><summary>Mis datos</summary>
+      <p class="sheet-note">Tu cuenta guarda solo: tu usuario, tu contraseña cifrada, tu región, el día de tu último ingreso (sin hora) y tu avance de estudio (respuestas, ensayos y puntajes). Nada de IP, correo, nombre ni datos del navegador. Si no entras por más de un año, la cuenta se borra sola.</p>
+      <button class="btn wide" type="button" id="dlData">Descargar mis datos</button>
+      ${avOn()?`<button class="btn wide" type="button" id="avOffBtn" style="margin-top:8px">Dejar de guardar mi avance en la cuenta</button>`:""}
+      <div id="wipeWrap" style="margin-top:8px"><button class="btn wide" type="button" id="wipeAv">Empezar de cero: borrar mi avance</button></div>
+    </details>
     <details class="acct-more"><summary>Cambiar contraseña</summary>
       <form id="pwForm" class="acct-form" novalidate>
         <label>Contraseña actual<input id="pwOld" type="password" autocomplete="current-password" maxlength="72" required></label>
@@ -393,13 +405,33 @@ function renderAccount(body){
         <button class="btn primary wide" type="submit" id="pwGo">Cambiar contraseña</button>
       </form></details>
     <details class="danger-zone"><summary>Borrar mi cuenta</summary>
-      <p>Se eliminan tu usuario, tu contraseña y tu región para siempre. No se puede deshacer.</p>
+      <p>Se eliminan para siempre tu usuario, tu contraseña, tu región y el avance guardado en tu cuenta. No se puede deshacer.</p>
       <form id="delForm" class="acct-form" novalidate>
         <label>Escribe tu contraseña para confirmar<input id="delPass" type="password" autocomplete="current-password" maxlength="72" required></label>
         <p class="form-err" id="delErr" role="alert"></p>
         <button class="btn danger wide" type="submit" id="delGo">Borrar mi cuenta para siempre</button>
       </form></details>`;
-    document.getElementById("logout").onclick=()=>{setSession(null);if(document.contains(body)&&!body.closest("[hidden]")) renderAccount(body)};
+    renderSyncLine();
+    const sg=document.getElementById("syncGo"); if(sg) sg.onclick=()=>syncNow();
+    const on=document.getElementById("avOnBtn"); if(on) on.onclick=()=>{store.set(AV_OK,true);renderAccount(body);syncNow(true)};
+    const off=document.getElementById("avOffBtn"); if(off) off.onclick=()=>{store.set(AV_OK,"no");renderAccount(body)};
+    document.getElementById("logout").onclick=async e=>{
+      const b=e.currentTarget, wipe=document.getElementById("logoutWipe").checked;
+      b.disabled=true; b.textContent="Guardando tu avance…";
+      const saved=avOn()?await syncNow():true;
+      if(wipe&&!saved){b.disabled=false;b.textContent="Cerrar sesión";
+        document.getElementById("syncLine").textContent="No pude guardar tu avance en la cuenta (¿sin internet?). Para no perderlo, no lo borré. Inténtalo de nuevo con conexión.";return}
+      setSession(null);
+      if(wipe){wipeStudyLocal();localKeys().filter(k=>k.startsWith("m1v2:board:")||k===TOMB_KEY||k===AV_OK).forEach(k=>{try{localStorage.removeItem(k)}catch(_){}});location.hash="#inicio";location.reload();return}
+      if(document.contains(body)&&!body.closest("[hidden]")) renderAccount(body)};
+    document.getElementById("dlData").onclick=async()=>{await syncNow();downloadMyData()};
+    document.getElementById("wipeAv").onclick=()=>{
+      document.getElementById("wipeWrap").innerHTML=`<p class="sheet-note">Se borran tus respuestas, ensayos y puntajes <b>de tu cuenta y de este dispositivo</b>. Tu cuenta sigue existiendo. No se puede deshacer.</p><div class="doc-actions"><button class="btn danger" type="button" id="wipeYes">Sí, borrar mi avance</button><button class="btn" type="button" id="wipeNo">Cancelar</button></div>`;
+      document.getElementById("wipeNo").onclick=()=>renderAccount(body);
+      document.getElementById("wipeYes").onclick=async()=>{
+        const r=await rpc("borrar_avance",{p_token:session.token});
+        if(!r.ok){if(r.error==="sesion"){setSession(null);renderAccount(body);return} document.getElementById("wipeWrap").innerHTML=`<p class="form-err">${esc(errText(r))}</p>`;return}
+        wipeStudyLocal(); location.reload()}};
     document.getElementById("pwForm").onsubmit=async e=>{e.preventDefault();
       const er=document.getElementById("pwErr"), go=document.getElementById("pwGo");
       const old=document.getElementById("pwOld").value, nw=document.getElementById("pwNew").value, nw2=document.getElementById("pwNew2").value;
@@ -409,6 +441,7 @@ function renderAccount(body){
       else if(nw!==nw2) bad="no_coinciden";
       else if(nw===old) bad="misma_clave";
       else if(nw.toLowerCase().includes(session.usuario)) bad="clave_con_usuario";
+      else if(commonPw(nw)) bad="clave_comun";
       if(bad){er.textContent=ERR[bad];er.classList.remove("ok");return}
       go.disabled=true; go.textContent="Cambiando…"; er.textContent="";
       const r=await rpc("cambiar_clave",{p_token:session.token,p_clave_actual:old,p_clave_nueva:nw});
@@ -440,8 +473,9 @@ function renderAccount(body){
     ${signup?`<div class="hp" aria-hidden="true"><label>No completes este campo<input id="fWeb" tabindex="-1" autocomplete="off"></label></div>`:""}
     <p class="form-err" id="fErr" role="alert"></p>
     <button class="btn primary wide" type="submit" id="fGo">${signup?"Crear cuenta":"Entrar"}</button>
+    <small>Con la sesión iniciada, tu avance (respuestas, ensayos y puntajes) se guarda en tu cuenta para que no lo pierdas al cambiar de dispositivo. Puedes desactivarlo o borrarlo en <b>Mi cuenta</b>.</small>
   </form>
-  <p class="sheet-note">${signup?"Solo guardamos tu usuario, tu contraseña cifrada y tu región. Nada más.":mustAccount()?"¿Primera vez? Toca <b>Crear cuenta</b>: es gratis.":"La cuenta es opcional: puedes estudiar sin ella."}</p>`;
+  <p class="sheet-note">${signup?"Solo guardamos tu usuario, tu contraseña cifrada, tu región y tu avance de estudio. Nada de correo, nombre ni IP.":mustAccount()?"¿Primera vez? Toca <b>Crear cuenta</b>: es gratis.":"La cuenta es opcional: puedes estudiar sin ella."}</p>`;
   body.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{acctTab=b.dataset.tab;renderAccount(body)});
   const pass=document.getElementById("fPass");
   document.getElementById("pwShow").onclick=e=>{const show=pass.type==="password";pass.type=show?"text":"password";e.currentTarget.textContent=show?"Ocultar":"Ver";e.currentTarget.setAttribute("aria-label",show?"Ocultar contraseña":"Mostrar contraseña")};
@@ -452,6 +486,7 @@ function renderAccount(body){
     if(!USER_RE.test(user)) bad=signup?"usuario_invalido":"credenciales";
     else if(signup&&(pw.length<8||new TextEncoder().encode(pw).length>72)) bad="clave_invalida";
     else if(signup&&pw.toLowerCase().includes(user)) bad="clave_con_usuario";
+    else if(signup&&commonPw(pw)) bad="clave_comun";
     else if(!signup&&!pw) bad="credenciales";
     else if(signup&&!REGIONES.includes(document.getElementById("fReg").value)) bad="region_invalida";
     else if(signup&&!document.getElementById("fTerms").checked) bad="terminos";
@@ -462,7 +497,7 @@ function renderAccount(body){
     const r=signup?await rpc("crear_cuenta",{p_usuario:user,p_clave:pw,p_region:document.getElementById("fReg").value})
                   :await rpc("iniciar_sesion",{p_usuario:user,p_clave:pw});
     if(r.ok&&typeof r.token==="string"&&TOKEN_RE.test(r.token)&&USER_RE.test(r.usuario)&&REGIONES.includes(r.region)){
-      setSession({token:r.token,usuario:r.usuario,region:r.region}); if(document.contains(body)&&!body.closest("[hidden]")) renderAccount(body); return}
+      store.set(AV_OK,true); setSession({token:r.token,usuario:r.usuario,region:r.region}); if(document.contains(body)&&!body.closest("[hidden]")) renderAccount(body); return}
     er.textContent=errText(r); go.disabled=false; go.textContent=signup?"Crear cuenta":"Entrar";
   };
 }
@@ -489,27 +524,159 @@ function renderGate(){
 async function checkSession(){
   if(!session||!accountsOn()) return;
   const r=await rpc("mi_cuenta",{p_token:session.token});
-  if(r.ok&&USER_RE.test(r.usuario)&&REGIONES.includes(r.region)) setSession({token:typeof r.token==="string"&&TOKEN_RE.test(r.token)?r.token:session.token,usuario:r.usuario,region:r.region});
+  if(r.ok&&USER_RE.test(r.usuario)&&REGIONES.includes(r.region)){setSession({token:typeof r.token==="string"&&TOKEN_RE.test(r.token)?r.token:session.token,usuario:r.usuario,region:r.region}); syncNow(true)}
   else if(r.error==="sesion") setSession(null);
 }
+
+/* ======================= avance guardado en la cuenta ======================= */
+/* Con la sesión iniciada, el avance (respuestas de práctica, ensayos e historial de puntajes) se copia a la cuenta.
+   Cada dispositivo tiene su copia; al sincronizar se mezclan, así que no se pierde nada al cambiar de celular a computador.
+   Los dibujos de la pizarra NO se suben: quedan solo en el dispositivo. */
+const TOMB_KEY="paes:borrados", HIST_KEY="paes:historial", SYNC_KEY="paes:sync", AV_OK="paes:avance-ok";
+/* El guardado en la cuenta se activa solo si la persona lo acepta (al entrar o con el aviso). */
+const avOn=()=>store.get(AV_OK,null)===true;
+const ENS_ID_RE=/^[a-z0-9]{1,8}-\d{1,2}$/;
+function cleanHist(h){
+  if(!Array.isArray(h)) return [];
+  return h.filter(x=>x&&typeof x==="object"&&typeof x.e==="string"&&ENS_ID_RE.test(x.e)&&Number.isFinite(x.f)&&x.f>0
+      &&Number.isInteger(x.ok)&&x.ok>=0&&x.ok<=200&&Number.isInteger(x.n)&&x.n>0&&x.n<=200
+      &&(x.pts===null||(Number.isInteger(x.pts)&&x.pts>=0&&x.pts<=1000))&&Number.isInteger(x.pct)&&x.pct>=0&&x.pct<=100&&Number.isFinite(x.el)&&x.el>=0)
+    .map(x=>({e:x.e,f:Math.round(x.f),ok:x.ok,n:x.n,pts:x.pts,pct:x.pct,el:Math.min(Math.round(x.el),86400)})).slice(-300);
+}
+const getHist=()=>cleanHist(store.get(HIST_KEY,[]));
+/* Para mezclar bien dos dispositivos se guarda CUÁNDO pasó cada cosa:
+   "paes:resp-t" = hora de cada respuesta de práctica; "paes:borrados" = hora en que se borró algo
+   (con "Intentar de nuevo" o "Repetir ensayo"). Gana lo más reciente: lo borrado no revive y lo nuevo no se pierde. */
+const RT_KEY="paes:resp-t", KEEP_DEL=120*86400000;
+const cleanTimes=(o,max)=>{const out={};if(o&&typeof o==="object"&&!Array.isArray(o)) Object.keys(o).slice(0,max||4000).forEach(k=>{const v=o[k];if(k.length<=60&&/^[a-z0-9.\-]+$/.test(k)&&Number.isFinite(v)&&v>0) out[k]=Math.round(v)});return out};
+function getTomb(){const t=store.get(TOMB_KEY,null)||{},lim=Date.now()-KEEP_DEL,f=o=>{const c=cleanTimes(o);Object.keys(c).forEach(k=>{if(c[k]<lim) delete c[k]});return c};
+  return {a:Array.isArray(t.a)?{}:f(t.a),e:Array.isArray(t.e)?{}:f(t.e)}}
+function tomb(kind,id){const t=getTomb(); t[kind][id]=Date.now(); store.set(TOMB_KEY,t)}
+const getRT=()=>cleanTimes(store.get(RT_KEY,{}));
+function stampAnswer(id){const t=getRT(); t[id]=Date.now(); store.set(RT_KEY,t)}
+function allEnsayos(){const out=[];Object.keys(ENS).forEach(pid=>(ENS[pid].ensayos||[]).forEach(e=>out.push(e)));return out}
+function collectLocal(){
+  const e={}; allEnsayos().forEach(x=>{const s=ensClean(x,store.get(ensKey(x),null)); if(s) e[x.id]=s});
+  return {v:1,a:Object.assign({},answers),t:getRT(),e,h:getHist(),d:getTomb()};
+}
+const EMPTY_AV={v:1,a:{},t:{},e:{},h:[],d:{a:{},e:{}}};
+/* Mezcla la copia de la cuenta (R) con la de este dispositivo (L). Nunca confía en lo que llega: todo se valida. */
+function mergeAvance(R,L){
+  R=R&&typeof R==="object"&&!Array.isArray(R)?R:{};
+  const Ra=cleanAnswers(R.a), Rt=cleanTimes(R.t), RD=R.d&&typeof R.d==="object"?R.d:{};
+  const t=Object.assign({},Rt), a={}, max=(x,y)=>Math.max(x||0,y||0);
+  Object.keys(L.t).forEach(k=>t[k]=max(t[k],L.t[k]));
+  /* si los dos tienen respuesta distinta, gana la más reciente (con empate, la de este dispositivo) */
+  new Set([...Object.keys(Ra),...Object.keys(L.a)]).forEach(k=>{
+    const inL=k in L.a, inR=k in Ra; a[k]=inL&&inR?((Rt[k]||0)>(L.t[k]||0)?Ra[k]:L.a[k]):(inL?L.a[k]:Ra[k])});
+  const lim=Date.now()-KEEP_DEL, dA={}, dE={};
+  [cleanTimes(RD.a),L.d.a].forEach(o=>Object.keys(o).forEach(k=>{if(o[k]>=lim) dA[k]=max(dA[k],o[k])}));
+  [cleanTimes(RD.e,500),L.d.e].forEach(o=>Object.keys(o).forEach(k=>{if(o[k]>=lim) dE[k]=max(dE[k],o[k])}));
+  Object.keys(dA).forEach(k=>{if((t[k]||0)<=dA[k]){delete a[k];delete t[k]}});
+  Object.keys(t).forEach(k=>{if(!(k in a)) delete t[k]});
+  const RE=R.e&&typeof R.e==="object"&&!Array.isArray(R.e)?R.e:{}, e={};
+  new Set([...Object.keys(RE),...Object.keys(L.e)]).forEach(id=>{
+    if(!ENS_ID_RE.test(id)) return; const f=ensFind(id); if(!f) return;
+    const r=ensClean(f.e,RE[id]), l=L.e[id]||null;
+    const pick=l&&r?((l.u||0)>=(r.u||0)?l:r):(l||r);
+    if(pick&&!(dE[id]&&(pick.u||0)<=dE[id])) e[id]=pick});
+  const hm=new Map(); [...cleanHist(R.h),...L.h].forEach(x=>hm.set(x.e+"|"+x.f,x));
+  return {v:1,a,t,e,h:[...hm.values()].sort((x,y)=>x.f-y.f).slice(-300),d:{a:dA,e:dE}};
+}
+/* Escribe en este dispositivo el resultado de la mezcla. No toca un ensayo que estás respondiendo en este momento. */
+function applyAvance(M){
+  let changed=false;
+  Object.keys(answers).forEach(k=>{if(!(k in M.a)){delete answers[k];changed=true}});
+  Object.keys(M.a).forEach(k=>{if(answers[k]!==M.a[k]){answers[k]=M.a[k];changed=true}});
+  if(changed) store.set("m1v2:answers",answers);
+  store.set(RT_KEY,M.t); store.set(TOMB_KEY,M.d);
+  allEnsayos().forEach(x=>{
+    if(ensView&&ensView.e===x&&!ensView.rev) return;
+    const k=ensKey(x), s=M.e[x.id], cur=store.get(k,null);
+    if(s){if(JSON.stringify(cur)!==JSON.stringify(s)){store.set(k,s);changed=true}}
+    else if(cur!==null){try{localStorage.removeItem(k)}catch(_){} changed=true}});
+  if(JSON.stringify(getHist())!==JSON.stringify(M.h)){store.set(HIST_KEY,M.h);changed=true}
+  return changed;
+}
+let syncP=null, syncTimer=null, syncState={estado:"",error:""};
+function syncSoon(ms){if(!session||!accountsOn()||!avOn()||syncTimer) return; syncTimer=setTimeout(()=>{syncTimer=null;syncNow()},ms||15000)}
+function setSyncState(estado,error){syncState={estado,error:error||""}; renderSyncLine(); if(estado!=="sync") renderRail()}
+function renderSyncLine(){
+  const el=document.getElementById("syncLine"); if(!el) return;
+  const t=(store.get(SYNC_KEY,{})||{}).t, ago=Number.isFinite(t)?Math.max(0,Math.round((Date.now()-t)/60000)):null;
+  const when=ago===null?"":ago<1?" hace un momento":ago<60?` hace ${ago} min`:ago<1440?` hace ${Math.round(ago/60)} h`:` hace ${Math.round(ago/1440)} días`;
+  el.className="sync-line "+(syncState.estado||"");
+  if(!avOn()){el.textContent="El guardado de tu avance en la cuenta está desactivado: solo queda en este dispositivo.";return}
+  el.textContent=syncState.estado==="sync"?"Guardando tu avance en tu cuenta…"
+    :syncState.estado==="error"?(syncState.error==="red"?"Sin conexión. Tu avance está a salvo en este dispositivo y se subirá a tu cuenta cuando vuelva internet.":(ERR[syncState.error]||ERR.datos_invalidos))
+    :ago!==null?`✓ Tu avance está guardado en tu cuenta. Última vez:${when}.`:"Tu avance se guardará en tu cuenta.";
+}
+/* Guarda ahora. Si ya hay un guardado en curso, espera que termine y guarda de nuevo (así no se pierde lo último). */
+function syncNow(first){
+  if(!session||!accountsOn()||!avOn()) return Promise.resolve(false);
+  if(syncP) return syncP.then(()=>syncNow(first));
+  clearTimeout(syncTimer); syncTimer=null;
+  syncP=doSync(first).finally(()=>{syncP=null});
+  return syncP;
+}
+/* Lee la copia de la cuenta, mezcla y, si hay algo nuevo, la vuelve a guardar. Reintenta si otro dispositivo guardó al mismo tiempo. */
+async function doSync(first){
+  setSyncState("sync");
+  for(let intento=0;intento<3;intento++){
+    const r=await rpc("leer_avance",{p_token:session.token});
+    if(!r.ok){if(r.error==="sesion") setSession(null); setSyncState("error",r.error); return false}
+    const ver=Number.isInteger(r.version)&&r.version>=0?r.version:0;
+    const M=mergeAvance(r.datos,collectLocal());
+    if(applyAvance(M)) refreshAfterSync(first);
+    if(JSON.stringify(M)!==JSON.stringify(mergeAvance(r.datos,EMPTY_AV))){
+      const w=await rpc("guardar_avance",{p_token:session.token,p_datos:M,p_version:ver});
+      if(!w.ok){if(w.error==="conflicto") continue; if(w.error==="sesion") setSession(null); setSyncState("error",w.error); return false}
+    }
+    store.set(SYNC_KEY,{t:Date.now()}); setSyncState("ok"); return true;
+  }
+  setSyncState("error","servidor"); return false;
+}
+function refreshAfterSync(first){
+  if(ensView&&!ensView.rev){updateScore();return}
+  if(first&&sheet.hidden&&drawer.hidden){const y=window.scrollY;route();window.scrollTo(0,y);return}
+  updateScore(); renderSide(curTemaId||"inicio");
+}
+/* Borra de este dispositivo solo el avance de estudio (no la sesión ni la pizarra). */
+function wipeStudyLocal(){localKeys().filter(k=>k==="m1v2:answers"||k.startsWith("m1v2:ens:")||k===HIST_KEY||k===TOMB_KEY||k===SYNC_KEY||k===RT_KEY).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}})}
+function downloadMyData(){
+  const data={sitio:SITE.name,descargado:new Date().toISOString().slice(0,10),
+    cuenta:session?{usuario:session.usuario,region:session.region}:null,avance:collectLocal(),
+    nota:"Esto es todo lo que el sitio guarda de ti. Los dibujos de la pizarra quedan solo en tu dispositivo."};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+  const a=document.createElement("a"); a.href=url; a.download="mis-datos-cuaderno-paes.json"; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="hidden"){if(syncTimer) syncNow(); return}
+  /* al volver a la pestaña (o abrir la app en el celular) se trae lo que hiciste en el otro dispositivo */
+  const t=(store.get(SYNC_KEY,{})||{}).t; if(!Number.isFinite(t)||Date.now()-t>30000) syncNow(true)});
+window.addEventListener("pageshow",e=>{if(e.persisted) syncNow(true)});
+window.addEventListener("online",()=>syncSoon(1500));
 
 /* ======================= ultra intensivo: ensayos completos ======================= */
 const ENS=window.ENSAYOS||{};
 const GRUPOS_M1=[{id:"N",name:"Números"},{id:"A",name:"Álgebra y funciones"},{id:"G",name:"Geometría"},{id:"D",name:"Probabilidad y estadística"}];
 if(ENS.m1){ENS.m1.groups=GRUPOS_M1;ENS.m1.desc="m1";ENS.m1.ensayos.forEach(e=>e.qs.forEach(q=>{q.g=q.eje}))}
 /* Ensayos armados con el banco de preguntas de cada prueba: se reparten sin repetir mientras alcance el banco. */
-function bankPool(pid,g){const P=PBY[pid];if(!P) return [];const out=[];
+/* mix: baraja también las preguntas extra (ensayos nuevos). Sin mix el orden es el antiguo, para no cambiar ensayos ya publicados. */
+function bankPool(pid,g,mix){const P=PBY[pid];if(!P) return [];const out=[];
   P.temas.forEach(t=>{if((pid==="fis"||pid==="qui")&&t.id==="habilidades") return; t.qs.forEach((q,i)=>{const o=q.o.slice();let c=q.keep?q.a:0;
     out.push({t:t.id,tp:pid,g,p:(t.textos&&q.tx&&t.textos[q.tx]?`<details class="texto" open><summary>Texto de lectura</summary><div class="tx">${t.textos[q.tx]}</div></details>`:"")+q.p,o,c,fixed:!!q.keep,ex:q.ex,key:pid+"."+t.id+"-"+i,tx:q.tx?t.id+q.tx:null})})});
   const r=rng(hash("pool"+pid)); for(let j=out.length-1;j>0;j--){const k=Math.floor(r()*(j+1));[out[j],out[k]]=[out[k],out[j]]}
   const X=(window.ENS_EXTRA||{})[pid];
   if(Array.isArray(X)) X.forEach((q,i)=>out.push({t:q.t,tp:pid,g,p:q.p,o:q.o,c:q.c||0,fixed:!!q.fixed,ex:q.ex,key:pid+".x"+i,tx:null}));
+  if(mix){const r2=rng(hash("mix"+pid)); for(let j=out.length-1;j>0;j--){const k=Math.floor(r2()*(j+1));[out[j],out[k]]=[out[k],out[j]]}}
   if(pid==="cl"){const byTx={};out.forEach(q=>{(byTx[q.tx||q.key]=byTx[q.tx||q.key]||[]).push(q)});return Object.values(byTx).flat()}
   return out}
 function mkEns(id,k,qs){const pil=[];const r=rng(hash("pil"+id+k));while(pil.length<5){const v=1+Math.floor(r()*qs.length);if(!pil.includes(v)) pil.push(v)}
   return {id:`${id}-${k+1}`,n:k+1,qs,piloto:pil.sort((a,b)=>a-b)}}
 function bankEnsayos(id,spec,nEns,minutos,groups){
-  const pools=spec.map(s=>bankPool(s.pid,s.g));
+  const pools=spec.map(s=>bankPool(s.pid,s.g,s.mix));
   const ensayos=[...Array(nEns).keys()].map(k=>{const qs=[];spec.forEach((s,j)=>{const pool=pools[j];for(let x=0;x<s.n;x++) qs.push(pool[(k*s.n+x)%pool.length])});
     return mkEns(id,k,qs)});
   return {conv:null,minutos,groups,ensayos,desc:id};
@@ -520,6 +687,20 @@ if(PBY.cl){ENS.cl=bankEnsayos("cl",[{pid:"cl",g:"CL",n:65}],1,150,[{id:"CL",name
 if(PBY.m2) ENS.m2=bankEnsayos("m2",[{pid:"m2",g:"M2",n:55}],5,140,[{id:"M2",name:"Matemática 2"}]);
 if(PBY.bio&&PBY.fis&&PBY.qui) ENS.bio=bankEnsayos("bio",[{pid:"bio",g:"BIO",n:44},{pid:"fis",g:"FIS",n:18},{pid:"qui",g:"QUI",n:18}],5,160,
   [{id:"BIO",name:"Biología (común + electivo)"},{id:"FIS",name:"Física (módulo común)"},{id:"QUI",name:"Química (módulo común)"}]);
+/* Ciencias mención Física y mención Química: 80 preguntas (44 de la mención + 18 y 18 del módulo común de las otras dos), 2 h 40 min. */
+if(PBY.bio&&PBY.fis&&PBY.qui){
+  ENS.fis=bankEnsayos("fis",[{pid:"fis",g:"FIS",n:44,mix:true},{pid:"bio",g:"BIO",n:18,mix:true},{pid:"qui",g:"QUI",n:18,mix:true}],5,160,
+    [{id:"FIS",name:"Física (común + electivo)"},{id:"BIO",name:"Biología (módulo común)"},{id:"QUI",name:"Química (módulo común)"}]);
+  ENS.qui=bankEnsayos("qui",[{pid:"qui",g:"QUI",n:44,mix:true},{pid:"bio",g:"BIO",n:18,mix:true},{pid:"fis",g:"FIS",n:18,mix:true}],5,160,
+    [{id:"QUI",name:"Química (común + electivo)"},{id:"BIO",name:"Biología (módulo común)"},{id:"FIS",name:"Física (módulo común)"}]);
+}
+/* Historia y Ciencias Sociales: 65 preguntas, 2 h. El resultado se agrupa por los ejes de la prueba. */
+if(PBY.his){
+  ENS.his=bankEnsayos("his",[{pid:"his",g:"HIS",n:65,mix:true}],5,120,PBY.his.ejes.map(e=>({id:e.id,name:e.name})));
+  const ejeDe={}; PBY.his.temas.forEach(t=>ejeDe[t.id]=t.eje);
+  ENS.his.ensayos.forEach(e=>{e.qs=e.qs.map(q=>Object.assign({},q,{g:ejeDe[q.t]||"K"}));
+    const ord=PBY.his.ejes.map(x=>x.id); e.qs.sort((a,b)=>ord.indexOf(a.g)-ord.indexOf(b.g))});
+}
 const corIdx=q=>q.c||0;
 const GCOL=["var(--eN)","var(--eA)","var(--eG)","var(--eD)","var(--eE)"];
 const gColor=(E,g)=>GCOL[Math.max(0,E.groups.findIndex(x=>x.id===g))%GCOL.length];
@@ -528,14 +709,19 @@ const ensHomeHref=p=>p.legacy?"#ensayos":`#${p.id}-ensayos`;
 const ensHref=(e,rev)=>`#ens-${e.id}${rev?"-rev":""}`;
 const ensKey=e=>"m1v2:ens:"+e.id;
 function ensFind(eid){for(const pid of Object.keys(ENS)){const e=(ENS[pid].ensayos||[]).find(x=>x.id===eid);if(e) return {p:PBY[pid],E:ENS[pid],e}}return null}
-function ensState(e){
-  const s=store.get(ensKey(e),null), ok=s&&typeof s==="object"&&!Array.isArray(s), n=e.qs.length, a=Object.create(null);
-  if(ok&&s.a&&typeof s.a==="object") Object.keys(s.a).forEach(k=>{const i=Number(k),v=s.a[k];if(Number.isInteger(i)&&i>=0&&i<n&&Number.isInteger(v)&&v>=0&&v<5) a[i]=v});
-  return {a, mk:ok&&Array.isArray(s.mk)?s.mk.filter(i=>Number.isInteger(i)&&i>=0&&i<n).slice(0,n):[],
-    el:ok&&Number.isFinite(s.el)&&s.el>=0?Math.min(s.el,86400):0, done:!!(ok&&s.done===true),
-    cur:ok&&Number.isInteger(s.cur)&&s.cur>=0&&s.cur<n?s.cur:0, started:!!ok};
+function ensClean(e,s){
+  if(!s||typeof s!=="object"||Array.isArray(s)) return null;
+  const n=e.qs.length, a=Object.create(null);
+  if(s.a&&typeof s.a==="object") Object.keys(s.a).forEach(k=>{const i=Number(k),v=s.a[k];if(Number.isInteger(i)&&i>=0&&i<n&&Number.isInteger(v)&&v>=0&&v<5) a[i]=v});
+  return {a, mk:Array.isArray(s.mk)?[...new Set(s.mk.filter(i=>Number.isInteger(i)&&i>=0&&i<n))].slice(0,n):[],
+    el:Number.isFinite(s.el)&&s.el>=0?Math.min(Math.round(s.el),86400):0, done:s.done===true,
+    cur:Number.isInteger(s.cur)&&s.cur>=0&&s.cur<n?s.cur:0, u:Number.isFinite(s.u)&&s.u>0?Math.round(s.u):0};
 }
-const ensSave=(e,st)=>store.set(ensKey(e),{a:st.a,mk:st.mk,el:Math.round(st.el),done:st.done,cur:st.cur});
+function ensState(e){
+  const s=ensClean(e,store.get(ensKey(e),null));
+  return s?Object.assign(s,{started:true}):{a:Object.create(null),mk:[],el:0,done:false,cur:0,u:0,started:false};
+}
+const ensSave=(e,st)=>{store.set(ensKey(e),{a:st.a,mk:st.mk,el:Math.round(st.el),done:st.done,cur:st.cur,u:Date.now()});syncSoon()};
 function ensOrder(e,i){const n=e.qs[i].o.length,o=[...Array(n).keys()];if(e.qs[i].fixed) return o;const r=rng(hash(e.id+"#"+i));for(let j=n-1;j>0;j--){const k=Math.floor(r()*(j+1));[o[j],o[k]]=[o[k],o[j]]}return o}
 function ensScore(E,e,st){
   let ok=0,okP=0,blank=0; const byEje={},byTema={};
@@ -561,7 +747,10 @@ function renderIntensivo(p){
   const DESC={m1:"Cada ensayo reparte las preguntas por eje y tema igual que las PAES oficiales más recientes (la de junio 2026 trajo cerca de N 18 · A 20 · G 11 · D 16), e incluye lo nuevo del temario 2027: semejanza, escalas y cilindros. Los formatos son los que más se repiten: análisis de error, \"¿cuál es verdadera?\", traducir enunciados y leer tablas y gráficos.",
     cl:"Igual que la prueba real: 65 preguntas agrupadas por texto, para localizar, interpretar y evaluar, con los textos completos.",
     m2:"55 preguntas como la PAES real, con todo el temario 2027 de M2, incluidas suficiencia de datos, rectas en el plano y esfera.",
-    bio:"Como la PAES de Ciencias mención Biología: 80 preguntas, 44 de Biología (módulo común + electivo) y 18 de Física y 18 de Química del módulo común."};
+    bio:"Como la PAES de Ciencias mención Biología: 80 preguntas, 44 de Biología (módulo común + electivo) y 18 de Física y 18 de Química del módulo común.",
+    fis:"Como la PAES de Ciencias mención Física: 80 preguntas, 44 de Física (módulo común + electivo) y 18 de Biología y 18 de Química del módulo común. Incluye problemas con cálculo de ondas, movimiento, fuerzas y electricidad.",
+    qui:"Como la PAES de Ciencias mención Química: 80 preguntas, 44 de Química (módulo común + electivo) y 18 de Biología y 18 de Física del módulo común. Incluye estequiometría, concentraciones y química orgánica.",
+    his:"65 preguntas como la PAES de Historia y Ciencias Sociales: historia de Chile y del mundo de los siglos XIX y XX, formación ciudadana, economía y habilidades de pensamiento histórico (fuentes, tiempo y multicausalidad)."};
   document.getElementById("view").innerHTML=`
   <section class="hero intens-hero">
     <p class="hero-kicker">⚡ Ultra intensivo · ${p.short}</p>
@@ -583,6 +772,7 @@ function renderIntensivo(p){
         <div class="ens-info"><b>Ensayo ${e.n}</b><small>${st.done?`Terminado · ${sc.ok}/${e.qs.length} correctas · ${sc.puntaje?"~"+sc.puntaje+" puntos":sc.pct+"% de logro"}`:(st.started?`En curso · ${nA}/${e.qs.length} respondidas · ${fmtT(st.el)} usados`:"Sin empezar")}</small></div>
         <div class="ens-act">${st.done?`<a class="btn" href="${ensHref(e)}">Resultado</a>`:`<a class="btn primary" href="${ensHref(e)}">${st.started?"Continuar":"Empezar"}</a>`}</div>
       </div>`}).join("")}</div>
+    ${histHTML(E)}
   </section>
   <section class="block">
     <p class="eyebrow">Cómo están hechos</p>
@@ -606,6 +796,27 @@ function renderIntensivo(p){
   updateScore();
 }
 
+/* Historial: cada ensayo terminado queda registrado, aunque después lo repitas. */
+function histHTML(E){
+  const ids=new Set(E.ensayos.map(e=>e.id)), h=getHist().filter(x=>ids.has(x.e)); if(!h.length) return "";
+  const pts=!!E.conv, val=x=>pts&&x.pts!==null?x.pts:x.pct, max=pts?1000:100, nOf=id=>(E.ensayos.find(e=>e.id===id)||{}).n;
+  const fecha=f=>new Date(f).toLocaleDateString("es-CL",{day:"numeric",month:"short"});
+  let chart="";
+  if(h.length>=2){
+    const W=320,H=130,L=34,R=10,T=12,B=22, xs=i=>L+(W-L-R)*i/(h.length-1), ys=v=>T+(H-T-B)*(1-v/max);
+    const grid=[0,.5,1].map(f=>`<line x1="${L}" x2="${W-R}" y1="${ys(max*f)}" y2="${ys(max*f)}" stroke="var(--rule)" stroke-width="1"/><text x="${L-6}" y="${ys(max*f)+4}" text-anchor="end" font-size="10" fill="currentColor">${Math.round(max*f)}</text>`).join("");
+    const pl=h.map((x,i)=>`${xs(i).toFixed(1)},${ys(val(x)).toFixed(1)}`).join(" ");
+    chart=`<figure class="hist-chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tus ${pts?"puntajes":"porcentajes de logro"}, del primer al último ensayo: ${h.map(val).join(", ")}">${grid}<polyline points="${pl}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>${h.map((x,i)=>`<circle cx="${xs(i).toFixed(1)}" cy="${ys(val(x)).toFixed(1)}" r="4" fill="var(--accent)"/>`).join("")}</svg></figure>`;
+  }
+  const first=val(h[0]), last=val(h[h.length-1]), diff=last-first;
+  return `<div class="panel hist">
+    <h3>Tu historial</h3>
+    <p class="note">${h.length} ensayo${h.length>1?"s":""} terminado${h.length>1?"s":""}.${h.length>1?` Desde el primero ${diff>0?`subiste <b>${diff} ${pts?"puntos":"puntos de logro"}</b>. ¡Sigue así!`:diff<0?`bajaste ${-diff} ${pts?"puntos":"puntos de logro"}: repasa los temas en rojo del último resultado.`:"te mantienes igual."}`:""}</p>
+    ${chart}
+    <table class="qtable hist-t"><tr><th>Fecha</th><th>Ensayo</th><th>Correctas</th><th>${pts?"Puntaje":"Logro"}</th><th>Tiempo</th></tr>
+    ${h.slice().reverse().slice(0,20).map(x=>`<tr><td>${fecha(x.f)}</td><td>${nOf(x.e)||"—"}</td><td>${x.ok}/${x.n}</td><td><b>${pts&&x.pts!==null?x.pts:x.pct+"%"}</b></td><td>${fmtT(x.el)}</td></tr>`).join("")}</table>
+  </div>`;
+}
 /* ---------- examen y revisión ---------- */
 let ensView=null;   // {p,E,e,st,rev,filter}
 function renderEnsayo(p,E,e,rev){
@@ -613,7 +824,7 @@ function renderEnsayo(p,E,e,rev){
   const st=ensState(e);
   if(rev&&!st.done){location.hash=ensHref(e);return}
   if(st.done&&!rev){renderEnsResult(p,E,e,st);return}
-  ensView={p,E,e,st,rev}; if(rev) st.cur=0;
+  ensView={p,E,e,st,rev}; if(rev) st.cur=0; document.body.classList.toggle("exam",!rev);
   document.getElementById("crumb").textContent=`Ensayo ${e.n}${rev?" · revisión":""}`; document.title=`Ensayo ${e.n} · ${p.short}`;
   document.getElementById("view").innerHTML=`<div class="ens-top" id="ensTop"></div><div id="ensQ"></div>`;
   ensShow();
@@ -695,7 +906,8 @@ function ensAskEnd(){
   body.innerHTML=`<p class="sheet-note">${blank?`Te quedan <b>${blank}</b> pregunta${blank>1?"s":""} sin responder. En la PAES no se descuenta por error: conviene marcar algo en todas.`:"Respondiste todas las preguntas."}${st.mk.length?` Tienes ${st.mk.length} marcada${st.mk.length>1?"s":""} para revisar.`:""}</p>
     <div class="doc-actions"><button class="btn primary" type="button" id="endYes">Terminar y ver mi puntaje</button><button class="btn" type="button" id="endNo">Seguir respondiendo</button></div>`;
   document.getElementById("endNo").onclick=closeSheet;
-  document.getElementById("endYes").onclick=()=>{st.done=true; ensSave(e,st); ensStop(); closeSheet(); renderEnsResult(v.p,v.E,e,st); window.scrollTo(0,0)};
+  document.getElementById("endYes").onclick=()=>{st.done=true; ensSave(e,st); ensStop(); closeSheet();
+    {const sc=ensScore(v.E,e,st),h=getHist(); h.push({e:e.id,f:Date.now(),ok:sc.ok,n:e.qs.length,pts:sc.puntaje||null,pct:sc.pct,el:Math.round(st.el)}); store.set(HIST_KEY,cleanHist(h)); syncNow()} renderEnsResult(v.p,v.E,e,st); window.scrollTo(0,0)};
   sheet.hidden=false; backdrop.hidden=false; document.body.classList.add("locked"); document.getElementById("endYes").focus();
 }
 
@@ -727,8 +939,8 @@ function renderEnsResult(p,E,e,st){
     <p class="sources">${E.conv?`Puntaje estimado con la ${esc(E.convFuente)}. El puntaje real de diciembre depende de la tabla de ese año.`:"Logro = correctas sobre las preguntas que cuentan (5 son piloto)."}</p>
   </section>`;
   document.getElementById("ensRetry").onclick=()=>{const b=document.getElementById("ensRetry");
-    if(b.dataset.armed){try{localStorage.removeItem(ensKey(e))}catch(x){} Object.keys(localStorage).filter(k=>k.startsWith(`m1v2:board:ens-${e.id}-`)).forEach(k=>{try{localStorage.removeItem(k)}catch(x){}}); location.hash=ensHref(e); route(); return}
-    b.dataset.armed="1"; b.textContent="¿Seguro? Se borra tu resultado"; b.classList.add("danger")};
+    if(b.dataset.armed){try{localStorage.removeItem(ensKey(e))}catch(x){} tomb("e",e.id); syncSoon(); localKeys().filter(k=>k.startsWith(`m1v2:board:ens-${e.id}-`)).forEach(k=>{try{localStorage.removeItem(k)}catch(x){}}); location.hash=ensHref(e); route(); return}
+    b.dataset.armed="1"; b.textContent="¿Seguro? Se borra este intento (tu historial de puntajes se mantiene)"; b.classList.add("danger")};
   appbar([
     {icon:"home",label:"Ensayos",href:ensHomeHref(p)},
     {icon:"book",label:"Revisar",href:ensHref(e,true),primary:true}
@@ -754,6 +966,7 @@ function renderSide(cur){
 function updateScore(){
   const r=pruebaProgress(CUR);
   document.getElementById("score").innerHTML=`${ring(r.ok,r.n,26)}<span><b>${r.ok}</b><span class="long"> correctas</span> / ${r.n}</span>`;
+  renderRail();
 }
 function continueTarget(p){return p.priority.find(t=>temaProgress(p,t).done<t.qs.length)||p.priority.find(t=>temaProgress(p,t).ok<t.qs.length)||null}
 function appbar(items){
@@ -769,7 +982,7 @@ function route(){
   const h=(location.hash||"").slice(1);
   if(!drawer.hidden) closeDrawer();
   if(!sheet.hidden) closeSheet();
-  document.body.classList.remove("gated");
+  document.body.classList.remove("gated","exam");
   ensStop(); ensView=null;
   if(DOCS[h]){renderDoc(h);window.scrollTo(0,0);return}
   let em=h.match(/^ens-([a-z0-9]+-\d+)(-rev)?$/);
@@ -842,17 +1055,20 @@ function renderInicio(p){
   document.getElementById("crumb").textContent=p.name;
   const totalQ=p.temas.reduce((a,t)=>a+t.qs.length,0), d=daysLeft(), nx=continueTarget(p);
   const legend=p.ejes.map(e=>`<span><i style="background:${ejeColor(p,e.id)}"></i>${e.name}</span>`).join("");
+  const avAsk=session&&accountsOn()&&store.get(AV_OK,null)===null;
   document.getElementById("view").innerHTML=`
+  ${avAsk?`<div class="av-banner" role="region" aria-label="Novedad"><p><b>Novedad:</b> ahora tu avance (respuestas, ensayos y puntajes) puede guardarse en tu cuenta, para no perderlo si cambias de celular o computador. La pizarra sigue quedando solo en tu dispositivo. Puedes borrarlo cuando quieras en <b>Mi cuenta</b>.</p><div class="doc-actions"><button class="btn primary" type="button" id="avYes">Guardar mi avance en la cuenta</button><button class="btn" type="button" id="avNo">Ahora no</button></div></div>`:""}
   <section class="hero">
     <p class="hero-kicker">${p.kicker}</p>
     <h1>${p.h1}</h1>
     <p class="hero-lead">${p.lead} ${p.temas.length} temas y ${totalQ} preguntas.</p>
     <div class="countdown">${d>0?`<span class="n">${d}</span><p><b>días</b> para el inicio de la PAES Regular<br>30 de noviembre al 2 de diciembre</p>`:`<p>La PAES Regular se rinde entre el 30 de noviembre y el 2 de diciembre de 2026.</p>`}</div>
     ${nx?`<a class="continue" href="${temaHref(p,nx,temaProgress(p,nx).done?"p":"t")}"><span><small>${temaProgress(p,nx).done?"Sigue practicando":"Empieza por aquí"}</small><b>${nx.n}. ${nx.name}</b></span>${ICON.play}</a>`:""}
-    ${ensOf(p)?`<a class="continue intens-cta" href="${ensHomeHref(p)}"><span><small>⚡ Ultra intensivo</small><b>${ensOf(p).ensayos.length} ensayo${ensOf(p).ensayos.length>1?"s":""} completo${ensOf(p).ensayos.length>1?"s":""} estilo PAES</b></span>${ICON.play}</a>`:""}
+    ${intensivaHTML(p,d)}
     <div class="facts">${p.facts.map(([b,s])=>`<div class="fact"><b>${b}</b>${s}</div>`).join("")}</div>
     <button class="btn" type="button" id="heroSwitch">${ICON.swap} Cambiar de prueba</button>
   </section>
+  ${resumenStrip(p)}
 
   <section class="block">
     <p class="eyebrow">Tu ruta</p>
@@ -893,6 +1109,8 @@ function renderInicio(p){
     <p class="sources" style="margin-top:14px;max-width:820px">Fuentes: temarios oficiales y pruebas publicadas por el DEMRE. Las preguntas y textos de este cuaderno son originales, al estilo PAES.</p>
   </section>`;
   document.getElementById("heroSwitch").onclick=()=>openSheet("pruebas");
+  if(avAsk){document.getElementById("avYes").onclick=()=>{store.set(AV_OK,true);document.querySelector(".av-banner").remove();syncNow(true)};
+    document.getElementById("avNo").onclick=()=>{store.set(AV_OK,"no");document.querySelector(".av-banner").remove()}}
   appbar([
     {icon:"swap",label:"Prueba",id:"abPrueba",onclick:()=>openSheet("pruebas")},
     {icon:"list",label:"Temas",id:"abTemas",onclick:()=>openSheet("temas")},
@@ -901,6 +1119,92 @@ function renderInicio(p){
   updateScore();
 }
 
+/* ======================= TU RESUMEN (columna derecha en PC, tarjetas en celular) ======================= */
+const dayKey=ms=>{const d=new Date(ms);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+/* Actividad por día, calculada con lo que ya se guarda (hora de cada respuesta y ensayos terminados). No se guarda nada nuevo. */
+function actividad(){
+  const days={}; Object.values(getRT()).forEach(ms=>{const k=dayKey(ms);days[k]=(days[k]||0)+1});
+  getHist().forEach(x=>{const k=dayKey(x.f);days[k]=(days[k]||0)+5});
+  const d=new Date(); if(!days[dayKey(d)]) d.setDate(d.getDate()-1);
+  let racha=0; while(days[dayKey(d)]){racha++;d.setDate(d.getDate()-1)}
+  const semana=[...Array(7)].map((_,i)=>{const x=new Date();x.setDate(x.getDate()-(6-i));return {l:"DLMMJVS"[x.getDay()],n:days[dayKey(x)]||0,hoy:i===6}});
+  return {racha,semana,hoy:semana[6].n};
+}
+function rsAvance(p,full){
+  const r=pruebaProgress(p), pct=r.n?Math.round(r.ok/r.n*100):0;
+  const ejes=full?p.ejes.map(e=>{let ok=0,n=0;p.temas.filter(t=>t.eje===e.id).forEach(t=>{const x=temaProgress(p,t);ok+=x.ok;n+=x.n});return {e,ok,n}}).filter(x=>x.n):[];
+  return `<div class="rs-card"><h4>Tu avance en ${p.short}</h4>
+    <div class="rs-big">${ring(r.ok,r.n,52)}<p><b>${pct}%</b><small>${r.ok} de ${r.n} correctas<br>${r.done} respondidas</small></p></div>
+    ${ejes.length?`<div class="rs-ejes">${ejes.map(x=>`<div class="rs-eje"><span>${x.e.name}</span><i><b style="width:${(x.ok/x.n*100).toFixed(0)}%;background:${ejeColor(p,x.e.id)}"></b></i><em>${x.ok}/${x.n}</em></div>`).join("")}</div>`:""}
+  </div>`;
+}
+function rsRitmo(){
+  const a=actividad(), mx=Math.max(1,...a.semana.map(x=>x.n));
+  return `<div class="rs-card"><h4>Tu ritmo</h4>
+    <p class="rs-num"><b>${a.racha}</b> ${a.racha===1?"día seguido":"días seguidos"} estudiando${a.racha>=3?" 🔥":""}</p>
+    <div class="rs-week" role="img" aria-label="Actividad de los últimos 7 días: ${a.semana.map(x=>x.n).join(", ")}">${a.semana.map(x=>`<span class="${x.hoy?"hoy":""}"><i style="height:${Math.max(x.n?12:3,Math.round(x.n/mx*100))}%"></i><small>${x.l}</small></span>`).join("")}</div>
+    <small class="rs-note">${a.hoy?`Hoy llevas ${a.hoy} ${a.hoy===1?"respuesta":"respuestas"}. ¡Bien!`:"Hoy aún no practicas: una pregunta basta para seguir la racha."}</small>
+  </div>`;
+}
+function rsEnsayos(p){
+  const E=ensOf(p); if(!E) return "";
+  const done=E.ensayos.filter(e=>ensState(e).done).length, nx=E.ensayos.find(e=>!ensState(e).done);
+  const ids=new Set(E.ensayos.map(e=>e.id)), h=getHist().filter(x=>ids.has(x.e)), val=x=>E.conv&&x.pts!==null?x.pts:x.pct, max=E.conv?1000:100;
+  let spark="";
+  if(h.length>=2){const W=200,H=40,xs=i=>4+(W-8)*i/(h.length-1),ys=v=>H-4-(H-8)*v/max;
+    spark=`<svg class="rs-spark" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${h.map((x,i)=>xs(i).toFixed(1)+","+ys(val(x)).toFixed(1)).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/></svg>`}
+  const last=h.length?h[h.length-1]:null;
+  return `<div class="rs-card"><h4>Ensayos de ${p.short}</h4>
+    <p class="rs-num"><b>${done}</b> de ${E.ensayos.length} hechos</p>
+    ${last?`<small class="rs-note">Último: <b>${E.conv&&last.pts!==null?last.pts+" puntos":last.pct+"% de logro"}</b></small>`:""}${spark}
+    <a class="btn primary wide" href="${nx?ensHref(nx):ensHomeHref(p)}">${nx?(ensState(nx).started?`Continuar ensayo ${nx.n}`:`Hacer ensayo ${nx.n}`):"Ver resultados"}</a>
+  </div>`;
+}
+function rsCuenta(){
+  if(!accountsOn()) return `<div class="rs-card"><h4>Tu avance</h4><small class="rs-note">Se guarda en este dispositivo.</small></div>`;
+  if(!session) return `<div class="rs-card rs-acc"><h4>☁️ PC y celular</h4><small class="rs-note">Crea una cuenta gratis y sigue tu avance en cualquier dispositivo.</small><button class="btn wide" type="button" data-acct>Crear cuenta o entrar</button></div>`;
+  if(!avOn()) return `<div class="rs-card rs-acc"><h4>☁️ ${esc(session.usuario)}</h4><small class="rs-note">El guardado en la cuenta está desactivado.</small><button class="btn wide" type="button" data-acct>Activarlo</button></div>`;
+  const t=(store.get(SYNC_KEY,{})||{}).t, ago=Number.isFinite(t)?Math.round((Date.now()-t)/60000):null;
+  return `<div class="rs-card rs-acc"><h4>☁️ ${esc(session.usuario)}</h4><small class="rs-note">${syncState.estado==="error"?"Sin conexión: se guardará al volver internet.":`Guardado en tu cuenta${ago===null?"":ago<1?" hace un momento":` hace ${ago<60?ago+" min":Math.round(ago/60)+" h"}`}. Se sincroniza entre PC y celular.`}</small></div>`;
+}
+function rsErrores(p){
+  const malas=p.temas.map(t=>({t,n:t.qs.filter((q,i)=>{const id=qidOf(p,t,i);return answers[id]!==undefined&&!isRight(id)}).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n);
+  if(!malas.length) return "";
+  return `<div class="rs-card"><h4>Para corregir</h4><ul class="rs-list">${malas.slice(0,3).map(x=>`<li><a href="${temaHref(p,x.t,"p")}">${x.t.n}. ${x.t.name}</a><em>${x.n}</em></li>`).join("")}</ul></div>`;
+}
+function renderRail(){
+  const el=document.getElementById("rail"); if(!el||!CUR) return;
+  const d=daysLeft();
+  el.innerHTML=`${d>0?`<div class="rs-card rs-count"><b>${d}</b><span>día${d>1?"s":""} para la PAES<small>30 nov – 2 dic</small></span></div>`:""}
+    ${rsAvance(CUR,true)}${rsRitmo()}${rsEnsayos(CUR)}${rsErrores(CUR)}${rsCuenta()}`;
+}
+function resumenStrip(p){return `<section class="rs-strip" aria-label="Tu resumen">${rsAvance(p,false)}${rsRitmo()}${rsEnsayos(p)}${rsCuenta()}</section>`}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-acct]"); if(b) openSheet("cuenta")});
+/* ======================= PRÁCTICA INTENSIVA (al medio del inicio) ======================= */
+function intensivaHTML(p,d){
+  const E=ensOf(p);
+  let ensCard="";
+  if(E){const n=E.ensayos.length, done=E.ensayos.filter(e=>ensState(e).done).length, nx=E.ensayos.find(e=>!ensState(e).done);
+    ensCard=`<a class="int-card big" href="${nx?ensHref(nx):ensHomeHref(p)}"><small>Ensayos completos de ${p.short} · con reloj</small>
+      <b>${nx?(ensState(nx).started?`Continúa el ensayo ${nx.n}`:`Haz el ensayo ${nx.n}`):"¡Hiciste los "+n+"! Revisa tus resultados"}</b>
+      <span class="int-dots" aria-hidden="true">${E.ensayos.map(e=>`<i class="${ensState(e).done?"on":""}"></i>`).join("")}</span><em>${done} de ${n} hechos</em></a>`}
+  /* errores: preguntas de práctica que respondiste mal, por tema */
+  const malas=p.temas.map(t=>({t,n:t.qs.filter((q,i)=>{const id=qidOf(p,t,i);return answers[id]!==undefined&&!isRight(id)}).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n);
+  const totMal=malas.reduce((a,x)=>a+x.n,0);
+  const errCard=totMal?`<a class="int-card" href="${temaHref(p,malas[0].t,"p")}"><small>Repasa tus errores</small><b>${totMal} pregunta${totMal>1?"s":""} por corregir</b><em>Parte por ${malas[0].t.n}. ${malas[0].t.name} (${malas[0].n})</em></a>`
+    :`<a class="int-card" href="${temaHref(p,p.priority[0],"p")}"><small>Práctica rápida</small><b>Sin errores pendientes</b><em>Practica ${p.priority[0].n}. ${p.priority[0].name}, el tema que más sale</em></a>`;
+  let plan="";
+  if(d>0){const pend=E?E.ensayos.filter(e=>!ensState(e).done).length:0, cada=pend?Math.max(1,Math.floor((d-1)/pend)):0;
+    plan=`<div class="int-card plan"><small>Tu plan de ${d} día${d>1?"s":""}</small><b>${pend?`1 ensayo cada ${cada===1?"día":cada+" días"}`:"Repaso de errores"}</b>
+      <em>${pend?`Te quedan ${pend} ensayo${pend>1?"s":""}. Los días sin ensayo, corrige errores 30 minutos.`:"Rehaz los temas en rojo de tus ensayos y descansa la víspera."}</em></div>`}
+  const otras=PRUEBAS.filter(x=>x!==p&&ensOf(x)).map(x=>{const E2=ensOf(x),dn=E2.ensayos.filter(e=>ensState(e).done).length;return `<a href="${ensHomeHref(x)}">${x.short} <small>${dn}/${E2.ensayos.length}</small></a>`}).join("");
+  return `<section class="intensiva" aria-labelledby="intH">
+    <div class="int-head">${d>0?`<span class="int-badge">⏳ Quedan ${d} día${d>1?"s":""}</span>`:""}<h2 id="intH">PRÁCTICA INTENSIVA</h2>
+      <p>${d>0?"Faltan pocos días.":"Últimos repasos."} Lo que más sube tu puntaje ahora: ensayos completos con reloj y corregir lo que fallas.</p></div>
+    <div class="int-grid">${ensCard}${errCard}${plan}</div>
+    ${otras?`<nav class="int-otras" aria-label="Ensayos de otras pruebas"><span>Ensayos de otras pruebas:</span>${otras}</nav>`:""}
+  </section>`;
+}
 /* ======================= tema ======================= */
 function renderTema(p,t,tab){
   curTemaId=t.id; renderSide(t.id);
@@ -985,7 +1289,7 @@ function renderPractica(p,t){
 }
 
 function answerQ(id,oi){
-  answers[id]=oi; store.set("m1v2:answers",answers);
+  answers[id]=oi; store.set("m1v2:answers",answers); stampAnswer(id); syncSoon();
   const {p,t}=QS[id]; showQ(p,t); updateScore(); renderSide(t.id);
   try{navigator.vibrate&&navigator.vibrate(oi===QS[id].correct?15:[30,40,30])}catch(e){}
   const fb=document.querySelector("#qbox .feedback"); if(fb) fb.scrollIntoView({block:"nearest",behavior:"smooth"});
@@ -1028,7 +1332,7 @@ function showQ(p,t){
   const openQB=()=>openDrawer({title:`Pregunta ${i+1} · ${t.name}`,key:"q-"+id,qid:id,opener:document.getElementById("qBoard")});
   document.getElementById("qBoard").onclick=openQB;
   document.querySelectorAll("#qbox .opt").forEach(b=>b.onclick=()=>answerQ(id,+b.dataset.oi));
-  const rt=document.getElementById("qRetry"); if(rt) rt.onclick=()=>{delete answers[id];store.set("m1v2:answers",answers);showQ(p,t);updateScore();renderSide(t.id)};
+  const rt=document.getElementById("qRetry"); if(rt) rt.onclick=()=>{delete answers[id];store.set("m1v2:answers",answers);tomb("a",id);syncSoon();showQ(p,t);updateScore();renderSide(t.id)};
   const next=()=>{if(!last) goQ(p,t,i+1); else showSummary(p,t)};
   document.getElementById("qNextIn").onclick=next;
   document.getElementById("pracSummary").innerHTML="";

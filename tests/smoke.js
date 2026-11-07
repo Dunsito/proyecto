@@ -1,18 +1,32 @@
 // Prueba rápida: abre el sitio, recorre las rutas principales y los ensayos, y falla si hay errores de JavaScript
 // o preguntas repetidas dentro de una misma prueba. Uso: npm test
 const {chromium}=require('playwright'); const path=require('path');
+const BIO_HUELLA=4308847;  /* huella de los ensayos de Biología publicados (si cambian, se pierden respuestas guardadas) */
 (async()=>{
   const b=await chromium.launch(); const pg=await b.newPage(); const errs=[];
   pg.on('pageerror',e=>errs.push(e.message));
   await pg.goto('file://'+path.join(__dirname,'..','cuaderno','index.html'));
-  const routes=['#inicio','#ensayos','#cl-ensayos','#m2-ensayos','#bio-ensayos','#ens-m1-1','#ens-cl-5','#ens-m2-5','#ens-bio-5','#privacidad','#terminos'];
+  const routes=['#inicio','#ensayos','#cl-ensayos','#m2-ensayos','#bio-ensayos','#his-ensayos','#fis-ensayos','#qui-ensayos','#ens-m1-1','#ens-cl-5','#ens-m2-5','#ens-bio-5','#ens-his-5','#ens-fis-5','#ens-qui-5','#his','#fis','#privacidad','#terminos'];
   for(const h of routes){await pg.evaluate(x=>location.hash=x,h); await pg.waitForTimeout(150);
     const len=await pg.evaluate(()=>(document.querySelector('main')||document.body).innerText.length);
     if(len<100) errs.push('ruta vacía: '+h)}
-  const rep=await pg.evaluate(()=>{const out=[];for(const id of ['cl','m2','bio']){const E=ENS[id];if(!E){out.push('falta '+id);continue}
+  const rep=await pg.evaluate(()=>{const out=[];for(const id of ['cl','m2','bio','his','fis','qui']){const E=ENS[id];if(!E){out.push('falta '+id);continue}
+    if(E.ensayos.some(e=>e.qs.length!==E.ensayos[0].qs.length)) out.push(id+': ensayos de distinto largo');
+    E.ensayos.forEach(e=>e.qs.forEach((q,i)=>{if(!q||!Array.isArray(q.o)||q.o.length<4||!(q.c>=0&&q.c<q.o.length)) out.push(id+' pregunta mala en '+e.id+' #'+(i+1))}));
     if(E.ensayos.length<5) out.push(id+': solo '+E.ensayos.length+' ensayos');
     const seen=new Set();E.ensayos.forEach(e=>e.qs.forEach(q=>{if(seen.has(q.p)) out.push(id+' repetida: '+q.p.replace(/<[^>]+>/g,'').slice(-80));seen.add(q.p)}))}return out});
   errs.push(...rep);
+  /* Panel "Tu resumen": columna derecha en PC y tarjetas en celular, sin desbordar la pantalla */
+  await pg.setViewportSize({width:1366,height:800}); await pg.evaluate(()=>{location.hash='#m2'}); await pg.waitForTimeout(150);
+  const rail=await pg.evaluate(()=>{const r=document.getElementById('rail');return r&&getComputedStyle(r).display!=='none'&&r.querySelectorAll('.rs-card').length});
+  if(!(rail>=3)) errs.push('el panel "Tu resumen" no aparece en PC');
+  await pg.setViewportSize({width:375,height:800}); await pg.waitForTimeout(150);
+  const movil=await pg.evaluate(()=>({strip:document.querySelectorAll('.rs-strip .rs-card').length,ancho:document.documentElement.scrollWidth}));
+  if(movil.strip<3) errs.push('faltan las tarjetas de resumen en celular');
+  if(movil.ancho>375) errs.push('en celular la página se sale de la pantalla ('+movil.ancho+' px)');
+  /* Los ensayos de Biología ya publicados no deben cambiar (la gente puede tenerlos a medias). */
+  const huella=await pg.evaluate(()=>{let h=2166136261;for(const e of ENS.bio.ensayos)for(const q of e.qs){const s=q.p+'|'+q.o[q.c||0];for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}}return h>>>0});
+  if(huella!==BIO_HUELLA) errs.push('cambiaron los ensayos de Biología (huella '+huella+')');
   await b.close();
   if(errs.length){console.error('FALLÓ:\n'+errs.join('\n'));process.exit(1)}
   console.log('OK: '+routes.length+' rutas y ensayos sin errores ni repetidas');

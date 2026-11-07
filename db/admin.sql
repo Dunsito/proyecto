@@ -35,5 +35,17 @@ where usuario = 'escribe_el_usuario_aqui';
 -- 8) Cerrar TODAS las sesiones de TODOS (cambia la clave secreta de las sesiones)
 -- update privado.config set clave_token = extensions.gen_random_bytes(32);
 
+-- 9) Cuántas cuentas tienen su avance guardado y cuánto pesa en total
+select count(*) as cuentas_con_avance, pg_size_pretty(sum(pg_column_size(datos))) as tamano_total
+from privado.avance;
+
+-- 10) Cuentas activas por mes (según el día de último uso; no hay más detalle que eso)
+select date_trunc('month', ultimo_uso)::date as mes, count(*) as cuentas
+from privado.cuentas group by 1 order by 1 desc;
+
+-- 11) Borrar solo el avance guardado de una cuenta (la cuenta sigue existiendo)
+delete from privado.avance
+where cuenta_id = (select id from privado.cuentas where usuario = 'escribe_el_usuario_aqui');
+
 -- NOTA: no existe forma de ver ni recuperar contraseñas. Si alguien la olvidó,
 -- lo único posible es borrar su cuenta (consulta 6) para que cree una nueva.

@@ -58,7 +58,7 @@ data = {"m1": {"conv": CONV, "convFuente": "Tabla de transformación de puntaje 
                "minutos": 140, "ensayos": ENS}}
 js = "/* Ultra intensivo: ensayos completos de M1 generados con respuestas verificadas. */\nwindow.ENSAYOS = window.ENSAYOS || {};\nObject.assign(window.ENSAYOS, " + json.dumps(data, ensure_ascii=False) + ");\n"
 dst = os.path.join(os.path.dirname(__file__), "..", "cuaderno", "d-ens-m1.js")
-open(dst, "w", encoding="utf-8").write(js)
+open(dst, "w", encoding="utf-8", newline="\n").write(js)
 tot = sum(len(e["qs"]) for e in ENS)
 plantillas = sum(len(t) for _, _, _, t in PLAN)
 print(f"{len(ENS)} ensayos · {tot} preguntas · {plantillas} plantillas · {len(js)//1024} KB")
