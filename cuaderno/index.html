@@ -1673,34 +1673,58 @@ function bankPool(pid,g,mix){const P=PBY[pid];if(!P) return [];const out=[];
     out.push({t:t.id,tp:pid,g,p:(t.textos&&q.tx&&t.textos[q.tx]?`<details class="texto" open><summary>Texto de lectura</summary><div class="tx">${t.textos[q.tx]}</div></details>`:"")+q.p,o,c,fixed:!!q.keep,ex:q.ex,key:pid+"."+t.id+"-"+i,tx:q.tx?t.id+q.tx:null,lvl:q.lvl||2})})});
   const r=rng(hash("pool"+pid)); for(let j=out.length-1;j>0;j--){const k=Math.floor(r()*(j+1));[out[j],out[k]]=[out[k],out[j]]}
   const X=(window.ENS_EXTRA||{})[pid];
-  if(Array.isArray(X)) X.forEach((q,i)=>out.push({t:q.t,tp:pid,g,p:q.p,o:q.o,c:q.c||0,fixed:!!q.fixed,ex:q.ex,key:pid+".x"+i,tx:null}));
+  if(Array.isArray(X)) X.forEach((q,i)=>out.push({t:q.t,tp:pid,g,p:q.p,o:q.o,c:q.c||0,fixed:!!q.fixed,ex:q.ex,key:pid+".x"+i,tx:null,st:q.st||""}));
   if(mix){const r2=rng(hash("mix"+pid)); for(let j=out.length-1;j>0;j--){const k=Math.floor(r2()*(j+1));[out[j],out[k]]=[out[k],out[j]]}}
   if(pid==="cl"){const byTx={};out.forEach(q=>{(byTx[q.tx||q.key]=byTx[q.tx||q.key]||[]).push(q)});return Object.values(byTx).flat()}
   return out}
 function mkEns(id,k,qs){const pil=[];const r=rng(hash("pil"+id+k));while(pil.length<5){const v=1+Math.floor(r()*qs.length);if(!pil.includes(v)) pil.push(v)}
   return {id:`${id}-${k+1}`,n:k+1,qs,piloto:pil.sort((a,b)=>a-b)}}
-function bankEnsayos(id,spec,nEns,minutos,groups){
+/* "Molde" de una pregunta: dos preguntas del mismo molde son la misma pregunta con otros números o nombres
+   (por ejemplo, dos de "¿cuántos moles hay en…?"). En un ensayo va como máximo una de cada molde. */
+const moldeOf=q=>(q.tp||"")+"|"+String(q.p).replace(/<[^>]+>/g," ").replace(/[0-9₀-₉.,$%−-]+/g,"#").replace(/\s+/g," ").trim().toLowerCase();
+/* Reparte la lista entre los ensayos sin repetir molde dentro de un mismo ensayo (si alcanza el banco). */
+function dealUnique(pool,nEns,n){
+  /* 1) agrupa por molde; 2) reparte cada grupo entre ensayos distintos (el que tenga más espacio libre);
+     3) lo que no cabe sin repetir se usa solo si falta, y en el ensayo con menos copias de ese molde */
+  const idx=new Map(pool.map((q,i)=>[q,i])), groups=new Map();
+  pool.forEach(q=>{const m=moldeOf(q);(groups.get(m)||groups.set(m,[]).get(m)).push(q)});
+  const bins=[...Array(nEns)].map(()=>({qs:[],m:new Map()})), over=[];
+  [...groups.values()].sort((a,b)=>b.length-a.length).forEach(g=>g.forEach(q=>{const m=moldeOf(q);
+    const free=bins.filter(b=>b.qs.length<n&&!b.m.has(m)).sort((a,b)=>a.qs.length-b.qs.length)[0];
+    if(free){free.qs.push(q);free.m.set(m,1)} else over.push(q)}));
+  over.forEach(q=>{const m=moldeOf(q);const b=bins.filter(b=>b.qs.length<n).sort((a,b)=>(a.m.get(m)||0)-(b.m.get(m)||0)||a.qs.length-b.qs.length)[0];
+    if(b){b.qs.push(q);b.m.set(m,(b.m.get(m)||0)+1)}});
+  return bins.map((b,k)=>{const qs=b.qs.sort((x,y)=>idx.get(x)-idx.get(y));for(let x=0;qs.length<n;x++) qs.push(pool[(k*n+x)%pool.length]);return qs});
+}
+const qsHash=qs=>{let h=2166136261;qs.forEach(q=>{const s=String(q.p);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}});return (h>>>0).toString(36)};
+function bankEnsayos(id,spec,nEns,minutos,groups,unique){
   const pools=spec.map(s=>bankPool(s.pid,s.g,s.mix));
-  const ensayos=[...Array(nEns).keys()].map(k=>{const qs=[];spec.forEach((s,j)=>{const pool=pools[j];for(let x=0;x<s.n;x++) qs.push(pool[(k*s.n+x)%pool.length])});
-    return mkEns(id,k,qs)});
+  const dealt=unique?pools.map((pool,j)=>dealUnique(pool,nEns,spec[j].n)):null;
+  const ensayos=[...Array(nEns).keys()].map(k=>{const qs=[], old=[];spec.forEach((s,j)=>{const pool=pools[j];
+      for(let x=0;x<s.n;x++) old.push(pool[(k*s.n+x)%pool.length]);
+      qs.push(...(dealt?dealt[j][k]:old.slice(-s.n)))});
+    const e=mkEns(id,k,qs);
+    /* huella del contenido: si el ensayo cambió, el avance guardado de la versión anterior no se mezcla */
+    e.h=qsHash(qs); e.legacyChanged=true;   /* el avance guardado antes de este cambio (sin huella) no se mezcla con preguntas distintas */
+    return e});
   return {conv:null,minutos,groups,ensayos,desc:id};
 }
 if(PBY.cl){ENS.cl=bankEnsayos("cl",[{pid:"cl",g:"CL",n:65}],1,150,[{id:"CL",name:"Competencia Lectora"}]);
   const XC=(window.ENS_EXTRA||{}).cl;
   if(XC) XC.ens.forEach((arr,j)=>ENS.cl.ensayos.push(mkEns("cl",j+1,arr.map((q,i)=>({t:q.t,tp:"cl",g:"CL",p:`<details class="texto" open><summary>Texto de lectura</summary><div class="tx">${XC.tx[q.tx]}</div></details>`+q.p,o:q.o,c:0,ex:q.ex,key:"cl.x"+j+"-"+i,tx:q.tx})))))}
-if(PBY.m2) ENS.m2=bankEnsayos("m2",[{pid:"m2",g:"M2",n:55}],5,140,[{id:"M2",name:"Matemática 2"}]);
+if(PBY.m2) ENS.m2=bankEnsayos("m2",[{pid:"m2",g:"M2",n:55}],5,140,[{id:"M2",name:"Matemática 2"}],true);
 if(PBY.bio&&PBY.fis&&PBY.qui) ENS.bio=bankEnsayos("bio",[{pid:"bio",g:"BIO",n:44},{pid:"fis",g:"FIS",n:18},{pid:"qui",g:"QUI",n:18}],5,160,
-  [{id:"BIO",name:"Biología (común + electivo)"},{id:"FIS",name:"Física (módulo común)"},{id:"QUI",name:"Química (módulo común)"}]);
+  [{id:"BIO",name:"Biología (común + electivo)"},{id:"FIS",name:"Física (módulo común)"},{id:"QUI",name:"Química (módulo común)"}],true);
 /* Ciencias mención Física y mención Química: 80 preguntas (44 de la mención + 18 y 18 del módulo común de las otras dos), 2 h 40 min. */
 if(PBY.bio&&PBY.fis&&PBY.qui){
   ENS.fis=bankEnsayos("fis",[{pid:"fis",g:"FIS",n:44,mix:true},{pid:"bio",g:"BIO",n:18,mix:true},{pid:"qui",g:"QUI",n:18,mix:true}],5,160,
-    [{id:"FIS",name:"Física (común + electivo)"},{id:"BIO",name:"Biología (módulo común)"},{id:"QUI",name:"Química (módulo común)"}]);
+    [{id:"FIS",name:"Física (común + electivo)"},{id:"BIO",name:"Biología (módulo común)"},{id:"QUI",name:"Química (módulo común)"}],true);
   ENS.qui=bankEnsayos("qui",[{pid:"qui",g:"QUI",n:44,mix:true},{pid:"bio",g:"BIO",n:18,mix:true},{pid:"fis",g:"FIS",n:18,mix:true}],5,160,
-    [{id:"QUI",name:"Química (común + electivo)"},{id:"BIO",name:"Biología (módulo común)"},{id:"FIS",name:"Física (módulo común)"}]);
+    [{id:"QUI",name:"Química (común + electivo)"},{id:"BIO",name:"Biología (módulo común)"},{id:"FIS",name:"Física (módulo común)"}],true);
 }
 /* Historia y Ciencias Sociales: 65 preguntas, 2 h. El resultado se agrupa por los ejes de la prueba. */
 if(PBY.his){
-  ENS.his=bankEnsayos("his",[{pid:"his",g:"HIS",n:65,mix:true}],5,120,PBY.his.ejes.map(e=>({id:e.id,name:e.name})));
+  ENS.his=bankEnsayos("his",[{pid:"his",g:"HIS",n:65,mix:true}],5,120,PBY.his.ejes.map(e=>({id:e.id,name:e.name})),true);
   const ejeDe={}; PBY.his.temas.forEach(t=>ejeDe[t.id]=t.eje);
   ENS.his.ensayos.forEach(e=>{e.qs=e.qs.map(q=>Object.assign({},q,{g:ejeDe[q.t]||"K"}));
     const ord=PBY.his.ejes.map(x=>x.id); e.qs.sort((a,b)=>ord.indexOf(a.g)-ord.indexOf(b.g))});
@@ -1715,17 +1739,18 @@ const ensKey=e=>"m1v2:ens:"+e.id;
 function ensFind(eid){for(const pid of Object.keys(ENS)){const e=(ENS[pid].ensayos||[]).find(x=>x.id===eid);if(e) return {p:PBY[pid],E:ENS[pid],e}}return customFind(eid)}
 function ensClean(e,s){
   if(!s||typeof s!=="object"||Array.isArray(s)) return null;
+  if(e.h){ if(typeof s.h==="string"){ if(s.h!==e.h) return null } else if(e.legacyChanged) return null }
   const n=e.qs.length, a=Object.create(null);
   if(s.a&&typeof s.a==="object") Object.keys(s.a).forEach(k=>{const i=Number(k),v=s.a[k];if(Number.isInteger(i)&&i>=0&&i<n&&Number.isInteger(v)&&v>=0&&v<5) a[i]=v});
   return {a, mk:Array.isArray(s.mk)?[...new Set(s.mk.filter(i=>Number.isInteger(i)&&i>=0&&i<n))].slice(0,n):[],
     el:Number.isFinite(s.el)&&s.el>=0?Math.min(Math.round(s.el),86400):0, done:s.done===true,
-    cur:Number.isInteger(s.cur)&&s.cur>=0&&s.cur<n?s.cur:0, u:Number.isFinite(s.u)&&s.u>0?Math.round(s.u):0};
+    cur:Number.isInteger(s.cur)&&s.cur>=0&&s.cur<n?s.cur:0, u:Number.isFinite(s.u)&&s.u>0?Math.round(s.u):0, ...(e.h?{h:e.h}:{})};
 }
 function ensState(e){
   const s=ensClean(e,store.get(ensKey(e),null));
   return s?Object.assign(s,{started:true}):{a:Object.create(null),mk:[],el:0,done:false,cur:0,u:0,started:false};
 }
-const ensSave=(e,st)=>{store.set(ensKey(e),{a:st.a,mk:st.mk,el:Math.round(st.el),done:st.done,cur:st.cur,u:Date.now()});syncSoon()};
+const ensSave=(e,st)=>{store.set(ensKey(e),{a:st.a,mk:st.mk,el:Math.round(st.el),done:st.done,cur:st.cur,u:Date.now(),...(e.h?{h:e.h}:{})});syncSoon()};
 function ensOrder(e,i){const n=e.qs[i].o.length,o=[...Array(n).keys()];if(e.qs[i].fixed) return o;const r=rng(hash(e.id+"#"+i));for(let j=n-1;j>0;j--){const k=Math.floor(r()*(j+1));[o[j],o[k]]=[o[k],o[j]]}return o}
 function ensScore(E,e,st){
   let ok=0,okP=0,blank=0; const byEje={},byTema={};
@@ -2235,7 +2260,10 @@ function renderCrear(p){
       const seen=new Set(); getMine().filter(x=>x.pid===p.id).forEach(x=>x.keys.forEach(k=>seen.add(k)));
       const cand=pool.filter(q=>S.temas.has(q.t)&&(!S.lvl||(q.lvl||3)===S.lvl));
       const mix=arr=>{for(let j=arr.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[arr[j],arr[r]]=[arr[r],arr[j]]}return arr};
-      const pick=[...mix(cand.filter(q=>!seen.has(q.key))),...mix(cand.filter(q=>seen.has(q.key)))].slice(0,n);
+      const order=[...mix(cand.filter(q=>!seen.has(q.key))),...mix(cand.filter(q=>seen.has(q.key)))];
+      const pick=[], usedM=new Set();
+      order.forEach(q=>{if(pick.length<n&&!usedM.has(moldeOf(q))){usedM.add(moldeOf(q));pick.push(q)}});
+      order.forEach(q=>{if(pick.length<n&&!pick.includes(q)) pick.push(q)});
       const ord=p.ejes.map(x=>x.id), ejeDe={}; p.temas.forEach(t=>ejeDe[t.id]=t.eje);
       pick.sort((x,y)=>ord.indexOf(ejeDe[x.t])-ord.indexOf(ejeDe[y.t]));
       const mine=getMine(), used=new Set(mine.filter(x=>x.pid===p.id).map(x=>x.k));

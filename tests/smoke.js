@@ -1,7 +1,7 @@
 // Prueba rápida: abre el sitio, recorre las rutas principales y los ensayos, y falla si hay errores de JavaScript
 // o preguntas repetidas dentro de una misma prueba. Uso: npm test
 const {chromium}=require('playwright'); const path=require('path');
-const BIO_HUELLA=4308847;  /* huella de los ensayos de Biología publicados (si cambian, se pierden respuestas guardadas) */
+const BIO_HUELLA=319369018;  /* huella de los ensayos de Biología publicados (nov 2026, sin preguntas del mismo molde). Si cambia a propósito, actualízala */
 (async()=>{
   const b=await chromium.launch(); const pg=await b.newPage(); const errs=[];
   /* La prueba recorre el sitio sin cuentas, sin importar lo que diga config.js */
@@ -18,6 +18,9 @@ const BIO_HUELLA=4308847;  /* huella de los ensayos de Biología publicados (si 
     if(E.ensayos.length<5) out.push(id+': solo '+E.ensayos.length+' ensayos');
     const seen=new Set();E.ensayos.forEach(e=>e.qs.forEach(q=>{if(seen.has(q.p)) out.push(id+' repetida: '+q.p.replace(/<[^>]+>/g,'').slice(-80));seen.add(q.p)}))}return out});
   errs.push(...rep);
+  /* Dentro de un ensayo no se repite la misma pregunta con otros números (Lectora se excluye: varias preguntas por texto) */
+  const mol=await pg.evaluate(()=>{const o=[];for(const pid of ['m2','bio','fis','qui','his'])ENS[pid].ensayos.forEach(e=>{const m=new Set();e.qs.forEach((q,i)=>{const k=moldeOf(q);if(m.has(k))o.push(e.id+' #'+(i+1));m.add(k)})});return o});
+  if(mol.length) errs.push('preguntas del mismo molde dentro de un ensayo: '+mol.slice(0,8).join(', '));
   /* Crea tu ensayo: arma uno, abre el examen y queda guardado */
   await pg.evaluate(()=>{location.hash='#his-crear'}); await pg.waitForTimeout(200);
   await pg.evaluate(()=>document.getElementById('crGo').click()); await pg.waitForTimeout(300);
