@@ -33,7 +33,7 @@ const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'
   await new Promise(r=>srv.listen(0,'127.0.0.1',r)); port=srv.address().port;
   const URL0=`http://127.0.0.1:${port}/`;
   const b=await chromium.launch(); const errs=[]; const ok=(c,m)=>{if(!c) errs.push(m); console.log((c?'ok: ':'FALLA: ')+m)};
-  const dev=async()=>{const ctx=await b.newContext({serviceWorkers:'block'});const pg=await ctx.newPage();pg.on('pageerror',e=>errs.push('JS: '+e.message));await pg.goto(URL0+'#inicio');return pg};
+  const dev=async()=>{const ctx=await b.newContext({serviceWorkers:'block'});const pg=await ctx.newPage();await pg.addInitScript(()=>{try{sessionStorage.setItem('paes:bienvenida','1')}catch(e){}});pg.on('pageerror',e=>errs.push('JS: '+e.message));await pg.goto(URL0+'#inicio');return pg};
   const ls=(pg,k)=>pg.evaluate(k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},k);
   const sync=pg=>pg.evaluate(()=>syncNow());
   const row=async()=>(await db.query(`select a.datos, a.version from privado.avance a join privado.cuentas c on c.id=a.cuenta_id where c.usuario='prueba_1'`)).rows[0];

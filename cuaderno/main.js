@@ -132,6 +132,10 @@ class Pad{
 }
 
 /* textos de lectura */
+/* Centra un botón dentro de su fila desplazable SIN mover la página.
+   (scrollIntoView movía toda la página hacia arriba mientras bajabas: por eso la rueda "se trababa".) */
+function centerInRow(el){const row=el.parentElement; if(!row||row.scrollWidth<=row.clientWidth) return;
+  const r=row.getBoundingClientRect(), e=el.getBoundingClientRect(); row.scrollLeft+=(e.left+e.width/2)-(r.left+r.width/2)}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function wrapTables(h){return h.replace(/<table/g,'<div class="tbl-wrap"><table').replace(/<\/table>/g,'</table></div>')}
 function textoBlock(t,q,open){
@@ -766,12 +770,7 @@ function renderIntensivo(p){
   <section class="block">
     <p class="eyebrow">Tus ensayos</p>
     <h2>Elige un ensayo</h2>
-    <div class="ens-list">${E.ensayos.map(e=>{const st=ensState(e),sc=st.done?ensScore(E,e,st):null,nA=Object.keys(st.a).length;
-      return `<div class="ens-card${st.done?" done":""}">
-        <div class="ens-n">${e.n}</div>
-        <div class="ens-info"><b>Ensayo ${e.n}</b><small>${st.done?`Terminado · ${sc.ok}/${e.qs.length} correctas · ${sc.puntaje?"~"+sc.puntaje+" puntos":sc.pct+"% de logro"}`:(st.started?`En curso · ${nA}/${e.qs.length} respondidas · ${fmtT(st.el)} usados`:"Sin empezar")}</small></div>
-        <div class="ens-act">${st.done?`<a class="btn" href="${ensHref(e)}">Resultado</a>`:`<a class="btn primary" href="${ensHref(e)}">${st.started?"Continuar":"Empezar"}</a>`}</div>
-      </div>`}).join("")}</div>
+    <div class="ens-list">${E.ensayos.map(e=>ensCardHTML(E,e)).join("")}</div>
     ${histHTML(E)}
   </section>
   <section class="block">
@@ -817,6 +816,37 @@ function histHTML(E){
     ${h.slice().reverse().slice(0,20).map(x=>`<tr><td>${fecha(x.f)}</td><td>${nOf(x.e)||"—"}</td><td>${x.ok}/${x.n}</td><td><b>${pts&&x.pts!==null?x.pts:x.pct+"%"}</b></td><td>${fmtT(x.el)}</td></tr>`).join("")}</table>
   </div>`;
 }
+/* Tarjeta de un ensayo: número, estado con barra de avance, cronómetro a la derecha y botón. */
+function ensCardHTML(E,e,cur){
+  const st=ensState(e), n=e.qs.length, nA=Object.keys(st.a).length, total=E.minutos*60, left=total-st.el;
+  const sc=st.done?ensScore(E,e,st):null;
+  const reloj=st.done?`<span class="ec-clock done"><small>Tiempo usado</small>${fmtT(st.el)}</span>`
+    :`<span class="ec-clock${left<0?" over":left<600?" low":""}"><small>${st.started?(left>=0?"Te quedan":"Pasado por"):"Duración"}</small>⏱ ${left>=0?fmtT(left):fmtT(-left)}</span>`;
+  const estado=st.done?`<b class="ec-score">${sc.puntaje?sc.puntaje+" pts":sc.pct+"%"}</b> · ${sc.ok}/${n} correctas`
+    :st.started?`En curso · ${nA}/${n} respondidas${st.mk.length?` · ${st.mk.length} ★`:""}`:`${n} preguntas · listo para empezar`;
+  return `<div class="ens-card${st.done?" done":st.started?" going":""}${cur?" cur":""}">
+    <div class="ens-n">${st.done?"✓":e.n}</div>
+    <div class="ens-info"><b>Ensayo ${e.n}${cur?` <em class="ec-here">estás aquí</em>`:""}</b><small>${estado}</small>
+      ${st.done?"":`<span class="ec-bar"><i style="width:${(nA/n*100).toFixed(1)}%"></i></span>`}</div>
+    ${reloj}
+    <div class="ens-act">${cur?`<button class="btn" type="button" data-close>Seguir aquí</button>`:st.done?`<a class="btn" href="${ensHref(e)}">Resultado</a>`:`<a class="btn primary" href="${ensHref(e)}">${st.started?"Continuar":"Empezar"}</a>`}</div>
+  </div>`;
+}
+/* Cambiar de ensayo sin salir del examen: el tiempo y las respuestas quedan guardados. */
+function ensSwitch(){
+  const v=ensView; if(!v) return; const {p,E,e,st}=v;
+  if(!v.rev) ensSave(e,st);
+  const body=document.getElementById("sheetBody");
+  document.getElementById("sheetTitle").textContent="Cambiar de ensayo";
+  const otras=PRUEBAS.filter(x=>x!==p&&ensOf(x)).map(x=>{const E2=ensOf(x),dn=E2.ensayos.filter(z=>ensState(z).done).length;
+    return `<a class="ec-other" href="${ensHomeHref(x)}"><b>${x.short}</b><small>${dn}/${E2.ensayos.length} hechos</small></a>`}).join("");
+  body.innerHTML=`<p class="sheet-note">Tu avance y tu tiempo quedan guardados: puedes volver a este ensayo cuando quieras. El cronómetro solo corre mientras el ensayo está abierto.</p>
+    <div class="ens-list ens-list-sheet">${E.ensayos.map(x=>ensCardHTML(E,x,x===e)).join("")}</div>
+    ${otras?`<h4>También puedes usar estos ensayos</h4><div class="ec-others">${otras}</div>`:""}`;
+  body.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>closeSheet()));
+  body.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeSheet);
+  sheet.hidden=false; backdrop.hidden=false; document.body.classList.add("locked"); document.getElementById("sheetClose").focus();
+}
 /* ---------- examen y revisión ---------- */
 let ensView=null;   // {p,E,e,st,rev,filter}
 function renderEnsayo(p,E,e,rev){
@@ -836,7 +866,7 @@ function renderEnsayo(p,E,e,rev){
 function ensClock(){
   const v=ensView; if(!v) return; const el=document.getElementById("ensClock"); if(!el) return;
   const left=v.E.minutos*60-v.st.el;
-  el.textContent=v.rev?"Revisión":(left>=0?fmtT(left):"+"+fmtT(-left)); el.classList.toggle("over",!v.rev&&left<0); el.classList.toggle("low",!v.rev&&left>=0&&left<600);
+  el.textContent=v.rev?"Revisión":"⏱ "+(left>=0?fmtT(left):"+"+fmtT(-left)); el.classList.toggle("over",!v.rev&&left<0); el.classList.toggle("low",!v.rev&&left>=0&&left<600);
 }
 function ensShow(){
   const v=ensView, {e,st,rev}=v, i=st.cur, q=e.qs[i], order=ensOrder(e,i), chosen=st.a[i], n=e.qs.length;
@@ -844,16 +874,15 @@ function ensShow(){
   document.getElementById("ensTop").innerHTML=`<div class="ens-bar">
     <span class="ens-pos"><b>${i+1}</b> / ${n}</span>
     <span class="ens-prog"><i style="width:${(nA/n*100).toFixed(1)}%"></i></span>
-    <span class="ens-clock" id="ensClock" aria-live="off"></span>
+    <button class="btn" type="button" id="ensSwitchBtn">Ensayos</button>
     <button class="btn" type="button" id="ensGridBtn">${rev?"Preguntas":"Grilla"}</button>
     ${rev?`<a class="btn" href="${ensHref(e)}">Resultado</a>`:`<button class="btn primary" type="button" id="ensEnd">Terminar</button>`}</div>`;
-  ensClock();
   let fb="";
   if(rev){const ok=chosen===corIdx(q), pos=order.indexOf(corIdx(q));
     fb=`<div class="feedback ${ok?"ok":"no"}"><span class="verdict">${chosen===undefined?`Sin responder. La respuesta es la ${LETTERS[pos]}.`:ok?"Correcta.":`Incorrecta. La respuesta es la ${LETTERS[pos]}.`}</span><span>${q.ex}</span></div>
       <p class="ens-tema">Tema: <a href="#${p_temaHref(v.p,(q.tp||"")+"|"+q.t)}">${temaName(v.p,(q.tp||"")+"|"+q.t)}</a>${e.piloto.includes(i+1)?" · <i>pregunta piloto (no contó para el puntaje)</i>":""}</p>`}
   document.getElementById("ensQ").innerHTML=`<div class="q ens-q">
-    <div class="q-top"><span class="q-num">Pregunta ${i+1}</span>${rev?"":`<button class="mk-btn${marked?" on":""}" type="button" id="ensMark" aria-pressed="${marked}">${marked?"★ Marcada":"☆ Marcar para revisar"}</button>`}</div>
+    <div class="q-top"><span class="q-num">Pregunta ${i+1}</span><span class="ens-clock" id="ensClock" aria-live="off" title="Tiempo restante"></span>${rev?"":`<button class="mk-btn${marked?" on":""}" type="button" id="ensMark" aria-pressed="${marked}">${marked?"★ Marcada":"☆ Marcar para revisar"}</button>`}</div>
     <div class="q-prompt">${wrapTables(q.p)}</div>
     <button class="btn board-btn wide" type="button" id="ensBoard" data-board="ens-${e.id}-${i}">${ICON.board} Abrir pizarra<span class="dot"></span></button>
     <div class="opts" role="radiogroup" aria-label="Alternativas">${order.map((oi,pos)=>{
@@ -871,6 +900,8 @@ function ensShow(){
   document.getElementById("ensPrev").onclick=()=>go(-1);
   document.getElementById("ensNext").onclick=()=>go(1);
   document.getElementById("ensGridBtn").onclick=ensGrid;
+  document.getElementById("ensSwitchBtn").onclick=ensSwitch;
+  ensClock();
   const openB=()=>openDrawer({title:`Ensayo ${e.n} · pregunta ${i+1}`,key:`ens-${e.id}-${i}`,opener:document.getElementById("ensBoard")});
   document.getElementById("ensBoard").onclick=openB;
   if(!drawer.hidden&&pad.key&&pad.key.startsWith(`ens-${e.id}-`)&&pad.key!==`ens-${e.id}-${i}`){pad.setKey(`ens-${e.id}-${i}`);padSync();drawer.setAttribute("aria-label",`Pizarra: Ensayo ${e.n} · pregunta ${i+1}`)}
@@ -951,14 +982,23 @@ function renderEnsResult(p,E,e,st){
 /* ======================= navegación ======================= */
 function renderSide(cur){
   const p=CUR;
-  let h=`<div class="pp" role="group" aria-label="Pruebas">${PRUEBAS.map(x=>`<a href="${homeHref(x)}" class="${x===p?"on":""}" title="${x.name}">${x.short}</a>`).join("")}</div>`;
+  /* Selector de prueba tipo carrusel: ‹ anterior · ACTUAL · siguiente › (da la vuelta al llegar al final) */
+  const k=PRUEBAS.indexOf(p), prv=PRUEBAS[(k-1+PRUEBAS.length)%PRUEBAS.length], nxt=PRUEBAS[(k+1)%PRUEBAS.length];
+  let h=`<div class="pp-car" role="group" aria-label="Cambiar de prueba">
+    <a class="pp-arrow" href="${homeHref(prv)}" aria-label="Prueba anterior: ${prv.name}">‹</a>
+    <a class="pp-side" href="${homeHref(prv)}" tabindex="-1" aria-hidden="true">${prv.short}</a>
+    <a class="pp-cur" href="${homeHref(p)}" aria-current="page" title="${p.name}"><b>${p.short}</b><small>${k+1} de ${PRUEBAS.length}</small></a>
+    <a class="pp-side" href="${homeHref(nxt)}" tabindex="-1" aria-hidden="true">${nxt.short}</a>
+    <a class="pp-arrow" href="${homeHref(nxt)}" aria-label="Prueba siguiente: ${nxt.name}">›</a>
+  </div>
+  <div class="pp-dots" aria-hidden="true">${PRUEBAS.map(x=>`<i class="${x===p?"on":""}"></i>`).join("")}</div>`;
   h+=`<a href="${homeHref(p)}" class="home${cur==="inicio"?" on":""}"><span>Inicio ${p.short}</span></a>`;
   p.ejes.forEach(e=>{const ts=p.temas.filter(t=>t.eje===e.id);if(!ts.length) return;
     h+=`<h4>${e.name}</h4>`;
     ts.forEach(t=>{const r=temaProgress(p,t);
       h+=`<a href="${temaHref(p,t,"t")}" class="${cur===t.id?"on":""}${r.ok===r.n?" done":""}"><span>${t.n}. ${t.name}</span><small>${r.ok}/${r.n}</small></a>`});
   });
-  document.getElementById("side").innerHTML=h;
+  document.getElementById("side").innerHTML=h; requestAnimationFrame(()=>window.fitSticky&&fitSticky());
   /* botón ⚡ Ultra intensivo al centro de la barra superior */
   const ti=document.getElementById("tbIntens"), E=ensOf(p);
   if(ti){ti.hidden=!E; if(E){ti.href=ensHomeHref(p); ti.classList.toggle("on",cur==="ensayos");
@@ -1164,13 +1204,6 @@ function rsEnsayos(p){
     <a class="btn primary wide" href="${nx?ensHref(nx):ensHomeHref(p)}">${nx?(ensState(nx).started?`Continuar ensayo ${nx.n}`:`Hacer ensayo ${nx.n}`):"Ver resultados"}</a>
   </div>`;
 }
-function rsCuenta(){
-  if(!accountsOn()) return `<div class="rs-card"><h4>Tu avance</h4><small class="rs-note">Se guarda en este dispositivo.</small></div>`;
-  if(!session) return `<div class="rs-card rs-acc"><h4>☁️ PC y celular</h4><small class="rs-note">Crea una cuenta gratis y sigue tu avance en cualquier dispositivo.</small><button class="btn wide" type="button" data-acct>Crear cuenta o entrar</button></div>`;
-  if(!avOn()) return `<div class="rs-card rs-acc"><h4>☁️ ${esc(session.usuario)}</h4><small class="rs-note">El guardado en la cuenta está desactivado.</small><button class="btn wide" type="button" data-acct>Activarlo</button></div>`;
-  const t=(store.get(SYNC_KEY,{})||{}).t, ago=Number.isFinite(t)?Math.round((Date.now()-t)/60000):null;
-  return `<div class="rs-card rs-acc"><h4>☁️ ${esc(session.usuario)}</h4><small class="rs-note">${syncState.estado==="error"?"Sin conexión: se guardará al volver internet.":`Guardado en tu cuenta${ago===null?"":ago<1?" hace un momento":` hace ${ago<60?ago+" min":Math.round(ago/60)+" h"}`}. Se sincroniza entre PC y celular.`}</small></div>`;
-}
 function rsErrores(p){
   const malas=p.temas.map(t=>({t,n:t.qs.filter((q,i)=>{const id=qidOf(p,t,i);return answers[id]!==undefined&&!isRight(id)}).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n);
   if(!malas.length) return "";
@@ -1178,11 +1211,9 @@ function rsErrores(p){
 }
 function renderRail(){
   const el=document.getElementById("rail"); if(!el||!CUR) return;
-  const d=daysLeft();
-  el.innerHTML=`${d>0?`<div class="rs-card rs-count"><b>${d}</b><span>día${d>1?"s":""} para la PAES<small>30 nov – 2 dic</small></span></div>`:""}
-    ${rsAvance(CUR,true)}${rsRitmo()}${rsEnsayos(CUR)}${rsErrores(CUR)}${rsCuenta()}`;
+  el.innerHTML=`${rsAvance(CUR,true)}${rsRitmo()}${rsEnsayos(CUR)}${rsErrores(CUR)}`; requestAnimationFrame(()=>window.fitSticky&&fitSticky());
 }
-function resumenStrip(p){return `<section class="rs-strip" aria-label="Tu resumen">${rsAvance(p,false)}${rsRitmo()}${rsEnsayos(p)}${rsCuenta()}</section>`}
+function resumenStrip(p){return `<section class="rs-strip" aria-label="Tu resumen">${rsAvance(p,false)}${rsRitmo()}${rsEnsayos(p)}</section>`}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-acct]"); if(b) openSheet("cuenta")});
 /* ======================= PRÁCTICA INTENSIVA (al medio del inicio) ======================= */
 function intensivaHTML(p,d){
@@ -1267,7 +1298,7 @@ function renderAprende(p,t){
   const chips=[...body.querySelectorAll("[data-goto]")];
   chips.forEach(b=>b.onclick=()=>document.getElementById(b.dataset.goto).scrollIntoView({behavior:"smooth",block:"start"}));
   body.querySelectorAll("[data-board]").forEach(b=>b.onclick=()=>openDrawer({title:b.dataset.title,key:b.dataset.board,opener:b}));
-  const io=new IntersectionObserver(ents=>{ents.forEach(en=>{if(en.isIntersecting){const id=en.target.id;chips.forEach(c=>{const on=c.dataset.goto===id;c.classList.toggle("on",on);if(on) c.scrollIntoView({inline:"center",block:"nearest"})})}})},{rootMargin:"-30% 0px -60% 0px"});
+  const io=new IntersectionObserver(ents=>{ents.forEach(en=>{if(en.isIntersecting){const id=en.target.id;chips.forEach(c=>{const on=c.dataset.goto===id;c.classList.toggle("on",on);if(on) centerInRow(c)})}})},{rootMargin:"-30% 0px -60% 0px"});
   body.querySelectorAll(".parte").forEach(s=>io.observe(s));
   inkDots();
   appbar([
@@ -1307,7 +1338,7 @@ function showQ(p,t){
   dots.innerHTML=t.qs.map((_,j)=>{const qid=qidOf(p,t,j);const st=answers[qid]===undefined?"":(isRight(qid)?" ok":" no");
     return `<button class="qdot${st}${j===i?" cur":""}" type="button" data-j="${j}" aria-label="Pregunta ${j+1}${st===" ok"?", correcta":st===" no"?", incorrecta":""}">${j+1}</button>`}).join("");
   dots.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>goQ(p,t,+b.dataset.j));
-  const cur=dots.querySelector(".cur"); if(cur) cur.scrollIntoView({inline:"center",block:"nearest"});
+  const cur=dots.querySelector(".cur"); if(cur) centerInRow(cur);
   const r=temaProgress(p,t);
   document.getElementById("pracCount").innerHTML=`<b>${r.ok}</b> correctas de <b>${r.n}</b>`;
   let fb="";
@@ -1376,3 +1407,42 @@ renderAcctBtn();
 setTopbarHeight();
 route();
 checkSession();
+/* Menú y panel quedan fijos al bajar solo si caben enteros en la pantalla; si no, bajan con la página.
+   Así nunca hay una barra de desplazamiento interna que "atrape" la rueda del mouse. */
+function fitSticky(){
+  const tb=document.getElementById("topbar").offsetHeight, room=window.innerHeight-tb-28;
+  ["side","rail"].forEach(id=>{const el=document.getElementById(id); if(!el) return;
+    el.classList.remove("stick"); if(el.offsetHeight&&el.offsetHeight<=room) el.classList.add("stick")});
+}
+window.addEventListener("resize",()=>requestAnimationFrame(fitSticky));
+
+/* ======================= AVISO DE BIENVENIDA (una vez por visita) ======================= */
+/* Muestra los días que faltan y, si no hay sesión, invita a crear cuenta para seguir el avance en PC y celular.
+   Se recuerda en sessionStorage: vuelve a aparecer solo cuando se abre el sitio de nuevo. */
+function showWelcome(){
+  let seen=false; try{seen=sessionStorage.getItem("paes:bienvenida")==="1"}catch(e){}
+  const h=(location.hash||"").slice(1);
+  if(seen||document.body.classList.contains("gated")||DOCS[h]||/^ens-/.test(h)) return;
+  try{sessionStorage.setItem("paes:bienvenida","1")}catch(e){}
+  const d=daysLeft(), invitar=accountsOn()&&!session;
+  if(d<=0&&!invitar) return;
+  const w=document.createElement("div"); w.className="welcome"; w.setAttribute("role","dialog"); w.setAttribute("aria-modal","true"); w.setAttribute("aria-labelledby","wTitle");
+  w.innerHTML=`<div class="welcome-box">
+    <button class="welcome-x" type="button" aria-label="Cerrar">×</button>
+    ${d>0?`<div class="w-count"><b>${d}</b><span id="wTitle">día${d>1?"s":""} para la PAES<small>30 nov – 2 dic</small></span></div>`:`<p id="wTitle" class="w-hi">¡Hola!</p>`}
+    ${invitar?`<div class="w-acc"><h4>☁️ PC y celular</h4><p>Crea una cuenta gratis y sigue tu avance en cualquier dispositivo.</p>
+      <button class="btn primary wide" type="button" id="wAcct">Crear cuenta o entrar</button>
+      <button class="btn wide" type="button" id="wGo">Ahora no, a estudiar</button></div>`
+    :`<button class="btn primary wide" type="button" id="wGo">A estudiar</button>`}
+  </div>`;
+  document.body.appendChild(w); document.body.classList.add("locked");
+  const close=()=>{w.remove();document.body.classList.remove("locked");document.removeEventListener("keydown",esc)};
+  const esc=e=>{if(e.key==="Escape") close()};
+  document.addEventListener("keydown",esc);
+  w.addEventListener("click",e=>{if(e.target===w) close()});
+  w.querySelector(".welcome-x").onclick=close;
+  w.querySelector("#wGo").onclick=close;
+  const a=w.querySelector("#wAcct"); if(a) a.onclick=()=>{close();acctTab="signup";openSheet("cuenta")};
+  (a||w.querySelector("#wGo")).focus();
+}
+setTimeout(showWelcome,350);

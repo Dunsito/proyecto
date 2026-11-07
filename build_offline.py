@@ -64,7 +64,8 @@ sw=f'''/* Guarda la app en el teléfono para que funcione sin internet. Solo gua
 const CACHE = "{VER}";
 const ASSETS = {json.dumps(["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png"]+["./fonts/"+f for f in sorted(os.listdir('static/fonts'))]+["./"+s for s in scripts])};
 self.addEventListener("install", e => {{
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  /* cache:"reload" = descarga cada archivo de nuevo, sin usar copias viejas del navegador */
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, {{cache: "reload"}})))).then(() => self.skipWaiting()));
 }});
 self.addEventListener("activate", e => {{
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -74,17 +75,15 @@ self.addEventListener("fetch", e => {{
   const url = new URL(e.request.url);
   const same = url.origin === self.location.origin;
   if (!same) return;
+  /* Primero internet (así siempre ves la última versión); si no hay conexión, lo guardado. */
   e.respondWith(
-    caches.match(e.request, {{ignoreSearch: same}}).then(hit => {{
-      const net = fetch(e.request).then(res => {{
-        if (res && res.ok && res.type === "basic") {{
-          const copy = res.clone();
-          caches.open(CACHE).then(c => c.put(e.request, copy));
-        }}
-        return res;
-      }}).catch(() => hit || (e.request.mode === "navigate" ? caches.match("./index.html") : undefined));
-      return hit || net;
-    }})
+    fetch(e.request, {{cache: "no-cache"}}).then(res => {{
+      if (res && res.ok && res.type === "basic") {{
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put(e.request, copy));
+      }}
+      return res;
+    }}).catch(() => caches.match(e.request, {{ignoreSearch: true}}).then(hit => hit || (e.request.mode === "navigate" ? caches.match("./index.html") : undefined)))
   );
 }});
 '''
