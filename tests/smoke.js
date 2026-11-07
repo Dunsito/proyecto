@@ -18,6 +18,13 @@ const BIO_HUELLA=4308847;  /* huella de los ensayos de Biología publicados (si 
     if(E.ensayos.length<5) out.push(id+': solo '+E.ensayos.length+' ensayos');
     const seen=new Set();E.ensayos.forEach(e=>e.qs.forEach(q=>{if(seen.has(q.p)) out.push(id+' repetida: '+q.p.replace(/<[^>]+>/g,'').slice(-80));seen.add(q.p)}))}return out});
   errs.push(...rep);
+  /* El aviso de bienvenida aparece al entrar y solo una vez por visita */
+  await pg.evaluate(()=>{sessionStorage.removeItem('paes:bienvenida');location.hash='#m1';location.reload()}); await pg.waitForTimeout(700);
+  const av1=await pg.evaluate(()=>!!document.querySelector('.welcome .w-count'));
+  if(!av1) errs.push('no aparece el aviso de bienvenida');
+  await pg.evaluate(()=>{const x=document.querySelector('.welcome-x');if(x) x.click()});
+  await pg.reload(); await pg.waitForTimeout(700);
+  if(await pg.evaluate(()=>!!document.querySelector('.welcome'))) errs.push('el aviso de bienvenida se repite en la misma visita');
   /* Panel "Tu resumen": columna derecha en PC y tarjetas en celular, sin desbordar la pantalla */
   await pg.setViewportSize({width:1366,height:800}); await pg.evaluate(()=>{location.hash='#m2'}); await pg.waitForTimeout(150);
   const rail=await pg.evaluate(()=>{const r=document.getElementById('rail');return r&&getComputedStyle(r).display!=='none'&&r.querySelectorAll('.rs-card').length});

@@ -1164,13 +1164,6 @@ function rsEnsayos(p){
     <a class="btn primary wide" href="${nx?ensHref(nx):ensHomeHref(p)}">${nx?(ensState(nx).started?`Continuar ensayo ${nx.n}`:`Hacer ensayo ${nx.n}`):"Ver resultados"}</a>
   </div>`;
 }
-function rsCuenta(){
-  if(!accountsOn()) return `<div class="rs-card"><h4>Tu avance</h4><small class="rs-note">Se guarda en este dispositivo.</small></div>`;
-  if(!session) return `<div class="rs-card rs-acc"><h4>☁️ PC y celular</h4><small class="rs-note">Crea una cuenta gratis y sigue tu avance en cualquier dispositivo.</small><button class="btn wide" type="button" data-acct>Crear cuenta o entrar</button></div>`;
-  if(!avOn()) return `<div class="rs-card rs-acc"><h4>☁️ ${esc(session.usuario)}</h4><small class="rs-note">El guardado en la cuenta está desactivado.</small><button class="btn wide" type="button" data-acct>Activarlo</button></div>`;
-  const t=(store.get(SYNC_KEY,{})||{}).t, ago=Number.isFinite(t)?Math.round((Date.now()-t)/60000):null;
-  return `<div class="rs-card rs-acc"><h4>☁️ ${esc(session.usuario)}</h4><small class="rs-note">${syncState.estado==="error"?"Sin conexión: se guardará al volver internet.":`Guardado en tu cuenta${ago===null?"":ago<1?" hace un momento":` hace ${ago<60?ago+" min":Math.round(ago/60)+" h"}`}. Se sincroniza entre PC y celular.`}</small></div>`;
-}
 function rsErrores(p){
   const malas=p.temas.map(t=>({t,n:t.qs.filter((q,i)=>{const id=qidOf(p,t,i);return answers[id]!==undefined&&!isRight(id)}).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n);
   if(!malas.length) return "";
@@ -1178,11 +1171,9 @@ function rsErrores(p){
 }
 function renderRail(){
   const el=document.getElementById("rail"); if(!el||!CUR) return;
-  const d=daysLeft();
-  el.innerHTML=`${d>0?`<div class="rs-card rs-count"><b>${d}</b><span>día${d>1?"s":""} para la PAES<small>30 nov – 2 dic</small></span></div>`:""}
-    ${rsAvance(CUR,true)}${rsRitmo()}${rsEnsayos(CUR)}${rsErrores(CUR)}${rsCuenta()}`;
+  el.innerHTML=`${rsAvance(CUR,true)}${rsRitmo()}${rsEnsayos(CUR)}${rsErrores(CUR)}`;
 }
-function resumenStrip(p){return `<section class="rs-strip" aria-label="Tu resumen">${rsAvance(p,false)}${rsRitmo()}${rsEnsayos(p)}${rsCuenta()}</section>`}
+function resumenStrip(p){return `<section class="rs-strip" aria-label="Tu resumen">${rsAvance(p,false)}${rsRitmo()}${rsEnsayos(p)}</section>`}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-acct]"); if(b) openSheet("cuenta")});
 /* ======================= PRÁCTICA INTENSIVA (al medio del inicio) ======================= */
 function intensivaHTML(p,d){
@@ -1376,3 +1367,33 @@ renderAcctBtn();
 setTopbarHeight();
 route();
 checkSession();
+/* ======================= AVISO DE BIENVENIDA (una vez por visita) ======================= */
+/* Muestra los días que faltan y, si no hay sesión, invita a crear cuenta para seguir el avance en PC y celular.
+   Se recuerda en sessionStorage: vuelve a aparecer solo cuando se abre el sitio de nuevo. */
+function showWelcome(){
+  let seen=false; try{seen=sessionStorage.getItem("paes:bienvenida")==="1"}catch(e){}
+  const h=(location.hash||"").slice(1);
+  if(seen||document.body.classList.contains("gated")||DOCS[h]||/^ens-/.test(h)) return;
+  try{sessionStorage.setItem("paes:bienvenida","1")}catch(e){}
+  const d=daysLeft(), invitar=accountsOn()&&!session;
+  if(d<=0&&!invitar) return;
+  const w=document.createElement("div"); w.className="welcome"; w.setAttribute("role","dialog"); w.setAttribute("aria-modal","true"); w.setAttribute("aria-labelledby","wTitle");
+  w.innerHTML=`<div class="welcome-box">
+    <button class="welcome-x" type="button" aria-label="Cerrar">×</button>
+    ${d>0?`<div class="w-count"><b>${d}</b><span id="wTitle">día${d>1?"s":""} para la PAES<small>30 nov – 2 dic</small></span></div>`:`<p id="wTitle" class="w-hi">¡Hola!</p>`}
+    ${invitar?`<div class="w-acc"><h4>☁️ PC y celular</h4><p>Crea una cuenta gratis y sigue tu avance en cualquier dispositivo.</p>
+      <button class="btn primary wide" type="button" id="wAcct">Crear cuenta o entrar</button>
+      <button class="btn wide" type="button" id="wGo">Ahora no, a estudiar</button></div>`
+    :`<button class="btn primary wide" type="button" id="wGo">A estudiar</button>`}
+  </div>`;
+  document.body.appendChild(w); document.body.classList.add("locked");
+  const close=()=>{w.remove();document.body.classList.remove("locked");document.removeEventListener("keydown",esc)};
+  const esc=e=>{if(e.key==="Escape") close()};
+  document.addEventListener("keydown",esc);
+  w.addEventListener("click",e=>{if(e.target===w) close()});
+  w.querySelector(".welcome-x").onclick=close;
+  w.querySelector("#wGo").onclick=close;
+  const a=w.querySelector("#wAcct"); if(a) a.onclick=()=>{close();acctTab="signup";openSheet("cuenta")};
+  (a||w.querySelector("#wGo")).focus();
+}
+setTimeout(showWelcome,350);
