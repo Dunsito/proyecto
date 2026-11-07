@@ -1,16 +1,18 @@
 -- =====================================================================
--- Cuaderno PAES · base de datos de cuentas (Supabase / PostgreSQL) · versión 2
+-- Cuaderno PAES · base de datos de cuentas (Supabase / PostgreSQL) · versión 3
 -- Pega todo este archivo en Supabase → SQL Editor → Run.
 -- Se puede volver a ejecutar sin perder las cuentas existentes.
 --
--- Qué guarda: usuario, contraseña cifrada con bcrypt (hash) y región.
+-- Qué guarda: usuario, contraseña cifrada con bcrypt (hash), región, el día
+-- del último uso (sin hora) y el avance de estudio (respuestas, ensayos y
+-- puntajes). Las cuentas sin uso por más de un año se borran solas.
 -- Además, datos técnicos sin información personal: intentos fallidos,
 -- bloqueo temporal, versión de sesión (para cerrar sesiones al cambiar
 -- la contraseña) y un contador de registros por minuto (sin datos de
 -- nadie). NO guarda IP, navegador, correo, nombre real ni edad.
 --
 -- La tabla vive en un esquema "privado" que la API pública de Supabase
--- no expone. La página solo puede usar las 5 funciones de abajo.
+-- no expone. La página solo puede usar las 8 funciones de abajo.
 -- =====================================================================
 
 create extension if not exists pgcrypto with schema extensions;
@@ -46,6 +48,37 @@ create table if not exists privado.config (
 );
 alter table privado.config enable row level security;
 insert into privado.config (clave_token) values (extensions.gen_random_bytes(32)) on conflict (id) do nothing;
+
+-- ---------- versión 3: avance guardado en la cuenta ----------
+-- Fecha (solo el día, sin hora) del último uso de la cuenta. Sirve para borrar
+-- solas las cuentas que nadie usa hace más de un año.
+alter table privado.cuentas add column if not exists ultimo_uso date not null default current_date;
+create index if not exists cuentas_ultimo_uso on privado.cuentas (ultimo_uso);
+
+-- Tu avance: respuestas de práctica, ensayos e historial de puntajes.
+-- Se borra solo cuando se borra la cuenta (on delete cascade).
+create table if not exists privado.avance (
+  cuenta_id uuid primary key references privado.cuentas(id) on delete cascade,
+  datos     jsonb not null default '{}'::jsonb check (jsonb_typeof(datos) = 'object'),
+  version   integer not null default 0
+);
+alter table privado.avance enable row level security;
+
+-- Contraseñas demasiado comunes (las primeras que prueba cualquier ataque).
+create or replace function privado.clave_comun(p_clave text)
+returns boolean language sql immutable set search_path = '' as $$
+  select lower(p_clave) = any (array[
+    '12345678','123456789','1234567890','12345678910','87654321','11111111','00000000','12341234',
+    'password','password1','contraseña','contrasena','qwertyui','qwerty123','asdfghjk','abcd1234',
+    'iloveyou','teamo123','chile123','chilechile','colocolo','universidad','uchile123','paes2026',
+    'paes2027','estudiante','12121212','123123123','abc12345','11223344'])
+$$;
+
+-- Borra las cuentas sin uso hace más de un año (su avance se borra con ellas).
+create or replace function privado.limpiar_inactivas()
+returns void language sql security definer set search_path = '' as $$
+  delete from privado.cuentas where ultimo_uso < current_date - 365;
+$$;
 
 revoke all on all tables in schema privado from public;
 do $$ begin
@@ -108,6 +141,10 @@ begin
   if position(v_usuario in lower(p_clave)) > 0 then
     return json_build_object('ok', false, 'error', 'clave_con_usuario');
   end if;
+  if privado.clave_comun(p_clave) then
+    return json_build_object('ok', false, 'error', 'clave_comun');
+  end if;
+  perform privado.limpiar_inactivas();
   -- máximo 30 cuentas nuevas por minuto en todo el sitio
   insert into privado.registros_por_minuto as r (minuto, total) values (date_trunc('minute', now()), 1)
     on conflict (minuto) do update set total = r.total + 1
@@ -144,7 +181,8 @@ begin
       'minutos', ceil(extract(epoch from c.bloqueada_hasta - now()) / 60));
   end if;
   if c.clave_hash = extensions.crypt(p_clave, c.clave_hash) then
-    update privado.cuentas set intentos_fallidos = 0, bloqueada_hasta = null where id = c.id;
+    update privado.cuentas set intentos_fallidos = 0, bloqueada_hasta = null, ultimo_uso = current_date where id = c.id;
+    perform privado.limpiar_inactivas();
     return json_build_object('ok', true, 'usuario', c.usuario, 'region', c.region, 'token', privado.emitir_token(c.id, c.version_sesion));
   end if;
   if c.intentos_fallidos + 1 >= 5 then
@@ -165,6 +203,9 @@ begin
   if v_id is null then return json_build_object('ok', false, 'error', 'sesion'); end if;
   select * into c from privado.cuentas where id = v_id;
   if not found then return json_build_object('ok', false, 'error', 'sesion'); end if;
+  if c.ultimo_uso <> current_date then
+    update privado.cuentas set ultimo_uso = current_date where id = c.id;
+  end if;
   return json_build_object('ok', true, 'usuario', c.usuario, 'region', c.region, 'token', privado.emitir_token(c.id, c.version_sesion));
 end $$;
 
@@ -196,6 +237,9 @@ begin
   if position(c.usuario in lower(p_clave_nueva)) > 0 then
     return json_build_object('ok', false, 'error', 'clave_con_usuario');
   end if;
+  if privado.clave_comun(p_clave_nueva) then
+    return json_build_object('ok', false, 'error', 'clave_comun');
+  end if;
   update privado.cuentas
      set clave_hash = extensions.crypt(p_clave_nueva, extensions.gen_salt('bf', 12)),
          version_sesion = c.version_sesion + 1, intentos_fallidos = 0, bloqueada_hasta = null
@@ -220,12 +264,71 @@ begin
   return json_build_object('ok', true);
 end $$;
 
--- Solo estas 5 funciones quedan disponibles para la página.
+-- ---------- avance en la cuenta ----------
+-- Leer tu avance. Solo con una sesión válida, y solo el de tu propia cuenta.
+create or replace function public.leer_avance(p_token text)
+returns json language plpgsql security definer set search_path = '' as $$
+declare
+  v_id uuid := privado.verificar_token(p_token);
+  a privado.avance%rowtype;
+begin
+  if v_id is null then return json_build_object('ok', false, 'error', 'sesion'); end if;
+  select * into a from privado.avance where cuenta_id = v_id;
+  if not found then return json_build_object('ok', true, 'datos', '{}'::json, 'version', 0); end if;
+  return json_build_object('ok', true, 'datos', a.datos, 'version', a.version);
+end $$;
+
+-- Guardar tu avance. "p_version" evita que dos dispositivos se pisen:
+-- si otro guardó antes, responde "conflicto" y la página mezcla y reintenta.
+create or replace function public.guardar_avance(p_token text, p_datos jsonb, p_version integer)
+returns json language plpgsql security definer set search_path = '' as $$
+declare
+  v_id uuid := privado.verificar_token(p_token);
+  a privado.avance%rowtype;
+begin
+  if v_id is null then return json_build_object('ok', false, 'error', 'sesion'); end if;
+  -- Solo se acepta la forma esperada: un objeto con las partes conocidas y de tamaño acotado.
+  if p_datos is null or jsonb_typeof(p_datos) <> 'object' or octet_length(p_datos::text) > 300000
+     or exists (select 1 from jsonb_object_keys(p_datos) k where k not in ('v', 'a', 't', 'e', 'h', 'd')) then
+    return json_build_object('ok', false, 'error', 'datos_invalidos');
+  end if;
+  select * into a from privado.avance where cuenta_id = v_id for update;
+  if not found then
+    if coalesce(p_version, 0) <> 0 then
+      return json_build_object('ok', false, 'error', 'conflicto');
+    end if;
+    insert into privado.avance (cuenta_id, datos, version) values (v_id, p_datos, 1)
+      on conflict (cuenta_id) do nothing;
+    if not found then return json_build_object('ok', false, 'error', 'conflicto'); end if;
+    return json_build_object('ok', true, 'version', 1);
+  end if;
+  if a.version <> coalesce(p_version, -1) then
+    return json_build_object('ok', false, 'error', 'conflicto');
+  end if;
+  update privado.avance set datos = p_datos, version = a.version + 1 where cuenta_id = v_id;
+  return json_build_object('ok', true, 'version', a.version + 1);
+end $$;
+
+-- Borrar tu avance del servidor (la cuenta sigue existiendo).
+create or replace function public.borrar_avance(p_token text)
+returns json language plpgsql security definer set search_path = '' as $$
+declare
+  v_id uuid := privado.verificar_token(p_token);
+begin
+  if v_id is null then return json_build_object('ok', false, 'error', 'sesion'); end if;
+  delete from privado.avance where cuenta_id = v_id;
+  return json_build_object('ok', true);
+end $$;
+
+-- Solo estas 8 funciones quedan disponibles para la página.
 revoke execute on function public.crear_cuenta(text, text, text) from public;
 revoke execute on function public.iniciar_sesion(text, text) from public;
 revoke execute on function public.mi_cuenta(text) from public;
 revoke execute on function public.borrar_cuenta(text, text) from public;
 revoke execute on function public.cambiar_clave(text, text, text) from public;
+revoke execute on function public.leer_avance(text) from public;
+revoke execute on function public.guardar_avance(text, jsonb, integer) from public;
+revoke execute on function public.borrar_avance(text) from public;
 do $$ begin
   if exists (select 1 from pg_roles where rolname = 'anon') then
     execute 'grant execute on function public.crear_cuenta(text, text, text) to anon, authenticated';
@@ -233,6 +336,9 @@ do $$ begin
     execute 'grant execute on function public.mi_cuenta(text) to anon, authenticated';
     execute 'grant execute on function public.borrar_cuenta(text, text) to anon, authenticated';
     execute 'grant execute on function public.cambiar_clave(text, text, text) to anon, authenticated';
+    execute 'grant execute on function public.leer_avance(text) to anon, authenticated';
+    execute 'grant execute on function public.guardar_avance(text, jsonb, integer) to anon, authenticated';
+    execute 'grant execute on function public.borrar_avance(text) to anon, authenticated';
     execute 'revoke execute on all functions in schema privado from anon, authenticated';
   end if;
 end $$;

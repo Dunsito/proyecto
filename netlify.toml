@@ -1,6 +1,8 @@
+# TEMPORAL: el sitio se está mudando a Cloudflare Pages (ver README). Borra este archivo cuando Cloudflare funcione
+# y ya hayas eliminado el sitio de Netlify.
 # Netlify arma el sitio solo cada vez que subes cambios a GitHub.
 [build]
-  command = "python3 build_offline.py"
+  command = "python3 build_index.py && python3 build_offline.py"
   publish = "pwa"
 
 [build.environment]

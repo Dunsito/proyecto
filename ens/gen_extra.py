@@ -29,6 +29,13 @@ except ImportError: pass
 try:
     import extra_cl; EXTRA["cl"] = extra_cl.build()
 except ImportError: pass
+# Ensayos de Historia, Física y Química. Las preguntas nuevas de Física y Química se agregan AL FINAL
+# de las listas: así los ensayos de Biología (que usan las primeras) no cambian.
+import extra_his, extra_cien2
+EXTRA["his"] = extra_his.build()
+_c2 = extra_cien2.build()
+EXTRA["fis"] = EXTRA["fis"] + _c2["fis"]
+EXTRA["qui"] = EXTRA["qui"] + _c2["qui"]
 out = os.path.join(os.path.dirname(__file__), "..", "cuaderno", "d-ens-extra.js")
-open(out, "w", encoding="utf-8").write("window.ENS_EXTRA=" + json.dumps(EXTRA, ensure_ascii=False, separators=(",", ":")) + ";\n")
+open(out, "w", encoding="utf-8", newline="\n").write("window.ENS_EXTRA=" + json.dumps(EXTRA, ensure_ascii=False, separators=(",", ":")) + ";\n")
 print({k: len(v) for k, v in EXTRA.items()})

@@ -4,7 +4,11 @@
   "scripts": {
     "build": "python3 build_index.py && python3 build_offline.py",
     "ensayos": "python3 ens/gen_m1.py && python3 ens/gen_extra.py",
-    "test": "node tests/smoke.js"
+    "test": "node tests/smoke.js",
+    "test:cuentas": "node tests/cuentas.js"
   },
-  "devDependencies": { "playwright": "^1.47.0" }
+  "devDependencies": {
+    "playwright": "^1.47.0",
+    "@electric-sql/pglite": "0.4.4"
+  }
 }

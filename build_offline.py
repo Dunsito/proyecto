@@ -1,12 +1,15 @@
-"""Arma la versión pública segura (pwa/, para Netlify o Cloudflare Pages) y el archivo único paes-cuaderno.html."""
+"""Arma la versión pública segura (pwa/, para Cloudflare Pages) y el archivo único paes-cuaderno.html."""
 import re,json,os,shutil,hashlib,base64
 ROOT=os.path.dirname(os.path.abspath(__file__)); os.chdir(ROOT)
 d='cuaderno/'; out='pwa/'
-# Dominio del sitio. En Netlify llega solo (variable URL = tu dominio principal). Para probar en tu compu: SITE_URL=https://midominio.cl python3 build_offline.py
+# Dominio del sitio. En Cloudflare Pages se define en la variable SITE_URL (Producción). Para probar en tu compu: SITE_URL=https://midominio.cl python3 build_offline.py
+# (URL es la variable equivalente de Netlify; se mantiene por compatibilidad.)
 SITE=(os.environ.get("SITE_URL") or os.environ.get("URL") or "").rstrip("/")
 # El caché del teléfono se renueva solo cuando cambia algún archivo.
 _h=hashlib.sha256()
 for f in sorted(os.listdir(d)): _h.update(open(d+f,'rb').read())
+for root,_,files in sorted(os.walk('static')):
+    for f in sorted(files): _h.update(open(os.path.join(root,f),'rb').read())
 VER="paes-cuaderno-"+_h.hexdigest()[:10]
 shutil.rmtree(out,ignore_errors=True); shutil.copytree('static',out)
 os.makedirs('build',exist_ok=True)
@@ -19,11 +22,10 @@ srcs=re.findall(r'<script src="((?:d-[^"]+|config)\.js)"></script>',src)
 j=src.index('<button class="skip"') if '<button class="skip"' in src else src.index('<header class="topbar"')
 head_part,body_part=src[:j],src[j:]
 body_noscript=body_part[:body_part.index('<script>')]   # html del cuerpo, sin scripts
-FONT_CSS="https://fonts.googleapis.com"; FONT_FILES="https://fonts.gstatic.com"
 def csp(script_src,meta):
     ADS="https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.gstatic.com https://*.adtrafficquality.google https://fundingchoicesmessages.google.com"
-    parts=["default-src 'self'",f"script-src {script_src} https://static.cloudflareinsights.com {ADS}",f"style-src 'self' 'unsafe-inline' {FONT_CSS}",f"font-src 'self' {FONT_FILES}",
-      "img-src 'self' data: https:",f"connect-src 'self' {FONT_CSS} {FONT_FILES} https://*.supabase.co https://cloudflareinsights.com {ADS}",f"frame-src {ADS}",
+    parts=["default-src 'self'",f"script-src {script_src} https://static.cloudflareinsights.com {ADS}","style-src 'self' 'unsafe-inline'","font-src 'self'",
+      "img-src 'self' data: https:",f"connect-src 'self' https://*.supabase.co https://cloudflareinsights.com {ADS}",f"frame-src {ADS}",
       "manifest-src 'self'","worker-src 'self'","object-src 'none'","base-uri 'none'","form-action 'none'"]
     if not meta: parts+=["frame-ancestors 'none'","upgrade-insecure-requests"]
     return "; ".join(parts)
@@ -58,10 +60,9 @@ scripts=['helpers.js']+srcs+['main.js','register-sw.js']
 html=page_head(True,csp("'self'",True))+'</head>\n<body>\n'+body_noscript+''.join(f'<script src="{s}"></script>\n' for s in scripts)+'</body>\n</html>\n'
 assert '<script>' not in html
 open(out+'index.html','w',encoding='utf-8').write(html)
-sw=f'''/* Guarda la app en el teléfono para que funcione sin internet. Solo guarda archivos del propio sitio y las fuentes de Google. */
+sw=f'''/* Guarda la app en el teléfono para que funcione sin internet. Solo guarda archivos del propio sitio. */
 const CACHE = "{VER}";
-const ASSETS = {json.dumps(["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png"]+["./"+s for s in scripts])};
-const FONT_HOSTS = ["fonts.googleapis.com","fonts.gstatic.com"];
+const ASSETS = {json.dumps(["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png"]+["./fonts/"+f for f in sorted(os.listdir('static/fonts'))]+["./"+s for s in scripts])};
 self.addEventListener("install", e => {{
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 }});
@@ -71,12 +72,12 @@ self.addEventListener("activate", e => {{
 self.addEventListener("fetch", e => {{
   if (e.request.method !== "GET") return;
   const url = new URL(e.request.url);
-  const same = url.origin === self.location.origin, font = FONT_HOSTS.includes(url.hostname);
-  if (!same && !font) return;
+  const same = url.origin === self.location.origin;
+  if (!same) return;
   e.respondWith(
     caches.match(e.request, {{ignoreSearch: same}}).then(hit => {{
       const net = fetch(e.request).then(res => {{
-        if (res && res.ok && (res.type === "basic" || res.type === "cors")) {{
+        if (res && res.ok && res.type === "basic") {{
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put(e.request, copy));
         }}
@@ -103,6 +104,14 @@ headers=f'''/*
   Cache-Control: no-cache
 /*.js
   Cache-Control: public, max-age=3600, must-revalidate
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+'''
+# Con dominio propio, las direcciones *.pages.dev de Cloudflare no se indexan en Google (evita contenido duplicado).
+if SITE: headers+='''https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
 '''
 open(out+'_headers','w',encoding='utf-8').write(headers)
 open(out+'robots.txt','w',encoding='utf-8').write('User-agent: *\nAllow: /\n'+(f'Sitemap: {SITE}/sitemap.xml\n' if SITE else ''))
