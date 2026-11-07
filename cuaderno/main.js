@@ -670,7 +670,7 @@ if(ENS.m1){ENS.m1.groups=GRUPOS_M1;ENS.m1.desc="m1";ENS.m1.ensayos.forEach(e=>e.
 /* mix: baraja también las preguntas extra (ensayos nuevos). Sin mix el orden es el antiguo, para no cambiar ensayos ya publicados. */
 function bankPool(pid,g,mix){const P=PBY[pid];if(!P) return [];const out=[];
   P.temas.forEach(t=>{if((pid==="fis"||pid==="qui")&&t.id==="habilidades") return; t.qs.forEach((q,i)=>{const o=q.o.slice();let c=q.keep?q.a:0;
-    out.push({t:t.id,tp:pid,g,p:(t.textos&&q.tx&&t.textos[q.tx]?`<details class="texto" open><summary>Texto de lectura</summary><div class="tx">${t.textos[q.tx]}</div></details>`:"")+q.p,o,c,fixed:!!q.keep,ex:q.ex,key:pid+"."+t.id+"-"+i,tx:q.tx?t.id+q.tx:null})})});
+    out.push({t:t.id,tp:pid,g,p:(t.textos&&q.tx&&t.textos[q.tx]?`<details class="texto" open><summary>Texto de lectura</summary><div class="tx">${t.textos[q.tx]}</div></details>`:"")+q.p,o,c,fixed:!!q.keep,ex:q.ex,key:pid+"."+t.id+"-"+i,tx:q.tx?t.id+q.tx:null,lvl:q.lvl||2})})});
   const r=rng(hash("pool"+pid)); for(let j=out.length-1;j>0;j--){const k=Math.floor(r()*(j+1));[out[j],out[k]]=[out[k],out[j]]}
   const X=(window.ENS_EXTRA||{})[pid];
   if(Array.isArray(X)) X.forEach((q,i)=>out.push({t:q.t,tp:pid,g,p:q.p,o:q.o,c:q.c||0,fixed:!!q.fixed,ex:q.ex,key:pid+".x"+i,tx:null}));
@@ -712,7 +712,7 @@ const ensOf=p=>ENS[p.id]&&Array.isArray(ENS[p.id].ensayos)?ENS[p.id]:null;
 const ensHomeHref=p=>p.legacy?"#ensayos":`#${p.id}-ensayos`;
 const ensHref=(e,rev)=>`#ens-${e.id}${rev?"-rev":""}`;
 const ensKey=e=>"m1v2:ens:"+e.id;
-function ensFind(eid){for(const pid of Object.keys(ENS)){const e=(ENS[pid].ensayos||[]).find(x=>x.id===eid);if(e) return {p:PBY[pid],E:ENS[pid],e}}return null}
+function ensFind(eid){for(const pid of Object.keys(ENS)){const e=(ENS[pid].ensayos||[]).find(x=>x.id===eid);if(e) return {p:PBY[pid],E:ENS[pid],e}}return customFind(eid)}
 function ensClean(e,s){
   if(!s||typeof s!=="object"||Array.isArray(s)) return null;
   const n=e.qs.length, a=Object.create(null);
@@ -767,6 +767,8 @@ function renderIntensivo(p){
       <div class="fact"><b>${E.conv?"Puntaje":"% de logro"}</b>${E.conv?"con la tabla oficial":"y temas a repasar"}</div>
     </div>
   </section>
+  <a class="crear-cta" href="#${p.id}-crear"><span class="cc-i">✨</span><span><small>Pase Pro · gratis hasta el 5 de diciembre</small><b>Crea tu propio ensayo</b><em>Elige temas, dificultad y cantidad de preguntas.</em></span><span class="cc-go">→</span></a>
+  ${customListHTML(p)}
   <section class="block">
     <p class="eyebrow">Tus ensayos</p>
     <h2>Elige un ensayo</h2>
@@ -956,7 +958,7 @@ function renderEnsResult(p,E,e,st){
     <div class="res-main"><div class="res-score"><small>${sc.puntaje?"Puntaje estimado":"Logro"}</small><b>${sc.puntaje||sc.pct+"%"}</b><span>${sc.puntaje?"de 1.000":"de las que cuentan"}</span></div>
       <div class="res-side"><p><b>${sc.ok}</b> correctas de ${n}</p><p><b>${sc.okP}</b> de ${sc.cuentan} cuentan${sc.puntaje?" para el puntaje":""}<br><small>(5 piloto no cuentan, como en la PAES)</small></p><p>Tiempo: <b>${fmtT(st.el)}</b> de ${fmtT(E.minutos*60)}</p>${sc.blank?`<p>Sin responder: <b>${sc.blank}</b></p>`:""}</div></div>
     <p class="res-msg">${nivel}</p>
-    <div class="doc-actions"><a class="btn primary" href="${ensHref(e,true)}">Revisar preguntas</a><a class="btn" href="${ensHomeHref(p)}">Volver a los ensayos</a><button class="btn" type="button" id="ensRetry">Repetir ensayo</button></div>
+    <div class="doc-actions"><a class="btn primary" href="${ensHref(e,true)}">Revisar preguntas</a><a class="btn" href="${e.custom?`#${p.id}-crear`:ensHomeHref(p)}">${e.custom?"Crear otro ensayo":"Volver a los ensayos"}</a><button class="btn" type="button" id="ensRetry">Repetir ensayo</button></div>
   </section>
   <section class="block">
     <p class="eyebrow">Por eje</p>
@@ -1030,6 +1032,8 @@ function route(){
   let em=h.match(/^ens-([a-z0-9]+-\d+)(-rev)?$/);
   if(em){const f=ensFind(em[1]); if(f&&f.p){ if(gated("p")){renderGate();window.scrollTo(0,0);return}
     setPrueba(f.p); renderEnsayo(f.p,f.E,f.e,!!em[2]); window.scrollTo(0,0); initAds(); return}}
+  const cm=h==="crear"?CUR:((em=h.match(/^([a-z0-9]+)-crear$/))&&PBY[em[1]]?PBY[em[1]]:null);
+  if(cm){ if(gated("p")){renderGate();window.scrollTo(0,0);return} setPrueba(cm); renderCrear(cm); window.scrollTo(0,0); initAds(); return}
   const pe=h==="ensayos"?PBY.m1:((em=h.match(/^([a-z0-9]+)-ensayos$/))&&PBY[em[1]]?PBY[em[1]]:null);
   if(pe&&ensOf(pe)){ if(gated("p")){renderGate();window.scrollTo(0,0);return}
     setPrueba(pe); renderIntensivo(pe); window.scrollTo(0,0); initAds(); return}
@@ -1163,6 +1167,89 @@ function renderInicio(p){
 }
 
 
+
+/* ======================= CREA TU ENSAYO (Pase Pro) ======================= */
+/* Arma un ensayo nuevo con el banco de preguntas de la prueba: temas, dificultad y cantidad a elección.
+   Los ensayos creados se guardan en este dispositivo ("paes:mis-ensayos"): solo la lista de preguntas. */
+const MINE_KEY="paes:mis-ensayos", LVLN={0:"Todas",1:"Básico",2:"Intermedio",3:"Nivel PAES"};
+const _pool={};
+/* banco de práctica + preguntas de los ensayos completos de esa prueba (sin repetir) */
+function crearPool(pid){
+  if(_pool[pid]) return _pool[pid];
+  const out=bankPool(pid,"X",false), seen=new Set(out.map(q=>q.p)), P=PBY[pid], temas=new Set(P.temas.map(t=>t.id));
+  ((ENS[pid]||{}).ensayos||[]).forEach(e=>e.qs.forEach((q,i)=>{if((q.tp||pid)!==pid||!temas.has(q.t)||seen.has(q.p)) return; seen.add(q.p);
+    out.push(Object.assign({},q,{tp:pid,key:e.id+"#"+i,lvl:q.lvl||3}))}));
+  return _pool[pid]=out;
+}
+function getMine(){const a=store.get(MINE_KEY,[]);return Array.isArray(a)?a.filter(x=>x&&PBY[x.pid]&&Number.isInteger(x.k)&&x.k>0&&x.k<100&&Array.isArray(x.keys)&&x.keys.length&&x.keys.length<=80&&x.keys.every(k=>typeof k==="string")&&Number.isFinite(x.min)&&x.min>0&&x.min<=300):[]}
+const _custom={};
+function customFind(eid){
+  const m=eid.match(/^([a-z0-9]+)x-(\d{1,2})$/); if(!m||!PBY[m[1]]) return null;
+  const pid=m[1], k=+m[2], d=getMine().find(x=>x.pid===pid&&x.k===k); if(!d) return null;
+  const sig=pid+"|"+k+"|"+d.c; if(_custom[eid]&&_custom[eid].sig===sig) return _custom[eid].f;
+  const P=PBY[pid], byKey={}; crearPool(pid).forEach(q=>byKey[q.key]=q);
+  const ejeDe={}; P.temas.forEach(t=>ejeDe[t.id]=t.eje);
+  const qs=d.keys.map(x=>byKey[x]).filter(Boolean).map(q=>Object.assign({},q,{g:ejeDe[q.t]||P.ejes[0].id})); if(!qs.length) return null;
+  const e={id:eid,n:k,qs,piloto:[],custom:true,titulo:d.titulo};
+  const E={conv:null,minutos:d.min,groups:P.ejes.map(x=>({id:x.id,name:x.name})),ensayos:[e],desc:"",custom:true};
+  const f={p:P,E,e}; _custom[eid]={sig,f}; return f;
+}
+function customListHTML(p){
+  const mine=getMine().filter(x=>x.pid===p.id).sort((a,b)=>b.c-a.c); if(!mine.length) return "";
+  return `<section class="block"><p class="eyebrow">Creados por ti</p><h2>Tus ensayos a medida</h2>
+    <div class="ens-list">${mine.map(d=>{const f=customFind(`${p.id}x-${d.k}`);return f?ensCardHTML(f.E,f.e).replace(`<b>Ensayo ${d.k}`,`<b>${esc(d.titulo)}`):""}).join("")}</div></section>`;
+}
+let crearSel=null;
+function renderCrear(p){
+  curTemaId=null; renderSide("ensayos");
+  document.getElementById("crumb").textContent="Crea tu ensayo"; document.title=`Crea tu ensayo · ${p.short}`;
+  const pool=crearPool(p.id), E=ensOf(p), segQ=E?Math.round(E.minutos*60/E.ensayos[0].qs.length):120;
+  if(!crearSel||crearSel.pid!==p.id) crearSel={pid:p.id,temas:new Set(p.temas.filter(t=>pool.some(q=>q.t===t.id)).map(t=>t.id)),lvl:0,n:20};
+  const S=crearSel;
+  const avail=()=>pool.filter(q=>S.temas.has(q.t)&&(!S.lvl||(q.lvl||3)===S.lvl)).length;
+  const draw=()=>{
+    const a=avail(), n=Math.min(S.n,a), min=Math.max(5,Math.round(n*segQ/60/5)*5);
+    document.getElementById("view").innerHTML=`
+    <section class="hero crear-hero"><p class="hero-kicker">✨ Pase Pro · gratis hasta el 5 de diciembre</p><h1>Crea tu <em>ensayo</em></h1>
+      <p class="hero-lead">Elige la prueba, los temas, la dificultad y cuántas preguntas quieres. Se arma al tiro, con cronómetro y corrección al final. Sin límites: crea todos los que quieras.</p></section>
+    <div class="crear">
+      <div class="cr-step"><h3><span>1</span> Prueba</h3><div class="cr-pills">${PRUEBAS.filter(x=>crearPool(x.id).length).map(x=>`<a class="cr-pill${x===p?" on":""}" href="#${x.id}-crear">${P_IC[x.id]||""} ${x.short}</a>`).join("")}</div></div>
+      <div class="cr-step"><h3><span>2</span> Temas <button class="btn cr-mini" type="button" id="crAll">Todos</button><button class="btn cr-mini" type="button" id="crNone">Ninguno</button></h3>
+        ${p.ejes.map(e=>{const ts=p.temas.filter(t=>t.eje===e.id&&pool.some(q=>q.t===t.id)); if(!ts.length) return "";
+          return `<p class="cr-eje"><i style="background:${ejeColor(p,e.id)}"></i>${e.name}</p><div class="cr-temas">${ts.map(t=>{const c=pool.filter(q=>q.t===t.id).length;
+            return `<label class="cr-tema${S.temas.has(t.id)?" on":""}"><input type="checkbox" data-t="${t.id}"${S.temas.has(t.id)?" checked":""}><span>${t.n}. ${esc(t.name)}</span><small>${c}</small></label>`}).join("")}</div>`}).join("")}</div>
+      <div class="cr-step"><h3><span>3</span> Dificultad</h3><div class="cr-pills">${[0,1,2,3].map(l=>`<button class="cr-pill${S.lvl===l?" on":""}" type="button" data-l="${l}">${LVLN[l]}</button>`).join("")}</div></div>
+      <div class="cr-step"><h3><span>4</span> Cantidad de preguntas</h3><div class="cr-pills">${[10,20,30,45,65].map(x=>`<button class="cr-pill${S.n===x?" on":""}" type="button" data-n="${x}"${x>a&&x!==10?" disabled":""}>${x}</button>`).join("")}</div>
+        <p class="cr-note">${a?`Hay <b>${a}</b> preguntas disponibles con lo que elegiste.`:"No hay preguntas con esa combinación: elige más temas u otra dificultad."}</p></div>
+      <div class="cr-go"><div><b>${n} preguntas</b><span>⏱ ${min} min · como en la PAES, ~${Math.round(segQ/6)/10} min por pregunta</span></div>
+        <button class="btn primary lp-big" type="button" id="crGo"${n?"":" disabled"}>✨ Crear y empezar</button></div>
+    </div>
+    ${customListHTML(p)}`;
+    document.querySelectorAll("[data-t]").forEach(c=>c.onchange=()=>{c.checked?S.temas.add(c.dataset.t):S.temas.delete(c.dataset.t);draw()});
+    document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{S.lvl=+b.dataset.l;draw()});
+    document.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{S.n=+b.dataset.n;draw()});
+    document.getElementById("crAll").onclick=()=>{p.temas.forEach(t=>{if(pool.some(q=>q.t===t.id)) S.temas.add(t.id)});draw()};
+    document.getElementById("crNone").onclick=()=>{S.temas.clear();draw()};
+    document.getElementById("crGo").onclick=()=>{
+      /* prefiere preguntas que no has visto en tus otros ensayos creados */
+      const seen=new Set(); getMine().filter(x=>x.pid===p.id).forEach(x=>x.keys.forEach(k=>seen.add(k)));
+      const cand=pool.filter(q=>S.temas.has(q.t)&&(!S.lvl||(q.lvl||3)===S.lvl));
+      const mix=arr=>{for(let j=arr.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[arr[j],arr[r]]=[arr[r],arr[j]]}return arr};
+      const pick=[...mix(cand.filter(q=>!seen.has(q.key))),...mix(cand.filter(q=>seen.has(q.key)))].slice(0,n);
+      const ord=p.ejes.map(x=>x.id), ejeDe={}; p.temas.forEach(t=>ejeDe[t.id]=t.eje);
+      pick.sort((x,y)=>ord.indexOf(ejeDe[x.t])-ord.indexOf(ejeDe[y.t]));
+      const mine=getMine(), used=new Set(mine.filter(x=>x.pid===p.id).map(x=>x.k));
+      let k=1; while(used.has(k)&&k<99) k++;
+      if(used.has(k)){const old=mine.filter(x=>x.pid===p.id).sort((a,b)=>a.c-b.c)[0]; k=old.k; mine.splice(mine.indexOf(old),1); try{localStorage.removeItem(ensKey({id:`${p.id}x-${k}`}))}catch(e){}}
+      const temasTxt=S.temas.size===p.temas.length?"todos los temas":`${S.temas.size} tema${S.temas.size>1?"s":""}`;
+      mine.push({pid:p.id,k,keys:pick.map(q=>q.key),min,c:Date.now(),titulo:`Mi ensayo ${k} · ${n} preguntas, ${temasTxt}${S.lvl?", "+LVLN[S.lvl].toLowerCase():""}`});
+      store.set(MINE_KEY,mine); location.hash=`#ens-${p.id}x-${k}`;
+    };
+  };
+  draw();
+  appbar([{icon:"home",label:"Ensayos",href:ensHomeHref(p)},{icon:"play",label:"Crear",id:"abCrear",primary:true,onclick:()=>document.getElementById("crGo").click()}]);
+  updateScore();
+}
 /* ======================= PORTADA (página principal del sitio) ======================= */
 /* Se muestra a quien entra por primera vez (sin prueba elegida) y en #portada.
    Todo lo que dice es real: las cifras se calculan con el contenido del sitio. */
@@ -1281,7 +1368,7 @@ function renderPortada(){
 function planesHTML(){
   const S=siteStats();
   const gratis=[`Lecciones de las ${S.pruebas} pruebas, ${S.temas} temas`,`${fmtMil(S.total)}+ preguntas con explicación`,`${S.ensayos} ensayos completos con cronómetro, ilimitados: repítelos cuantas veces quieras`,"Puntaje estimado (M1) y % de logro por eje","Práctica intensiva: plan según los días que quedan","Historial de puntajes y racha","Pizarra, modo sin internet y app instalable","Avance en la nube con cuenta gratis (opcional)"];
-  const pro=[["Crea tus ensayos con IA","Elige prueba, temas y dificultad, y la IA te arma un ensayo nuevo cada vez."],["Tutor con IA","Pregunta lo que no entiendas y te lo explica paso a paso."],["Puntaje para tu carrera","Puntaje ponderado y distancia al corte de las carreras que te interesan."],["Plan diario adaptativo","Cada día te dice qué estudiar según tus errores (repaso espaciado)."],["Ensayos express de 10 preguntas","Para cuando tienes 15 minutos."],["Recordatorios","Por correo o WhatsApp, solo si los activas, a la hora que elijas."],["Ensayos en PDF","Descárgalos para imprimir y hacerlos en papel."]];
+  const pro=[["Crea tus ensayos","Ya disponible: elige prueba, temas, dificultad y cantidad. Pronto, con preguntas nuevas generadas por IA."],["Tutor con IA","Pregunta lo que no entiendas y te lo explica paso a paso."],["Puntaje para tu carrera","Puntaje ponderado y distancia al corte de las carreras que te interesan."],["Plan diario adaptativo","Cada día te dice qué estudiar según tus errores (repaso espaciado)."],["Ensayos express de 10 preguntas","Para cuando tienes 15 minutos."],["Recordatorios","Por correo o WhatsApp, solo si los activas, a la hora que elijas."],["Ensayos en PDF","Descárgalos para imprimir y hacerlos en papel."]];
   return `<section class="lp-sec" id="planes">
     <p class="eyebrow">Planes</p><h2>Empieza gratis. Va en serio desde el día 1.</h2>
     <p class="pro-banner">🎁 <b>Pase Pro gratis hasta el 5 de diciembre.</b> Sin tarjeta y sin límites.</p>

@@ -18,6 +18,11 @@ const BIO_HUELLA=4308847;  /* huella de los ensayos de Biología publicados (si 
     if(E.ensayos.length<5) out.push(id+': solo '+E.ensayos.length+' ensayos');
     const seen=new Set();E.ensayos.forEach(e=>e.qs.forEach(q=>{if(seen.has(q.p)) out.push(id+' repetida: '+q.p.replace(/<[^>]+>/g,'').slice(-80));seen.add(q.p)}))}return out});
   errs.push(...rep);
+  /* Crea tu ensayo: arma uno, abre el examen y queda guardado */
+  await pg.evaluate(()=>{location.hash='#his-crear'}); await pg.waitForTimeout(200);
+  await pg.evaluate(()=>document.getElementById('crGo').click()); await pg.waitForTimeout(300);
+  const cr=await pg.evaluate(()=>({h:location.hash,n:ensView&&ensView.e.qs.length}));
+  if(cr.h!=='#ens-hisx-1'||cr.n!==20) errs.push('Crea tu ensayo no funcionó: '+JSON.stringify(cr));
   /* El aviso de bienvenida aparece al entrar y solo una vez por visita */
   await pg.evaluate(()=>{sessionStorage.removeItem('paes:bienvenida');location.hash='#m1';location.reload()}); await pg.waitForTimeout(700);
   const av1=await pg.evaluate(()=>!!document.querySelector('.welcome .w-count'));
