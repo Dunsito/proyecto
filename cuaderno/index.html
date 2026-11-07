@@ -774,16 +774,25 @@ body.gated .rail,body.gated .rs-strip{display:none!important}
 .pp-cur b{font-size:1.25rem}
 
 /* Selector de prueba simple: píldora + fila de óvalos (reglas propias, sin heredar las de .side a) */
-.side .pp2{display:grid;justify-items:center;gap:12px;margin:2px 0 14px}
-.side .pp2 a{padding:0;border-radius:999px;line-height:1}
-.side .pp2 .pp2-cur{display:flex;align-items:center;justify-content:center;gap:10px;width:150px;height:56px;background:var(--marker);color:var(--marker-ink);border:2px solid var(--ink);box-shadow:2px 3px 0 var(--ink);text-decoration:none}
-.side .pp2 .pp2-cur:hover{background:var(--marker)}
+.pp2{display:grid;justify-items:center;gap:12px;margin:2px 0 14px;touch-action:pan-y;user-select:none}
+.pp2 a{padding:0;border-radius:999px;line-height:1}
+.pp2-main{display:flex;align-items:center;gap:8px}
+.pp2 .pp2-cur{display:flex;align-items:center;justify-content:center;gap:10px;width:150px;height:56px;background:var(--marker);color:var(--marker-ink);border:2px solid var(--ink);box-shadow:2px 3px 0 var(--ink);text-decoration:none}
+.pp2 .pp2-cur:hover{background:var(--marker)}
 .pp2-ic{font-size:1.6rem;line-height:1}
 .pp2-cur b{font-family:var(--f-display);font-weight:800;font-size:1.5rem;letter-spacing:.01em}
-.side .pp2-row{display:flex;gap:6px;justify-content:center}
-.side .pp2 .pp2-dot{display:block;width:22px;height:12px;border:1.5px solid var(--ink-soft);background:transparent}
-.side .pp2 .pp2-dot:hover{background:var(--accent-soft);border-color:var(--ink)}
-.side .pp2 .pp2-dot.on{background:var(--ink);border-color:var(--ink)}
+.pp2 .pp2-arr{display:grid;place-items:center;width:34px;height:34px;font-size:1.5rem;font-weight:800;color:var(--ink);text-decoration:none;border:1.5px solid var(--rule);background:var(--card);padding-bottom:3px}
+.pp2 .pp2-arr:hover{border-color:var(--ink);background:var(--accent-soft)}
+.pp2-row{display:flex;gap:6px;justify-content:center}
+.pp2 .pp2-dot{display:block;width:22px;height:12px;border:1.5px solid var(--ink-soft);background:transparent}
+.pp2 .pp2-dot:hover{background:var(--accent-soft);border-color:var(--ink)}
+.pp2 .pp2-dot.on{background:var(--ink);border-color:var(--ink)}
+.pp2-hint{display:none;font-size:.78rem;color:var(--ink-soft);margin-top:-4px}
+.pp2-m{display:none}
+/* En pantallas táctiles sin mouse: sin flechas, se desliza con el dedo */
+@media (hover:none){ .pp2 .pp2-arr{visibility:hidden;width:0;border:0;margin:0 -4px} .pp2-hint{display:block} }
+/* En celular y tablet (sin menú lateral) el selector va arriba del inicio de la prueba */
+@media (max-width:999px){ .pp2-m{display:grid;margin:4px 0 12px} }
 
 /* Menú de temas: número con el color del eje, barra de avance y tema actual destacado */
 .side .tl-h{display:flex;align-items:center;gap:7px;margin:16px 0 6px;font-size:.7rem;letter-spacing:.13em}
@@ -2041,14 +2050,30 @@ function renderEnsResult(p,E,e,st){
 }
 
 /* ======================= navegación ======================= */
+/* Selector de prueba: píldora grande (ícono + nombre), flechas ‹ › (en PC) y una fila de óvalos, uno por prueba.
+   En celular se desliza con el dedo sobre la píldora (bindPP). */
+function ppSel(p,extra){
+  const k=PRUEBAS.indexOf(p), n=PRUEBAS.length, prev=PRUEBAS[(k-1+n)%n], next=PRUEBAS[(k+1)%n];
+  return `<div class="pp2${extra?" "+extra:""}" data-pp>
+    <div class="pp2-main">
+      <a class="pp2-arr" href="${homeHref(prev)}" aria-label="Prueba anterior: ${prev.name}" title="${prev.name}">‹</a>
+      <a class="pp2-cur" href="${homeHref(p)}" aria-current="page" title="${p.name}"><span class="pp2-ic" aria-hidden="true">${P_IC[p.id]||"📘"}</span><b>${p.short}</b></a>
+      <a class="pp2-arr" href="${homeHref(next)}" aria-label="Prueba siguiente: ${next.name}" title="${next.name}">›</a>
+    </div>
+    <nav class="pp2-row" aria-label="Cambiar de prueba">${PRUEBAS.map(x=>`<a class="pp2-dot${x===p?" on":""}" href="${homeHref(x)}" title="${x.name}" aria-label="${x.name}"${x===p?' aria-current="page"':""}></a>`).join("")}</nav>
+    <small class="pp2-hint">Desliza para cambiar de prueba</small>
+  </div>`;
+}
+/* Deslizar con el dedo: a la izquierda = siguiente prueba, a la derecha = anterior */
+document.addEventListener("touchstart",e=>{const pp=e.target.closest&&e.target.closest("[data-pp]"); if(!pp||e.touches.length!==1) return;
+  pp._t={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
+document.addEventListener("touchend",e=>{const pp=e.target.closest&&e.target.closest("[data-pp]"); if(!pp||!pp._t) return;
+  const dx=e.changedTouches[0].clientX-pp._t.x, dy=e.changedTouches[0].clientY-pp._t.y; pp._t=null;
+  if(Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy)*1.5) return;
+  const a=pp.querySelectorAll(".pp2-arr")[dx<0?1:0]; if(a){e.preventDefault(); navTo(a.getAttribute("href"))}});
 function renderSide(cur){
   const p=CUR;
-  /* Selector de prueba: píldora grande (ícono + nombre) y abajo una fila de óvalos, uno por prueba */
-  const IC={cl:"📖",m1:"🔢",m2:"📐",bio:"🧬",fis:"🧲",qui:"🧪",his:"🌎"};
-  let h=`<div class="pp2">
-    <a class="pp2-cur" href="${homeHref(p)}" aria-current="page" title="${p.name}"><span class="pp2-ic" aria-hidden="true">${IC[p.id]||"📘"}</span><b>${p.short}</b></a>
-    <nav class="pp2-row" aria-label="Cambiar de prueba">${PRUEBAS.map(x=>`<a class="pp2-dot${x===p?" on":""}" href="${homeHref(x)}" title="${x.name}" aria-label="${x.name}"${x===p?' aria-current="page"':""}></a>`).join("")}</nav>
-  </div>`;
+  let h=ppSel(p);
   h+=`<a href="${homeHref(p)}" class="home${cur==="inicio"?" on":""}"><span>Inicio ${p.short}</span></a>`;
   p.ejes.forEach(e=>{const ts=p.temas.filter(t=>t.eje===e.id);if(!ts.length) return;
     const col=ejeColor(p,e.id);
@@ -2185,6 +2210,7 @@ function renderInicio(p){
   const avAsk=session&&accountsOn()&&store.get(AV_OK,null)===null;
   document.getElementById("view").innerHTML=`
   ${avAsk?`<div class="av-banner" role="region" aria-label="Novedad"><p><b>Novedad:</b> ahora tu avance (respuestas, ensayos y puntajes) puede guardarse en tu cuenta, para no perderlo si cambias de celular o computador. La pizarra sigue quedando solo en tu dispositivo. Puedes borrarlo cuando quieras en <b>Mi cuenta</b>.</p><div class="doc-actions"><button class="btn primary" type="button" id="avYes">Guardar mi avance en la cuenta</button><button class="btn" type="button" id="avNo">Ahora no</button></div></div>`:""}
+  ${ppSel(p,"pp2-m")}
   <section class="hero">
     <p class="hero-kicker">${p.kicker}</p>
     <h1>${p.h1}</h1>

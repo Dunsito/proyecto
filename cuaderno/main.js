@@ -1021,14 +1021,30 @@ function renderEnsResult(p,E,e,st){
 }
 
 /* ======================= navegación ======================= */
+/* Selector de prueba: píldora grande (ícono + nombre), flechas ‹ › (en PC) y una fila de óvalos, uno por prueba.
+   En celular se desliza con el dedo sobre la píldora (bindPP). */
+function ppSel(p,extra){
+  const k=PRUEBAS.indexOf(p), n=PRUEBAS.length, prev=PRUEBAS[(k-1+n)%n], next=PRUEBAS[(k+1)%n];
+  return `<div class="pp2${extra?" "+extra:""}" data-pp>
+    <div class="pp2-main">
+      <a class="pp2-arr" href="${homeHref(prev)}" aria-label="Prueba anterior: ${prev.name}" title="${prev.name}">‹</a>
+      <a class="pp2-cur" href="${homeHref(p)}" aria-current="page" title="${p.name}"><span class="pp2-ic" aria-hidden="true">${P_IC[p.id]||"📘"}</span><b>${p.short}</b></a>
+      <a class="pp2-arr" href="${homeHref(next)}" aria-label="Prueba siguiente: ${next.name}" title="${next.name}">›</a>
+    </div>
+    <nav class="pp2-row" aria-label="Cambiar de prueba">${PRUEBAS.map(x=>`<a class="pp2-dot${x===p?" on":""}" href="${homeHref(x)}" title="${x.name}" aria-label="${x.name}"${x===p?' aria-current="page"':""}></a>`).join("")}</nav>
+    <small class="pp2-hint">Desliza para cambiar de prueba</small>
+  </div>`;
+}
+/* Deslizar con el dedo: a la izquierda = siguiente prueba, a la derecha = anterior */
+document.addEventListener("touchstart",e=>{const pp=e.target.closest&&e.target.closest("[data-pp]"); if(!pp||e.touches.length!==1) return;
+  pp._t={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
+document.addEventListener("touchend",e=>{const pp=e.target.closest&&e.target.closest("[data-pp]"); if(!pp||!pp._t) return;
+  const dx=e.changedTouches[0].clientX-pp._t.x, dy=e.changedTouches[0].clientY-pp._t.y; pp._t=null;
+  if(Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy)*1.5) return;
+  const a=pp.querySelectorAll(".pp2-arr")[dx<0?1:0]; if(a){e.preventDefault(); navTo(a.getAttribute("href"))}});
 function renderSide(cur){
   const p=CUR;
-  /* Selector de prueba: píldora grande (ícono + nombre) y abajo una fila de óvalos, uno por prueba */
-  const IC={cl:"📖",m1:"🔢",m2:"📐",bio:"🧬",fis:"🧲",qui:"🧪",his:"🌎"};
-  let h=`<div class="pp2">
-    <a class="pp2-cur" href="${homeHref(p)}" aria-current="page" title="${p.name}"><span class="pp2-ic" aria-hidden="true">${IC[p.id]||"📘"}</span><b>${p.short}</b></a>
-    <nav class="pp2-row" aria-label="Cambiar de prueba">${PRUEBAS.map(x=>`<a class="pp2-dot${x===p?" on":""}" href="${homeHref(x)}" title="${x.name}" aria-label="${x.name}"${x===p?' aria-current="page"':""}></a>`).join("")}</nav>
-  </div>`;
+  let h=ppSel(p);
   h+=`<a href="${homeHref(p)}" class="home${cur==="inicio"?" on":""}"><span>Inicio ${p.short}</span></a>`;
   p.ejes.forEach(e=>{const ts=p.temas.filter(t=>t.eje===e.id);if(!ts.length) return;
     const col=ejeColor(p,e.id);
@@ -1165,6 +1181,7 @@ function renderInicio(p){
   const avAsk=session&&accountsOn()&&store.get(AV_OK,null)===null;
   document.getElementById("view").innerHTML=`
   ${avAsk?`<div class="av-banner" role="region" aria-label="Novedad"><p><b>Novedad:</b> ahora tu avance (respuestas, ensayos y puntajes) puede guardarse en tu cuenta, para no perderlo si cambias de celular o computador. La pizarra sigue quedando solo en tu dispositivo. Puedes borrarlo cuando quieras en <b>Mi cuenta</b>.</p><div class="doc-actions"><button class="btn primary" type="button" id="avYes">Guardar mi avance en la cuenta</button><button class="btn" type="button" id="avNo">Ahora no</button></div></div>`:""}
+  ${ppSel(p,"pp2-m")}
   <section class="hero">
     <p class="hero-kicker">${p.kicker}</p>
     <h1>${p.h1}</h1>
