@@ -747,6 +747,31 @@ body.gated .rail,body.gated .rs-strip{display:none!important}
 }
 .layout .rail{max-height:none!important;overflow:visible!important;position:static!important}
 .layout .rail.stick{position:sticky!important;top:calc(var(--tb) + 16px)}
+
+/* Carrusel con íconos y puntitos más abajo */
+.pp-car{margin:4px 0 0}
+.pp-side{width:50px;height:46px;display:grid!important;grid-template-rows:auto auto;align-content:center;gap:1px;border-radius:14px!important}
+.pp-side .pp-ic{font-size:1rem;line-height:1}
+.pp-side span:last-child{font-size:.72rem;line-height:1}
+.pp-car .pp-side:first-of-type{margin:0 -12px 0 6px;padding-right:10px!important}
+.pp-car .pp-side:last-of-type{margin:0 6px 0 -12px;padding-left:10px!important}
+.pp-cur{display:flex!important;align-items:center;gap:8px;min-width:104px;height:56px;padding:0 14px 0 12px!important;border-radius:18px!important}
+.pp-cur .pp-ic{font-size:1.6rem;line-height:1;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}
+.pp-txt{display:grid;line-height:1;text-align:left}
+.pp-cur b{font-size:1.35rem}
+.pp-cur small{margin-top:3px}
+.pp-dots{margin:14px 0 14px}
+
+/* flechas dentro de los botones laterales (así el carrusel cabe en el menú) */
+.pp-side{position:relative;width:60px;opacity:.85}
+.pp-side i{position:absolute;top:50%;transform:translateY(-50%);font-style:normal;font-size:1.15rem;font-weight:800;color:var(--ink)}
+.pp-side.prev i{left:5px} .pp-side.next i{right:5px}
+.pp-car .pp-side.prev{margin:0 -14px 0 0;padding:0 12px 0 14px!important}
+.pp-car .pp-side.next{margin:0 0 0 -14px;padding:0 14px 0 12px!important}
+.side .pp-car .pp-side:hover{opacity:1;border-color:var(--ink)}
+.pp-cur{gap:6px;padding:0 12px 0 10px!important;min-width:0}
+.pp-cur .pp-ic{font-size:1.45rem}
+.pp-cur b{font-size:1.25rem}
 </style>
 
 <button class="skip" type="button" id="skipLink">Saltar al contenido</button>
@@ -1808,13 +1833,12 @@ function renderEnsResult(p,E,e,st){
 function renderSide(cur){
   const p=CUR;
   /* Selector de prueba tipo carrusel: ‹ anterior · ACTUAL · siguiente › (da la vuelta al llegar al final) */
+  const IC={cl:"📖",m1:"🔢",m2:"📐",bio:"🧬",fis:"🧲",qui:"🧪",his:"🌎"}, ic=x=>`<span class="pp-ic" aria-hidden="true">${IC[x.id]||"📘"}</span>`;
   const k=PRUEBAS.indexOf(p), prv=PRUEBAS[(k-1+PRUEBAS.length)%PRUEBAS.length], nxt=PRUEBAS[(k+1)%PRUEBAS.length];
   let h=`<div class="pp-car" role="group" aria-label="Cambiar de prueba">
-    <a class="pp-arrow" href="${homeHref(prv)}" aria-label="Prueba anterior: ${prv.name}">‹</a>
-    <a class="pp-side" href="${homeHref(prv)}" tabindex="-1" aria-hidden="true">${prv.short}</a>
-    <a class="pp-cur" href="${homeHref(p)}" aria-current="page" title="${p.name}"><b>${p.short}</b><small>${k+1} de ${PRUEBAS.length}</small></a>
-    <a class="pp-side" href="${homeHref(nxt)}" tabindex="-1" aria-hidden="true">${nxt.short}</a>
-    <a class="pp-arrow" href="${homeHref(nxt)}" aria-label="Prueba siguiente: ${nxt.name}">›</a>
+    <a class="pp-side prev" href="${homeHref(prv)}" aria-label="Prueba anterior: ${prv.name}"><i aria-hidden="true">‹</i>${ic(prv)}<span>${prv.short}</span></a>
+    <a class="pp-cur" href="${homeHref(p)}" aria-current="page" title="${p.name}">${ic(p)}<span class="pp-txt"><b>${p.short}</b><small>${k+1} de ${PRUEBAS.length}</small></span></a>
+    <a class="pp-side next" href="${homeHref(nxt)}" aria-label="Prueba siguiente: ${nxt.name}">${ic(nxt)}<span>${nxt.short}</span><i aria-hidden="true">›</i></a>
   </div>
   <div class="pp-dots" aria-hidden="true">${PRUEBAS.map(x=>`<i class="${x===p?"on":""}"></i>`).join("")}</div>`;
   h+=`<a href="${homeHref(p)}" class="home${cur==="inicio"?" on":""}"><span>Inicio ${p.short}</span></a>`;

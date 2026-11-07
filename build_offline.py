@@ -57,12 +57,15 @@ open(out+'main.js','w',encoding='utf-8').write(main)
 open(out+'register-sw.js','w',encoding='utf-8').write('if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}\n')
 for f in srcs: shutil.copy(d+f,out+f)
 scripts=['helpers.js']+srcs+['main.js','register-sw.js']
-html=page_head(True,csp("'self'",True))+'</head>\n<body>\n'+body_noscript+''.join(f'<script src="{s}"></script>\n' for s in scripts)+'</body>\n</html>\n'
+# Cada publicación pide los archivos con su versión (main.js?v=...): así ningún navegador ni caché
+# puede mezclar la página nueva con un archivo viejo.
+vq=lambda f: f+'?v='+VER[-10:]
+html=page_head(True,csp("'self'",True))+'</head>\n<body>\n'+body_noscript+''.join(f'<script src="{vq(s)}"></script>\n' for s in scripts)+'</body>\n</html>\n'
 assert '<script>' not in html
 open(out+'index.html','w',encoding='utf-8').write(html)
 sw=f'''/* Guarda la app en el teléfono para que funcione sin internet. Solo guarda archivos del propio sitio. */
 const CACHE = "{VER}";
-const ASSETS = {json.dumps(["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png"]+["./fonts/"+f for f in sorted(os.listdir('static/fonts'))]+["./"+s for s in scripts])};
+const ASSETS = {json.dumps(["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png"]+["./fonts/"+f for f in sorted(os.listdir('static/fonts'))]+["./"+vq(s) for s in scripts])};
 self.addEventListener("install", e => {{
   /* cache:"reload" = descarga cada archivo de nuevo, sin usar copias viejas del navegador */
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, {{cache: "reload"}})))).then(() => self.skipWaiting()));

@@ -983,13 +983,12 @@ function renderEnsResult(p,E,e,st){
 function renderSide(cur){
   const p=CUR;
   /* Selector de prueba tipo carrusel: ‹ anterior · ACTUAL · siguiente › (da la vuelta al llegar al final) */
+  const IC={cl:"📖",m1:"🔢",m2:"📐",bio:"🧬",fis:"🧲",qui:"🧪",his:"🌎"}, ic=x=>`<span class="pp-ic" aria-hidden="true">${IC[x.id]||"📘"}</span>`;
   const k=PRUEBAS.indexOf(p), prv=PRUEBAS[(k-1+PRUEBAS.length)%PRUEBAS.length], nxt=PRUEBAS[(k+1)%PRUEBAS.length];
   let h=`<div class="pp-car" role="group" aria-label="Cambiar de prueba">
-    <a class="pp-arrow" href="${homeHref(prv)}" aria-label="Prueba anterior: ${prv.name}">‹</a>
-    <a class="pp-side" href="${homeHref(prv)}" tabindex="-1" aria-hidden="true">${prv.short}</a>
-    <a class="pp-cur" href="${homeHref(p)}" aria-current="page" title="${p.name}"><b>${p.short}</b><small>${k+1} de ${PRUEBAS.length}</small></a>
-    <a class="pp-side" href="${homeHref(nxt)}" tabindex="-1" aria-hidden="true">${nxt.short}</a>
-    <a class="pp-arrow" href="${homeHref(nxt)}" aria-label="Prueba siguiente: ${nxt.name}">›</a>
+    <a class="pp-side prev" href="${homeHref(prv)}" aria-label="Prueba anterior: ${prv.name}"><i aria-hidden="true">‹</i>${ic(prv)}<span>${prv.short}</span></a>
+    <a class="pp-cur" href="${homeHref(p)}" aria-current="page" title="${p.name}">${ic(p)}<span class="pp-txt"><b>${p.short}</b><small>${k+1} de ${PRUEBAS.length}</small></span></a>
+    <a class="pp-side next" href="${homeHref(nxt)}" aria-label="Prueba siguiente: ${nxt.name}">${ic(nxt)}<span>${nxt.short}</span><i aria-hidden="true">›</i></a>
   </div>
   <div class="pp-dots" aria-hidden="true">${PRUEBAS.map(x=>`<i class="${x===p?"on":""}"></i>`).join("")}</div>`;
   h+=`<a href="${homeHref(p)}" class="home${cur==="inicio"?" on":""}"><span>Inicio ${p.short}</span></a>`;
