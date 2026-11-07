@@ -132,6 +132,10 @@ class Pad{
 }
 
 /* textos de lectura */
+/* Centra un botón dentro de su fila desplazable SIN mover la página.
+   (scrollIntoView movía toda la página hacia arriba mientras bajabas: por eso la rueda "se trababa".) */
+function centerInRow(el){const row=el.parentElement; if(!row||row.scrollWidth<=row.clientWidth) return;
+  const r=row.getBoundingClientRect(), e=el.getBoundingClientRect(); row.scrollLeft+=(e.left+e.width/2)-(r.left+r.width/2)}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function wrapTables(h){return h.replace(/<table/g,'<div class="tbl-wrap"><table').replace(/<\/table>/g,'</table></div>')}
 function textoBlock(t,q,open){
@@ -994,7 +998,7 @@ function renderSide(cur){
     ts.forEach(t=>{const r=temaProgress(p,t);
       h+=`<a href="${temaHref(p,t,"t")}" class="${cur===t.id?"on":""}${r.ok===r.n?" done":""}"><span>${t.n}. ${t.name}</span><small>${r.ok}/${r.n}</small></a>`});
   });
-  document.getElementById("side").innerHTML=h;
+  document.getElementById("side").innerHTML=h; requestAnimationFrame(()=>window.fitSticky&&fitSticky());
   /* botón ⚡ Ultra intensivo al centro de la barra superior */
   const ti=document.getElementById("tbIntens"), E=ensOf(p);
   if(ti){ti.hidden=!E; if(E){ti.href=ensHomeHref(p); ti.classList.toggle("on",cur==="ensayos");
@@ -1207,7 +1211,7 @@ function rsErrores(p){
 }
 function renderRail(){
   const el=document.getElementById("rail"); if(!el||!CUR) return;
-  el.innerHTML=`${rsAvance(CUR,true)}${rsRitmo()}${rsEnsayos(CUR)}${rsErrores(CUR)}`;
+  el.innerHTML=`${rsAvance(CUR,true)}${rsRitmo()}${rsEnsayos(CUR)}${rsErrores(CUR)}`; requestAnimationFrame(()=>window.fitSticky&&fitSticky());
 }
 function resumenStrip(p){return `<section class="rs-strip" aria-label="Tu resumen">${rsAvance(p,false)}${rsRitmo()}${rsEnsayos(p)}</section>`}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-acct]"); if(b) openSheet("cuenta")});
@@ -1294,7 +1298,7 @@ function renderAprende(p,t){
   const chips=[...body.querySelectorAll("[data-goto]")];
   chips.forEach(b=>b.onclick=()=>document.getElementById(b.dataset.goto).scrollIntoView({behavior:"smooth",block:"start"}));
   body.querySelectorAll("[data-board]").forEach(b=>b.onclick=()=>openDrawer({title:b.dataset.title,key:b.dataset.board,opener:b}));
-  const io=new IntersectionObserver(ents=>{ents.forEach(en=>{if(en.isIntersecting){const id=en.target.id;chips.forEach(c=>{const on=c.dataset.goto===id;c.classList.toggle("on",on);if(on) c.scrollIntoView({inline:"center",block:"nearest"})})}})},{rootMargin:"-30% 0px -60% 0px"});
+  const io=new IntersectionObserver(ents=>{ents.forEach(en=>{if(en.isIntersecting){const id=en.target.id;chips.forEach(c=>{const on=c.dataset.goto===id;c.classList.toggle("on",on);if(on) centerInRow(c)})}})},{rootMargin:"-30% 0px -60% 0px"});
   body.querySelectorAll(".parte").forEach(s=>io.observe(s));
   inkDots();
   appbar([
@@ -1334,7 +1338,7 @@ function showQ(p,t){
   dots.innerHTML=t.qs.map((_,j)=>{const qid=qidOf(p,t,j);const st=answers[qid]===undefined?"":(isRight(qid)?" ok":" no");
     return `<button class="qdot${st}${j===i?" cur":""}" type="button" data-j="${j}" aria-label="Pregunta ${j+1}${st===" ok"?", correcta":st===" no"?", incorrecta":""}">${j+1}</button>`}).join("");
   dots.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>goQ(p,t,+b.dataset.j));
-  const cur=dots.querySelector(".cur"); if(cur) cur.scrollIntoView({inline:"center",block:"nearest"});
+  const cur=dots.querySelector(".cur"); if(cur) centerInRow(cur);
   const r=temaProgress(p,t);
   document.getElementById("pracCount").innerHTML=`<b>${r.ok}</b> correctas de <b>${r.n}</b>`;
   let fb="";
@@ -1403,6 +1407,15 @@ renderAcctBtn();
 setTopbarHeight();
 route();
 checkSession();
+/* Menú y panel quedan fijos al bajar solo si caben enteros en la pantalla; si no, bajan con la página.
+   Así nunca hay una barra de desplazamiento interna que "atrape" la rueda del mouse. */
+function fitSticky(){
+  const tb=document.getElementById("topbar").offsetHeight, room=window.innerHeight-tb-28;
+  ["side","rail"].forEach(id=>{const el=document.getElementById(id); if(!el) return;
+    el.classList.remove("stick"); if(el.offsetHeight&&el.offsetHeight<=room) el.classList.add("stick")});
+}
+window.addEventListener("resize",()=>requestAnimationFrame(fitSticky));
+
 /* ======================= AVISO DE BIENVENIDA (una vez por visita) ======================= */
 /* Muestra los días que faltan y, si no hay sesión, invita a crear cuenta para seguir el avance en PC y celular.
    Se recuerda en sessionStorage: vuelve a aparecer solo cuando se abre el sitio de nuevo. */
