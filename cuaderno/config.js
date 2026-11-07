@@ -13,8 +13,8 @@
      No usa cookies. La política de privacidad agrega sola la sección de estadísticas cuando lo completas. */
 window.PAES_CONFIG = {
   contacto: "",
-  supabaseUrl: "",
-  supabaseKey: "",
+  supabaseUrl: "https://quiiamnervgonrgpbsac.supabase.co",
+  supabaseKey: "sb_publishable_yiQDfuldnpIKQtbX_Tc4vQ_nNikNEZ6",
   exigirCuenta: "todo",
   adManagerIzq: "",
   adManagerDer: "",
