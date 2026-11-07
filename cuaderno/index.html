@@ -613,16 +613,82 @@ a.int-card:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
 body.gated .rail,body.gated .rs-strip{display:none!important}
 .hero .intensiva{margin-top:6px}
 .hero .intensiva .int-head p{max-width:none}
+
+/* ================= INTERFAZ COMPACTA (PC y tablet) ================= */
+/* Barra superior: izquierda (marca, prueba, sección) · centro (Ultra intensivo) · derecha (puntaje, cuenta) */
+.topbar-in{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px}
+.tb-left{display:flex;align-items:center;gap:10px;min-width:0}
+.tb-right{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.tb-intens{display:none}
+@media (min-width:700px){
+  .tb-intens:not([hidden]){display:inline-flex;align-items:center;gap:6px;justify-self:center;text-decoration:none;font-family:var(--f-display);font-weight:800;font-size:.95rem;
+    color:var(--marker-ink);background:var(--marker);border:1.5px solid var(--ink);border-radius:999px;padding:6px 14px;min-height:38px;white-space:nowrap;box-shadow:2px 2px 0 var(--ink)}
+  .tb-intens small{font-family:var(--f-body);font-weight:700;font-size:.74rem;background:var(--ink);color:var(--paper);border-radius:999px;padding:1px 7px}
+  .tb-intens:hover{transform:translateY(-1px)}
+  .tb-intens.on{background:var(--ink);color:var(--paper)}
+  .tb-intens.on small{background:var(--marker);color:var(--marker-ink)}
+}
+@media (max-width:899px){ .tb-intens span{display:none} }
+/* Títulos: grandes pero no gigantes */
+.hero h1{font-size:clamp(2.3rem,7vw,3.4rem);line-height:.95}
+.hero{gap:12px;padding-bottom:18px}
+.hero-kicker{font-size:1.3rem}
+.intensiva{padding:14px 14px 12px}
+.int-head h2{font-size:clamp(1.7rem,4vw,2.4rem);margin:6px 0}
+.int-head p{margin-bottom:10px;font-size:.95rem}
+.int-card{padding:10px 12px}
+.int-card.big b{font-size:1.2rem}
+@media (min-width:1000px){
+  .layout{gap:24px}
+  .hero-lead{font-size:1rem}
+  #heroSwitch{display:none}               /* ya está el selector arriba y en el menú */
+  .fact{padding:6px 10px;font-size:.82rem}
+  .continue{padding:10px 14px}
+  .block{padding-top:26px}
+  /* menú izquierdo más apretado */
+  .side .pp{grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:10px}
+  .side .pp a{padding:4px 0;font-size:.85rem;border-radius:7px}
+  .side a{font-size:.86rem;padding:4px 8px}
+  .side h4{margin:12px 0 4px}
+  /* panel derecho más denso */
+  .rs-card{padding:10px 12px;gap:6px;border-radius:12px}
+  .rs-big b{font-size:1.35rem}
+  .rs-week{height:46px}
+  .rs-count b{font-size:1.8rem}
+}
+/* Tablet acostada (1150 px o más): menú + contenido + panel */
+@media (min-width:1150px) and (max-width:1399px){
+  body:not(.ads):not(.gated):not(.exam) .layout{grid-template-columns:210px minmax(0,1fr) 250px;gap:20px}
+  body:not(.ads):not(.gated):not(.exam) .rail{display:grid;gap:10px;position:sticky;top:calc(var(--tb) + 14px);align-self:start;max-height:calc(100vh - var(--tb) - 28px);overflow:auto}
+  body:not(.ads) .rs-strip{display:none}
+}
+@media (min-width:1150px){
+  body:not(.ads):not(.gated):not(.exam) .hero .countdown{display:none}   /* ya está en el panel derecho */
+}
+@media (min-width:1400px){
+  body:not(.ads):not(.gated):not(.exam) .layout{grid-template-columns:230px minmax(0,1fr) 270px;gap:28px}
+}
+/* Tablet vertical (700–999 px): tarjetas de resumen en 2 columnas y contenido a todo el ancho */
+@media (min-width:700px) and (max-width:999px){
+  .rs-strip{grid-auto-flow:row;grid-template-columns:1fr 1fr;grid-auto-columns:auto;overflow:visible}
+  .int-grid{grid-template-columns:1fr 1fr}
+  .int-card.big{grid-column:1 / -1}
+}
 </style>
 
 <button class="skip" type="button" id="skipLink">Saltar al contenido</button>
 <header class="topbar" id="topbar">
   <div class="topbar-in">
-    <a class="brand" href="#" id="brand">PAES<span>cuaderno</span></a>
-    <button class="pick" type="button" id="pick" aria-label="Cambiar de prueba"><span id="pickName">M1</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-    <span class="crumb" id="crumb"></span>
-    <div class="score" id="score" aria-live="polite"></div>
-    <button class="acct" type="button" id="acct" aria-label="Mi cuenta"></button>
+    <div class="tb-left">
+      <a class="brand" href="#" id="brand">PAES<span>cuaderno</span></a>
+      <button class="pick" type="button" id="pick" aria-label="Cambiar de prueba"><span id="pickName">M1</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <span class="crumb" id="crumb"></span>
+    </div>
+    <a class="tb-intens" id="tbIntens" href="#ensayos" hidden>⚡ <span>Ultra intensivo</span><small id="tbIntensN"></small></a>
+    <div class="tb-right">
+      <div class="score" id="score" aria-live="polite"></div>
+      <button class="acct" type="button" id="acct" aria-label="Mi cuenta"></button>
+    </div>
   </div>
 </header>
 
@@ -1639,13 +1705,17 @@ function renderSide(cur){
   const p=CUR;
   let h=`<div class="pp" role="group" aria-label="Pruebas">${PRUEBAS.map(x=>`<a href="${homeHref(x)}" class="${x===p?"on":""}" title="${x.name}">${x.short}</a>`).join("")}</div>`;
   h+=`<a href="${homeHref(p)}" class="home${cur==="inicio"?" on":""}"><span>Inicio ${p.short}</span></a>`;
-  if(ensOf(p)) h+=`<a href="${ensHomeHref(p)}" class="home${cur==="ensayos"?" on":""}"><span>⚡ Ultra intensivo</span><small>${ensOf(p).ensayos.length} ensayos</small></a>`;
   p.ejes.forEach(e=>{const ts=p.temas.filter(t=>t.eje===e.id);if(!ts.length) return;
     h+=`<h4>${e.name}</h4>`;
     ts.forEach(t=>{const r=temaProgress(p,t);
       h+=`<a href="${temaHref(p,t,"t")}" class="${cur===t.id?"on":""}${r.ok===r.n?" done":""}"><span>${t.n}. ${t.name}</span><small>${r.ok}/${r.n}</small></a>`});
   });
   document.getElementById("side").innerHTML=h;
+  /* botón ⚡ Ultra intensivo al centro de la barra superior */
+  const ti=document.getElementById("tbIntens"), E=ensOf(p);
+  if(ti){ti.hidden=!E; if(E){ti.href=ensHomeHref(p); ti.classList.toggle("on",cur==="ensayos");
+    const dn=E.ensayos.filter(e=>ensState(e).done).length; document.getElementById("tbIntensN").textContent=`${dn}/${E.ensayos.length}`;
+    ti.setAttribute("aria-label",`Ultra intensivo de ${p.short}: ${dn} de ${E.ensayos.length} ensayos hechos`)}}
   document.getElementById("pickName").textContent=p.short;
   document.getElementById("brand").href=homeHref(p);
 }

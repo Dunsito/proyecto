@@ -953,13 +953,17 @@ function renderSide(cur){
   const p=CUR;
   let h=`<div class="pp" role="group" aria-label="Pruebas">${PRUEBAS.map(x=>`<a href="${homeHref(x)}" class="${x===p?"on":""}" title="${x.name}">${x.short}</a>`).join("")}</div>`;
   h+=`<a href="${homeHref(p)}" class="home${cur==="inicio"?" on":""}"><span>Inicio ${p.short}</span></a>`;
-  if(ensOf(p)) h+=`<a href="${ensHomeHref(p)}" class="home${cur==="ensayos"?" on":""}"><span>⚡ Ultra intensivo</span><small>${ensOf(p).ensayos.length} ensayos</small></a>`;
   p.ejes.forEach(e=>{const ts=p.temas.filter(t=>t.eje===e.id);if(!ts.length) return;
     h+=`<h4>${e.name}</h4>`;
     ts.forEach(t=>{const r=temaProgress(p,t);
       h+=`<a href="${temaHref(p,t,"t")}" class="${cur===t.id?"on":""}${r.ok===r.n?" done":""}"><span>${t.n}. ${t.name}</span><small>${r.ok}/${r.n}</small></a>`});
   });
   document.getElementById("side").innerHTML=h;
+  /* botón ⚡ Ultra intensivo al centro de la barra superior */
+  const ti=document.getElementById("tbIntens"), E=ensOf(p);
+  if(ti){ti.hidden=!E; if(E){ti.href=ensHomeHref(p); ti.classList.toggle("on",cur==="ensayos");
+    const dn=E.ensayos.filter(e=>ensState(e).done).length; document.getElementById("tbIntensN").textContent=`${dn}/${E.ensayos.length}`;
+    ti.setAttribute("aria-label",`Ultra intensivo de ${p.short}: ${dn} de ${E.ensayos.length} ensayos hechos`)}}
   document.getElementById("pickName").textContent=p.short;
   document.getElementById("brand").href=homeHref(p);
 }
