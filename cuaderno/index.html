@@ -1,7 +1,7 @@
 <title>DalePAES</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="theme-color" content="#f6f8fc" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#132420" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f2ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131033" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preload" href="fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -12,10 +12,11 @@
 @font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700.woff2) format("woff2")}
 @font-face{font-family:"Bricolage Grotesque";font-style:normal;font-weight:500 800;font-display:swap;src:url(fonts/bricolage.woff2) format("woff2")}
 @font-face{font-family:"Caveat";font-style:normal;font-weight:600 700;font-display:swap;src:url(fonts/caveat.woff2) format("woff2")}
-/* Layout: pensado primero para celular. Barra superior mínima, contenido en una columna y barra inferior tipo app que cambia según la vista (inicio, aprende, practica). En pantallas anchas aparece el índice lateral y la pizarra al lado de cada pregunta. Cuaderno cuadriculado; en modo oscuro, pizarra verde. */
+/* Layout: pensado primero para celular. Barra superior mínima, contenido en una columna y barra inferior tipo app que cambia según la vista (inicio, aprende, practica). En pantallas anchas aparece el índice lateral y la pizarra al lado de cada pregunta. Cuaderno cuadriculado; en modo oscuro, azul noche con manchas de color (pizarra verde). */
 :root{
-  --paper:#f6f8fc; --grid:#e4eaf4; --card:#ffffff; --ink:#1a2342; --ink-soft:#56617c; --rule:#d3dbe8;
-  --accent:#2a56d6; --accent-soft:#e3eafc; --marker:#ffe45c; --marker-soft:#fff3a6; --marker-ink:#1a2342;
+  --paper:#f5f2ff; --grid:#e7e1fa; --card:#ffffff; --ink:#1c1840; --ink-soft:#5a5680; --rule:#d9d2f2;
+  --accent:#4f46e5; --accent-soft:#e9e6ff;
+  --glow1:rgba(239,79,107,.16); --glow2:rgba(61,123,255,.16); --glow3:rgba(139,92,246,.18); --marker:#ffe45c; --marker-soft:#fff3a6; --marker-ink:#1a2342;
   --red:#cf3426; --red-soft:#fde8e5; --green:#1c8556; --green-soft:#e2f4ea; --margin:#f1a7a7;
   --shadow:0 1px 0 rgba(26,35,66,.06), 0 6px 18px rgba(26,35,66,.07);
   --board:#1d3a33; --board-line:rgba(255,255,255,.07); --board-ink:#eef3ee; --board-soft:#9fb7ad; --board-edge:#6b4a2f; --chalk-y:#ffd84a;
@@ -26,15 +27,17 @@
   --tb:56px; --ab:70px;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --paper:#132420; --grid:#1a2f29; --card:#182c27; --ink:#e7eee9; --ink-soft:#a3b6ad; --rule:#2c443d;
-  --accent:#8db6ff; --accent-soft:#1f3540; --marker:#ffd84a; --marker-soft:rgba(255,216,74,.22); --marker-ink:#132420;
-  --red:#ff7f70; --red-soft:rgba(255,127,112,.13); --green:#6ad7a0; --green-soft:rgba(106,215,160,.13); --margin:#6f3b3b;
+  --paper:#131033; --grid:#1c1946; --card:#1c1942; --ink:#eeecff; --ink-soft:#b2addb; --rule:#363070;
+  --accent:#a3b3ff; --accent-soft:#2b2864; --marker:#ffd84a; --marker-soft:rgba(255,216,74,.22); --marker-ink:#131033;
+  --red:#ff7f8e; --red-soft:rgba(255,127,142,.14); --green:#6ad7a0; --green-soft:rgba(106,215,160,.13); --margin:#7a3b62;
+  --glow1:rgba(239,79,107,.22); --glow2:rgba(61,123,255,.22); --glow3:rgba(139,92,246,.28);
   --shadow:0 1px 0 rgba(0,0,0,.2), 0 6px 18px rgba(0,0,0,.25);
   color-scheme:dark }}
 :root[data-theme="dark"]{
-  --paper:#132420; --grid:#1a2f29; --card:#182c27; --ink:#e7eee9; --ink-soft:#a3b6ad; --rule:#2c443d;
-  --accent:#8db6ff; --accent-soft:#1f3540; --marker:#ffd84a; --marker-soft:rgba(255,216,74,.22); --marker-ink:#132420;
-  --red:#ff7f70; --red-soft:rgba(255,127,112,.13); --green:#6ad7a0; --green-soft:rgba(106,215,160,.13); --margin:#6f3b3b;
+  --paper:#131033; --grid:#1c1946; --card:#1c1942; --ink:#eeecff; --ink-soft:#b2addb; --rule:#363070;
+  --accent:#a3b3ff; --accent-soft:#2b2864; --marker:#ffd84a; --marker-soft:rgba(255,216,74,.22); --marker-ink:#131033;
+  --red:#ff7f8e; --red-soft:rgba(255,127,142,.14); --green:#6ad7a0; --green-soft:rgba(106,215,160,.13); --margin:#7a3b62;
+  --glow1:rgba(239,79,107,.22); --glow2:rgba(61,123,255,.22); --glow3:rgba(139,92,246,.28);
   --shadow:0 1px 0 rgba(0,0,0,.2), 0 6px 18px rgba(0,0,0,.25);
   color-scheme:dark }
 
@@ -43,8 +46,11 @@
 @media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important;scroll-behavior:auto!important} }
 body{
   background-color:var(--paper); color:var(--ink); font-family:var(--f-body); font-size:1.0625rem; line-height:1.6;
-  background-image:linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size:26px 26px;
+  /* manchas de color suaves (rosado, azul, morado) detrás del cuadriculado; quedan fijas al bajar */
+  background-image:radial-gradient(60vw 50vh at 0% 0%, var(--glow1), transparent 70%), radial-gradient(55vw 55vh at 100% 35%, var(--glow2), transparent 70%),
+    radial-gradient(70vw 55vh at 40% 105%, var(--glow3), transparent 70%),
+    linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:auto,auto,auto,26px 26px,26px 26px; background-attachment:fixed;
 }
 body.locked{overflow:hidden}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--paper)}
@@ -63,7 +69,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .rad{border-top:1.5px solid currentColor;padding:0 .1em;margin-left:-.05em}
 
 /* barra superior */
-.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1.5px solid var(--ink)}
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--paper) 82%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1.5px solid var(--ink)}
 .topbar-in{display:flex;align-items:center;gap:10px;max-width:1440px;margin:0 auto;padding-block:10px;min-height:var(--tb);
   padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px))}
 .brand{font-family:var(--f-display);font-weight:800;font-size:1.2rem;white-space:nowrap;text-decoration:none;color:var(--ink)}
