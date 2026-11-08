@@ -123,8 +123,8 @@ open(out+'404.html','w',encoding='utf-8').write('''<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Página no encontrada · DalePAES</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#f6f8fc;color:#1a2342;text-align:center;padding:24px}
-@media (prefers-color-scheme:dark){body{background:#132420;color:#e7eee9}a{color:#8db6ff}}a{color:#2a56d6;font-weight:700}h1{font-size:2.4rem;margin:0 0 8px}</style></head>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#fdf8ef;color:#1a2342;text-align:center;padding:24px}
+@media (prefers-color-scheme:dark){body{background:#0c1c24;color:#e7eee9}a{color:#8db6ff}}a{color:#2a56d6;font-weight:700}h1{font-size:2.4rem;margin:0 0 8px}</style></head>
 <body><main><h1>Esta página no existe</h1><p>Puede que el enlace esté mal escrito.</p><p><a href="/">Volver a DalePAES</a></p></main></body></html>
 ''')
 m=json.load(open(out+'manifest.webmanifest',encoding='utf-8')); m['description']=desc

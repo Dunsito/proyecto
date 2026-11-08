@@ -1027,13 +1027,13 @@ function renderEnsResult(p,E,e,st){
    En celular se desliza con el dedo sobre la píldora (bindPP). */
 function ppSel(p,extra){
   const k=PRUEBAS.indexOf(p), n=PRUEBAS.length, prev=PRUEBAS[(k-1+n)%n], next=PRUEBAS[(k+1)%n];
-  return `<div class="pp2${extra?" "+extra:""}" data-pp>
+  return `<div class="pp2${extra?" "+extra:""}" data-pp style="--pc:${P_COL[p.id]||"#3d7bff"}">
     <div class="pp2-main">
       <a class="pp2-arr" href="${homeHref(prev)}" aria-label="Prueba anterior: ${prev.name}" title="${prev.name}">‹</a>
-      <a class="pp2-cur" href="${homeHref(p)}" aria-current="page" title="${p.name}"><span class="pp2-ic" aria-hidden="true">${P_IC[p.id]||"📘"}</span><b>${p.short}</b></a>
+      <a class="pp2-cur" href="${homeHref(p)}" aria-current="page" title="${p.name}"><span class="pp2-ic" aria-hidden="true">${P_IC[p.id]||"📘"}</span><span class="pp2-txt"><b>${p.short}</b><small>${esc(p.tipo||p.name)}</small></span></a>
       <a class="pp2-arr" href="${homeHref(next)}" aria-label="Prueba siguiente: ${next.name}" title="${next.name}">›</a>
     </div>
-    <nav class="pp2-row" aria-label="Cambiar de prueba">${PRUEBAS.map(x=>`<a class="pp2-dot${x===p?" on":""}" href="${homeHref(x)}" title="${x.name}" aria-label="${x.name}"${x===p?' aria-current="page"':""}></a>`).join("")}</nav>
+    <nav class="pp2-row" aria-label="Cambiar de prueba">${PRUEBAS.map(x=>`<a class="pp2-dot${x===p?" on":""}" style="--dc:${P_COL[x.id]||"#3d7bff"}" href="${homeHref(x)}" title="${x.name}" aria-label="${x.name}"${x===p?' aria-current="page"':""}></a>`).join("")}</nav>
     <small class="pp2-hint">Desliza para cambiar de prueba</small>
   </div>`;
 }
