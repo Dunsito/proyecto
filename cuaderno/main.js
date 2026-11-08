@@ -1439,7 +1439,7 @@ function renderPortada(){
     <div class="lp-sheet">
       <p class="lp-note">${d>0?`⏰ Quedan <b>${d} días</b> para la PAES`:"⏰ PAES 2026 · 30 de noviembre"}</p>
       <p class="lp-q">¿Aún no estudias para la PAES?</p>
-      <h1>¿Has estado <em>más perdido que el teniente Bello?</em> <span class="lp-bird" aria-hidden="true">✈️</span></h1>
+      <h1>¿Tu tiempo en pantalla dice 8 horas… <em>y ni una fue estudiando?</em> <span class="lp-bird" aria-hidden="true">💀</span></h1>
       <p class="lp-lead"><b>Aún estás a tiempo</b> con nuestros ensayos intensivos. Haz varios y vas a ver los resultados: ${S.ensayos} ensayos con reloj, ${fmtMil(S.total)}+ preguntas explicadas y lecciones de todas las pruebas.</p>
       <div class="lp-cta"><a class="btn primary lp-big" href="#pruebas">Abrir mi cuaderno ✏️</a><a class="btn lp-big" href="#demo">Hacer una pregunta de prueba</a></div>
       <ul class="lp-checks"><li>100% gratis</li><li>Sin correo ni tarjeta</li><li>Funciona sin internet</li></ul>
