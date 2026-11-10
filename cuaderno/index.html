@@ -898,6 +898,61 @@ body.landing .appbar{position:fixed}
 .lp-sheet .lp-q{font-size:1.5rem;color:var(--accent)}
 .lp-sheet .lp-lead b{color:var(--ink)}
 @media (max-width:520px){ .lp-note{font-size:.82rem;padding:5px 12px} .lp-sheet{padding:20px 14px 18px 28px} .lp-sheet::before{left:14px} }
+/* ======================= MI META (carrera, puntaje estimado y plan diario) ======================= */
+.tb-nav a.tbn-meta{color:var(--accent)}
+.plan li a{color:inherit;font-weight:700;text-decoration-color:var(--accent)}
+.meta-card{display:flex;align-items:center;gap:12px;justify-content:space-between;max-width:640px;text-decoration:none;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:12px 14px;box-shadow:3px 3px 0 var(--ink);margin-top:10px}
+.meta-card>span:nth-child(2){flex:1;display:grid;gap:1px;min-width:0}
+.meta-card small{font-size:.74rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.meta-card b{font-size:1.02rem;line-height:1.2}
+.meta-card em{font-style:normal;font-size:.86rem;color:var(--ink-soft)}
+.meta-card svg{width:20px;height:20px;flex:none}
+.mc-ic{font-size:1.7rem;flex:none}
+.meta-wrap{max-width:820px;margin:0 auto;padding:18px 0 30px;display:grid;gap:12px}
+.meta-wrap h1{font-size:clamp(1.9rem,5vw,3rem);font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+.meta-wrap h1 em{font-style:normal;background:linear-gradient(90deg,#ff5a4a,#ffa62b 38%,#12b5a5 70%,#1f6fd1);-webkit-background-clip:text;background-clip:text;color:transparent}
+.meta-load{color:var(--ink-soft);padding:40px 0;text-align:center}
+.meta-form{display:grid;gap:12px;background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:16px;box-shadow:4px 4px 0 var(--ink)}
+.meta-form label{display:grid;gap:5px;font-weight:700;font-size:.9rem}
+.meta-form label small{font-weight:500;color:var(--ink-soft)}
+.meta-form select,.meta-form input{font:inherit;font-weight:500;min-height:44px;padding:8px 10px;border:1.5px solid var(--ink);border-radius:10px;background:var(--paper);color:var(--ink);width:100%;min-width:0}
+.meta-form select:disabled{opacity:.55}
+.meta-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:end}
+.meta-note{margin:0;font-size:.82rem;color:var(--ink-soft);line-height:1.5}
+.meta-note a{color:var(--accent)}
+.meta-sel{margin:0;font-size:.95rem}
+.meta-sel small{color:var(--ink-soft)}
+.meta-res{display:grid;gap:12px}
+.meta-big{display:grid;justify-items:center;text-align:center;gap:2px;background:var(--ink);color:var(--paper);border-radius:18px;padding:16px}
+.meta-big small{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;opacity:.8;font-weight:700}
+.meta-big b{font-size:3.2rem;line-height:1;font-weight:800;background:linear-gradient(90deg,#ffa62b,#12b5a5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.meta-big span{font-size:.95rem}
+.meta-warn{margin:6px 0 0;font-size:.85rem;background:#ef4f6b;color:#fff;padding:6px 10px;border-radius:10px}
+.meta-tw{overflow-x:auto}
+.meta-t{width:100%;border-collapse:collapse;font-size:.92rem;background:var(--card);border:1.5px solid var(--ink);border-radius:12px;overflow:hidden}
+.meta-t th,.meta-t td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--rule)}
+.meta-t th{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft)}
+.meta-t td:nth-child(2),.meta-t td:nth-child(3){font-weight:800;white-space:nowrap}
+.meta-t small{color:var(--ink-soft)}
+.meta-t a{color:var(--accent);font-weight:700}
+.meta-h{margin:6px 0 0;font-size:1.3rem;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.meta-h small{font-size:.85rem;color:var(--ink-soft);font-weight:600}
+.meta-plan{display:grid;gap:8px}
+.meta-plan a{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);background:var(--card);border:1.5px solid var(--ink);border-radius:14px;padding:12px 14px}
+.meta-plan a:hover{background:var(--accent-soft)}
+.meta-plan a>span:nth-child(2){flex:1;display:grid;gap:2px}
+.meta-plan small{color:var(--ink-soft);font-size:.84rem}
+.meta-plan svg{width:18px;height:18px;flex:none}
+.mp-ic{font-size:1.5rem;flex:none}
+.meta-how{margin:0;font-size:.86rem}
+@media (max-width:640px){
+  .meta-wrap{padding-top:8px}
+  .meta-row{grid-template-columns:1fr 1fr}
+  .meta-row label:last-child{grid-column:1 / -1}
+  .meta-big b{font-size:2.6rem}
+  .meta-t{font-size:.84rem}
+  .meta-t th,.meta-t td{padding:7px 6px}
+}
 /* Celular: arriba más corto (sin la fila del menú; las secciones están bajando) y portada más compacta */
 @media (max-width:640px){
   body.landing .tb-nav{display:none}
@@ -1065,7 +1120,7 @@ body.landing #pick,body.landing #crumb,body.landing #score,body.landing #tbInten
       <span class="crumb" id="crumb"></span>
     </div>
     <nav class="tb-nav" id="tbNav" aria-label="Secciones de la portada">
-      <a href="#pruebas">Pruebas</a><a href="#como">Cómo funciona</a><a href="#planes">Planes</a><a href="#nosotros">Quiénes somos</a><a href="#dudas">Dudas</a>
+      <a href="#pruebas">Pruebas</a><a href="/meta" class="tbn-meta">🎯 Mi meta</a><a href="#como">Cómo funciona</a><a href="#planes">Planes</a><a href="#nosotros">Quiénes somos</a><a href="#dudas">Dudas</a>
     </nav>
     <a class="tb-intens" id="tbIntens" href="#ensayos" hidden>⚡ <span>Ultra intensivo</span><small id="tbIntensN"></small></a>
     <div class="tb-right">
@@ -2216,6 +2271,150 @@ function appbar(items){
 function setPrueba(p){if(CUR!==p||store.get("paes:prueba",null)!==p.id){CUR=p;store.set("paes:prueba",p.id)} document.title=`DalePAES · ${p.short}`}
 
 let routedPath="";
+/* ======================= Mi meta: carrera, puntaje estimado y plan diario =======================
+   Datos de carreras: static/carreras.json (DEMRE, Oferta Definitiva Admisión 2027; lo arma datos/carreras_demre.py).
+   La meta (carrera, NEM, Ranking, corte, ciencia) se guarda SOLO en este dispositivo ("paes:meta"). */
+const META_K="paes:meta";
+let CARR=null, carrLoad=null;
+function loadCarreras(){
+  if(CARR) return Promise.resolve(CARR);
+  if(!carrLoad) carrLoad=fetch(PATHS?"/carreras.json":"carreras.json").then(r=>{if(!r.ok) throw 0;return r.json()})
+    .then(d=>{if(!d||!Array.isArray(d.u)||!Array.isArray(d.c)||!Array.isArray(d.campos)) throw 0;
+      const F=d.campos; CARR={fuente:String(d.fuente||""),u:d.u.map(String),c:d.c.map(r=>{const o={};F.forEach((k,i)=>o[k]=k==="cod"||k==="nombre"||k==="sede"?String(r[i]):Number(r[i])||0);return o})};return CARR})
+    .catch(e=>{carrLoad=null;throw e});
+  return carrLoad;
+}
+const pInt=(v,lo,hi)=>{if(v===""||v===null||v===undefined) return null;const n=Math.round(Number(v));return Number.isFinite(n)&&n>=lo&&n<=hi?n:null};
+function metaGet(){const m=store.get(META_K,null);if(!m||typeof m!=="object") return {cien:"bio"};
+  return {cod:/^\d{5}$/.test(m.cod)?m.cod:null,nem:pInt(m.nem,100,1000),rk:pInt(m.rk,100,1000),corte:pInt(m.corte,100,1000),
+    cien:["bio","fis","qui"].includes(m.cien)?m.cien:"bio"}}
+const metaSet=m=>store.set(META_K,m);
+/* % de logro -> puntaje PAES aproximado: se usa la tabla oficial de M1 como referencia para todas las pruebas */
+function pctPts(pct){const E=PBY.m1&&ensOf(PBY.m1), T=E&&E.conv;pct=Math.max(0,Math.min(1,pct));
+  return Math.round(T?T[Math.round(pct*(T.length-1))]:100+900*pct)}
+/* Estimación de una prueba: promedio de los últimos 3 ensayos terminados; si no hay, la práctica (desde 15 respuestas) */
+function estPrueba(p){
+  if(!p) return null;
+  const E=ensOf(p), hechos=[];
+  if(E) E.ensayos.forEach(e=>{const st=ensState(e);if(st.done){const sc=ensScore(E,e,st);hechos.push({u:st.u,pts:sc.puntaje||pctPts(sc.okP/sc.cuentan)})}});
+  if(hechos.length){hechos.sort((a,b)=>b.u-a.u);const ult=hechos.slice(0,3);
+    return {pts:Math.round(ult.reduce((a,x)=>a+x.pts,0)/ult.length),src:"ensayo",n:ult.length,ultimo:ult[0].u}}
+  const r=pruebaProgress(p);
+  if(r.done>=15) return {pts:pctPts(r.ok/r.done*.92),src:"practica",n:r.done,ultimo:0};
+  return null;
+}
+/* Qué pruebas pide la carrera y cuánto pesa cada una (si acepta Ciencias o Historia, cuenta la mejor) */
+function metaPruebas(c,m){
+  const out=[], cienP=PBY[m.cien], cienL="Ciencias ("+(cienP?cienP.short:"")+")";
+  const add=(id,w,p,lbl)=>{if(w>0) out.push({id,w,p,lbl,est:estPrueba(p)})};
+  add("cl",c.cl,PBY.cl,"Competencia Lectora"); add("m1",c.m1,PBY.m1,"Matemática 1"); add("m2",c.m2,PBY.m2,"Matemática 2");
+  if(c.his&&c.cien){
+    const h={id:"his",w:c.his,p:PBY.his,lbl:"Historia",est:estPrueba(PBY.his)}, s={id:m.cien,w:c.cien,p:cienP,lbl:cienL,est:estPrueba(cienP)};
+    const best=(h.est&&(!s.est||h.est.pts>=s.est.pts))?h:s; best.lbl+=` <small>o ${best===h?"Ciencias":"Historia"} (cuenta la mejor)</small>`; out.push(best)}
+  else{add("his",c.his,PBY.his,"Historia"); add(m.cien,c.cien,cienP,cienL)}
+  return out;
+}
+function metaCalc(c,m){
+  const ps=metaPruebas(c,m), falta=ps.filter(x=>!x.est);
+  let pond=null;
+  if(!falta.length&&m.nem&&m.rk&&c.esp<100) pond=(c.nem*m.nem+c.rk*m.rk+ps.reduce((a,x)=>a+x.w*x.est.pts,0))/(100-c.esp);
+  const cl=ps.find(x=>x.id==="cl"), m1=ps.find(x=>x.id==="m1");
+  const prom=cl&&cl.est&&m1&&m1.est?Math.round((cl.est.pts+m1.est.pts)/2):null;
+  return {ps,falta,pond,prom};
+}
+/* Plan de hoy: primero lo que más suma a tu ponderado (peso x puntos que te faltan); un ensayo si hace rato no mides */
+function metaPlan(c,m){
+  const d=Math.max(1,daysLeft()), ps=metaPruebas(c,m).filter(x=>x.p);
+  ps.forEach(x=>{const s=x.est?x.est.pts:550;x.score=x.w*(1000-s)*(x.est?1:1.4)});
+  ps.sort((a,b)=>b.score-a.score);
+  const nPreg=d<=7?15:d<=21?25:30, tareas=[];
+  ps.slice(0,d<=7?2:3).forEach((x,i)=>{
+    const nx=continueTarget(x.p), E=ensOf(x.p);
+    const sinEns=!x.est||x.est.src!=="ensayo"||Date.now()-x.est.ultimo>4*86400000;
+    const ens=E&&E.ensayos.find(e=>!ensState(e).done);
+    if(i===0&&sinEns&&ens) tareas.push({ic:"⏱️",t:`Haz un ensayo de ${esc(x.p.short)}`,s:x.est?"Hace más de 4 días que no mides esta prueba.":"Así sé cuánto llevas de verdad en esta prueba.",href:ensHref(ens)});
+    if(nx) tareas.push({ic:P_IC[x.p.id]||"📘",t:`${nPreg} preguntas de ${esc(x.p.short)}: ${esc(nx.name)}`,s:`Pesa ${x.w}% en tu carrera${x.est?` · vas en ~${x.est.pts} pts`:""}.`,href:temaHref(x.p,nx,temaProgress(x.p,nx).done?"p":"t")});
+  });
+  return tareas;
+}
+const metaCarrera=m=>CARR&&m.cod?CARR.c.find(x=>x.cod===m.cod)||null:null;
+const uniCorta=u=>u.replace(/^Pontificia Universidad Católica/,"PUC").replace(/^Universidad /,"U. ");
+const faltaTxt=r=>r.falta.length?`Te falta medir: ${r.falta.map(x=>esc(x.p?x.p.short:x.id)).join(", ")}`:"Escribe tu NEM y tu Ranking";
+/* Tarjeta para el inicio de cada prueba */
+function metaCardHTML(){
+  const m=metaGet(), go=`href="${L("meta")}"`;
+  if(!m.cod) return `<a class="meta-card" ${go}><span class="mc-ic">🎯</span><span><small>Nuevo · Puntaje para tu carrera</small><b>Elige tu carrera y te armo un plan diario</b></span>${ICON.play}</a>`;
+  const c=metaCarrera(m);
+  if(!c){loadCarreras().then(()=>{const el=document.getElementById("metaCard");if(el&&metaCarrera(metaGet())) el.outerHTML=metaCardHTML()}).catch(()=>{});
+    return `<a class="meta-card" id="metaCard" ${go}><span class="mc-ic">🎯</span><span><small>Tu meta</small><b>Ver mi plan de hoy</b></span>${ICON.play}</a>`}
+  const r=metaCalc(c,m), gap=r.pond&&m.corte?Math.round(r.pond-m.corte):null;
+  return `<a class="meta-card" id="metaCard" ${go}><span class="mc-ic">🎯</span><span><small>Tu meta · ${esc(uniCorta(CARR.u[c.u]))}</small><b>${esc(c.nombre)}</b><em>${r.pond?`Vas en ~${Math.round(r.pond)} pts${gap!==null?` · ${gap>=0?`${gap} sobre el corte 🔥`:`te faltan ${-gap}`}`:""}`:faltaTxt(r)} · ver mi plan de hoy</em></span>${ICON.play}</a>`;
+}
+let metaFiltro=null;
+function renderMeta(){
+  document.body.classList.add("landing"); curTemaId=null;
+  document.getElementById("crumb").textContent="Mi meta"; document.title=`${SITE.name} · Mi meta`;
+  const V=document.getElementById("view");
+  V.innerHTML=`<section class="meta-wrap"><p class="meta-load">Cargando carreras…</p></section>`;
+  appbar([{icon:"swap",label:"Pruebas",id:"abPrueba",onclick:()=>openSheet("pruebas")},{icon:"play",label:"Estudiar",href:homeHref(CUR),primary:true}]);
+  loadCarreras().then(()=>{if(curH()==="meta") drawMeta()}).catch(()=>{if(curH()==="meta") V.innerHTML=`<section class="meta-wrap"><h1>Mi meta</h1><p>No pude cargar la lista de carreras. Revisa tu conexión y vuelve a intentarlo.</p></section>`});
+}
+function drawMeta(){
+  const m=metaGet(), c=metaCarrera(m), V=document.getElementById("view");
+  const uSel=metaFiltro!==null?metaFiltro:(c?c.u:-1);
+  const opsU=CARR.u.map((u,i)=>[u,i]).sort((a,b)=>a[0].localeCompare(b[0],"es")).map(([u,i])=>`<option value="${i}"${i===uSel?" selected":""}>${esc(u)}</option>`).join("");
+  const lista=uSel>=0?CARR.c.filter(x=>x.u===uSel).sort((a,b)=>a.nombre.localeCompare(b.nombre,"es")||a.sede.localeCompare(b.sede,"es")):[];
+  const opsC=lista.map(x=>`<option value="${x.cod}"${c&&x.cod===c.cod?" selected":""}>${esc(x.nombre)} — ${esc(x.sede)}</option>`).join("");
+  let res="";
+  if(c){
+    const r=metaCalc(c,m), gap=r.pond&&m.corte?Math.round(r.pond-m.corte):null, minM=c.minm||458;
+    const fila=(lbl,w,v,extra)=>`<tr><td>${lbl}</td><td>${w}%</td><td>${v}</td><td>${extra||""}</td></tr>`;
+    const tabla=`<div class="meta-tw"><table class="meta-t"><thead><tr><th>Factor</th><th>Pesa</th><th>Tu puntaje</th><th></th></tr></thead><tbody>
+      ${fila("NEM (notas)",c.nem,m.nem||"—",m.nem?"":"<small>escríbelo arriba</small>")}
+      ${fila("Ranking",c.rk,m.rk||"—",m.rk?"":"<small>escríbelo arriba</small>")}
+      ${r.ps.map(x=>fila(x.lbl,x.w,x.est?`~${x.est.pts}`:"—",x.est?`<small>${x.est.src==="ensayo"?`${x.est.n} ensayo${x.est.n>1?"s":""}`:"según tu práctica"}</small>`:(x.p?`<a href="${ensOf(x.p)?ensHomeHref(x.p):homeHref(x.p)}">medir</a>`:""))).join("")}
+      ${c.esp?fila("Prueba especial",c.esp,"—","<small>la toma la universidad</small>"):""}
+    </tbody></table></div>`;
+    const plan=metaPlan(c,m), dl=daysLeft();
+    res=`<div class="meta-res">
+      <div class="meta-big"><small>Tu puntaje ponderado estimado</small><b>${r.pond?Math.round(r.pond):"—"}</b>
+        <span>${r.pond?(gap!==null?(gap>=0?`🔥 ${gap} pts sobre el corte que escribiste`:`Te faltan <b>${-gap} pts</b> para el corte`):"Escribe el corte del año pasado para comparar"):faltaTxt(r)}</span>
+        ${r.prom!==null&&r.prom<minM?`<p class="meta-warn">Ojo: el promedio entre Lectora y M1 (~${r.prom}) está bajo el mínimo para postular (${minM}).</p>`:""}
+        ${c.minp&&r.pond&&r.pond<c.minp?`<p class="meta-warn">Esta carrera pide un ponderado mínimo de ${c.minp} para postular.</p>`:""}
+      </div>
+      ${tabla}
+      <h2 class="meta-h">📅 Tu plan de hoy ${dl>0?`<small>quedan ${dl} días</small>`:""}</h2>
+      ${plan.length?`<div class="meta-plan">${plan.map(t=>`<a href="${t.href}"><span class="mp-ic">${t.ic}</span><span><b>${t.t}</b><small>${t.s}</small></span>${ICON.play}</a>`).join("")}</div>`:`<p class="sub">¡Terminaste todo lo de tus pruebas! Repite ensayos para afirmar el puntaje.</p>`}
+      <p class="sub meta-how">El plan cambia solo: se enfoca en las pruebas que más pesan en tu carrera y donde más puntos puedes ganar. Tu puntaje en cada prueba sale de tus últimos 3 ensayos (o de tu práctica si aún no haces ensayos) y es <b>aproximado</b>: el real depende de la tabla de diciembre.</p>
+    </div>`;
+  }
+  V.innerHTML=`<section class="meta-wrap">
+    <p class="hero-kicker">🎯 Mi meta · Pase Pro gratis hasta el 5 de diciembre</p>
+    <h1>¿A qué carrera <em>quieres entrar?</em></h1>
+    <p class="sub">Elige tu universidad y carrera. Con las ponderaciones oficiales calculo tu puntaje estimado y te armo un plan para cada día.</p>
+    <div class="meta-form">
+      <label>Universidad<select id="mU"><option value="-1">Elige la universidad</option>${opsU}</select></label>
+      <label>Carrera<select id="mC"${uSel<0?" disabled":""}><option value="">${uSel<0?"Primero elige la universidad":"Elige la carrera"}</option>${opsC}</select></label>
+      <div class="meta-row">
+        <label>Puntaje NEM<input id="mNem" type="number" inputmode="numeric" min="100" max="1000" placeholder="ej. 750" value="${m.nem||""}"></label>
+        <label>Puntaje Ranking<input id="mRk" type="number" inputmode="numeric" min="100" max="1000" placeholder="ej. 800" value="${m.rk||""}"></label>
+        <label>Corte año pasado <small>(opcional)</small><input id="mCorte" type="number" inputmode="numeric" min="100" max="1000" placeholder="ej. 820" value="${m.corte||""}"></label>
+      </div>
+      <label>Si la carrera pide Ciencias, ¿cuál rindes?<select id="mCien">${["bio","fis","qui"].filter(id=>PBY[id]).map(id=>`<option value="${id}"${m.cien===id?" selected":""}>${esc(PBY[id].name)}</option>`).join("")}</select></label>
+      <p class="meta-note">NEM y Ranking salen de tus notas de enseñanza media: los ves en tu certificado del DEMRE o te los da tu colegio. El corte (puntaje del último matriculado) lo encuentras en el buscador de carreras de <a href="https://acceso.mineduc.cl" target="_blank" rel="noopener">acceso.mineduc.cl</a> o en la página de la universidad. Tu meta se guarda <b>solo en este dispositivo</b>.</p>
+    </div>
+    ${c?`<p class="meta-sel"><b>${esc(c.nombre)}</b> · ${esc(CARR.u[c.u])} · ${esc(c.sede)} <small>(código ${esc(c.cod)})</small></p>`:""}
+    ${res}
+    <p class="sources">Ponderaciones: ${esc(CARR.fuente)}. Revisa siempre la información oficial antes de postular.</p>
+  </section>`;
+  const val=id=>document.getElementById(id).value;
+  const save=()=>{const n=metaGet();
+    n.nem=pInt(val("mNem"),100,1000); n.rk=pInt(val("mRk"),100,1000); n.corte=pInt(val("mCorte"),100,1000); n.cien=val("mCien");
+    const cc=val("mC"); n.cod=/^\d{5}$/.test(cc)?cc:null; metaSet(n)};
+  document.getElementById("mU").onchange=e=>{metaFiltro=Number(e.target.value);save();const n=metaGet();n.cod=null;metaSet(n);drawMeta()};
+  document.getElementById("mC").onchange=()=>{save();metaFiltro=null;drawMeta()};
+  ["mNem","mRk","mCorte","mCien"].forEach(id=>document.getElementById(id).onchange=()=>{save();drawMeta()});
+}
 function route(){
   let h=curH();
   if(PATHS&&location.hash&&!h){const lh=legacyH(location.hash.slice(1)); if(!document.getElementById(lh)){history.replaceState(null,"",L(lh)); h=lh}}
@@ -2234,6 +2433,7 @@ function route(){
   const pe=h==="ensayos"?PBY.m1:((em=h.match(/^([a-z0-9]+)-ensayos$/))&&PBY[em[1]]?PBY[em[1]]:null);
   if(pe&&ensOf(pe)){ if(gated("p")){renderGate();window.scrollTo(0,0);return}
     setPrueba(pe); renderIntensivo(pe); window.scrollTo(0,0); initAds(); return}
+  if(h==="meta"){renderMeta();window.scrollTo(0,0);return}
   if(h===""||h==="planes"||h==="login"){renderPortada();
     if(h==="planes"){const pl=document.getElementById("planes"); if(pl) requestAnimationFrame(()=>pl.scrollIntoView())} else window.scrollTo(0,0);
     if(h==="login") openSheet("cuenta"); initAds(); return}
@@ -2327,6 +2527,7 @@ function renderInicio(p){
     <p class="hero-lead">${p.lead} ${p.temas.length} temas y ${totalQ} preguntas.</p>
     <div class="countdown">${d>0?`<span class="n">${d}</span><p><b>días</b> para el inicio de la PAES Regular<br>30 de noviembre al 2 de diciembre</p>`:`<p>La PAES Regular se rinde entre el 30 de noviembre y el 2 de diciembre de 2026.</p>`}</div>
     ${nx?`<a class="continue" href="${temaHref(p,nx,temaProgress(p,nx).done?"p":"t")}"><span><small>${temaProgress(p,nx).done?"Sigue practicando":"Empieza por aquí"}</small><b>${nx.n}. ${nx.name}</b></span>${ICON.play}</a>`:""}
+    ${metaCardHTML()}
     ${intensivaHTML(p,d)}
     <div class="facts">${p.facts.map(([b,s])=>`<div class="fact"><b>${b}</b>${s}</div>`).join("")}</div>
     <button class="btn" type="button" id="heroSwitch">${ICON.swap} Cambiar de prueba</button>
@@ -2583,7 +2784,7 @@ function renderPortada(){
   </section>
   <section class="lp-block" id="pruebas">
     <h2><span class="lp-n">01</span> ¿Qué vas a estudiar?</h2>
-    <div class="lp-grid">${pruebas}<a class="lp-p lp-new" href="${L(CUR.id+"-crear")}"><span class="lp-p-ic">✨</span><b>Crea tu ensayo</b><small>Con el banco o con IA</small></a></div>
+    <div class="lp-grid">${pruebas}<a class="lp-p lp-new" href="${L(CUR.id+"-crear")}"><span class="lp-p-ic">✨</span><b>Crea tu ensayo</b><small>Con el banco o con IA</small></a><a class="lp-p lp-new" href="${L("meta")}"><span class="lp-p-ic">🎯</span><b>Mi meta</b><small>Tu carrera y plan diario</small></a></div>
   </section>
   <section class="lp-two" id="como">
     <div class="lp-demo" id="demo"><p class="lp-demo-t">✏️ Pregunta de prueba · sin registrarte</p><div id="demoQ" class="dq"></div></div>
@@ -2620,6 +2821,7 @@ function renderPortada(){
   </section>
   <section class="lp-final"><h2>Cada pregunta que haces hoy es un punto más en diciembre.</h2><a class="btn primary lp-big" href="#pruebas">Abrir mi cuaderno ✏️</a></section>`;
   lavaStart();
+  const tm=document.querySelector(".tbn-meta"); if(tm) tm.href=L("meta");
   demoBind();
   appbar([
     {icon:"swap",label:"Pruebas",id:"abPrueba",onclick:()=>openSheet("pruebas")},
@@ -2646,7 +2848,7 @@ function lavaStart(){
 function planesHTML(){
   const S=siteStats();
   const gratis=[`Lecciones de las ${S.pruebas} pruebas`,`${fmtMil(S.total)}+ preguntas con explicación`,`${S.ensayos} ensayos con reloj, ilimitados`,"Puntaje estimado y % de logro","Avance en PC y celular (cuenta opcional)"];
-  const pro=["Ensayos nuevos creados con IA","Tutor con IA <small>(pronto)</small>","Puntaje para tu carrera <small>(pronto)</small>","Plan diario adaptativo <small>(pronto)</small>","Ensayos en PDF <small>(pronto)</small>"];
+  const pro=["Ensayos nuevos creados con IA","Tutor con IA <small>(pronto)</small>",`<a href="${L("meta")}">Puntaje para tu carrera</a>`,`<a href="${L("meta")}">Plan diario según tu carrera</a>`,"Ensayos en PDF <small>(pronto)</small>"];
   return `<section class="lp-block" id="planes">
     <h2><span class="lp-n">03</span> Planes</h2>
     <div class="lp-plans">
