@@ -1,7 +1,8 @@
 // Servidor del sitio en Cloudflare (Worker).
 // - Todo lo que es archivo (páginas, JS, fuentes) lo sirve Cloudflare directo desde pwa/.
-// - POST /api/ia/ensayo: genera un ensayo NUEVO con IA (DeepSeek) cuando la persona lo pide.
-//   La clave de DeepSeek vive solo aquí (secreto DEEPSEEK_API_KEY en Cloudflare): nunca llega al navegador.
+// - POST /api/ia/ensayo: genera un ensayo NUEVO con IA cuando la persona lo pide.
+//   Usa Google Gemini si existe el secreto GEMINI_API_KEY; si no, DeepSeek (secreto DEEPSEEK_API_KEY).
+//   Las claves viven solo aquí (secretos en Cloudflare): nunca llegan al navegador.
 //
 // Protecciones: pide sesión (cuenta gratis), tope diario por cuenta y total (en Supabase), solo temas reales
 // del sitio (la IA no se puede usar para otra cosa), una segunda llamada resuelve cada pregunta sin saber la
@@ -10,6 +11,18 @@
 import TEMAS from "./temas.json" with { type: "json" };
 
 const API = "https://api.deepseek.com/chat/completions", MODELO = "deepseek-flash";
+// Gemini por su entrada compatible con OpenAI. El modelo se puede cambiar con la variable GEMINI_MODELO.
+const API_GEMINI = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", MODELO_GEMINI = "gemini-3.6-flash";
+const proveedor = env => env.GEMINI_API_KEY
+  ? { url: API_GEMINI, clave: env.GEMINI_API_KEY, cuerpo: { model: env.GEMINI_MODELO || MODELO_GEMINI, reasoning_effort: "low" } }
+  : env.DEEPSEEK_API_KEY ? { url: API, clave: env.DEEPSEEK_API_KEY, cuerpo: { model: MODELO, response_format: { type: "json_object" } } } : null;
+// Lee el json de la respuesta aunque venga envuelto en ```json … ``` o con texto alrededor.
+function leerJSON(txt) {
+  try { return JSON.parse(txt) } catch {}
+  const a = txt.indexOf("{"), b = txt.lastIndexOf("}");
+  if (a >= 0 && b > a) { try { return JSON.parse(txt.slice(a, b + 1)) } catch {} }
+  return null;
+}
 const POR_LLAMADA = 5, N_PERMITIDOS = [5, 10, 15, 20, 30];
 
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: {
@@ -60,17 +73,18 @@ function valida(q) {
 }
 
 async function deepseek(env, sistema, usuario, maxTokens) {
+  const P = proveedor(env); if (!P) return null;
   for (let intento = 0; intento < 2; intento++) {
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 55000);
     try {
-      const r = await fetch(API, { method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json", Authorization: "Bearer " + env.DEEPSEEK_API_KEY },
-        body: JSON.stringify({ model: MODELO, max_tokens: maxTokens, response_format: { type: "json_object" },
+      const r = await fetch(P.url, { method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json", Authorization: "Bearer " + P.clave },
+        body: JSON.stringify({ ...P.cuerpo, max_tokens: maxTokens,
           messages: [{ role: "system", content: sistema }, { role: "user", content: usuario }] }) });
       if (r.status === 429 || r.status >= 500) continue;
       if (!r.ok) return null;
       const j = await r.json(), txt = j?.choices?.[0]?.message?.content || "";
       if (!txt.trim()) continue;                  // a veces responde vacío: se reintenta
-      try { return JSON.parse(txt) } catch { continue }
+      const obj = leerJSON(txt); if (obj) return obj;
     } catch { /* tiempo agotado o red: se reintenta */ } finally { clearTimeout(timer) }
   }
   return null;
@@ -120,7 +134,7 @@ async function generar(req, env, url) {
   if (req.method !== "POST") return json({ ok: false, error: "metodo" }, 405);
   const origin = req.headers.get("Origin");
   if (origin && origin !== url.origin) return json({ ok: false, error: "origen" }, 403);       // solo desde el propio sitio
-  if (!env.DEEPSEEK_API_KEY || !env.SUPABASE_URL || !env.SUPABASE_KEY) return json({ ok: false, error: "no_configurado" });
+  if (!proveedor(env) || !env.SUPABASE_URL || !env.SUPABASE_KEY) return json({ ok: false, error: "no_configurado" });
   const raw = await req.text(); if (raw.length > 4000) return json({ ok: false, error: "datos" }, 400);
   let b; try { b = JSON.parse(raw) } catch { return json({ ok: false, error: "datos" }, 400) }
   const P = TEMAS[b?.pid]; const n = +b?.n, lvl = [0, 1, 2, 3].includes(+b?.lvl) ? +b.lvl : 0;

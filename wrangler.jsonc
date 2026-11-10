@@ -2,7 +2,7 @@
 // Cloudflare corre "npm run build" (arma pwa/ y worker/temas.json) y publica:
 //   - pwa/: el sitio (pwa/_headers trae las reglas de seguridad: CSP, HSTS, etc.)
 //   - worker/index.js: solo para /api/ia/ensayo (ensayos nuevos con IA).
-// El secreto DEEPSEEK_API_KEY se agrega en Cloudflare → Workers → dalepaes → Settings → Variables and Secrets (tipo Secret).
+// El secreto GEMINI_API_KEY (o DEEPSEEK_API_KEY) se agrega en Cloudflare → Workers → dalepaes → Settings → Variables and Secrets (tipo Secret).
 // SUPABASE_URL y SUPABASE_KEY son públicos (la misma clave publishable que usa la página).
 {
   "name": "dalepaes",
