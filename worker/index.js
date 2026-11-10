@@ -35,7 +35,7 @@ export default {
 
 // Un solo tramo, sin punto (los archivos como main.js o icon.png no entran aquí), y con forma de ruta conocida.
 const PIDS = Object.keys(TEMAS).join("|");
-const RUTA = new RegExp(`^/(inicio|portada|login|planes|crear|ensayos|privacidad|terminos|aviso|inicio-?(${PIDS})|(${PIDS})(-crear|-ensayos|-[tp]-[a-z0-9]+)?|[tp]-[a-z0-9]+|ens-[a-z0-9]+-\\d+(-rev)?)/?$`);
+const RUTA = new RegExp(`^/(inicio|portada|login|planes|meta|crear|ensayos|privacidad|terminos|aviso|inicio-?(${PIDS})|(${PIDS})(-crear|-ensayos|-[tp]-[a-z0-9]+)?|[tp]-[a-z0-9]+|ens-[a-z0-9]+-\\d+(-rev)?)/?$`);
 export const esRutaApp = p => RUTA.test(p);
 
 // ---------- utilidades (exportadas para las pruebas) ----------
