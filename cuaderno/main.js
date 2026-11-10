@@ -1089,7 +1089,7 @@ function loadCarreras(){
   if(CARR) return Promise.resolve(CARR);
   if(!carrLoad) carrLoad=fetch(PATHS?"/carreras.json":"carreras.json").then(r=>{if(!r.ok) throw 0;return r.json()})
     .then(d=>{if(!d||!Array.isArray(d.u)||!Array.isArray(d.c)||!Array.isArray(d.campos)) throw 0;
-      const F=d.campos; CARR={fuente:String(d.fuente||""),u:d.u.map(String),c:d.c.map(r=>{const o={};F.forEach((k,i)=>o[k]=k==="cod"||k==="nombre"||k==="sede"?String(r[i]):Number(r[i])||0);return o})};return CARR})
+      const F=d.campos; CARR={fuente:String(d.fuente||""),cf:d.cortes&&typeof d.cortes==="object"?d.cortes:{},u:d.u.map(String),c:d.c.map(r=>{const o={};F.forEach((k,i)=>o[k]=k==="cod"||k==="nombre"||k==="sede"?String(r[i]):Number(r[i])||0);return o})};return CARR})
     .catch(e=>{carrLoad=null;throw e});
   return carrLoad;
 }
@@ -1147,7 +1147,11 @@ function metaPlan(c,m){
   return tareas;
 }
 const metaCarrera=m=>CARR&&m.cod?CARR.c.find(x=>x.cod===m.cod)||null:null;
+const corteDe=(c,m)=>m.corte||(c&&c.corte>=100?c.corte:null);
+function corteInfo(c){const f=c&&c.corte>=100&&CARR.cf[String(c.u)];
+  return f?{v:c.corte,txt:`Puntaje del ${esc(f.tipo)} en la Admisión ${esc(f.admision)}`,url:/^https:\/\//.test(f.fuente)?f.fuente:""}:null}
 const uniCorta=u=>u.replace(/^Pontificia Universidad Católica/,"PUC").replace(/^Universidad /,"U. ");
+const fmtCorte=v=>String(Math.round(v*100)/100).replace(".",",");
 const faltaTxt=r=>r.falta.length?`Te falta medir: ${r.falta.map(x=>esc(x.p?x.p.short:x.id)).join(", ")}`:"Escribe tu NEM y tu Ranking";
 /* Tarjeta para el inicio de cada prueba */
 function metaCardHTML(){
@@ -1156,7 +1160,7 @@ function metaCardHTML(){
   const c=metaCarrera(m);
   if(!c){loadCarreras().then(()=>{const el=document.getElementById("metaCard");if(el&&metaCarrera(metaGet())) el.outerHTML=metaCardHTML()}).catch(()=>{});
     return `<a class="meta-card" id="metaCard" ${go}><span class="mc-ic">🎯</span><span><small>Tu meta</small><b>Ver mi plan de hoy</b></span>${ICON.play}</a>`}
-  const r=metaCalc(c,m), gap=r.pond&&m.corte?Math.round(r.pond-m.corte):null;
+  const r=metaCalc(c,m), ct=corteDe(c,m), gap=r.pond&&ct?Math.round(r.pond-ct):null;
   return `<a class="meta-card" id="metaCard" ${go}><span class="mc-ic">🎯</span><span><small>Tu meta · ${esc(uniCorta(CARR.u[c.u]))}</small><b>${esc(c.nombre)}</b><em>${r.pond?`Vas en ~${Math.round(r.pond)} pts${gap!==null?` · ${gap>=0?`${gap} sobre el corte 🔥`:`te faltan ${-gap}`}`:""}`:faltaTxt(r)} · ver mi plan de hoy</em></span>${ICON.play}</a>`;
 }
 let metaFiltro=null;
@@ -1169,14 +1173,14 @@ function renderMeta(){
   loadCarreras().then(()=>{if(curH()==="meta") drawMeta()}).catch(()=>{if(curH()==="meta") V.innerHTML=`<section class="meta-wrap"><h1>Mi meta</h1><p>No pude cargar la lista de carreras. Revisa tu conexión y vuelve a intentarlo.</p></section>`});
 }
 function drawMeta(){
-  const m=metaGet(), c=metaCarrera(m), V=document.getElementById("view");
+  const m=metaGet(), c=metaCarrera(m), ci=corteInfo(c), V=document.getElementById("view");
   const uSel=metaFiltro!==null?metaFiltro:(c?c.u:-1);
   const opsU=CARR.u.map((u,i)=>[u,i]).sort((a,b)=>a[0].localeCompare(b[0],"es")).map(([u,i])=>`<option value="${i}"${i===uSel?" selected":""}>${esc(u)}</option>`).join("");
   const lista=uSel>=0?CARR.c.filter(x=>x.u===uSel).sort((a,b)=>a.nombre.localeCompare(b.nombre,"es")||a.sede.localeCompare(b.sede,"es")):[];
   const opsC=lista.map(x=>`<option value="${x.cod}"${c&&x.cod===c.cod?" selected":""}>${esc(x.nombre)} — ${esc(x.sede)}</option>`).join("");
   let res="";
   if(c){
-    const r=metaCalc(c,m), gap=r.pond&&m.corte?Math.round(r.pond-m.corte):null, minM=c.minm||458;
+    const r=metaCalc(c,m), ct=corteDe(c,m), gap=r.pond&&ct?Math.round(r.pond-ct):null, minM=c.minm||458;
     const fila=(lbl,w,v,extra)=>`<tr><td>${lbl}</td><td>${w}%</td><td>${v}</td><td>${extra||""}</td></tr>`;
     const tabla=`<div class="meta-tw"><table class="meta-t"><thead><tr><th>Factor</th><th>Pesa</th><th>Tu puntaje</th><th></th></tr></thead><tbody>
       ${fila("NEM (notas)",c.nem,m.nem||"—",m.nem?"":"<small>escríbelo arriba</small>")}
@@ -1187,7 +1191,7 @@ function drawMeta(){
     const plan=metaPlan(c,m), dl=daysLeft();
     res=`<div class="meta-res">
       <div class="meta-big"><small>Tu puntaje ponderado estimado</small><b>${r.pond?Math.round(r.pond):"—"}</b>
-        <span>${r.pond?(gap!==null?(gap>=0?`🔥 ${gap} pts sobre el corte que escribiste`:`Te faltan <b>${-gap} pts</b> para el corte`):"Escribe el corte del año pasado para comparar"):faltaTxt(r)}</span>
+        <span>${r.pond?(gap!==null?(gap>=0?`🔥 ${gap} pts sobre el corte (${fmtCorte(ct)})`:`Te faltan <b>${-gap} pts</b> para el corte (${fmtCorte(ct)})`):"Escribe el corte del año pasado para comparar"):faltaTxt(r)}</span>
         ${r.prom!==null&&r.prom<minM?`<p class="meta-warn">Ojo: el promedio entre Lectora y M1 (~${r.prom}) está bajo el mínimo para postular (${minM}).</p>`:""}
         ${c.minp&&r.pond&&r.pond<c.minp?`<p class="meta-warn">Esta carrera pide un ponderado mínimo de ${c.minp} para postular.</p>`:""}
       </div>
@@ -1207,12 +1211,14 @@ function drawMeta(){
       <div class="meta-row">
         <label>Puntaje NEM<input id="mNem" type="number" inputmode="numeric" min="100" max="1000" placeholder="ej. 750" value="${m.nem||""}"></label>
         <label>Puntaje Ranking<input id="mRk" type="number" inputmode="numeric" min="100" max="1000" placeholder="ej. 800" value="${m.rk||""}"></label>
-        <label>Corte año pasado <small>(opcional)</small><input id="mCorte" type="number" inputmode="numeric" min="100" max="1000" placeholder="ej. 820" value="${m.corte||""}"></label>
+        <label>Corte año pasado <small>${ci?"(ya cargado)":"(opcional)"}</small><input id="mCorte" type="number" inputmode="numeric" min="100" max="1000" placeholder="${ci?fmtCorte(ci.v):"ej. 820"}" value="${m.corte||""}"></label>
       </div>
       <label>Si la carrera pide Ciencias, ¿cuál rindes?<select id="mCien">${["bio","fis","qui"].filter(id=>PBY[id]).map(id=>`<option value="${id}"${m.cien===id?" selected":""}>${esc(PBY[id].name)}</option>`).join("")}</select></label>
-      <p class="meta-note">NEM y Ranking salen de tus notas de enseñanza media: los ves en tu certificado del DEMRE o te los da tu colegio. El corte (puntaje del último matriculado) lo encuentras en el buscador de carreras de <a href="https://acceso.mineduc.cl" target="_blank" rel="noopener">acceso.mineduc.cl</a> o en la página de la universidad. Tu meta se guarda <b>solo en este dispositivo</b>.</p>
+      <p class="meta-note">NEM y Ranking salen de tus notas de enseñanza media: los ves en tu certificado del DEMRE o te los da tu colegio. Ya cargué los cortes oficiales que publican algunas universidades; si tu carrera no lo tiene, búscalo en la página de admisión de la universidad ("puntajes de ingreso" o "último matriculado"). Tu meta se guarda <b>solo en este dispositivo</b>.</p>
     </div>
     ${c?`<p class="meta-sel"><b>${esc(c.nombre)}</b> · ${esc(CARR.u[c.u])} · ${esc(c.sede)} <small>(código ${esc(c.cod)})</small></p>`:""}
+    ${c?(ci?`<p class="meta-corte">✅ Corte del año pasado: <b>${fmtCorte(ci.v)}</b> <small>${ci.txt}${ci.url?` · <a href="${esc(ci.url)}" target="_blank" rel="noopener">fuente oficial</a>`:""}${m.corte?` · estás usando el que escribiste (${m.corte})`:""}</small></p>`
+      :`<p class="meta-corte no">Todavía no tengo el corte oficial de esta carrera: escríbelo arriba si lo sabes.</p>`):""}
     ${res}
     <p class="sources">Ponderaciones: ${esc(CARR.fuente)}. Revisa siempre la información oficial antes de postular.</p>
   </section>`;
@@ -1671,6 +1677,10 @@ function planesHTML(){
   </section>`;
 }
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-lpstart]")) openSheet("pruebas")});
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("#tbNav a[data-sec]");
+  if(!a||document.body.classList.contains("landing")) return;
+  e.preventDefault(); const id=a.dataset.sec; nav("");
+  requestAnimationFrame(()=>{const el=document.getElementById(id); if(el) el.scrollIntoView()})});
 /* ======================= TU RESUMEN (columna derecha en PC, tarjetas en celular) ======================= */
 const dayKey=ms=>{const d=new Date(ms);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 /* Actividad por día, calculada con lo que ya se guarda (hora de cada respuesta y ensayos terminados). No se guarda nada nuevo. */
