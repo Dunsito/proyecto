@@ -19,6 +19,12 @@ const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, 
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
+    // Una sola dirección para Google y para los links: la antigua (*.workers.dev) y la con www. llevan al dominio oficial.
+    const dom = env.DOMINIO;
+    if (dom && (req.method === "GET" || req.method === "HEAD") && !url.pathname.startsWith("/api/")
+        && (url.hostname.endsWith(".workers.dev") || url.hostname === "www." + dom)) {
+      return Response.redirect("https://" + dom + url.pathname + url.search, 301);
+    }
     if (url.pathname === "/api/ia/ensayo") {
       try { return await generar(req, env, url) } catch (e) { console.error("ia:", e && e.message); return json({ ok: false, error: "servidor" }) }
     }

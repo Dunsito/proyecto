@@ -868,6 +868,14 @@ body.landing .tb-nav{display:flex;grid-column:2;gap:2px;align-items:center}
 .tb-nav a{font-weight:700;font-size:.9rem;color:var(--ink-soft);text-decoration:none;padding:6px 10px;border-radius:999px;white-space:nowrap}
 .tb-nav a:hover{color:var(--ink);background:var(--accent-soft)}
 @media (max-width:860px){ body.landing .tb-nav{grid-column:1 / -1;grid-row:2;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;margin:0 -4px} body.landing .tb-nav::-webkit-scrollbar{display:none} }
+/* Menú de la portada también arriba en las páginas de estudio (solo pantallas anchas) */
+@media (min-width:1200px){
+  body:not(.landing):not(.exam) .topbar-in{grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr)}
+  body:not(.landing):not(.exam) .tb-nav{display:flex;grid-column:2;gap:0;align-items:center;justify-self:center}
+  body:not(.landing):not(.exam) .tb-nav a{font-size:.84rem;padding:6px 8px}
+  body:not(.landing):not(.exam) .tb-intens{grid-column:3}
+  body:not(.landing):not(.exam) .tb-right{grid-column:4}
+}
 /* lámpara de lava: manchas difuminadas detrás del contenido; no reciben clics */
 .lava{display:none}
 body.landing .lava{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
@@ -944,6 +952,10 @@ body.landing .appbar{position:fixed}
 .meta-plan small{color:var(--ink-soft);font-size:.84rem}
 .meta-plan svg{width:18px;height:18px;flex:none}
 .mp-ic{font-size:1.5rem;flex:none}
+.meta-beta{display:inline-block;background:#ffa62b;color:#1b1b1b;border-radius:999px;padding:1px 8px;font-size:.72rem;letter-spacing:.04em}
+.meta-hoy{display:grid;gap:8px;max-width:640px;margin-top:10px}
+.meta-hoy .meta-card{margin-top:0}
+.meta-hoy-h{margin:4px 0 0;font-weight:800;font-size:1rem}
 .meta-how{margin:0;font-size:.86rem}
 @media (max-width:640px){
   .meta-wrap{padding-top:8px}
@@ -1120,7 +1132,7 @@ body.landing #pick,body.landing #crumb,body.landing #score,body.landing #tbInten
       <span class="crumb" id="crumb"></span>
     </div>
     <nav class="tb-nav" id="tbNav" aria-label="Secciones de la portada">
-      <a href="#pruebas">Pruebas</a><a href="/meta" class="tbn-meta">🎯 Mi meta</a><a href="#como">Cómo funciona</a><a href="#planes">Planes</a><a href="#nosotros">Quiénes somos</a><a href="#dudas">Dudas</a>
+      <a href="#pruebas" data-sec="pruebas">Pruebas</a><a href="/meta" class="tbn-meta">🎯 Mi meta</a><a href="#como" data-sec="como">Cómo funciona</a><a href="#planes" data-sec="planes">Planes</a><a href="#nosotros" data-sec="nosotros">Quiénes somos</a><a href="#dudas" data-sec="dudas">Dudas</a>
     </nav>
     <a class="tb-intens" id="tbIntens" href="#ensayos" hidden>⚡ <span>Ultra intensivo</span><small id="tbIntensN"></small></a>
     <div class="tb-right">
@@ -2280,7 +2292,7 @@ function loadCarreras(){
   if(CARR) return Promise.resolve(CARR);
   if(!carrLoad) carrLoad=fetch(PATHS?"/carreras.json":"carreras.json").then(r=>{if(!r.ok) throw 0;return r.json()})
     .then(d=>{if(!d||!Array.isArray(d.u)||!Array.isArray(d.c)||!Array.isArray(d.campos)) throw 0;
-      const F=d.campos; CARR={fuente:String(d.fuente||""),u:d.u.map(String),c:d.c.map(r=>{const o={};F.forEach((k,i)=>o[k]=k==="cod"||k==="nombre"||k==="sede"?String(r[i]):Number(r[i])||0);return o})};return CARR})
+      const F=d.campos; CARR={fuente:String(d.fuente||""),cf:d.cortes&&typeof d.cortes==="object"?d.cortes:{},u:d.u.map(String),c:d.c.map(r=>{const o={};F.forEach((k,i)=>o[k]=k==="cod"||k==="nombre"||k==="sede"?String(r[i]):Number(r[i])||0);return o})};return CARR})
     .catch(e=>{carrLoad=null;throw e});
   return carrLoad;
 }
@@ -2328,27 +2340,43 @@ function metaPlan(c,m){
   ps.forEach(x=>{const s=x.est?x.est.pts:550;x.score=x.w*(1000-s)*(x.est?1:1.4)});
   ps.sort((a,b)=>b.score-a.score);
   const nPreg=d<=7?15:d<=21?25:30, tareas=[];
-  ps.slice(0,d<=7?2:3).forEach((x,i)=>{
-    const nx=continueTarget(x.p), E=ensOf(x.p);
-    const sinEns=!x.est||x.est.src!=="ensayo"||Date.now()-x.est.ultimo>4*86400000;
-    const ens=E&&E.ensayos.find(e=>!ensState(e).done);
-    if(i===0&&sinEns&&ens) tareas.push({ic:"⏱️",t:`Haz un ensayo de ${esc(x.p.short)}`,s:x.est?"Hace más de 4 días que no mides esta prueba.":"Así sé cuánto llevas de verdad en esta prueba.",href:ensHref(ens)});
-    if(nx) tareas.push({ic:P_IC[x.p.id]||"📘",t:`${nPreg} preguntas de ${esc(x.p.short)}: ${esc(nx.name)}`,s:`Pesa ${x.w}% en tu carrera${x.est?` · vas en ~${x.est.pts} pts`:""}.`,href:temaHref(x.p,nx,temaProgress(x.p,nx).done?"p":"t")});
-  });
+  ps.slice(0,d<=7?2:3).forEach((x,i)=>tareasDe(x,nPreg,i===0,tareas));
   return tareas;
 }
+function tareasDe(x,nPreg,conEns,tareas){
+  const nx=continueTarget(x.p), E=ensOf(x.p);
+  const sinEns=!x.est||x.est.src!=="ensayo"||Date.now()-x.est.ultimo>4*86400000;
+  const ens=E&&E.ensayos.find(e=>!ensState(e).done);
+  if(conEns&&sinEns&&ens) tareas.push({ic:"⏱️",t:`Haz un ensayo de ${esc(x.p.short)}`,s:x.est?"Hace más de 4 días que no mides esta prueba.":"Así sé cuánto llevas de verdad en esta prueba.",href:ensHref(ens)});
+  if(nx) tareas.push({ic:P_IC[x.p.id]||"📘",t:`${nPreg} preguntas de ${esc(x.p.short)}: ${esc(nx.name)}`,s:`Pesa ${x.w}% en tu carrera${x.est?` · vas en ~${x.est.pts} pts`:""}.`,href:temaHref(x.p,nx,temaProgress(x.p,nx).done?"p":"t")});
+  return tareas;
+}
+/* Plan de hoy solo para la prueba que estás viendo; null si esa prueba no pondera en tu carrera */
+function metaPlanDe(c,m,p){
+  const w=p.id==="his"?c.his:(p.id===m.cien||(["bio","fis","qui"].includes(p.id)&&!PBY[m.cien]))?c.cien:c[p.id];
+  if(!(w>0)) return null;
+  const d=Math.max(1,daysLeft());
+  return tareasDe({p,w,est:estPrueba(p)},d<=7?15:d<=21?25:30,true,[]);
+}
 const metaCarrera=m=>CARR&&m.cod?CARR.c.find(x=>x.cod===m.cod)||null:null;
+const corteDe=(c,m)=>m.corte||(c&&c.corte>=100?c.corte:null);
+function corteInfo(c){const f=c&&c.corte>=100&&CARR.cf[String(c.u)];
+  return f?{v:c.corte,txt:`Puntaje del ${esc(f.tipo)} en la Admisión ${esc(f.admision)}`,url:/^https:\/\//.test(f.fuente)?f.fuente:""}:null}
 const uniCorta=u=>u.replace(/^Pontificia Universidad Católica/,"PUC").replace(/^Universidad /,"U. ");
+const fmtCorte=v=>String(Math.round(v*100)/100).replace(".",",");
 const faltaTxt=r=>r.falta.length?`Te falta medir: ${r.falta.map(x=>esc(x.p?x.p.short:x.id)).join(", ")}`:"Escribe tu NEM y tu Ranking";
 /* Tarjeta para el inicio de cada prueba */
-function metaCardHTML(){
+function metaCardHTML(p){
   const m=metaGet(), go=`href="${L("meta")}"`;
-  if(!m.cod) return `<a class="meta-card" ${go}><span class="mc-ic">🎯</span><span><small>Nuevo · Puntaje para tu carrera</small><b>Elige tu carrera y te armo un plan diario</b></span>${ICON.play}</a>`;
+  if(!m.cod) return `<a class="meta-card" ${go}><span class="mc-ic">🎯</span><span><small>En prueba · Puntaje para tu carrera</small><b>Elige tu carrera y te armo un plan diario</b></span>${ICON.play}</a>`;
   const c=metaCarrera(m);
-  if(!c){loadCarreras().then(()=>{const el=document.getElementById("metaCard");if(el&&metaCarrera(metaGet())) el.outerHTML=metaCardHTML()}).catch(()=>{});
+  if(!c){loadCarreras().then(()=>{const el=document.getElementById("metaCard");if(el&&metaCarrera(metaGet())) el.outerHTML=metaCardHTML(p)}).catch(()=>{});
     return `<a class="meta-card" id="metaCard" ${go}><span class="mc-ic">🎯</span><span><small>Tu meta</small><b>Ver mi plan de hoy</b></span>${ICON.play}</a>`}
-  const r=metaCalc(c,m), gap=r.pond&&m.corte?Math.round(r.pond-m.corte):null;
-  return `<a class="meta-card" id="metaCard" ${go}><span class="mc-ic">🎯</span><span><small>Tu meta · ${esc(uniCorta(CARR.u[c.u]))}</small><b>${esc(c.nombre)}</b><em>${r.pond?`Vas en ~${Math.round(r.pond)} pts${gap!==null?` · ${gap>=0?`${gap} sobre el corte 🔥`:`te faltan ${-gap}`}`:""}`:faltaTxt(r)} · ver mi plan de hoy</em></span>${ICON.play}</a>`;
+  const r=metaCalc(c,m), ct=corteDe(c,m), gap=r.pond&&ct?Math.round(r.pond-ct):null;
+  const card=`<a class="meta-card" ${go}><span class="mc-ic">🎯</span><span><small>Tu meta · ${esc(uniCorta(CARR.u[c.u]))}</small><b>${esc(c.nombre)}</b><em>${r.pond?`Vas en ~${Math.round(r.pond)} pts${gap!==null?` · ${gap>=0?`${gap} sobre el corte 🔥`:`te faltan ${-gap}`}`:""}`:faltaTxt(r)} · ver mi plan completo</em></span>${ICON.play}</a>`;
+  const plan=p?metaPlanDe(c,m,p):null;
+  if(!plan||!plan.length) return `<div id="metaCard">${card}</div>`;
+  return `<div id="metaCard" class="meta-hoy">${card}<p class="meta-hoy-h">📅 Hoy en ${esc(p.short)}</p><div class="meta-plan">${plan.map(t=>`<a href="${t.href}"><span class="mp-ic">${t.ic}</span><span><b>${t.t}</b><small>${t.s}</small></span>${ICON.play}</a>`).join("")}</div></div>`;
 }
 let metaFiltro=null;
 function renderMeta(){
@@ -2360,14 +2388,14 @@ function renderMeta(){
   loadCarreras().then(()=>{if(curH()==="meta") drawMeta()}).catch(()=>{if(curH()==="meta") V.innerHTML=`<section class="meta-wrap"><h1>Mi meta</h1><p>No pude cargar la lista de carreras. Revisa tu conexión y vuelve a intentarlo.</p></section>`});
 }
 function drawMeta(){
-  const m=metaGet(), c=metaCarrera(m), V=document.getElementById("view");
+  const m=metaGet(), c=metaCarrera(m), ci=corteInfo(c), V=document.getElementById("view");
   const uSel=metaFiltro!==null?metaFiltro:(c?c.u:-1);
   const opsU=CARR.u.map((u,i)=>[u,i]).sort((a,b)=>a[0].localeCompare(b[0],"es")).map(([u,i])=>`<option value="${i}"${i===uSel?" selected":""}>${esc(u)}</option>`).join("");
   const lista=uSel>=0?CARR.c.filter(x=>x.u===uSel).sort((a,b)=>a.nombre.localeCompare(b.nombre,"es")||a.sede.localeCompare(b.sede,"es")):[];
   const opsC=lista.map(x=>`<option value="${x.cod}"${c&&x.cod===c.cod?" selected":""}>${esc(x.nombre)} — ${esc(x.sede)}</option>`).join("");
   let res="";
   if(c){
-    const r=metaCalc(c,m), gap=r.pond&&m.corte?Math.round(r.pond-m.corte):null, minM=c.minm||458;
+    const r=metaCalc(c,m), ct=corteDe(c,m), gap=r.pond&&ct?Math.round(r.pond-ct):null, minM=c.minm||458;
     const fila=(lbl,w,v,extra)=>`<tr><td>${lbl}</td><td>${w}%</td><td>${v}</td><td>${extra||""}</td></tr>`;
     const tabla=`<div class="meta-tw"><table class="meta-t"><thead><tr><th>Factor</th><th>Pesa</th><th>Tu puntaje</th><th></th></tr></thead><tbody>
       ${fila("NEM (notas)",c.nem,m.nem||"—",m.nem?"":"<small>escríbelo arriba</small>")}
@@ -2378,7 +2406,7 @@ function drawMeta(){
     const plan=metaPlan(c,m), dl=daysLeft();
     res=`<div class="meta-res">
       <div class="meta-big"><small>Tu puntaje ponderado estimado</small><b>${r.pond?Math.round(r.pond):"—"}</b>
-        <span>${r.pond?(gap!==null?(gap>=0?`🔥 ${gap} pts sobre el corte que escribiste`:`Te faltan <b>${-gap} pts</b> para el corte`):"Escribe el corte del año pasado para comparar"):faltaTxt(r)}</span>
+        <span>${r.pond?(gap!==null?(gap>=0?`🔥 ${gap} pts sobre el corte (${fmtCorte(ct)})`:`Te faltan <b>${-gap} pts</b> para el corte (${fmtCorte(ct)})`):"Escribe el corte del año pasado para comparar"):faltaTxt(r)}</span>
         ${r.prom!==null&&r.prom<minM?`<p class="meta-warn">Ojo: el promedio entre Lectora y M1 (~${r.prom}) está bajo el mínimo para postular (${minM}).</p>`:""}
         ${c.minp&&r.pond&&r.pond<c.minp?`<p class="meta-warn">Esta carrera pide un ponderado mínimo de ${c.minp} para postular.</p>`:""}
       </div>
@@ -2389,7 +2417,7 @@ function drawMeta(){
     </div>`;
   }
   V.innerHTML=`<section class="meta-wrap">
-    <p class="hero-kicker">🎯 Mi meta · Pase Pro gratis hasta el 5 de diciembre</p>
+    <p class="hero-kicker">🎯 Mi meta · <span class="meta-beta">En prueba</span> · Pase Pro gratis hasta el 5 de diciembre</p>
     <h1>¿A qué carrera <em>quieres entrar?</em></h1>
     <p class="sub">Elige tu universidad y carrera. Con las ponderaciones oficiales calculo tu puntaje estimado y te armo un plan para cada día.</p>
     <div class="meta-form">
@@ -2398,14 +2426,16 @@ function drawMeta(){
       <div class="meta-row">
         <label>Puntaje NEM<input id="mNem" type="number" inputmode="numeric" min="100" max="1000" placeholder="ej. 750" value="${m.nem||""}"></label>
         <label>Puntaje Ranking<input id="mRk" type="number" inputmode="numeric" min="100" max="1000" placeholder="ej. 800" value="${m.rk||""}"></label>
-        <label>Corte año pasado <small>(opcional)</small><input id="mCorte" type="number" inputmode="numeric" min="100" max="1000" placeholder="ej. 820" value="${m.corte||""}"></label>
+        <label>Corte año pasado <small>${ci?"(ya cargado)":"(opcional)"}</small><input id="mCorte" type="number" inputmode="numeric" min="100" max="1000" placeholder="${ci?fmtCorte(ci.v):"ej. 820"}" value="${m.corte||""}"></label>
       </div>
       <label>Si la carrera pide Ciencias, ¿cuál rindes?<select id="mCien">${["bio","fis","qui"].filter(id=>PBY[id]).map(id=>`<option value="${id}"${m.cien===id?" selected":""}>${esc(PBY[id].name)}</option>`).join("")}</select></label>
-      <p class="meta-note">NEM y Ranking salen de tus notas de enseñanza media: los ves en tu certificado del DEMRE o te los da tu colegio. El corte (puntaje del último matriculado) lo encuentras en el buscador de carreras de <a href="https://acceso.mineduc.cl" target="_blank" rel="noopener">acceso.mineduc.cl</a> o en la página de la universidad. Tu meta se guarda <b>solo en este dispositivo</b>.</p>
+      <p class="meta-note">NEM y Ranking salen de tus notas de enseñanza media: los ves en tu certificado del DEMRE o te los da tu colegio. Ya cargué los cortes oficiales que publican algunas universidades; si tu carrera no lo tiene, búscalo en la página de admisión de la universidad ("puntajes de ingreso" o "último matriculado"). Tu meta se guarda <b>solo en este dispositivo</b>.</p>
     </div>
     ${c?`<p class="meta-sel"><b>${esc(c.nombre)}</b> · ${esc(CARR.u[c.u])} · ${esc(c.sede)} <small>(código ${esc(c.cod)})</small></p>`:""}
+    ${c?(ci?`<p class="meta-corte">✅ Corte del año pasado: <b>${fmtCorte(ci.v)}</b> <small>${ci.txt}${ci.url?` · <a href="${esc(ci.url)}" target="_blank" rel="noopener">fuente oficial</a>`:""}${m.corte?` · estás usando el que escribiste (${m.corte})`:""}</small></p>`
+      :`<p class="meta-corte no">Todavía no tengo el corte oficial de esta carrera: escríbelo arriba si lo sabes.</p>`):""}
     ${res}
-    <p class="sources">Ponderaciones: ${esc(CARR.fuente)}. Revisa siempre la información oficial antes de postular.</p>
+    <p class="sources">Mi meta está <b>en prueba</b>: puede tener errores. Ponderaciones: ${esc(CARR.fuente)}. Revisa siempre la información oficial antes de postular.</p>
   </section>`;
   const val=id=>document.getElementById(id).value;
   const save=()=>{const n=metaGet();
@@ -2527,7 +2557,7 @@ function renderInicio(p){
     <p class="hero-lead">${p.lead} ${p.temas.length} temas y ${totalQ} preguntas.</p>
     <div class="countdown">${d>0?`<span class="n">${d}</span><p><b>días</b> para el inicio de la PAES Regular<br>30 de noviembre al 2 de diciembre</p>`:`<p>La PAES Regular se rinde entre el 30 de noviembre y el 2 de diciembre de 2026.</p>`}</div>
     ${nx?`<a class="continue" href="${temaHref(p,nx,temaProgress(p,nx).done?"p":"t")}"><span><small>${temaProgress(p,nx).done?"Sigue practicando":"Empieza por aquí"}</small><b>${nx.n}. ${nx.name}</b></span>${ICON.play}</a>`:""}
-    ${metaCardHTML()}
+    ${metaCardHTML(p)}
     ${intensivaHTML(p,d)}
     <div class="facts">${p.facts.map(([b,s])=>`<div class="fact"><b>${b}</b>${s}</div>`).join("")}</div>
     <button class="btn" type="button" id="heroSwitch">${ICON.swap} Cambiar de prueba</button>
@@ -2784,7 +2814,7 @@ function renderPortada(){
   </section>
   <section class="lp-block" id="pruebas">
     <h2><span class="lp-n">01</span> ¿Qué vas a estudiar?</h2>
-    <div class="lp-grid">${pruebas}<a class="lp-p lp-new" href="${L(CUR.id+"-crear")}"><span class="lp-p-ic">✨</span><b>Crea tu ensayo</b><small>Con el banco o con IA</small></a><a class="lp-p lp-new" href="${L("meta")}"><span class="lp-p-ic">🎯</span><b>Mi meta</b><small>Tu carrera y plan diario</small></a></div>
+    <div class="lp-grid">${pruebas}<a class="lp-p lp-new" href="${L(CUR.id+"-crear")}"><span class="lp-p-ic">✨</span><b>Crea tu ensayo</b><small>Con el banco o con IA</small></a><a class="lp-p lp-new" href="${L("meta")}"><span class="lp-p-ic">🎯</span><b>Mi meta</b><small>Tu carrera y plan diario · en prueba</small></a></div>
   </section>
   <section class="lp-two" id="como">
     <div class="lp-demo" id="demo"><p class="lp-demo-t">✏️ Pregunta de prueba · sin registrarte</p><div id="demoQ" class="dq"></div></div>
@@ -2862,6 +2892,10 @@ function planesHTML(){
   </section>`;
 }
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-lpstart]")) openSheet("pruebas")});
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("#tbNav a[data-sec]");
+  if(!a||document.body.classList.contains("landing")) return;
+  e.preventDefault(); const id=a.dataset.sec; nav("");
+  requestAnimationFrame(()=>{const el=document.getElementById(id); if(el) el.scrollIntoView()})});
 /* ======================= TU RESUMEN (columna derecha en PC, tarjetas en celular) ======================= */
 const dayKey=ms=>{const d=new Date(ms);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 /* Actividad por día, calculada con lo que ya se guarda (hora de cada respuesta y ensayos terminados). No se guarda nada nuevo. */

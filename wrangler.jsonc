@@ -15,10 +15,12 @@
     // Direcciones limpias (/iniciom1, /login…) y /api: pasan primero por worker/index.js.
     // Sin esto, al abrir un enlace directo en el navegador salía "Esta página no existe".
     // Los archivos (main.js, íconos…) siguen yendo directo, sin gastar el Worker.
-    "run_worker_first": ["/api/*", "/inicio*", "/portada*", "/login*", "/planes*", "/meta*", "/crear*", "/ensayos*", "/privacidad*", "/terminos*", "/aviso*",
+    "run_worker_first": ["/", "/api/*", "/inicio*", "/portada*", "/login*", "/planes*", "/meta*", "/crear*", "/ensayos*", "/privacidad*", "/terminos*", "/aviso*",
       "/cl*", "/m1*", "/m2*", "/bio*", "/fis*", "/qui*", "/his*", "/t-*", "/p-*", "/ens-*"]
   },
   "vars": {
+    // Dominio oficial: quien entra por *.workers.dev o por www. llega aquí (ver worker/index.js).
+    "DOMINIO": "dalepaes.online",
     "SUPABASE_URL": "https://quiiamnervgonrgpbsac.supabase.co",
     "SUPABASE_KEY": "sb_publishable_yiQDfuldnpIKQtbX_Tc4vQ_nNikNEZ6"
   }

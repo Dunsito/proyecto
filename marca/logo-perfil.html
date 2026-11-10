@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Logo perfil DalePAES</title>
+<style>
+@font-face{font-family:"Bricolage Grotesque";font-weight:500 800;src:url(../static/fonts/bricolage.woff2) format("woff2")}
+@font-face{font-family:"Caveat";font-weight:600 700;src:url(../static/fonts/caveat.woff2) format("woff2")}
+html,body{margin:0}
+.logo{width:1080px;height:1080px;position:relative;overflow:hidden;
+  background-color:#fdf8ef;
+  background-image:linear-gradient(#f1e7d5 2px,transparent 2px),linear-gradient(90deg,#f1e7d5 2px,transparent 2px);
+  background-size:54px 54px;background-position:-1px -1px;
+  display:grid;place-items:center}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55}
+.b1{width:520px;height:520px;background:#ffa62b;left:-120px;top:-100px}
+.b2{width:560px;height:560px;background:#12b5a5;right:-160px;bottom:-140px;opacity:.45}
+.mark{position:relative;display:grid;justify-items:center;line-height:1;margin-top:-10px;transform:translateX(-22px) scale(1.15)}
+.dale{font-family:"Caveat",cursive;font-weight:700;font-size:250px;
+  background:linear-gradient(90deg,#ef4f6b,#ff7a2f);-webkit-background-clip:text;background-clip:text;color:transparent;
+  transform:rotate(-8deg) translate(-70px,40px);padding:0 20px;position:relative;z-index:2}
+.row{display:flex;align-items:flex-end}
+.paes{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:200px;letter-spacing:.02em;color:#fff;
+  background:linear-gradient(120deg,#12b5a5,#1f6fd1);border:12px solid #1b2a33;border-radius:44px;
+  padding:26px 44px 18px;transform:rotate(3deg);box-shadow:16px 16px 0 #1b2a33}
+.x{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:260px;color:#ff7a2f;margin-left:14px;
+  transform:rotate(10deg);text-shadow:8px 8px 0 #1b2a33}
+</style></head>
+<body><div class="logo" id="logo">
+  <div class="blob b1"></div><div class="blob b2"></div>
+  <div class="mark"><span class="dale">dale</span><div class="row"><span class="paes">PAES</span><span class="x">!</span></div></div>
+</div></body></html>
