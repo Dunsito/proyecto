@@ -27,6 +27,7 @@ El dueño es principiante en programación: explícale los cambios en español s
 - `db/supabase.sql` — base de cuentas (versión 4: + conteo diario de ensayos con IA, se borra a los 7 días): usuario, contraseña (bcrypt), región, día del último uso (sin hora) y avance de estudio (`privado.avance`, solo si la persona lo acepta). Cuentas sin uso por un año se borran solas. Rechaza contraseñas comunes. **Nunca** guardar IP ni user agent (pedido explícito del dueño). Se puede volver a ejecutar sin perder datos.
 - `db/admin.sql` — consultas de soporte.
 - Hosting: **Cloudflare** (Worker `dalepaes` con archivos estáticos, SSL automático). `wrangler.jsonc` le dice que publique `pwa/`; Cloudflare corre `npm run build`. Antes se describía como Pages; el flujo es equivalente. Comando de compilación `python3 build_index.py && python3 build_offline.py`, salida `pwa`, variables `SITE_URL` y `SKIP_DEPENDENCY_INSTALL=1`. Pasos en el README. `pwa/_headers` es el formato que lee Cloudflare Pages. `netlify.toml` queda solo mientras dura la mudanza desde Netlify.
+- Dominio oficial: **dalepaes.online** (comprado en Hostinger, DNS en Cloudflare, gratis hasta el 10-11-2027 sin renovación automática). La variable `DOMINIO` de `wrangler.jsonc` hace que quien entre por `*.workers.dev` o `www.` sea enviado ahí (301); por eso `"/"` va en `run_worker_first`. Logo para redes en `marca/` (`logo-perfil.html` → `logo-perfil.png`).
 
 ## Comandos
 - `python3 build_index.py` — después de editar `cuaderno/main.js`.
