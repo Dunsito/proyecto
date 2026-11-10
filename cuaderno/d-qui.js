@@ -16,7 +16,6 @@ Object.assign(P,{
  novedades:`El temario de Química no tiene cambios para diciembre 2026.`,
  formatos:[["Cálculos","Moles, masa molar, concentraciones y diluciones. Llegan con números redondos: practica sin calculadora."],["Nombrar y reconocer","Grupos funcionales y nombres de compuestos orgánicos."],["Experimentos","Gráficos de solubilidad, tablas de datos, variables."]],
  plan:[["Semana 1","Temas 7, 10 y 11: mol, concentración y dilución (los cálculos que más se repiten)."],["Semana 2","Temas 3, 4 y 5: química orgánica."],["Semana 3","Temas 1, 2, 6, 8 y 9. Más Biología y Física del módulo común."],["Última semana","Tema 12 y ensayos oficiales con reloj (2 h 40 min)."]],
- ensayos:[["PAES de Invierno Química, Adm. 2027 (junio 2026)","https://demre.cl/publicaciones/pdf/2027-26-06-16-paes-invierno-oficial-ciencias-quimica-p2027.pdf"],["PAES de Invierno Química, Adm. 2026","https://portaldemre.demre.cl/publicaciones/pdf/2026-25-06-17-paes-invierno-oficial-ciencias-quimica-p2026.pdf"],["Temario oficial Ciencias, Adm. 2027","https://demre.cl/publicaciones/pdf/2027-26-03-19-temario-paes-regular-ciencias.pdf"]]
 });
 P.temas.push(
 {id:"materia",eje:"A",n:1,name:"Materia, mezclas y separación",inv:5,range:"4–6",mid:5,level:"siempre",

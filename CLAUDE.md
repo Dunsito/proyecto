@@ -42,5 +42,5 @@ El dueño es principiante en programación: explícale los cambios en español s
 - No usar `scrollIntoView` para centrar botones dentro de filas desplazables (movía toda la página y trababa la rueda del mouse): usar `centerInRow(el)`. El menú y el panel derecho no tienen barra propia; `fitSticky()` los deja fijos solo si caben en pantalla.
 - No agregar rastreo de usuarios, cookies de terceros ni registros de IP. Si se guarda un dato nuevo, avisarlo antes de forma visible (lo promete la política de privacidad). Los anuncios solo van a los costados (≥1280 px) y nunca bloquean contenido.
 - Mantener la CSP: nada de scripts inline en `pwa/` ni dominios externos nuevos sin agregarlos en `csp()` de `build_offline.py`.
-- Las preguntas son originales, estilo PAES; no copiar preguntas oficiales del DEMRE.
+- Las preguntas son originales, estilo PAES; no copiar preguntas oficiales del DEMRE. Tampoco mostrar en la página enlaces a pruebas o ensayos del DEMRE (pedido del dueño): los que había quedaron guardados en `datos/demre-archivado.json`, que no se publica.
 - Textos de la interfaz en español de Chile.
