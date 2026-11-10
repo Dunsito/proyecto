@@ -12,11 +12,12 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
   await db.exec('create schema extensions;'); await db.exec(fs.readFileSync(path.join(ROOT, 'db', 'supabase.sql'), 'utf8'));
 
   // ---- DeepSeek simulado: escribe preguntas (una con código malicioso y una "equivocada") y las "resuelve" ----
-  let llamadasIA = 0, conClave = true;
+  let llamadasIA = 0, conClave = true, usoGemini = false;
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (url, init) => {
-    if (String(url).startsWith('https://api.deepseek.com')) {
-      llamadasIA++; await new Promise(z => setTimeout(z, 700));   /* la IA real tarda: así se alcanza a ver la pantalla de carga */
+    const esGemini = String(url).startsWith('https://generativelanguage.googleapis.com/');
+    if (String(url).startsWith('https://api.deepseek.com') || esGemini) {
+      llamadasIA++; usoGemini = usoGemini || esGemini; await new Promise(z => setTimeout(z, 700));   /* la IA real tarda: así se alcanza a ver la pantalla de carga */
       const body = JSON.parse(init.body), u = body.messages[1].content;
       let content;
       if (u.startsWith('Resuelve')) {
@@ -32,7 +33,8 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
             : i === 1 ? `Equivocada: ¿cuál opción describe mejor al ${palabras[(llamadasIA * 3 + i) % 12]}?` : `¿Cuál opción describe mejor al ${palabras[(llamadasIA * 5 + i) % 12]} número ${llamadasIA}-${i}?`,
           correcta: `Bien ${i}`, incorrectas: [`Mal ${i}a`, `Mal ${i}b`, `Mal ${i}c`], explicacion: 'Se razona paso a paso.' })) };
       }
-      return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(content) } }] }), { headers: { 'Content-Type': 'application/json' } });
+      const txt = esGemini ? '```json\n' + JSON.stringify(content) + '\n```' : JSON.stringify(content);   /* Gemini a veces envuelve el json */
+      return new Response(JSON.stringify({ choices: [{ message: { content: txt } }] }), { headers: { 'Content-Type': 'application/json' } });
     }
     return realFetch(url, init);
   };
@@ -46,7 +48,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
       const r = await db.query(`select public.${m[1]}(${ks.map((k, i) => `${k} => $${i + 1}`).join(',')}) as j`, ks.map(k => args[k]));
       res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify(r.rows[0].j)) }
     if (u.pathname.startsWith('/api/')) {
-      const env = { DEEPSEEK_API_KEY: conClave ? 'clave-de-prueba' : '', SUPABASE_URL: `http://127.0.0.1:${port}`, SUPABASE_KEY: 'sb_publishable_clave_de_prueba_123456', ASSETS: null };
+      const env = { GEMINI_API_KEY: conClave ? 'clave-de-prueba' : '', DEEPSEEK_API_KEY: '', SUPABASE_URL: `http://127.0.0.1:${port}`, SUPABASE_KEY: 'sb_publishable_clave_de_prueba_123456', ASSETS: null };
       const r = await worker.fetch(new Request(`http://127.0.0.1:${port}${u.pathname}`, { method: req.method, headers: req.headers, body: req.method === 'POST' ? body : undefined }), env, {});
       res.writeHead(r.status, Object.fromEntries(r.headers)); return res.end(await r.text()) }
     if (u.pathname === '/config.js') { res.writeHead(200, { 'Content-Type': 'text/javascript' });
@@ -90,7 +92,8 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
   conClave = false; await db.exec('update privado.ia_uso set ensayos=0');
   await pg.evaluate(() => { location.hash = '#m2' }); await pg.evaluate(() => { location.hash = '#m1-crear' }); await pg.waitForSelector('.cr-src'); await pg.click('[data-src="ia"]'); await pg.click('#crGo');
   await pg.waitForSelector('.cr-err', { timeout: 10000 });
-  ok((await pg.textContent('.cr-err')).includes('todavía no está activada'), 'si falta la clave de DeepSeek, lo dice claramente');
+  ok((await pg.textContent('.cr-err')).includes('todavía no está activada'), 'si falta la clave de la IA, lo dice claramente');
+  ok(usoGemini, 'con GEMINI_API_KEY usa Gemini');
   // 5) otro sitio no puede usar el servidor
   const r = await worker.fetch(new Request(`http://127.0.0.1:${port}/api/ia/ensayo`, { method: 'POST', headers: { Origin: 'https://otro-sitio.com' }, body: '{}' }), { DEEPSEEK_API_KEY: 'x', SUPABASE_URL: 'x', SUPABASE_KEY: 'x' }, {});
   ok(r.status === 403, 'otro sitio web no puede usar la IA del sitio');
