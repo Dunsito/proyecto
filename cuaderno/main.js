@@ -1440,7 +1440,7 @@ function renderPortada(){
       <p class="lp-note">${d>0?`⏰ Quedan <b>${d} días</b> para la PAES`:"⏰ PAES 2026 · 30 de noviembre"}</p>
       <p class="lp-q">¿Aún no estudias para la PAES?</p>
       <h1>¿Llevas más racha en TikTok <em>que en el cuaderno?</em> <span class="lp-bird" aria-hidden="true">🔥</span></h1>
-      <p class="lp-lead"><b>Aún estás a tiempo</b> con nuestros ensayos intensivos. Haz varios y vas a ver los resultados: ${S.ensayos} ensayos con reloj, ${fmtMil(S.total)}+ preguntas explicadas y lecciones de todas las pruebas.</p>
+      <p class="lp-lead"><b>Aún estás a tiempo</b> con nuestros ensayos intensivos. Haz varios y vas a ver los resultados<span class="lp-lx">: ${S.ensayos} ensayos con reloj, ${fmtMil(S.total)}+ preguntas explicadas y lecciones de todas las pruebas</span>.</p>
       <div class="lp-cta"><a class="btn primary lp-big" href="#pruebas">Abrir mi cuaderno ✏️</a><a class="btn lp-big" href="#demo">Hacer una pregunta de prueba</a></div>
       <ul class="lp-checks"><li>100% gratis</li><li>Sin correo ni tarjeta</li><li>Funciona sin internet</li></ul>
     </div>
