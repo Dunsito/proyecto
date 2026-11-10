@@ -876,6 +876,14 @@ body.landing .tb-nav{display:flex;grid-column:2;gap:2px;align-items:center}
   body:not(.landing):not(.exam) .tb-intens{grid-column:3}
   body:not(.landing):not(.exam) .tb-right{grid-column:4}
 }
+/* Pantallas medianas: en las páginas de estudio se esconden "Cómo funciona" y "Quiénes somos" para que quepa todo */
+@media (min-width:1200px) and (max-width:1499px){
+  body:not(.landing):not(.exam) .tb-nav a[data-sec="como"],body:not(.landing):not(.exam) .tb-nav a[data-sec="nosotros"]{display:none}
+}
+/* Portada en tablet: lo mismo, para que el menú no se meta debajo del logo */
+@media (min-width:641px) and (max-width:1099px){
+  body.landing .tb-nav a[data-sec="como"],body.landing .tb-nav a[data-sec="nosotros"]{display:none}
+}
 /* lámpara de lava: manchas difuminadas detrás del contenido; no reciben clics */
 .lava{display:none}
 body.landing .lava{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
@@ -908,6 +916,7 @@ body.landing .appbar{position:fixed}
 @media (max-width:520px){ .lp-note{font-size:.82rem;padding:5px 12px} .lp-sheet{padding:20px 14px 18px 28px} .lp-sheet::before{left:14px} }
 /* ======================= MI META (carrera, puntaje estimado y plan diario) ======================= */
 .tb-nav a.tbn-meta{color:var(--accent)}
+.tb-nav a.tbn-crear{color:var(--accent)}
 .plan li a{color:inherit;font-weight:700;text-decoration-color:var(--accent)}
 .meta-card{display:flex;align-items:center;gap:12px;justify-content:space-between;max-width:640px;text-decoration:none;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:12px 14px;box-shadow:3px 3px 0 var(--ink);margin-top:10px}
 .meta-card>span:nth-child(2){flex:1;display:grid;gap:1px;min-width:0}
@@ -1132,7 +1141,7 @@ body.landing #pick,body.landing #crumb,body.landing #score,body.landing #tbInten
       <span class="crumb" id="crumb"></span>
     </div>
     <nav class="tb-nav" id="tbNav" aria-label="Secciones de la portada">
-      <a href="#pruebas" data-sec="pruebas">Pruebas</a><a href="/meta" class="tbn-meta">🎯 Mi meta</a><a href="#como" data-sec="como">Cómo funciona</a><a href="#planes" data-sec="planes">Planes</a><a href="#nosotros" data-sec="nosotros">Quiénes somos</a><a href="#dudas" data-sec="dudas">Dudas</a>
+      <a href="#pruebas" data-sec="pruebas">Pruebas</a><a href="/meta" class="tbn-meta">🎯 Mi meta</a><a href="/crear" class="tbn-crear">✨ Crea tu ensayo</a><a href="#como" data-sec="como">Cómo funciona</a><a href="#planes" data-sec="planes">Planes</a><a href="#nosotros" data-sec="nosotros">Quiénes somos</a><a href="#dudas" data-sec="dudas">Dudas</a>
     </nav>
     <a class="tb-intens" id="tbIntens" href="#ensayos" hidden>⚡ <span>Ultra intensivo</span><small id="tbIntensN"></small></a>
     <div class="tb-right">
@@ -2851,6 +2860,7 @@ function renderPortada(){
   <section class="lp-final"><h2>Cada pregunta que haces hoy es un punto más en diciembre.</h2><a class="btn primary lp-big" href="#pruebas">Abrir mi cuaderno ✏️</a></section>`;
   lavaStart();
   const tm=document.querySelector(".tbn-meta"); if(tm) tm.href=L("meta");
+  const tc=document.querySelector(".tbn-crear"); if(tc) tc.href=L("crear");
   demoBind();
   appbar([
     {icon:"swap",label:"Pruebas",id:"abPrueba",onclick:()=>openSheet("pruebas")},

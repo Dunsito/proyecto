@@ -1648,6 +1648,7 @@ function renderPortada(){
   <section class="lp-final"><h2>Cada pregunta que haces hoy es un punto más en diciembre.</h2><a class="btn primary lp-big" href="#pruebas">Abrir mi cuaderno ✏️</a></section>`;
   lavaStart();
   const tm=document.querySelector(".tbn-meta"); if(tm) tm.href=L("meta");
+  const tc=document.querySelector(".tbn-crear"); if(tc) tc.href=L("crear");
   demoBind();
   appbar([
     {icon:"swap",label:"Pruebas",id:"abPrueba",onclick:()=>openSheet("pruebas")},
