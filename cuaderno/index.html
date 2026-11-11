@@ -1426,6 +1426,8 @@ function inkDots(){document.querySelectorAll("[data-board]").forEach(b=>b.classL
 const sheet=document.getElementById("sheet"), backdrop=document.getElementById("backdrop");
 let CUR=PBY[String(store.get("paes:prueba","m1"))]||PBY.m1, curTemaId=null;
 function openSheet(mode){
+  /* Con la pantalla de registro a la vista, el formulario ya está en la página: no se abre otro igual. */
+  if(mode==="cuenta"&&document.body.classList.contains("gated")){const f=document.querySelector("#gateForm input"); if(f) f.focus(); return}
   const body=document.getElementById("sheetBody");
   if(mode==="cuenta"){renderAccount(body)}
   else if(mode==="pruebas"){
@@ -1460,7 +1462,7 @@ const ADS_GAM=GAM_RE.test(String(CFG.adManagerIzq))&&GAM_RE.test(String(CFG.adMa
 const ADS_ADSENSE=!ADS_GAM&&/^ca-pub-\d{10,20}$/.test(String(CFG.adsenseCliente))&&/^\d{6,12}$/.test(String(CFG.adsenseSlotIzq))&&/^\d{6,12}$/.test(String(CFG.adsenseSlotDer));
 const ADS_REAL=ADS_GAM||ADS_ADSENSE;
 const ACCOUNT_MODE=["todo","practica","no"].includes(CFG.exigirCuenta)?CFG.exigirCuenta:"todo";
-const SITE={name:"DalePAES",contact:String(CFG.contacto||"").trim(),updated:"6 de noviembre de 2026"};
+const SITE={name:"DalePAES",contact:String(CFG.contacto||"").trim(),updated:"11 de noviembre de 2026"};
 const contactHTML=()=>/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(SITE.contact)?`<a href="mailto:${esc(SITE.contact)}">${esc(SITE.contact)}</a>`:`<b>(correo de contacto pendiente)</b>`;
 const validContact=()=>/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(SITE.contact);
 const reportHref=(p,t,i,id)=>"mailto:"+SITE.contact+"?subject="+encodeURIComponent(`Error en ${p.short} · ${t.name} · pregunta ${i+1}`)+"&body="+encodeURIComponent(`Código: ${id}\n\nQué está mal:\n`);
@@ -1468,16 +1470,17 @@ const STORAGE_PREFIXES=["m1v2:","m1:","paes:"];
 function localKeys(){const ks=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(STORAGE_PREFIXES.some(p=>k.startsWith(p))) ks.push(k)}}catch(e){}return ks}
 const DOCS=Object.assign(Object.create(null),{
  privacidad:{title:"Política de privacidad",body:()=>`
-  <p class="doc-lead">Resumen: ${mustAccount()?(ACCOUNT_MODE==="todo"?"para usar el cuaderno":"para practicar")+" necesitas una <b>cuenta gratis</b>. De ella":"si creas una cuenta,"} solo guardamos tu <b>usuario</b>, tu <b>contraseña cifrada</b>, tu <b>región</b> y, si lo aceptas, tu <b>avance de estudio</b>. No guardamos tu IP, tu navegador, tu correo ni tu nombre. Si no usas tu cuenta en un año, se borra sola.${ADS_REAL?" En pantallas grandes se muestran anuncios de Google en los costados; Google sí recibe datos técnicos de tu conexión (ver punto 6).":""}</p>
+  <p class="doc-lead">Resumen: ${mustAccount()?(ACCOUNT_MODE==="todo"?"para usar el cuaderno":"para practicar")+" necesitas una <b>cuenta gratis</b>. De ella":"si creas una cuenta,"} solo guardamos tu <b>correo</b>, tu <b>nombre</b>, tu <b>contraseña cifrada</b> y, si lo aceptas, tu <b>avance de estudio</b>. No guardamos tu IP ni tu navegador, y no te mandamos publicidad. Si no usas tu cuenta en un año, se borra sola.${ADS_REAL?" En pantallas grandes se muestran anuncios de Google en los costados; Google sí recibe datos técnicos de tu conexión (ver punto 6).":""}</p>
   <h2>1. Quiénes somos</h2>
   <p>${SITE.name} es un proyecto independiente y gratuito de estudio para la PAES, responsable de los datos descritos aquí. Contacto: ${contactHTML()}.</p>
   <h2>2. Qué datos guardamos de tu cuenta</h2>
   <p>${mustAccount()?(ACCOUNT_MODE==="todo"?"Para usar el cuaderno debes crear una cuenta gratis (estas páginas legales se pueden leer sin cuenta).":"Para usar la sección de práctica debes crear una cuenta gratis; las lecciones se pueden leer sin cuenta."):"Crear una cuenta es opcional."} De tu cuenta guardamos solo:</p>
-  <ul><li><b>Usuario:</b> el nombre que elijas. Te recomendamos no usar tu nombre real.</li><li><b>Contraseña cifrada:</b> la transformamos con bcrypt antes de guardarla. Es un proceso de una sola vía: nadie, ni siquiera nosotros, puede ver tu contraseña.</li><li><b>Región:</b> la región de Chile que elijas.</li><li><b>Avance de estudio</b> (solo si lo aceptas al entrar o en <b>Mi cuenta</b>): qué alternativa marcaste en cada pregunta, tus ensayos y su historial de puntajes. Los dibujos de la pizarra no se suben: quedan solo en tu dispositivo.</li><li><b>Día de tu último ingreso:</b> solo la fecha, sin hora. Sirve únicamente para borrar las cuentas que nadie usa.</li><li><b>Ensayos con IA:</b> cuántos ensayos generaste con IA cada día (solo el número), para el tope diario. Se borra a los 7 días.</li></ul>
+  <ul><li><b>Correo:</b> para que entres a tu cuenta. No lo usamos para mandarte publicidad ni lo compartimos.</li><li><b>Nombre:</b> para saludarte en la página. Puede ser solo tu primer nombre o un apodo.</li><li><b>Contraseña cifrada:</b> la transformamos con bcrypt antes de guardarla. Es un proceso de una sola vía: nadie, ni siquiera nosotros, puede ver tu contraseña.</li><li><b>Avance de estudio</b> (solo si lo aceptas al entrar o en <b>Mi cuenta</b>): qué alternativa marcaste en cada pregunta, tus ensayos y su historial de puntajes. Los dibujos de la pizarra no se suben: quedan solo en tu dispositivo.</li><li><b>Día de tu último ingreso:</b> solo la fecha, sin hora. Sirve únicamente para borrar las cuentas que nadie usa.</li></ul>
+  <p>Las cuentas creadas antes del 11 de noviembre de 2026 tenían un usuario y una región en vez de correo y nombre. Al entrar, se les pide agregar correo y nombre, y en ese momento borramos su usuario y su región.</p>
   <p>Para proteger tu cuenta de ataques, también se guardan dos datos técnicos: cuántos intentos fallidos de inicio de sesión lleva y, si corresponde, hasta cuándo está bloqueada (se bloquea 15 minutos tras 5 intentos fallidos).</p>
-  <p><b>No guardamos</b> tu dirección IP, tu navegador o dispositivo, tu correo, tu nombre real ni tu fecha de nacimiento. Tampoco registramos a qué hora entras ni qué páginas visitas.</p>
+  <p><b>No guardamos</b> tu dirección IP, tu navegador o dispositivo, tu apellido ni tu fecha de nacimiento. Tampoco registramos a qué hora entras ni qué páginas visitas.</p>
   <h2>3. Para qué los usamos</h2>
-  <ul><li>Usuario y contraseña: para que puedas entrar a tu cuenta.</li><li>Región: para saber, en forma agregada, desde qué regiones se usa el cuaderno y mejorarlo.</li><li>Avance: para que lo recuperes en cualquier dispositivo donde inicies sesión. Nadie más lo ve y no lo usamos para nada más.</li></ul>
+  <ul><li>Correo y contraseña: para que puedas entrar a tu cuenta.</li><li>Nombre: para saludarte dentro de la página.</li><li>Avance: para que lo recuperes en cualquier dispositivo donde inicies sesión. Nadie más lo ve y no lo usamos para nada más.</li></ul>
   <p>No vendemos, arrendamos ni compartimos tus datos con nadie, ni los usamos para publicidad.</p>
   <h2>4. Dónde se guardan y por cuánto tiempo</h2>
   <p>Las cuentas se guardan en una base de datos de Supabase, nuestro proveedor, cuyos servidores pueden estar fuera de Chile. Se conservan mientras tengas la cuenta: puedes borrarla en cualquier momento desde <b>Mi cuenta</b> y se elimina para siempre, con tu avance. <b>Si no inicias sesión durante un año, la cuenta y su avance se borran solos.</b> En <b>Mi cuenta</b> también puedes borrar solo tu avance o dejar de guardarlo.</p>
@@ -1488,11 +1491,11 @@ const DOCS=Object.assign(Object.create(null),{
   <h2>6. Servicios de terceros${ADS_REAL?" y anuncios":""}</h2>
   <ul>${ADS_REAL?`<li><b>Anuncios de Google:</b> en pantallas grandes mostramos anuncios en los costados de la página. Nunca bloquean el contenido y no es obligatorio verlos. Para mostrarlos, medirlos y evitar fraudes, Google recibe tu dirección IP y datos de tu navegador y usa cookies. Pedimos a Google anuncios <b>no personalizados</b>, es decir, que no se basen en tu historial de navegación. Nosotros no recibimos de Google datos que te identifiquen. Más información en <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">cómo usa Google la información de los sitios que usan sus servicios</a>.</li>`:""}${STATS_ON?`<li><b>Estadísticas de visitas:</b> usamos Cloudflare Web Analytics para saber cuántas personas visitan el sitio, desde qué país y qué secciones se usan, siempre en forma agregada. No usa cookies, no guarda nada en tu dispositivo y no te sigue entre sitios. Ver la <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">política de privacidad de Cloudflare</a>.</li>`:""}<li><b>Fuentes tipográficas:</b> las letras vienen incluidas en el propio sitio, así que tu navegador no se conecta a Google Fonts ni a otros servidores para mostrarlas.</li><li><b>Enlaces externos:</b> las guías y pruebas oficiales están en sitios del DEMRE, del Ministerio de Educación y de otras instituciones, con sus propias políticas.</li></ul>
   <h2>7. Menores de edad</h2>
-  <p>El sitio está pensado para estudiantes, muchos menores de 18 años. Para crear una cuenta debes declarar que tienes 14 años o más, o que cuentas con autorización de tu madre, padre o tutor. Pedimos el mínimo de datos y ninguno permite identificarte directamente si no usas tu nombre real como usuario.</p>
+  <p>El sitio está pensado para estudiantes, muchos menores de 18 años. Para crear una cuenta debes declarar que tienes 14 años o más, o que cuentas con autorización de tu madre, padre o tutor. Pedimos el mínimo de datos: correo, nombre (puede ser solo tu primer nombre o un apodo) y contraseña.</p>
   <h2>8. Tus derechos</h2>
   <p>En Chile la protección de datos personales se rige por la Ley N° 19.628 y por la Ley N° 21.719, cuya entrada en vigencia está prevista para el 1 de diciembre de 2026. Tienes derecho a acceder a tus datos, rectificarlos, suprimirlos y oponerte a su tratamiento. En <b>Mi cuenta → Mis datos</b> puedes <b>descargar</b> todo lo que guardamos de ti, borrar tu avance o borrar tu cuenta completa. Para otras solicitudes, escríbenos; te pediremos iniciar sesión para comprobar que la cuenta es tuya.</p>
   <h2>9. Seguridad</h2>
-  <ul><li>Las contraseñas se guardan con bcrypt y nunca en texto legible.</li><li>Las tablas no son accesibles desde internet: la página solo puede usar ocho funciones (crear cuenta, iniciar sesión, ver tu cuenta, cambiar la contraseña, borrar la cuenta, y leer, guardar o borrar tu avance). Cada una exige tu sesión y solo actúa sobre tu propia cuenta.</li><li>Rechazamos las contraseñas más usadas (como 12345678) y bloqueamos la cuenta 15 minutos tras 5 intentos fallidos.</li><li>El avance que llega a la base se revisa: si no tiene la forma esperada o es demasiado grande, se rechaza.</li><li>Las sesiones van firmadas y vencen a los 30 días.</li><li>El sitio se sirve por HTTPS y su política de seguridad impide ejecutar código de otros sitios.</li></ul>
+  <ul><li>Las contraseñas se guardan con bcrypt y nunca en texto legible.</li><li>Las tablas no son accesibles desde internet: la página solo puede usar unas pocas funciones (crear cuenta, iniciar sesión, ver o completar tu cuenta, cambiar la contraseña, borrar la cuenta, y leer, guardar o borrar tu avance). Cada una exige tu sesión y solo actúa sobre tu propia cuenta.</li><li>Rechazamos las contraseñas más usadas (como 12345678) y bloqueamos la cuenta 15 minutos tras 5 intentos fallidos.</li><li>El avance que llega a la base se revisa: si no tiene la forma esperada o es demasiado grande, se rechaza.</li><li>Las sesiones van firmadas y vencen a los 30 días.</li><li>El sitio se sirve por HTTPS y su política de seguridad impide ejecutar código de otros sitios.</li></ul>
   <h2>10. Cambios</h2>
   <p>Si cambiamos esta política, actualizaremos la fecha de arriba. Si un cambio implica guardar datos nuevos, lo avisaremos antes de forma visible.</p>`},
  terminos:{title:"Términos de uso",body:()=>`
@@ -1504,7 +1507,7 @@ const DOCS=Object.assign(Object.create(null),{
   <h2>3. No afiliación</h2>
   <p>${SITE.name} no pertenece ni está asociado al DEMRE, a la Universidad de Chile, al Ministerio de Educación ni a ninguna institución oficial. La PAES es aplicada por el DEMRE de la Universidad de Chile. Los nombres de instituciones se usan solo para identificar sus documentos.</p>
   <h2>4. Cuentas</h2>
-  <ul><li>${mustAccount()?(ACCOUNT_MODE==="todo"?"Para usar el cuaderno necesitas una cuenta gratis.":"Para usar la práctica necesitas una cuenta gratis."):"La cuenta es opcional."} Es personal y eres responsable de cuidar tu contraseña.</li><li><b>No podemos recuperar contraseñas olvidadas</b>, porque no guardamos tu correo y no conocemos tu contraseña. Guárdala en un lugar seguro.</li><li>No uses nombres de usuario ofensivos, que suplanten a otra persona o que incluyan datos personales. Podemos eliminar cuentas que no cumplan estos términos.</li><li>Puedes borrar tu cuenta cuando quieras desde <b>Mi cuenta</b>.</li></ul>
+  <ul><li>${mustAccount()?(ACCOUNT_MODE==="todo"?"Para usar el cuaderno necesitas una cuenta gratis.":"Para usar la práctica necesitas una cuenta gratis."):"La cuenta es opcional."} Es personal y eres responsable de cuidar tu contraseña.</li><li><b>Por ahora no podemos recuperar contraseñas olvidadas</b>: no conocemos tu contraseña y todavía no enviamos correos. Guárdala en un lugar seguro.</li><li>Usa un correo tuyo y no uses nombres ofensivos o que suplanten a otra persona. Podemos eliminar cuentas que no cumplan estos términos.</li><li>Puedes borrar tu cuenta cuando quieras desde <b>Mi cuenta</b>.</li></ul>
 ${ADS_REAL?`  <h2>5. Anuncios</h2>
   <p>El sitio se financia con anuncios de Google que aparecen a los costados en pantallas grandes. No respaldamos los productos ni servicios anunciados. No hagas clic en anuncios para ayudarnos: va contra las reglas de Google y puede dejarnos sin anuncios.</p>
 `:""}  <h2>${ADS_REAL?"6":"5"}. Uso permitido</h2>
@@ -1527,7 +1530,7 @@ ${ADS_REAL?`  <h2>5. Anuncios</h2>
   <p>No representamos al DEMRE, a la Universidad de Chile ni al Ministerio de Educación. Para fechas, inscripción, resultados y temarios oficiales, revisa siempre <a href="https://demre.cl" target="_blank" rel="noopener noreferrer">demre.cl</a> y <a href="https://acceso.mineduc.cl" target="_blank" rel="noopener noreferrer">acceso.mineduc.cl</a>.</p>
   <h2>Fuentes del contenido</h2>
   <ul><li>Temarios oficiales y pruebas publicadas por el DEMRE, usados para elegir los temas y estimar cuántas preguntas salen de cada uno.</li><li>Textos escolares y recursos del Ministerio de Educación (curriculumnacional.cl), enlazados como guías.</li><li>Guías de repaso de otras instituciones educativas, enlazadas en su sitio original.</li></ul>
-  <p>Las explicaciones y preguntas son originales y fueron redactadas con ayuda de inteligencia artificial a partir de los temarios públicos; no usan preguntas oficiales. En "Crea tu ensayo", las preguntas marcadas "✨ Generada con IA" las escribe DeepSeek en el momento y otra llamada a la IA las revisa; a la IA solo se le envían el tema y ejemplos propios del sitio, nunca datos tuyos. Pueden contener errores: si encuentras uno, avísanos.</p>
+  <p>Las explicaciones y preguntas son originales y fueron redactadas con ayuda de inteligencia artificial a partir de los temarios públicos; no usan preguntas oficiales. Pueden contener errores: si encuentras uno, avísanos.</p>
   <h2>Servicios usados</h2>
   <p>Alojamiento del sitio: Cloudflare Pages. Base de datos de cuentas: Supabase.${STATS_ON?" Estadísticas de visitas: Cloudflare Web Analytics.":""}${ADS_REAL?" Anuncios: Google "+(ADS_GAM?"Ad Manager":"AdSense")+".":""} Tipografías: Atkinson Hyperlegible (Braille Institute), Bricolage Grotesque y Caveat, con licencia SIL Open Font License, incluidas en el propio sitio.</p>
   <h2>Accesibilidad</h2>
@@ -1581,7 +1584,23 @@ function apiBase(){const u=String(CFG.supabaseUrl||"").replace(/\/+$/,"");
   if(/^http:\/\/127\.0\.0\.1:\d+$/.test(u)&&location.hostname==="127.0.0.1") return u;  /* solo para pruebas locales */
   return null}
 const accountsOn=()=>!!apiBase()&&String(CFG.supabaseKey||"").length>20;
-let session=(s=>s&&typeof s.token==="string"&&TOKEN_RE.test(s.token)&&typeof s.usuario==="string"&&USER_RE.test(s.usuario)&&REGIONES.includes(s.region)?{token:s.token,usuario:s.usuario,region:s.region}:null)(store.get("paes:sesion",null));
+const CORREO_RE=/^[a-z0-9._%+-]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,24}$/;
+const limpCorreo=c=>String(c||"").trim().toLowerCase(), limpNombre=n=>String(n||"").trim().replace(/\s+/g," ");
+const nombreOk=n=>n.length>=2&&n.length<=40&&/\p{L}/u.test(n)&&!/[<>"&\/\\@0-9\p{Cc}]/u.test(n);
+/* Sesión guardada: correo y nombre; las cuentas antiguas traen usuario y sin correo ("completar": hay que pedirles correo y nombre). */
+function okSess(s){
+  if(!s||typeof s.token!=="string"||!TOKEN_RE.test(s.token)) return null;
+  const correo=typeof s.correo==="string"&&CORREO_RE.test(s.correo)?s.correo:null;
+  const usuario=typeof s.usuario==="string"&&USER_RE.test(s.usuario)?s.usuario:null;
+  const nombre=typeof s.nombre==="string"&&nombreOk(s.nombre)?s.nombre:null;
+  if(!correo&&!usuario) return null;
+  return {token:s.token,correo,nombre,usuario,completar:!correo};
+}
+let session=okSess(store.get("paes:sesion",null));
+const quien=()=>session?(session.nombre||session.correo||session.usuario||"?"):"";
+/* La contraseña no puede contener el usuario ni lo que va antes de la @ del correo (igual que la base). */
+const claveConNombre=(pw,usuario,correo)=>{const l=pw.toLowerCase(), loc=correo?correo.split("@")[0]:"";
+  return !!(usuario&&usuario.length>=3&&l.includes(usuario))||(loc.length>=4&&l.includes(loc))};
 function setSession(s){const was=!!session; session=s; if(s){store.set("paes:sesion",s);store.set("paes:visto",true)} else {try{localStorage.removeItem("paes:sesion")}catch(e){} try{localStorage.removeItem("paes:sync")}catch(e){}} renderAcctBtn(); if(mustAccount()&&was!==!!s) route(); if(s&&!was) syncNow(true)}
 async function rpc(fn,args){
   const key=String(CFG.supabaseKey), headers={"Content-Type":"application/json","apikey":key};
@@ -1600,7 +1619,9 @@ const ERR={usuario_invalido:"El usuario debe tener entre 3 y 20 caracteres: letr
   no_coinciden:"Las dos contraseñas nuevas no coinciden.",misma_clave:"La contraseña nueva debe ser distinta de la actual.",
   muchos_registros:"Se están creando muchas cuentas en este momento. Espera un minuto e inténtalo de nuevo.",clave_con_usuario:"La contraseña no puede contener tu nombre de usuario.",
   usuario_ocupado:"Ese usuario ya existe. Prueba con otro.",region_invalida:"Elige una región de la lista.",
-  credenciales:"Usuario o contraseña incorrectos.",sesion:"Tu sesión venció. Vuelve a iniciar sesión.",
+  correo_invalido:"Escribe un correo válido, como nombre@gmail.com.",correo_ocupado:"Ya hay una cuenta con ese correo. Toca «Iniciar sesión».",
+  nombre_invalido:"Escribe tu nombre (2 a 40 letras, sin números ni símbolos).",clave_con_correo:"La contraseña no puede contener tu correo.",
+  credenciales:"Correo o contraseña incorrectos.",sesion:"Tu sesión venció. Vuelve a iniciar sesión.",
   red:"No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.",servidor:"El servidor no respondió bien. Inténtalo en un rato.",
   clave_comun:"Esa contraseña es de las más usadas y se adivina fácil. Elige otra.",datos_invalidos:"No se pudo guardar tu avance en la cuenta. Sigue guardado en este dispositivo.",
   terminos:"Para crear la cuenta debes aceptar los términos y la política de privacidad.",edad:"Para crear la cuenta debes confirmar tu edad o la autorización de tu madre, padre o tutor."};
@@ -1608,20 +1629,21 @@ const errText=r=>r.error==="bloqueada"?`Demasiados intentos fallidos. Espera ${M
 const ICON_USER='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
 function renderAcctBtn(){const b=document.getElementById("acct"); if(!b) return;
   b.classList.toggle("in",!!session);
-  b.innerHTML=session?`<span>${esc(session.usuario[0].toUpperCase())}</span>`:ICON_USER;
-  b.setAttribute("aria-label",session?`Mi cuenta: ${session.usuario}`:"Mi cuenta");}
+  b.innerHTML=session?`<span>${esc(quien()[0].toUpperCase())}</span>`:ICON_USER;
+  b.setAttribute("aria-label",session?`Mi cuenta: ${quien()}`:"Mi cuenta");}
 let acctTab="login";
 function renderAccount(body){
   document.getElementById("sheetTitle").textContent="Mi cuenta";
   if(!accountsOn()){
     body.innerHTML=`<p class="sheet-note">Las cuentas todavía no están activadas en este sitio. Puedes usar todo el cuaderno sin cuenta: tu avance se guarda en este dispositivo.</p>`;return}
+  if(session&&session.completar){renderCompletar(body);return}
   if(session){
-    body.innerHTML=`<div class="acct-card"><span class="avatar">${esc(session.usuario[0].toUpperCase())}</span><div><b>${esc(session.usuario)}</b><small>${esc(session.region)}</small></div></div>
+    body.innerHTML=`<div class="acct-card"><span class="avatar">${esc(quien()[0].toUpperCase())}</span><div><b>${esc(session.nombre||session.usuario||"")}</b><small>${esc(session.correo||"")}</small></div></div>
     <div class="sync-box"><p id="syncLine" class="sync-line" role="status"></p>${avOn()?`<button class="btn" type="button" id="syncGo">Guardar ahora</button>`:`<button class="btn primary" type="button" id="avOnBtn">Activar</button>`}</div>
     <label class="chk"><input type="checkbox" id="logoutWipe"><span>Al cerrar sesión, borrar también mi avance de este dispositivo. <small>${avOn()?"Recomendado en computadores compartidos: queda a salvo en tu cuenta.":"Ojo: como el guardado en la cuenta está desactivado, ese avance se perdería."}</small></span></label>
     <button class="btn wide" type="button" id="logout">Cerrar sesión</button>
     <details class="acct-more"><summary>Mis datos</summary>
-      <p class="sheet-note">Tu cuenta guarda solo: tu usuario, tu contraseña cifrada, tu región, el día de tu último ingreso (sin hora) y tu avance de estudio (respuestas, ensayos y puntajes). Nada de IP, correo, nombre ni datos del navegador. Si no entras por más de un año, la cuenta se borra sola.</p>
+      <p class="sheet-note">Tu cuenta guarda solo: tu correo, tu nombre, tu contraseña cifrada, el día de tu último ingreso (sin hora) y tu avance de estudio (respuestas, ensayos y puntajes). Nada de IP ni datos del navegador. Si no entras por más de un año, la cuenta se borra sola.</p>
       <button class="btn wide" type="button" id="dlData">Descargar mis datos</button>
       ${avOn()?`<button class="btn wide" type="button" id="avOffBtn" style="margin-top:8px">Dejar de guardar mi avance en la cuenta</button>`:""}
       <div id="wipeWrap" style="margin-top:8px"><button class="btn wide" type="button" id="wipeAv">Empezar de cero: borrar mi avance</button></div>
@@ -1636,7 +1658,7 @@ function renderAccount(body){
         <button class="btn primary wide" type="submit" id="pwGo">Cambiar contraseña</button>
       </form></details>
     <details class="danger-zone"><summary>Borrar mi cuenta</summary>
-      <p>Se eliminan para siempre tu usuario, tu contraseña, tu región y el avance guardado en tu cuenta. No se puede deshacer.</p>
+      <p>Se eliminan para siempre tu correo, tu nombre, tu contraseña y el avance guardado en tu cuenta. No se puede deshacer.</p>
       <form id="delForm" class="acct-form" novalidate>
         <label>Escribe tu contraseña para confirmar<input id="delPass" type="password" autocomplete="current-password" maxlength="72" required></label>
         <p class="form-err" id="delErr" role="alert"></p>
@@ -1671,7 +1693,7 @@ function renderAccount(body){
       else if(nw.length<8||new TextEncoder().encode(nw).length>72) bad="clave_invalida";
       else if(nw!==nw2) bad="no_coinciden";
       else if(nw===old) bad="misma_clave";
-      else if(nw.toLowerCase().includes(session.usuario)) bad="clave_con_usuario";
+      else if(claveConNombre(nw,session.usuario,session.correo)) bad=session.correo?"clave_con_correo":"clave_con_usuario";
       else if(commonPw(nw)) bad="clave_comun";
       if(bad){er.textContent=ERR[bad];er.classList.remove("ok");return}
       go.disabled=true; go.textContent="Cambiando…"; er.textContent="";
@@ -1694,11 +1716,11 @@ function renderAccount(body){
   const signup=acctTab==="signup";
   body.innerHTML=`<div class="acct-tabs" role="tablist"><button type="button" role="tab" data-tab="login" aria-selected="${!signup}" class="${signup?"":"on"}">Iniciar sesión</button><button type="button" role="tab" data-tab="signup" aria-selected="${signup}" class="${signup?"on":""}">Crear cuenta</button></div>
   <form id="acctForm" class="acct-form" novalidate>
-    <label>Usuario<input id="fUser" autocomplete="username" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" required></label>
-    ${signup?`<small>3 a 20 caracteres: letras minúsculas, números, punto o guion bajo. No uses tu nombre real.</small>`:""}
+    ${signup?`<label>Nombre<input id="fName" autocomplete="given-name" maxlength="40" required></label>`:""}
+    <label>Correo<input id="fUser" type="${signup?"email":"text"}" autocomplete="${signup?"email":"username"}" maxlength="254" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" required></label>
+    ${signup?"":`<small>Si tu cuenta es antigua y no tiene correo, escribe tu usuario.</small>`}
     <label>Contraseña<span class="pw"><input id="fPass" type="password" autocomplete="${signup?"new-password":"current-password"}" maxlength="72" required><button class="btn" type="button" id="pwShow" aria-label="Mostrar contraseña">Ver</button></span></label>
-    ${signup?`<small>Mínimo 8 caracteres. <b>No se puede recuperar si la olvidas</b>: guárdala bien.</small>
-    <label>Región<select id="fReg" required><option value="">Elige tu región</option>${REGIONES.map(r=>`<option>${esc(r)}</option>`).join("")}</select></label>
+    ${signup?`<small>Mínimo 8 caracteres. <b>Por ahora no se puede recuperar si la olvidas</b>: guárdala bien.</small>
     <label class="chk"><input type="checkbox" id="fTerms"><span>Acepto los <a href="${L("terminos")}">términos de uso</a> y la <a href="${L("privacidad")}">política de privacidad</a>.</span></label>
     <label class="chk"><input type="checkbox" id="fAge"><span>Tengo 14 años o más, o cuento con autorización de mi madre, padre o tutor.</span></label>`:""}
     ${signup?`<div class="hp" aria-hidden="true"><label>No completes este campo<input id="fWeb" tabindex="-1" autocomplete="off"></label></div>`:""}
@@ -1706,45 +1728,71 @@ function renderAccount(body){
     <button class="btn primary wide" type="submit" id="fGo">${signup?"Crear cuenta":"Entrar"}</button>
     <small>Con la sesión iniciada, tu avance (respuestas, ensayos y puntajes) se guarda en tu cuenta para que no lo pierdas al cambiar de dispositivo. Puedes desactivarlo o borrarlo en <b>Mi cuenta</b>.</small>
   </form>
-  <p class="sheet-note">${signup?"Solo guardamos tu usuario, tu contraseña cifrada, tu región y tu avance de estudio. Nada de correo, nombre ni IP.":mustAccount()?"¿Primera vez? Toca <b>Crear cuenta</b>: es gratis.":"La cuenta es opcional: puedes estudiar sin ella."}</p>`;
+  <p class="sheet-note">${signup?"Solo guardamos tu correo, tu nombre, tu contraseña cifrada y tu avance de estudio. Nada de IP ni datos del navegador. No te mandamos publicidad.":mustAccount()?"¿Primera vez? Toca <b>Crear cuenta</b>: es gratis.":"La cuenta es opcional: puedes estudiar sin ella."}</p>`;
   body.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{acctTab=b.dataset.tab;renderAccount(body)});
   const pass=document.getElementById("fPass");
   document.getElementById("pwShow").onclick=e=>{const show=pass.type==="password";pass.type=show?"text":"password";e.currentTarget.textContent=show?"Ocultar":"Ver";e.currentTarget.setAttribute("aria-label",show?"Ocultar contraseña":"Mostrar contraseña")};
   document.getElementById("acctForm").onsubmit=async e=>{e.preventDefault();
     const er=document.getElementById("fErr"), go=document.getElementById("fGo");
-    const user=document.getElementById("fUser").value.trim().toLowerCase(), pw=pass.value;
+    const user=limpCorreo(document.getElementById("fUser").value), pw=pass.value, nombre=signup?limpNombre(document.getElementById("fName").value):"";
     let bad=null;
-    if(!USER_RE.test(user)) bad=signup?"usuario_invalido":"credenciales";
+    if(signup&&!nombreOk(nombre)) bad="nombre_invalido";
+    else if(signup&&!CORREO_RE.test(user)) bad="correo_invalido";
+    else if(!signup&&!CORREO_RE.test(user)&&!USER_RE.test(user)) bad="credenciales";
     else if(signup&&(pw.length<8||new TextEncoder().encode(pw).length>72)) bad="clave_invalida";
-    else if(signup&&pw.toLowerCase().includes(user)) bad="clave_con_usuario";
+    else if(signup&&claveConNombre(pw,null,user)) bad="clave_con_correo";
     else if(signup&&commonPw(pw)) bad="clave_comun";
     else if(!signup&&!pw) bad="credenciales";
-    else if(signup&&!REGIONES.includes(document.getElementById("fReg").value)) bad="region_invalida";
     else if(signup&&!document.getElementById("fTerms").checked) bad="terminos";
     else if(signup&&!document.getElementById("fAge").checked) bad="edad";
     if(!bad&&signup&&document.getElementById("fWeb").value) bad="servidor";   /* campo trampa: solo lo llenan los bots */
     if(bad){er.textContent=ERR[bad];return}
     go.disabled=true; go.textContent=signup?"Creando…":"Entrando…"; er.textContent="";
-    const r=signup?await rpc("crear_cuenta",{p_usuario:user,p_clave:pw,p_region:document.getElementById("fReg").value})
+    const r=signup?await rpc("registrar",{p_correo:user,p_nombre:nombre,p_clave:pw})
                   :await rpc("iniciar_sesion",{p_usuario:user,p_clave:pw});
-    if(r.ok&&typeof r.token==="string"&&TOKEN_RE.test(r.token)&&USER_RE.test(r.usuario)&&REGIONES.includes(r.region)){
-      store.set(AV_OK,true); setSession({token:r.token,usuario:r.usuario,region:r.region}); if(document.contains(body)&&!body.closest("[hidden]")) renderAccount(body); return}
+    const s=r.ok?okSess(r):null;
+    if(s){store.set(AV_OK,true); setSession(s); if(document.contains(body)&&!body.closest("[hidden]")) renderAccount(body); return}
     er.textContent=errText(r); go.disabled=false; go.textContent=signup?"Crear cuenta":"Entrar";
   };
 }
+/* Cuentas antiguas (usuario + región): la primera vez se les pide correo y nombre. Al guardarlos se borran su usuario y su región. */
+function renderCompletar(body){
+  document.getElementById("sheetTitle").textContent="Completa tu cuenta";
+  body.innerHTML=`<form id="cmpForm" class="acct-form" novalidate>
+    <p class="sheet-note"><b>Hola, ${esc(session.usuario||"")}.</b> Ahora las cuentas de ${SITE.name} usan <b>correo y nombre</b>. Agrégalos para seguir: desde ahora entrarás con tu correo, y borraremos tu usuario y tu región. Tu avance no se pierde.</p>
+    <label>Nombre<input id="cName" autocomplete="given-name" maxlength="40" required></label>
+    <label>Correo<input id="cMail" type="email" autocomplete="email" maxlength="254" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" required></label>
+    <label>Tu contraseña actual (para confirmar)<input id="cPass" type="password" autocomplete="current-password" maxlength="72" required></label>
+    <p class="form-err" id="cErr" role="alert"></p>
+    <button class="btn primary wide" type="submit" id="cGo">Guardar y seguir</button>
+    <button class="btn wide" type="button" id="cOut">Cerrar sesión</button>
+  </form>`;
+  document.getElementById("cOut").onclick=()=>setSession(null);
+  document.getElementById("cmpForm").onsubmit=async e=>{e.preventDefault();
+    const er=document.getElementById("cErr"), go=document.getElementById("cGo");
+    const nombre=limpNombre(document.getElementById("cName").value), correo=limpCorreo(document.getElementById("cMail").value), pw=document.getElementById("cPass").value;
+    const bad=!nombreOk(nombre)?"nombre_invalido":!CORREO_RE.test(correo)?"correo_invalido":!pw?"clave_actual":null;
+    if(bad){er.textContent=ERR[bad];return}
+    go.disabled=true; go.textContent="Guardando…"; er.textContent="";
+    const r=await rpc("completar_cuenta",{p_token:session.token,p_correo:correo,p_nombre:nombre,p_clave:pw});
+    const s=r.ok?okSess(r):null;
+    if(s&&!s.completar){setSession(s); route(); if(document.contains(body)&&!body.closest("[hidden]")) renderAccount(body); return}
+    if(r.error==="sesion"){setSession(null);return}
+    er.textContent=errText(r); go.disabled=false; go.textContent="Guardar y seguir"};
+}
 const mustAccount=()=>accountsOn()&&ACCOUNT_MODE!=="no";
-const gated=kind=>mustAccount()&&!session&&(ACCOUNT_MODE==="todo"||kind==="p");
+const gated=kind=>mustAccount()&&(!session||session.completar)&&(ACCOUNT_MODE==="todo"||kind==="p");
 let gateTabSet=false;
 function renderGate(){
   document.body.classList.add("gated"); curTemaId=null;
-  document.getElementById("crumb").textContent="Crea tu cuenta"; document.title="DalePAES · Crea tu cuenta gratis";
+  document.getElementById("crumb").textContent=session?"Completa tu cuenta":"Crea tu cuenta"; document.title="DalePAES · Crea tu cuenta gratis";
   const nq=PRUEBAS.reduce((a,p)=>a+p.temas.reduce((b,t)=>b+t.qs.length,0),0);
   if(!gateTabSet){gateTabSet=true; if(!store.get("paes:visto",false)) acctTab="signup"}
   document.getElementById("view").innerHTML=`<section class="gate">
     <div class="gate-intro">
       <p class="hero-kicker">Gratis · PAES diciembre 2026</p>
-      <h1>Cuaderno <em>PAES</em></h1>
-      <p class="hero-lead">${ACCOUNT_MODE==="todo"?"Crea tu cuenta gratis para empezar.":"Para practicar necesitas una cuenta gratis."} Solo te pedimos usuario, contraseña y región: nada de correo ni nombre.</p>
+      <h1>Dale<em>PAES</em></h1>
+      <p class="hero-lead">${ACCOUNT_MODE==="todo"?"Crea tu cuenta gratis para empezar.":"Para practicar necesitas una cuenta gratis."} Solo te pedimos tu nombre, tu correo y una contraseña.</p>
       <ul class="gate-list"><li><b>${PRUEBAS.length} pruebas:</b> Lectora, M1, M2, Biología, Física, Química e Historia</li><li><b>${nq} preguntas</b> estilo PAES que se corrigen solas</li><li>Explicaciones con ejemplos, guías y pizarra para cada pregunta</li></ul>
     </div>
     <div class="gate-form" id="gateForm"></div>
@@ -1755,7 +1803,8 @@ function renderGate(){
 async function checkSession(){
   if(!session||!accountsOn()) return;
   const r=await rpc("mi_cuenta",{p_token:session.token});
-  if(r.ok&&USER_RE.test(r.usuario)&&REGIONES.includes(r.region)){setSession({token:typeof r.token==="string"&&TOKEN_RE.test(r.token)?r.token:session.token,usuario:r.usuario,region:r.region}); syncNow(true)}
+  const s=r.ok?okSess(Object.assign({},r,{token:typeof r.token==="string"&&TOKEN_RE.test(r.token)?r.token:session.token})):null;
+  if(s){const cambio=s.completar!==session.completar; setSession(s); if(cambio&&mustAccount()) route(); syncNow(true)}
   else if(r.error==="sesion") setSession(null);
 }
 
@@ -1876,7 +1925,7 @@ function refreshAfterSync(first){
 function wipeStudyLocal(){localKeys().filter(k=>k==="m1v2:answers"||k.startsWith("m1v2:ens:")||k===HIST_KEY||k===TOMB_KEY||k===SYNC_KEY||k===RT_KEY).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}})}
 function downloadMyData(){
   const data={sitio:SITE.name,descargado:new Date().toISOString().slice(0,10),
-    cuenta:session?{usuario:session.usuario,region:session.region}:null,avance:collectLocal(),
+    cuenta:session?{correo:session.correo,nombre:session.nombre,usuario:session.usuario}:null,avance:collectLocal(),
     nota:"Esto es todo lo que el sitio guarda de ti. Los dibujos de la pizarra quedan solo en tu dispositivo."};
   const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
   const a=document.createElement("a"); a.href=url; a.download="mis-datos-cuaderno-paes.json"; document.body.appendChild(a); a.click(); a.remove();
@@ -2471,7 +2520,7 @@ function route(){
   const pe=h==="ensayos"?PBY.m1:((em=h.match(/^([a-z0-9]+)-ensayos$/))&&PBY[em[1]]?PBY[em[1]]:null);
   if(pe&&ensOf(pe)){ if(gated("p")){renderGate();window.scrollTo(0,0);return}
     setPrueba(pe); renderIntensivo(pe); window.scrollTo(0,0); initAds(); return}
-  if(h==="meta"){renderMeta();window.scrollTo(0,0);return}
+  if(h==="meta"){ if(gated("p")){renderGate();window.scrollTo(0,0);return} renderMeta();window.scrollTo(0,0);return}
   if(h===""||h==="planes"||h==="login"){renderPortada();
     if(h==="planes"){const pl=document.getElementById("planes"); if(pl) requestAnimationFrame(()=>pl.scrollIntoView())} else window.scrollTo(0,0);
     if(h==="login") openSheet("cuenta"); initAds(); return}
@@ -2669,17 +2718,12 @@ function renderCrear(p){
   const S=crearSel;
   const avail=()=>pool.filter(q=>S.temas.has(q.t)&&(!S.lvl||(q.lvl||3)===S.lvl)).length;
   const draw=()=>{
-    const ia=S.src==="ia"; if(ia&&![5,10,20,30].includes(S.n)) S.n=10;
+    const ia=false;
     const a=ia?99:avail(), n=ia?S.n:Math.min(S.n,a), min=Math.max(5,Math.round(n*segQ/60/5)*5);
     document.getElementById("view").innerHTML=`
     <section class="hero crear-hero"><p class="hero-kicker">✨ Pase Pro · gratis hasta el 5 de diciembre</p><h1>Crea tu <em>ensayo</em></h1>
       <p class="hero-lead">Elige la prueba, los temas, la dificultad y cuántas preguntas quieres. Se arma al tiro, con cronómetro y corrección al final. Sin límites: crea todos los que quieras.</p></section>
     <div class="crear">
-      <div class="cr-src">
-        <button type="button" class="cr-src-b${ia?"":" on"}" data-src="banco"><b>📚 Banco del sitio</b><small>Al instante · sin límites</small></button>
-        <button type="button" class="cr-src-b${ia?" on":""}" data-src="ia"><b>✨ Nuevas con IA</b><small>Preguntas que nunca has visto · Pase Pro gratis</small></button>
-      </div>
-      ${ia&&accountsOn()&&!session?`<div class="cr-need"><p><b>Para generar con IA necesitas una cuenta gratis.</b> Así cuidamos que nadie abuse de la IA. Solo pide usuario y contraseña.</p><button class="btn primary" type="button" data-acct>Crear cuenta o entrar</button></div>`:""}
       <div class="cr-step"><h3><span>1</span> Prueba</h3><div class="cr-pills">${PRUEBAS.filter(x=>crearPool(x.id).length).map(x=>`<a class="cr-pill${x===p?" on":""}" href="${L(x.id+"-crear")}">${P_IC[x.id]||""} ${x.short}</a>`).join("")}</div></div>
       <div class="cr-step"><h3><span>2</span> Temas <button class="btn cr-mini" type="button" id="crAll">Todos</button><button class="btn cr-mini" type="button" id="crNone">Ninguno</button></h3>
         ${p.ejes.map(e=>{const ts=p.temas.filter(t=>t.eje===e.id&&pool.some(q=>q.t===t.id)); if(!ts.length) return "";
@@ -2694,7 +2738,6 @@ function renderCrear(p){
     ${customListHTML(p)}`;
     document.querySelectorAll("[data-t]").forEach(c=>c.onchange=()=>{c.checked?S.temas.add(c.dataset.t):S.temas.delete(c.dataset.t);draw()});
     document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{S.lvl=+b.dataset.l;draw()});
-    document.querySelectorAll("[data-src]").forEach(b=>b.onclick=()=>{S.src=b.dataset.src;draw()});
     document.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{S.n=+b.dataset.n;draw()});
     document.getElementById("crAll").onclick=()=>{p.temas.forEach(t=>{if(pool.some(q=>q.t===t.id)) S.temas.add(t.id)});draw()};
     document.getElementById("crNone").onclick=()=>{S.temas.clear();draw()};
@@ -2822,7 +2865,7 @@ function renderPortada(){
   </section>
   <section class="lp-block" id="pruebas">
     <h2><span class="lp-n">01</span> ¿Qué vas a estudiar?</h2>
-    <div class="lp-grid">${pruebas}<a class="lp-p lp-new" href="${L(CUR.id+"-crear")}"><span class="lp-p-ic">✨</span><b>Crea tu ensayo</b><small>Con el banco o con IA</small></a><a class="lp-p lp-new" href="${L("meta")}"><span class="lp-p-ic">🎯</span><b>Mi meta</b><small>Tu carrera y plan diario · en prueba</small></a></div>
+    <div class="lp-grid">${pruebas}<a class="lp-p lp-new" href="${L(CUR.id+"-crear")}"><span class="lp-p-ic">✨</span><b>Crea tu ensayo</b><small>A tu medida, al tiro</small></a><a class="lp-p lp-new" href="${L("meta")}"><span class="lp-p-ic">🎯</span><b>Mi meta</b><small>Tu carrera y plan diario · en prueba</small></a></div>
   </section>
   <section class="lp-two" id="como">
     <div class="lp-demo" id="demo"><p class="lp-demo-t">✏️ Pregunta de prueba · sin registrarte</p><div id="demoQ" class="dq"></div></div>
@@ -2852,7 +2895,7 @@ function renderPortada(){
     <h2><span class="lp-n">05</span> Dudas comunes</h2>
     <div class="lp-faq">
       <details><summary>¿De verdad es gratis?</summary><p>Sí. Lecciones, preguntas y ensayos son gratis y sin límites. El Pase Pro costará $5.990 (pago único), pero es gratis para todos hasta el 5 de diciembre.</p></details>
-      <details><summary>¿Necesito una cuenta?</summary><p>No. Tu avance queda en tu dispositivo. Con una cuenta gratis (solo usuario, contraseña y región) lo sigues en el celular y el computador.</p></details>
+      <details><summary>¿Necesito una cuenta?</summary><p>${mustAccount()?"Sí, una cuenta gratis: solo tu nombre, tu correo y una contraseña. Con ella sigues tu avance en el celular y el computador.":"No. Tu avance queda en tu dispositivo. Con tu cuenta gratis (solo nombre, correo y contraseña) lo sigues en el celular y el computador."}</p></details>
       <details><summary>¿Son las preguntas oficiales?</summary><p>No: son preguntas originales al estilo PAES. Las pruebas oficiales están en el sitio del DEMRE.</p></details>
       <details><summary>Me quedan pocos días, ¿me sirve?</summary><p>Sí. Empieza por los temas que más salen (aparecen primero) y haz un ensayo cada 2 o 3 días.</p></details>
     </div>
@@ -2886,8 +2929,8 @@ function lavaStart(){
 /* Planes: Gratis = lo que el sitio ya tiene. Pro: $5.990 pago único, gratis para todos hasta el 5 de diciembre. */
 function planesHTML(){
   const S=siteStats();
-  const gratis=[`Lecciones de las ${S.pruebas} pruebas`,`${fmtMil(S.total)}+ preguntas con explicación`,`${S.ensayos} ensayos con reloj, ilimitados`,"Puntaje estimado y % de logro","Avance en PC y celular (cuenta opcional)"];
-  const pro=["Ensayos nuevos creados con IA","Tutor con IA <small>(pronto)</small>",`<a href="${L("meta")}">Puntaje para tu carrera</a>`,`<a href="${L("meta")}">Plan diario según tu carrera</a>`,"Ensayos en PDF <small>(pronto)</small>"];
+  const gratis=[`Lecciones de las ${S.pruebas} pruebas`,`${fmtMil(S.total)}+ preguntas con explicación`,`${S.ensayos} ensayos con reloj, ilimitados`,"Puntaje estimado y % de logro","Avance en PC y celular con tu cuenta"];
+  const pro=[`<a href="${L(CUR.id+"-crear")}">Ensayos a tu medida</a>, con preguntas que no has visto`,"Tutor con IA <small>(pronto)</small>",`<a href="${L("meta")}">Puntaje para tu carrera</a>`,`<a href="${L("meta")}">Plan diario según tu carrera</a>`,"Ensayos en PDF <small>(pronto)</small>"];
   return `<section class="lp-block" id="planes">
     <h2><span class="lp-n">03</span> Planes</h2>
     <div class="lp-plans">
@@ -2896,7 +2939,7 @@ function planesHTML(){
         <a class="btn wide" href="#pruebas">Abrir mi cuaderno</a></div>
       <div class="plan pro"><p class="plan-k">Pase Pro <span class="pro-tag">🎁 gratis hasta el 5 dic</span></p><p class="plan-price"><b><s>$5.990</s> $0</b><span>pago único · sin tarjeta</span></p>
         <ul>${pro.map(x=>`<li>${x}</li>`).join("")}</ul>
-        <a class="btn primary wide" href="${L(CUR.id+"-crear")}">✨ Crear un ensayo con IA</a></div>
+        <a class="btn primary wide" href="${L(CUR.id+"-crear")}">✨ Crea tu ensayo</a></div>
     </div>
   </section>`;
 }

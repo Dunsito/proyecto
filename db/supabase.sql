@@ -1,19 +1,22 @@
 -- =====================================================================
--- Cuaderno PAES · base de datos de cuentas (Supabase / PostgreSQL) · versión 4
+-- DalePAES · base de datos de cuentas (Supabase / PostgreSQL) · versión 5
 -- Pega todo este archivo en Supabase → SQL Editor → Run.
 -- Se puede volver a ejecutar sin perder las cuentas existentes.
 --
--- Qué guarda: usuario, contraseña cifrada con bcrypt (hash), región, el día
+-- Qué guarda: correo, nombre, contraseña cifrada con bcrypt (hash), el día
 -- del último uso (sin hora) y el avance de estudio (respuestas, ensayos y
 -- puntajes). Las cuentas sin uso por más de un año se borran solas.
+-- Versión 5: las cuentas nuevas se crean con correo, nombre y contraseña (sin usuario ni región).
+--   Las cuentas antiguas (usuario + región) entran con su usuario y la primera vez se les pide
+--   correo y nombre (completar_cuenta); al completarla se borran su usuario y su región.
 -- Versión 4: cuántos ensayos con IA generó cada cuenta por día (para el tope diario; se borra a los 7 días).
 -- Además, datos técnicos sin información personal: intentos fallidos,
 -- bloqueo temporal, versión de sesión (para cerrar sesiones al cambiar
 -- la contraseña) y un contador de registros por minuto (sin datos de
--- nadie). NO guarda IP, navegador, correo, nombre real ni edad.
+-- nadie). NO guarda IP, navegador ni edad.
 --
 -- La tabla vive en un esquema "privado" que la API pública de Supabase
--- no expone. La página solo puede usar las 10 funciones de abajo.
+-- no expone. La página solo puede usar las 11 funciones de abajo.
 -- =====================================================================
 
 create extension if not exists pgcrypto with schema extensions;
@@ -81,6 +84,44 @@ returns void language sql security definer set search_path = '' as $$
   delete from privado.cuentas where ultimo_uso < current_date - 365;
 $$;
 
+-- ---------- versión 5: cuentas con correo y nombre ----------
+alter table privado.cuentas alter column usuario drop not null;
+alter table privado.cuentas alter column region drop not null;
+alter table privado.cuentas add column if not exists correo text;
+alter table privado.cuentas add column if not exists nombre text;
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'cuentas_correo_formato') then
+    alter table privado.cuentas add constraint cuentas_correo_formato check (correo is null or (
+      correo = lower(correo) and char_length(correo) <= 254
+      and correo ~ '^[a-z0-9._%+-]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,24}$'));
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'cuentas_nombre_formato') then
+    alter table privado.cuentas add constraint cuentas_nombre_formato check (nombre is null or (
+      char_length(nombre) between 2 and 40 and nombre ~ '[[:alpha:]]' and nombre !~ '[<>"&/\\@0-9[:cntrl:]]'));
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'cuentas_identidad') then
+    alter table privado.cuentas add constraint cuentas_identidad check (correo is not null or usuario is not null);
+  end if;
+end $$;
+create unique index if not exists cuentas_correo on privado.cuentas (correo);
+
+-- Correo y nombre "limpios" (sin espacios de más; el correo en minúsculas). Devuelven null si no sirven.
+create or replace function privado.limpiar_correo(p text)
+returns text language sql immutable set search_path = '' as $$
+  select case when c ~ '^[a-z0-9._%+-]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,24}$' and char_length(c) <= 254 then c end
+  from (select lower(btrim(coalesce(p, ''))) as c) x
+$$;
+create or replace function privado.limpiar_nombre(p text)
+returns text language sql immutable set search_path = '' as $$
+  select case when char_length(n) between 2 and 40 and n ~ '[[:alpha:]]' and n !~ '[<>"&/\\@0-9[:cntrl:]]' then n end
+  from (select regexp_replace(btrim(coalesce(p, '')), '\s+', ' ', 'g') as n) x
+$$;
+-- ¿La contraseña contiene el usuario o lo que va antes de la @ del correo? (4 letras o más)
+create or replace function privado.clave_con_nombre(p_clave text, p_usuario text, p_correo text)
+returns boolean language sql immutable set search_path = '' as $$
+  select coalesce((char_length(p_usuario) >= 3 and position(p_usuario in lower(p_clave)) > 0), false)
+      or coalesce((char_length(split_part(p_correo, '@', 1)) >= 4 and position(split_part(p_correo, '@', 1) in lower(p_clave)) > 0), false)
+$$;
 -- ---------- versión 4: tope diario de ensayos generados con IA ----------
 -- Solo se cuenta cuántos ensayos con IA pide cada cuenta por día (no qué preguntas ni nada más).
 create table if not exists privado.ia_uso (
@@ -137,26 +178,40 @@ begin
   return v_id::uuid;
 end $$;
 
+-- Lo que la página recibe de la cuenta (nunca la contraseña).
+create or replace function privado.datos_cuenta(c privado.cuentas)
+returns json language sql security definer set search_path = '' as $$
+  select json_build_object('ok', true, 'usuario', c.usuario, 'correo', c.correo, 'nombre', c.nombre,
+    'completar', c.correo is null, 'token', privado.emitir_token(c.id, c.version_sesion))
+$$;
+
 revoke execute on all functions in schema privado from public;
 
 -- ---------- funciones que usa la página ----------
 
--- Crear cuenta. La contraseña se transforma con bcrypt (costo 12) antes de guardarla.
-create or replace function public.crear_cuenta(p_usuario text, p_clave text, p_region text)
+-- Crear cuenta (versión 5): correo, nombre y contraseña. La contraseña se transforma con bcrypt (costo 12).
+-- La función antigua (usuario + región) ya no existe: las cuentas nuevas siempre llevan correo.
+drop function if exists public.crear_cuenta(text, text, text);
+create or replace function public.registrar(p_correo text, p_nombre text, p_clave text)
 returns json language plpgsql security definer set search_path = '' as $$
 declare
-  v_usuario text := lower(btrim(coalesce(p_usuario, '')));
+  v_correo text := privado.limpiar_correo(p_correo);
+  v_nombre text := privado.limpiar_nombre(p_nombre);
   v_id uuid;
   v_total integer;
+  c privado.cuentas%rowtype;
 begin
-  if v_usuario !~ '^[a-z0-9_.]{3,20}$' then
-    return json_build_object('ok', false, 'error', 'usuario_invalido');
+  if v_correo is null then
+    return json_build_object('ok', false, 'error', 'correo_invalido');
+  end if;
+  if v_nombre is null then
+    return json_build_object('ok', false, 'error', 'nombre_invalido');
   end if;
   if p_clave is null or char_length(p_clave) < 8 or octet_length(p_clave) > 72 then
     return json_build_object('ok', false, 'error', 'clave_invalida');
   end if;
-  if position(v_usuario in lower(p_clave)) > 0 then
-    return json_build_object('ok', false, 'error', 'clave_con_usuario');
+  if privado.clave_con_nombre(p_clave, null, v_correo) then
+    return json_build_object('ok', false, 'error', 'clave_con_correo');
   end if;
   if privado.clave_comun(p_clave) then
     return json_build_object('ok', false, 'error', 'clave_comun');
@@ -170,25 +225,31 @@ begin
   if v_total > 30 then
     return json_build_object('ok', false, 'error', 'muchos_registros');
   end if;
-  insert into privado.cuentas (usuario, clave_hash, region)
-  values (v_usuario, extensions.crypt(p_clave, extensions.gen_salt('bf', 12)), p_region)
-  returning id into v_id;
-  return json_build_object('ok', true, 'usuario', v_usuario, 'region', p_region, 'token', privado.emitir_token(v_id, 0));
+  insert into privado.cuentas (correo, nombre, clave_hash)
+  values (v_correo, v_nombre, extensions.crypt(p_clave, extensions.gen_salt('bf', 12)))
+  returning * into c;
+  return privado.datos_cuenta(c);
 exception
-  when unique_violation then return json_build_object('ok', false, 'error', 'usuario_ocupado');
-  when check_violation  then return json_build_object('ok', false, 'error', 'region_invalida');
+  when unique_violation then return json_build_object('ok', false, 'error', 'correo_ocupado');
+  when check_violation  then return json_build_object('ok', false, 'error', 'datos_invalidos');
 end $$;
 
--- Iniciar sesión. Tras 5 intentos fallidos, la cuenta se bloquea 15 minutos.
+-- Iniciar sesión con el correo (o, en cuentas antiguas sin correo, con el usuario).
+-- Tras 5 intentos fallidos, la cuenta se bloquea 15 minutos.
 create or replace function public.iniciar_sesion(p_usuario text, p_clave text)
 returns json language plpgsql security definer set search_path = '' as $$
 declare
   c privado.cuentas%rowtype;
+  v_id text := lower(btrim(coalesce(p_usuario, '')));
 begin
   if p_clave is null or octet_length(p_clave) > 72 then
     return json_build_object('ok', false, 'error', 'credenciales');
   end if;
-  select * into c from privado.cuentas where usuario = lower(btrim(coalesce(p_usuario, '')));
+  if position('@' in v_id) > 0 then
+    select * into c from privado.cuentas where correo = v_id;
+  else
+    select * into c from privado.cuentas where usuario = v_id;
+  end if;
   if not found then
     perform extensions.crypt(p_clave, extensions.gen_salt('bf', 12));  -- misma demora si el usuario no existe
     return json_build_object('ok', false, 'error', 'credenciales');
@@ -200,7 +261,7 @@ begin
   if c.clave_hash = extensions.crypt(p_clave, c.clave_hash) then
     update privado.cuentas set intentos_fallidos = 0, bloqueada_hasta = null, ultimo_uso = current_date where id = c.id;
     perform privado.limpiar_inactivas();
-    return json_build_object('ok', true, 'usuario', c.usuario, 'region', c.region, 'token', privado.emitir_token(c.id, c.version_sesion));
+    return privado.datos_cuenta(c);
   end if;
   if c.intentos_fallidos + 1 >= 5 then
     update privado.cuentas set intentos_fallidos = 0, bloqueada_hasta = now() + interval '15 minutes' where id = c.id;
@@ -223,7 +284,42 @@ begin
   if c.ultimo_uso <> current_date then
     update privado.cuentas set ultimo_uso = current_date where id = c.id;
   end if;
-  return json_build_object('ok', true, 'usuario', c.usuario, 'region', c.region, 'token', privado.emitir_token(c.id, c.version_sesion));
+  return privado.datos_cuenta(c);
+end $$;
+
+-- Cuentas antiguas: agregar correo y nombre. Al hacerlo se borran el usuario y la región
+-- (desde ahí se entra con el correo). Pide la contraseña para confirmar.
+create or replace function public.completar_cuenta(p_token text, p_correo text, p_nombre text, p_clave text)
+returns json language plpgsql security definer set search_path = '' as $$
+declare
+  v_id uuid := privado.verificar_token(p_token);
+  v_correo text := privado.limpiar_correo(p_correo);
+  v_nombre text := privado.limpiar_nombre(p_nombre);
+  c privado.cuentas%rowtype;
+begin
+  if v_id is null then return json_build_object('ok', false, 'error', 'sesion'); end if;
+  select * into c from privado.cuentas where id = v_id;
+  if not found then return json_build_object('ok', false, 'error', 'sesion'); end if;
+  if c.correo is not null then return privado.datos_cuenta(c); end if;
+  if v_correo is null then return json_build_object('ok', false, 'error', 'correo_invalido'); end if;
+  if v_nombre is null then return json_build_object('ok', false, 'error', 'nombre_invalido'); end if;
+  if c.bloqueada_hasta is not null and c.bloqueada_hasta > now() then
+    return json_build_object('ok', false, 'error', 'bloqueada',
+      'minutos', ceil(extract(epoch from c.bloqueada_hasta - now()) / 60));
+  end if;
+  if p_clave is null or octet_length(p_clave) > 72 or c.clave_hash <> extensions.crypt(p_clave, c.clave_hash) then
+    if c.intentos_fallidos + 1 >= 5 then
+      update privado.cuentas set intentos_fallidos = 0, bloqueada_hasta = now() + interval '15 minutes' where id = c.id;
+    else
+      update privado.cuentas set intentos_fallidos = c.intentos_fallidos + 1 where id = c.id;
+    end if;
+    return json_build_object('ok', false, 'error', 'clave_actual');
+  end if;
+  update privado.cuentas set correo = v_correo, nombre = v_nombre, usuario = null, region = null, intentos_fallidos = 0
+   where id = c.id returning * into c;
+  return privado.datos_cuenta(c);
+exception
+  when unique_violation then return json_build_object('ok', false, 'error', 'correo_ocupado');
 end $$;
 
 -- Cambiar la contraseña. Pide la actual; cierra todas las otras sesiones.
@@ -251,8 +347,8 @@ begin
   if p_clave_nueva is null or char_length(p_clave_nueva) < 8 or octet_length(p_clave_nueva) > 72 then
     return json_build_object('ok', false, 'error', 'clave_invalida');
   end if;
-  if position(c.usuario in lower(p_clave_nueva)) > 0 then
-    return json_build_object('ok', false, 'error', 'clave_con_usuario');
+  if privado.clave_con_nombre(p_clave_nueva, c.usuario, c.correo) then
+    return json_build_object('ok', false, 'error', case when c.correo is null then 'clave_con_usuario' else 'clave_con_correo' end);
   end if;
   if privado.clave_comun(p_clave_nueva) then
     return json_build_object('ok', false, 'error', 'clave_comun');
@@ -377,8 +473,9 @@ begin
   return json_build_object('ok', true, 'restantes', greatest(0, t.por_cuenta - v_cuenta));
 end $$;
 
--- Solo estas 10 funciones quedan disponibles para la página.
-revoke execute on function public.crear_cuenta(text, text, text) from public;
+-- Solo estas 11 funciones quedan disponibles para la página.
+revoke execute on function public.registrar(text, text, text) from public;
+revoke execute on function public.completar_cuenta(text, text, text, text) from public;
 revoke execute on function public.iniciar_sesion(text, text) from public;
 revoke execute on function public.mi_cuenta(text) from public;
 revoke execute on function public.borrar_cuenta(text, text) from public;
@@ -390,7 +487,8 @@ revoke execute on function public.ia_permiso(text) from public;
 revoke execute on function public.ia_registrar(text, integer) from public;
 do $$ begin
   if exists (select 1 from pg_roles where rolname = 'anon') then
-    execute 'grant execute on function public.crear_cuenta(text, text, text) to anon, authenticated';
+    execute 'grant execute on function public.registrar(text, text, text) to anon, authenticated';
+    execute 'grant execute on function public.completar_cuenta(text, text, text, text) to anon, authenticated';
     execute 'grant execute on function public.iniciar_sesion(text, text) to anon, authenticated';
     execute 'grant execute on function public.mi_cuenta(text) to anon, authenticated';
     execute 'grant execute on function public.borrar_cuenta(text, text) to anon, authenticated';
