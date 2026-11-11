@@ -10,8 +10,8 @@ const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'
   const {PGlite}=await import('@electric-sql/pglite'); const {pgcrypto}=await import('@electric-sql/pglite/contrib/pgcrypto');
   const db=new PGlite({extensions:{pgcrypto}});
   await db.exec('create schema extensions;'); await db.exec(fs.readFileSync(path.join(ROOT,'db','supabase.sql'),'utf8'));
-  const ALLOWED=new Set(['crear_cuenta','iniciar_sesion','mi_cuenta','cambiar_clave','borrar_cuenta','leer_avance','guardar_avance','borrar_avance']);
-  let port;
+  const ALLOWED=new Set(['registrar','completar_cuenta','iniciar_sesion','mi_cuenta','cambiar_clave','borrar_cuenta','leer_avance','guardar_avance','borrar_avance']);
+  let port, modo='no';
   const srv=http.createServer(async(req,res)=>{
     const u=new URL(req.url,'http://x');
     const m=u.pathname.match(/^\/rest\/v1\/rpc\/([a-z_]+)$/);
@@ -25,7 +25,7 @@ const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'
       catch(e){console.error(e.message);res.writeHead(500);return res.end('{}')}
     }
     if(u.pathname==='/config.js'){res.writeHead(200,{'Content-Type':'text/javascript'});
-      return res.end(`window.PAES_CONFIG={contacto:"",supabaseUrl:"http://127.0.0.1:${port}",supabaseKey:"sb_publishable_clave_de_prueba_123456",exigirCuenta:"no"};`)}
+      return res.end(`window.PAES_CONFIG={contacto:"",supabaseUrl:"http://127.0.0.1:${port}",supabaseKey:"sb_publishable_clave_de_prueba_123456",exigirCuenta:"${modo}"};`)}
     let f=path.join(PWA,u.pathname==='/'?'index.html':decodeURIComponent(u.pathname));
     if(!fs.existsSync(f)&&!/\.[a-z0-9]+$/i.test(u.pathname)) f=path.join(PWA,'index.html');   // direcciones limpias (/m1, /login…)
     if(!f.startsWith(PWA)||!fs.existsSync(f)){res.writeHead(404);return res.end()}
@@ -37,13 +37,13 @@ const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'
   const dev=async()=>{const ctx=await b.newContext({serviceWorkers:'block'});const pg=await ctx.newPage();await pg.addInitScript(()=>{try{sessionStorage.setItem('paes:bienvenida','1')}catch(e){}});pg.on('pageerror',e=>errs.push('JS: '+e.message));await pg.goto(URL0+'#inicio');return pg};
   const ls=(pg,k)=>pg.evaluate(k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},k);
   const sync=pg=>pg.evaluate(()=>syncNow());
-  const row=async()=>(await db.query(`select a.datos, a.version from privado.avance a join privado.cuentas c on c.id=a.cuenta_id where c.usuario='prueba_1'`)).rows[0];
+  const row=async()=>(await db.query(`select a.datos, a.version from privado.avance a join privado.cuentas c on c.id=a.cuenta_id where c.correo='prueba1@gmail.com'`)).rows[0];
 
   // ---------- dispositivo A: crea la cuenta y estudia ----------
   const A=await dev();
   await A.click('#acct'); await A.click('[data-tab="signup"]');
-  await A.fill('#fUser','prueba_1'); await A.fill('#fPass','12345678');
-  await A.selectOption('#fReg','Maule'); await A.check('#fTerms'); await A.check('#fAge'); await A.click('#fGo');
+  await A.fill('#fName',' Ana  Pérez '); await A.fill('#fUser','Prueba1@Gmail.com'); await A.fill('#fPass','12345678');
+  await A.check('#fTerms'); await A.check('#fAge'); await A.click('#fGo');
   ok((await A.textContent('#fErr')).includes('más usadas'),'la página rechaza una contraseña común');
   await A.fill('#fPass','Cuaderno#2026'); await A.click('#fGo');
   await A.waitForSelector('#syncLine'); await A.waitForFunction(()=>document.getElementById('syncLine').textContent.includes('guardado'));
@@ -62,7 +62,7 @@ const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'
 
   // ---------- dispositivo B: entra con la misma cuenta y recibe todo ----------
   const B=await dev();
-  await B.click('#acct'); await B.fill('#fUser','prueba_1'); await B.fill('#fPass','Cuaderno#2026'); await B.click('#fGo');
+  await B.click('#acct'); await B.fill('#fUser','prueba1@gmail.com'); await B.fill('#fPass','Cuaderno#2026'); await B.click('#fGo');
   await B.waitForSelector('#syncLine'); await B.waitForFunction(()=>document.getElementById('syncLine').textContent.includes('guardado'));
   ok(JSON.stringify(await ls(B,'m1v2:answers'))===JSON.stringify(answersA),'el otro dispositivo recibe las respuestas');
   ok(((await ls(B,'paes:historial'))||[]).length===1,'el otro dispositivo recibe el historial');
@@ -103,7 +103,7 @@ const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'
   await A.click('#acct'); await A.click('summary:has-text("Mis datos")');
   const [dl]=await Promise.all([A.waitForEvent('download'),A.click('#dlData')]);
   const data=JSON.parse(fs.readFileSync(await dl.path(),'utf8'));
-  ok(data.cuenta.usuario==='prueba_1'&&data.avance&&data.avance.h.length===1,'"Descargar mis datos" entrega un archivo con todo');
+  ok(data.cuenta.correo==='prueba1@gmail.com'&&data.cuenta.nombre==='Ana Pérez'&&data.avance&&data.avance.h.length===1,'"Descargar mis datos" entrega un archivo con todo');
   await A.keyboard.press('Escape');
 
   // borrar la cuenta borra también su avance
@@ -111,6 +111,30 @@ const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'
   await A.waitForFunction(()=>document.body.textContent.includes('Tu cuenta fue eliminada'));
   const n=(await db.query('select count(*)::int n from privado.avance')).rows[0].n;
   ok(n===0,'al borrar la cuenta se borra su avance de la base');
+
+  // ---------- cuenta obligatoria: la portada es libre, lo demás pide cuenta; las cuentas antiguas completan correo y nombre ----------
+  modo='todo';
+  await db.query(`insert into privado.cuentas (usuario, clave_hash, region) values ('viejo_1', extensions.crypt('Cuaderno#2026', extensions.gen_salt('bf', 4)), 'Maule')`);
+  const C=await (await b.newContext({serviceWorkers:'block'})).newPage(); C.on('pageerror',e=>errs.push('JS: '+e.message));
+  await C.addInitScript(()=>{try{sessionStorage.setItem('paes:bienvenida','1')}catch(e){}});
+  await C.goto(URL0); await C.waitForSelector('.lp-hero');
+  ok(!(await C.$('.gate')),'sin cuenta, la portada se ve igual');
+  await C.goto(URL0+'iniciom1'); await C.waitForSelector('.gate #gateForm #fUser');
+  ok(true,'sin cuenta, estudiar pide registrarse');
+  await C.goto(URL0+'meta'); await C.waitForSelector('.gate');
+  ok(true,'Mi meta también pide cuenta');
+  await C.click('#acct'); ok(!(await C.isVisible('#sheet')),'con el registro a la vista, el botón de cuenta no abre un segundo formulario');
+  ok(!!(await C.$('#gateForm #fName')),'la primera vez, la pantalla abre en "Crear cuenta" (nombre, correo y contraseña)');
+  await C.click('#gateForm [data-tab="login"]'); await C.fill('#gateForm #fUser','viejo_1'); await C.fill('#gateForm #fPass','Cuaderno#2026'); await C.click('#gateForm #fGo');
+  await C.waitForSelector('#cmpForm');
+  ok(true,'una cuenta antigua entra con su usuario y se le pide correo y nombre');
+  await C.fill('#cName','Don Viejo'); await C.fill('#cMail','ana@x'); await C.fill('#cPass','Cuaderno#2026'); await C.click('#cGo');
+  ok((await C.textContent('#cErr')).includes('correo válido'),'revisa que el correo sea válido');
+  await C.fill('#cMail','prueba1@gmail.com'); await C.click('#cGo'); await C.waitForTimeout(500);
+  await C.waitForSelector('.hero',{timeout:8000}).catch(()=>{});
+  const fila=(await db.query(`select usuario, region, correo, nombre from privado.cuentas where nombre='Don Viejo'`)).rows[0];
+  ok(fila&&fila.usuario===null&&fila.region===null&&fila.correo==='prueba1@gmail.com','al completar se guardan correo y nombre, y se borran usuario y región');
+  ok(!(await C.$('.gate')),'después de completar, puede estudiar');
 
   await b.close(); srv.close();
   if(errs.length){console.error('\nFALLÓ:\n'+errs.join('\n'));process.exit(1)}

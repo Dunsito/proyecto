@@ -38,7 +38,8 @@ export default {
         && (url.hostname.endsWith(".workers.dev") || url.hostname === "www." + dom)) {
       return Response.redirect("https://" + dom + url.pathname + url.search, 301);
     }
-    if (url.pathname === "/api/ia/ensayo") {
+    // Ensayos con IA: apagados (pedido del dueño). Se vuelven a encender con la variable IA_ACTIVA = "si" en Cloudflare.
+    if (url.pathname === "/api/ia/ensayo" && env.IA_ACTIVA === "si") {
       try { return await generar(req, env, url) } catch (e) { console.error("ia:", e && e.message); return json({ ok: false, error: "servidor" }) }
     }
     if (url.pathname.startsWith("/api/")) return json({ ok: false, error: "no_existe" }, 404);

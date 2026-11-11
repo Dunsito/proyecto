@@ -30,18 +30,13 @@ Se publica en **Cloudflare Pages** con certificado SSL (HTTPS) gratis y automát
 ## Antes de publicar
 - Completa `cuaderno/config.js` con tu correo, la URL y la clave *publishable* de Supabase (nunca la *secret*).
 
-## Actualizar la base de datos (versión 3: avance guardado en la cuenta)
-Cada vez que cambie `db/supabase.sql`, cópialo entero en Supabase → SQL Editor → Run. Se puede ejecutar de nuevo sin perder las cuentas que ya existen. La versión 3 guarda el avance en la cuenta (se sincroniza entre PC y celular), rechaza contraseñas comunes y borra solas las cuentas sin uso por un año.
+## Actualizar la base de datos (versión 5: cuentas con correo y nombre)
+Cada vez que cambie `db/supabase.sql`, cópialo entero en Supabase → SQL Editor → Run. Se puede ejecutar de nuevo sin perder las cuentas que ya existen. La versión 5 crea las cuentas con correo, nombre y contraseña, y a las cuentas antiguas les pide correo y nombre al entrar. La versión 3 guarda el avance en la cuenta (se sincroniza entre PC y celular), rechaza contraseñas comunes y borra solas las cuentas sin uso por un año.
 
 ## Trabajar con Claude Code
 Abre la carpeta con Claude Code y pídele cambios en español. El archivo `CLAUDE.md` le explica cómo está armado el proyecto.
 
-## Ensayos nuevos con IA (DeepSeek)
-En "Crea tu ensayo", la opción **✨ Nuevas con IA** pide a DeepSeek un ensayo nuevo en el momento (pide cuenta gratis; máximo 10 por cuenta al día).
-Para activarla:
-1. Crea una cuenta en **platform.deepseek.com**, carga saldo (con pocos dólares alcanza para miles de preguntas) y crea una **API key**.
-2. En Cloudflare: **Workers y Pages → dalepaes → Settings → Variables and Secrets → Add** → tipo **Secret**,
-   nombre `DEEPSEEK_API_KEY`, valor: la clave. Guarda. (No la pongas en el código ni la compartas.)
-3. En Supabase → SQL Editor, vuelve a ejecutar `db/supabase.sql` (versión 4: agrega el tope diario).
-Para cambiar los topes, edita `privado.ia_topes` en `db/supabase.sql` (por cuenta y total por día) y ejecútalo de nuevo.
-
+## Ensayos con IA (apagados)
+La opción de generar ensayos con IA está apagada: "Crea tu ensayo" usa solo el banco del sitio.
+Para volver a encenderla en el servidor: en Cloudflare → Workers y Pages → dalepaes → Settings → Variables and Secrets,
+agrega la variable `IA_ACTIVA` con valor `si` (además del secreto `GEMINI_API_KEY`). La página también tendría que volver a mostrar la opción.
