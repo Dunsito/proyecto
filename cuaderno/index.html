@@ -1,7 +1,6 @@
 <title>DalePAES</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="theme-color" content="#fdf8ef" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0c1c24" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0c1c24">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preload" href="fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -14,13 +13,15 @@
 @font-face{font-family:"Caveat";font-style:normal;font-weight:600 700;font-display:swap;src:url(fonts/caveat.woff2) format("woff2")}
 /* Layout: pensado primero para celular. Barra superior mínima, contenido en una columna y barra inferior tipo app que cambia según la vista (inicio, aprende, practica). En pantallas anchas aparece el índice lateral y la pizarra al lado de cada pregunta. Cuaderno cuadriculado; en modo oscuro, azul petróleo; manchas de color coral, turquesa y sol (pizarra verde). */
 :root{
-  --paper:#fdf8ef; --grid:#f1e7d5; --card:#ffffff; --ink:#1b2a33; --ink-soft:#5a6a72; --rule:#e6dbc7;
-  --accent:#0d8a80; --accent-soft:#dcf2ee;
-  --glow1:rgba(255,107,74,.15); --glow2:rgba(18,181,165,.15); --glow3:rgba(255,194,61,.2); --marker:#ffe45c; --marker-soft:#fff3a6; --marker-ink:#1a2342;
-  --red:#cf3426; --red-soft:#fde8e5; --green:#1c8556; --green-soft:#e2f4ea; --margin:#f1a7a7;
-  --shadow:0 1px 0 rgba(26,35,66,.06), 0 6px 18px rgba(26,35,66,.07);
+  /* Siempre en modo oscuro (pedido del dueño). Los resaltados van en celeste. */
+  --paper:#0c1c24; --grid:#142e39; --card:#122833; --ink:#e9f5f2; --ink-soft:#a3c0c2; --rule:#234656;
+  --accent:#5ad3c4; --accent-soft:#143f48;
+  --glow1:rgba(255,107,74,.2); --glow2:rgba(18,181,165,.22); --glow3:rgba(111,211,255,.16); --marker:#6fd3ff; --marker-soft:rgba(111,211,255,.2); --marker-ink:#0c1c24;
+  --red:#ff8a70; --red-soft:rgba(255,138,112,.14); --green:#6ad7a0; --green-soft:rgba(106,215,160,.13); --margin:#7a4038;
+  --shadow:0 1px 0 rgba(0,0,0,.2), 0 6px 18px rgba(0,0,0,.25);
+  color-scheme:dark;
   --board:#1d3a33; --board-line:rgba(255,255,255,.07); --board-ink:#eef3ee; --board-soft:#9fb7ad; --board-edge:#6b4a2f; --chalk-y:#ffd84a;
-  --eN:#ffd75e; --eA:#8ec5ff; --eG:#9fe0b6; --eD:#ffb3a7; --eE:#d9b8ff;
+  --eN:#7fe3d6; --eA:#8ec5ff; --eG:#9fe0b6; --eD:#ffb3a7; --eE:#d9b8ff;
   --f-display:"Bricolage Grotesque", "Arial Black", system-ui, sans-serif;
   --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
   --f-hand:"Caveat", "Comic Sans MS", cursive;
@@ -28,16 +29,16 @@
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --paper:#0c1c24; --grid:#142e39; --card:#122833; --ink:#e9f5f2; --ink-soft:#a3c0c2; --rule:#234656;
-  --accent:#5ad3c4; --accent-soft:#143f48; --marker:#ffd84a; --marker-soft:rgba(255,216,74,.22); --marker-ink:#0c1c24;
+  --accent:#5ad3c4; --accent-soft:#143f48; --marker:#6fd3ff; --marker-soft:rgba(111,211,255,.2); --marker-ink:#0c1c24;
   --red:#ff8a70; --red-soft:rgba(255,138,112,.14); --green:#6ad7a0; --green-soft:rgba(106,215,160,.13); --margin:#7a4038;
-  --glow1:rgba(255,107,74,.2); --glow2:rgba(18,181,165,.22); --glow3:rgba(255,194,61,.13);
+  --glow1:rgba(255,107,74,.2); --glow2:rgba(18,181,165,.22); --glow3:rgba(111,211,255,.16);
   --shadow:0 1px 0 rgba(0,0,0,.2), 0 6px 18px rgba(0,0,0,.25);
   color-scheme:dark }}
 :root[data-theme="dark"]{
   --paper:#0c1c24; --grid:#142e39; --card:#122833; --ink:#e9f5f2; --ink-soft:#a3c0c2; --rule:#234656;
-  --accent:#5ad3c4; --accent-soft:#143f48; --marker:#ffd84a; --marker-soft:rgba(255,216,74,.22); --marker-ink:#0c1c24;
+  --accent:#5ad3c4; --accent-soft:#143f48; --marker:#6fd3ff; --marker-soft:rgba(111,211,255,.2); --marker-ink:#0c1c24;
   --red:#ff8a70; --red-soft:rgba(255,138,112,.14); --green:#6ad7a0; --green-soft:rgba(106,215,160,.13); --margin:#7a4038;
-  --glow1:rgba(255,107,74,.2); --glow2:rgba(18,181,165,.22); --glow3:rgba(255,194,61,.13);
+  --glow1:rgba(255,107,74,.2); --glow2:rgba(18,181,165,.22); --glow3:rgba(111,211,255,.16);
   --shadow:0 1px 0 rgba(0,0,0,.2), 0 6px 18px rgba(0,0,0,.25);
   color-scheme:dark }
 
@@ -893,7 +894,7 @@ body.landing .appbar{position:fixed}
 .lava i{position:absolute;display:block;border-radius:50%;filter:blur(50px);opacity:.45;will-change:transform}
 .lava .lb1{width:340px;height:340px;left:-80px;top:18%;background:var(--accent);animation:lavaA 19s ease-in-out infinite alternate}
 .lava .lb2{width:280px;height:280px;right:-60px;top:52%;background:#12b5a5;animation:lavaB 23s ease-in-out infinite alternate}
-.lava .lb3{width:240px;height:240px;left:38%;top:78%;background:#ffc23d;opacity:.35;animation:lavaC 27s ease-in-out infinite alternate}
+.lava .lb3{width:240px;height:240px;left:38%;top:78%;background:#6fd3ff;opacity:.3;animation:lavaC 27s ease-in-out infinite alternate}
 .lava .lb-m{width:260px;height:260px;left:0;top:0;background:radial-gradient(circle at 40% 40%,#ff7a2f,#ef4f6b 45%,#12b5a5 80%);opacity:.5;filter:blur(40px);transform:translate(60vw,30vh)}
 @keyframes lavaA{0%{transform:translate(0,0) scale(1)}50%{transform:translate(18vw,-12vh) scale(1.25)}100%{transform:translate(6vw,22vh) scale(.85)}}
 @keyframes lavaB{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-22vw,-20vh) scale(.8)}100%{transform:translate(-8vw,10vh) scale(1.2)}}
