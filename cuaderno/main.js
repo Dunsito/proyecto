@@ -27,6 +27,8 @@
 const ORDER=["cl","m1","m2","bio","fis","qui","his"];
 const rangeTxt=t=>t.freq||`${t.range} preg.`;
 const PRUEBAS=ORDER.map(id=>window.PRUEBAS[id]).filter(Boolean);
+/* Explicaciones ampliadas del resto de las pruebas (d-explica-<prueba>.js): EXPLICA["m2:reales"][i] se agrega al final de la parte i (más pasos, ejemplos resueltos y trampas). */
+PRUEBAS.forEach(p=>{if(p.id==="m1") return; p.temas.forEach(t=>{const ex=(window.EXPLICA||{})[p.id+":"+t.id]; if(ex) t.partes.forEach((pt,i)=>{if(ex[i]) pt.body+=ex[i]})})});
 PRUEBAS.forEach(p=>{p.temas.sort((a,b)=>a.n-b.n);p.priority=[...p.temas].sort((a,b)=>b.mid-a.mid||a.n-b.n);p.maxMid=Math.max(...p.temas.map(t=>t.mid));p.invCol=p.invCol||"Junio 2026"});
 const PBY=Object.create(null); PRUEBAS.forEach(p=>PBY[p.id]=p);
 const LEVEL={siempre:["siempre","Sale siempre"],frecuente:["frecuente","Frecuente"],aveces:["aveces","A veces"],nuevo:["nuevo","Nuevo 2026"]};
