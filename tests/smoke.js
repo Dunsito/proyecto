@@ -1,7 +1,7 @@
 // Prueba rápida: abre el sitio, recorre las rutas principales y los ensayos, y falla si hay errores de JavaScript
 // o preguntas repetidas dentro de una misma prueba. Uso: npm test
 const {chromium}=require('playwright'); const path=require('path');
-const BIO_HUELLA=319369018;  /* huella de los ensayos de Biología publicados (nov 2026, sin preguntas del mismo molde). Si cambia a propósito, actualízala */
+const BIO_HUELLA=2689711604;  /* huella de los ensayos de Biología publicados (nov 2026, remodelados al estilo PAES real). Si cambia a propósito, actualízala */
 (async()=>{
   const b=await chromium.launch(); const pg=await b.newPage(); const errs=[];
   /* La prueba recorre el sitio sin cuentas, sin importar lo que diga config.js */

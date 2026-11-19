@@ -21,7 +21,7 @@ def gen(f, n, tag):
 # ============================ FÍSICA ============================
 def f_periodo(r):
     f = r.choice([2, 4, 5, 8, 10, 20, 25, 50])
-    return Q("ondas", "Período", f"Una onda tiene una frecuencia de {f} Hz. ¿Cuál es su período?",
+    return Q("ondas", "Período", f"Un parlante hace vibrar su membrana {f} veces por segundo ({f} Hz). ¿Cuánto tarda en completar una vibración?",
              opts(f"{fnum(1/f, 3)} s", [f"{f} s", f"{fnum(f/10, 3)} s" if f != 10 else "10 s", f"{fnum(2/f, 3)} s"]),
              f"T = 1/f = 1/{f} = <b>{fnum(1/f, 3)} s</b>.")
 
@@ -64,14 +64,14 @@ def f_rapidez(r):
     d = r.choice([60, 90, 120, 150, 180, 240, 300]); t = r.choice([1.5, 2, 3, 4, 5])
     v = d / t
     if not float(v).is_integer(): raise ValueError
-    return Q("movimiento", "Rapidez media", f"Un bus recorre {d} km en {fnum(t)} h. ¿Cuál es su rapidez media?",
+    return Q("movimiento", "Rapidez media", f"Un bus interurbano une dos ciudades separadas por {d} km y, con paradas incluidas, demora {fnum(t)} h. ¿Cuál es su rapidez media?",
              opts(f"{fnum(v)} km/h", [f"{fnum(d*t)} km/h", f"{fnum(t/d, 3)} km/h", f"{fnum(d+t)} km/h"]),
              f"v = d / t = {d} / {fnum(t)} = <b>{fnum(v)} km/h</b>.")
 
 def f_kmh(r):
     kmh = r.choice([18, 36, 54, 72, 90, 108, 126, 144])
     ms = kmh / 3.6
-    return Q("movimiento", "Conversión de unidades", f"Un auto viaja a {kmh} km/h. ¿Cuál es su rapidez en m/s?",
+    return Q("movimiento", "Conversión de unidades", f"El velocímetro de un auto marca {kmh} km/h. Para un cálculo de frenado se necesita esa rapidez en metros por segundo. ¿Cuál es?",
              opts(f"{fnum(ms)} m/s", [f"{fnum(kmh*3.6)} m/s", f"{fnum(kmh/60, 2)} m/s", f"{fnum(ms*2)} m/s"]),
              f"Para pasar de km/h a m/s se divide por 3,6: {kmh} / 3,6 = <b>{fnum(ms)} m/s</b>.")
 
@@ -109,7 +109,7 @@ def f_encuentro(r):
 def f_mrua_d(r):
     a = r.choice([2, 4, 6]); t = r.choice([2, 3, 4, 5, 10])
     d = a * t * t / 2
-    p = f"Un auto parte del reposo y acelera a {a} m/s² durante {t} s. ¿Qué distancia recorre?"
+    p = f"Al cambiar el semáforo a verde, un auto parte del reposo y acelera a {a} m/s² constantes durante {t} s. ¿Qué distancia recorre en ese tiempo?"
     return Q("mru", "MRUA", p, opts(f"{fnum(d)} m", [f"{fnum(a*t)} m", f"{fnum(a*t*t)} m", f"{fnum(a*t/2)} m"]),
              f"Desde el reposo: d = ½ · a · t² = ½ · {a} · {t}² = <b>{fnum(d)} m</b>.")
 
@@ -133,7 +133,7 @@ def f_a_fm(r):
     m = r.choice([2, 4, 5, 10, 20, 50]); F = r.choice([10, 20, 40, 50, 100, 200])
     a = F / m
     if not float(a).is_integer() and round(a, 1) != a: raise ValueError
-    p = f"Sobre un carro de {m} kg actúa una fuerza neta de {F} N. ¿Qué aceleración adquiere?"
+    p = f"En un laboratorio, un carro de {m} kg es tirado por una cuerda que le aplica una fuerza neta de {F} N sobre una pista sin roce. ¿Qué aceleración adquiere?"
     return Q("newton", "Segunda ley", p, opts(f"{fnum(a)} m/s²", [f"{fnum(F*m)} m/s²", f"{fnum(m/F, 2)} m/s²", f"{fnum(F-m)} m/s²"], lambda k: f"{fnum(a+k)} m/s²"),
              f"a = F / m = {F} / {m} = <b>{fnum(a)} m/s²</b>.")
 
@@ -158,7 +158,7 @@ def f_hooke(r):
     F = k * x
     tipo = r.choice(["F", "x"])
     if tipo == "F":
-        p = f"Un resorte de constante {k} N/m se estira {fnum(x)} m. ¿Qué fuerza ejerce?"
+        p = f"El resorte de una balanza de feria tiene constante {k} N/m. Al colgarle una bolsa de fruta se estira {fnum(x)} m. ¿Qué fuerza ejerce el resorte?"
         return Q("fuerzas", "Ley de Hooke", p, opts(f"{fnum(F)} N", [f"{fnum(k/x)} N", f"{fnum(x/k, 4)} N", f"{fnum(k+x)} N"]), f"F = k · x = {k} · {fnum(x)} = <b>{fnum(F)} N</b>.")
     p = f"Al colgar un peso de {fnum(F)} N de un resorte de constante {k} N/m, ¿cuánto se estira el resorte?"
     return Q("fuerzas", "Ley de Hooke", p, opts(f"{fnum(x)} m", [f"{fnum(F*k)} m", f"{fnum(k/F, 2)} m", f"{fnum(x*10)} m"]), f"x = F / k = {fnum(F)} / {k} = <b>{fnum(x)} m</b>.")
@@ -173,7 +173,7 @@ def f_corriente(r):
     V = r.choice([6, 9, 12, 24, 220]); R = r.choice([2, 3, 4, 6, 10, 20, 50, 100])
     I = V / R
     if round(I, 2) != I: raise ValueError
-    p = f"Una resistencia de {R} Ω se conecta a {V} V. ¿Qué corriente circula por ella?"
+    p = f"En un circuito de prueba, un estudiante conecta una resistencia de {R} Ω a una fuente de {V} V. ¿Qué corriente debería marcar el amperímetro?"
     return Q("circuitos", "Ley de Ohm", p, opts(f"{fnum(I)} A", [f"{fnum(V*R)} A", f"{fnum(R/V, 2)} A", f"{fnum(V+R)} A"]), f"I = V / R = {V} / {R} = <b>{fnum(I)} A</b>.")
 
 def f_serie_i(r):
@@ -186,13 +186,13 @@ def f_serie_i(r):
 def f_ip(r):
     P = r.choice([440, 660, 1100, 2200, 110]); V = 220
     I = P / V
-    p = f"Un artefacto de {P} W se conecta a la red de {V} V. ¿Qué corriente consume?"
+    p = f"Para saber si un enchufe soporta un artefacto, se calcula la corriente que consume. Si el artefacto es de {P} W y la red es de {V} V, ¿qué corriente consume?"
     return Q("potencia", "Potencia eléctrica", p, opts(f"{fnum(I)} A", [f"{fnum(P*V)} A", f"{fnum(V/P, 2)} A", f"{fnum(P-V)} A"]), f"P = V · I → I = P / V = {P} / {V} = <b>{fnum(I)} A</b>.")
 
 def f_kwh(r):
     P = r.choice([100, 500, 1000, 1500, 2000]); h = r.choice([2, 3, 4, 5, 10])
     E = P * h / 1000
-    p = f"Una estufa de {fnum(P)} W funciona {h} horas. ¿Cuánta energía consume?"
+    p = f"Una familia deja encendida una estufa eléctrica de {fnum(P)} W durante {h} horas en una noche fría. ¿Cuánta energía consume, en kWh?"
     return Q("potencia", "Energía eléctrica", p, opts(f"{fnum(E)} kWh", [f"{fnum(P*h)} kWh", f"{fnum(P/h)} kWh", f"{fnum(E*60)} kWh"]), f"E = P · t = {fnum(P/1000)} kW · {h} h = <b>{fnum(E)} kWh</b>.")
 
 def f_costo(r):
@@ -212,14 +212,14 @@ TABLA = lambda f: "(" + ", ".join(f"{e} = {fnum(MA[e])}" for e in FORM[f]) + " g
 
 def q_masamolar(r):
     f = r.choice(list(FORM)); M = masa(f); sin = sum(MA[e] for e in FORM[f])
-    p = f"¿Cuál es la masa molar de {fs(f)}? {TABLA(f)}"
+    p = f"Para preparar una disolución en el laboratorio, un estudiante necesita la masa molar del {fs(f)}. ¿Cuál es? {TABLA(f)}"
     return Q("mol", "Masa molar", p, opts(f"{fnum(M)} g/mol", [f"{fnum(sin)} g/mol", f"{fnum(M*2)} g/mol", f"{fnum(M+16)} g/mol"], lambda k: f"{fnum(M+k)} g/mol"),
              "Se suma la masa de cada átomo según su subíndice: " + " + ".join(f"{n}·{fnum(MA[e])}" for e, n in FORM[f].items()) + f" = <b>{fnum(M)} g/mol</b>.")
 
 def q_moles(r):
     f = r.choice(["H2O", "CO2", "NaCl", "CH4", "NaOH", "CaCO3", "O2", "MgO"]); M = masa(f); n = r.choice([0.5, 2, 3, 4, 5])
     m = n * M
-    p = f"¿Cuántos moles hay en {fnum(m)} g de {fs(f)}? (masa molar {fnum(M)} g/mol)"
+    p = f"Un frasco de laboratorio contiene {fnum(m)} g de {fs(f)}. ¿Cuántos moles de la sustancia hay en el frasco? (masa molar {fnum(M)} g/mol)"
     return Q("mol", "Moles", p, opts(f"{fnum(n)} mol", [f"{fnum(m*M)} mol", f"{fnum(M/m, 3)} mol", f"{fnum(n*2)} mol"]), f"n = m / M = {fnum(m)} / {fnum(M)} = <b>{fnum(n)} mol</b>.")
 
 def q_particulas(r):
@@ -234,7 +234,7 @@ def q_particulas(r):
 def q_porcentaje(r):
     f = r.choice(["H2O", "CO2", "CH4", "CaCO3", "MgO", "NaOH", "NH3", "NaCl"]); e = r.choice(list(FORM[f]))
     M = masa(f); pe = MA[e] * FORM[f][e] * 100 / M
-    p = f"¿Qué porcentaje en masa de {e} hay en {fs(f)}? {TABLA(f)}"
+    p = f"Un laboratorio analiza una muestra pura de {fs(f)} para saber qué parte de su masa corresponde a {e}. ¿Qué porcentaje en masa de {e} tiene? {TABLA(f)}"
     return Q("formulas", "Composición porcentual", p, opts(f"{fnum(pe, 1)}%", [f"{fnum(MA[e]*100/M, 1)}%" if FORM[f][e] > 1 else f"{fnum(100-pe, 1)}%", f"{fnum(100/len(FORM[f]), 1)}%", f"{fnum(MA[e], 1)}%"], lambda k: f"{fnum(pe+5*k, 1)}%"),
              f"% {e} = masa de {e} en la fórmula / masa molar · 100 = {fnum(MA[e]*FORM[f][e])} / {fnum(M)} · 100 = <b>{fnum(pe, 1)}%</b>.")
 
@@ -289,14 +289,14 @@ IONES = [("Na", 11, 1), ("Mg", 12, 2), ("Al", 13, 3), ("Cl", 17, -1), ("O", 8, -
 def q_ion(r):
     el, Z, q = r.choice(IONES); e = Z - q
     carga = (f"{abs(q) if abs(q) > 1 else ''}{'+' if q > 0 else '−'}")
-    p = f"El ion {el}<sup>{carga}</sup> proviene de un átomo con Z = {Z}. ¿Cuántos electrones tiene el ion?"
+    p = f"En el agua de mar hay iones {el}<sup>{carga}</sup>, que se forman a partir de átomos con Z = {Z}. ¿Cuántos electrones tiene cada ion?"
     return Q("atomo", "Iones", p, opts(str(e), [str(Z), str(Z + q), str(Z + 2 * q) if Z + 2 * q != e else str(Z + 3)], lambda k: str(e + k + 1)),
              f"El ion {'perdió' if q > 0 else 'ganó'} {abs(q)} {'electrones' if abs(q) > 1 else 'electrón'}: {Z} {'−' if q > 0 else '+'} {abs(q)} = <b>{e} electrones</b>. Los protones siguen siendo {Z}.")
 
 ISO = [("C", 6, 12, 14), ("O", 8, 16, 18), ("Cl", 17, 35, 37), ("H", 1, 1, 3), ("U", 92, 235, 238), ("N", 7, 14, 15)]
 def q_isotopo(r):
     el, Z, A1, A2 = r.choice(ISO); A = r.choice([A1, A2])
-    p = f"El isótopo {el}-{A} tiene número atómico {Z}. ¿Cuántos neutrones tiene su núcleo?"
+    p = f"Para estudiar muestras antiguas y el ambiente se usa el isótopo {el}-{A}, cuyo número atómico es {Z}. ¿Cuántos neutrones tiene su núcleo?"
     return Q("atomo", "Isótopos", p, opts(str(A - Z), [str(A), str(Z), str(A + Z)], lambda k: str(A - Z + k)), f"Neutrones = A − Z = {A} − {Z} = <b>{A-Z}</b>.")
 
 PREF = {2: "et", 3: "prop", 4: "but", 5: "pent", 6: "hex", 7: "hept", 8: "oct"}
@@ -305,7 +305,7 @@ def q_formula_hc(r):
     H = 2 * n if tipo == "eno" else 2 * n - 2
     nombre = PREF[n] + tipo
     c = f"C{n}H{H}".translate(SUB)
-    p = f"¿Cuál es la fórmula molecular del {nombre}, un {'alqueno' if tipo=='eno' else 'alquino'} de cadena abierta con un solo enlace {'doble' if tipo=='eno' else 'triple'}?"
+    p = f"En la industria del plástico se usa el {nombre}, un {'alqueno' if tipo=='eno' else 'alquino'} de cadena abierta con un solo enlace {'doble' if tipo=='eno' else 'triple'}. ¿Cuál es su fórmula molecular?"
     return Q("hidrocarburos", "Fórmula de hidrocarburos", p, opts(c, [f"C{n}H{2*n+2}".translate(SUB), f"C{n}H{2*n-2 if tipo=='eno' else 2*n}".translate(SUB), f"C{n}H{n}".translate(SUB)]),
              f"Alcanos: CₙH₂ₙ₊₂; <b>alquenos: CₙH₂ₙ</b>; <b>alquinos: CₙH₂ₙ₋₂</b>. Con n = {n}: <b>{c}</b>.")
 
