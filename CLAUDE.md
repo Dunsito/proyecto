@@ -1,7 +1,7 @@
 # DalePAES (antes "Cuaderno PAES") — guía para Claude Code
 
 Sitio gratuito de estudio para la PAES, marca **DalePAES** (logo `.brand`: "dale" + "PAES" + "!"; pantalla de carga `#boot` en `index.html` mientras bajan los scripts) (Chile, Admisión 2027): lecciones, 656 preguntas de práctica, pizarra flotante,
-cuentas obligatorias (Supabase; la portada se ve sin cuenta) que guardan el avance, y una sección "Ultra intensivo" con 5 ensayos completos por prueba
+cuentas obligatorias (Supabase; la portada se ve sin cuenta) que guardan el avance, y una sección "Ultra intensivo" con ensayos completos por prueba (8 de M1 y M2, 5 del resto)
 (M1, CL, M2, Historia, Ciencias mención Biología, Física y Química). El inicio de cada prueba tiene un bloque "PRÁCTICA INTENSIVA".
 El dueño es principiante en programación: explícale los cambios en español simple y sin jerga.
 
@@ -14,7 +14,7 @@ El dueño es principiante en programación: explícale los cambios en español s
   - `d-ens-m1.js`, `d-ens-extra.js` — **generados** por `ens/` (no editar a mano).
   - `config.js` — correo de contacto, Supabase (URL + clave publishable, es pública por diseño), `exigirCuenta` ("todo": hay que registrarse para estudiar, Mi meta y Crea tu ensayo; la portada y las páginas legales son libres), anuncios y estadísticas.
 - `ens/` — generadores en Python de los ensayos.
-  - `gen_m1.py` + `tpl_*.py` + `lib.py` → `cuaderno/d-ens-m1.js` (5 × 65, tabla oficial de conversión M1). Estilo PAES real: casi sin cálculo directo; `tpl_paes.py` trae situaciones cotidianas, "¿qué expresión representa…?" y análisis de errores (calibrado con las PAES oficiales, sin copiar preguntas). Los ensayos M1 llevan huella `e.h` (el avance de otra versión se descarta).
+  - `gen_m1.py` + `tpl_*.py` + `lib.py` → `cuaderno/d-ens-m1.js` (8 × 65, tabla oficial de conversión M1). Estilo PAES real: casi sin cálculo directo; `tpl_paes.py` trae situaciones cotidianas, "¿qué expresión representa…?" y análisis de errores (calibrado con las PAES oficiales, sin copiar preguntas). Los ensayos M1 llevan huella `e.h` (el avance de otra versión se descarta).
   - `gen_extra.py` → `cuaderno/d-ens-extra.js`: M2 (`tpl_m2.py`), Biología (`bio_qs.py`), Física/Química (`extra_cien.py` y `extra_cien2.py` + `cien2_qs.py`), Historia (`extra_his.py` + `his_qs.py`), CL (`cl_e2.py`…`cl_e5.py`, textos originales).
   - **No cambiar el orden de las listas ya publicadas** (las de M2, Biología, y el comienzo de las de Física y Química): los ensayos guardan las respuestas por posición. Lo nuevo se agrega al final. `npm test` revisa con una "huella" que los ensayos de Biología no cambien.
   - En `main.js`, los ensayos nuevos usan `mix:true` en `bankEnsayos` (barajan banco + extras); los antiguos no.

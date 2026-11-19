@@ -2026,7 +2026,7 @@ function bankEnsayos(id,spec,nEns,minutos,groups,unique){
 if(PBY.cl){ENS.cl=bankEnsayos("cl",[{pid:"cl",g:"CL",n:65}],1,150,[{id:"CL",name:"Competencia Lectora"}]);
   const XC=(window.ENS_EXTRA||{}).cl;
   if(XC) XC.ens.forEach((arr,j)=>ENS.cl.ensayos.push(mkEns("cl",j+1,arr.map((q,i)=>({t:q.t,tp:"cl",g:"CL",p:`<details class="texto" open><summary>Texto de lectura</summary><div class="tx">${XC.tx[q.tx]}</div></details>`+q.p,o:q.o,c:0,ex:q.ex,key:"cl.x"+j+"-"+i,tx:q.tx})))))}
-if(PBY.m2) ENS.m2=bankEnsayos("m2",[{pid:"m2",g:"M2",n:55}],5,140,[{id:"M2",name:"Matemática 2"}],true);
+if(PBY.m2) ENS.m2=bankEnsayos("m2",[{pid:"m2",g:"M2",n:55}],8,140,[{id:"M2",name:"Matemática 2"}],true);
 if(PBY.bio&&PBY.fis&&PBY.qui) ENS.bio=bankEnsayos("bio",[{pid:"bio",g:"BIO",n:44},{pid:"fis",g:"FIS",n:18},{pid:"qui",g:"QUI",n:18}],5,160,
   [{id:"BIO",name:"Biología (común + electivo)"},{id:"FIS",name:"Física (módulo común)"},{id:"QUI",name:"Química (módulo común)"}],true);
 /* Ciencias mención Física y mención Química: 80 preguntas (44 de la mención + 18 y 18 del módulo común de las otras dos), 2 h 40 min. */
@@ -2124,7 +2124,7 @@ function renderIntensivo(p){
     <details class="panel ens-temas"><summary>Ver preguntas por tema</summary><table class="qtable"><tr><th>Tema</th><th>Preguntas</th></tr>${Object.keys(temas).map(id=>`<tr><td style="text-align:left">${tname(id)}</td><td>${temas[id]}</td></tr>`).join("")}</table></details>
     <section class="closing">
       <h3>Cómo sacarles el jugo</h3>
-      <ul><li><b>Hazlo como el día de la prueba:</b> sin calculadora, en un lugar tranquilo y de una sola vez.</li><li><b>No dejes ninguna en blanco:</b> en la PAES no se descuenta por error.</li><li><b>Después, repasa solo lo que fallaste</b> con el botón "Repasar tema" del resultado.</li><li><b>Uno cada 2 o 3 días</b> hasta la prueba: así llegas con 5 ensayos hechos.</li></ul>
+      <ul><li><b>Hazlo como el día de la prueba:</b> sin calculadora, en un lugar tranquilo y de una sola vez.</li><li><b>No dejes ninguna en blanco:</b> en la PAES no se descuenta por error.</li><li><b>Después, repasa solo lo que fallaste</b> con el botón "Repasar tema" del resultado.</li><li><b>Uno cada 2 o 3 días</b> hasta la prueba: así llegas con ${E.ensayos.length} ensayos hechos.</li></ul>
     </section>
     <p class="sources" style="margin-top:14px">Las preguntas son originales, de estilo PAES, y no son preguntas oficiales: nadie conoce las de diciembre. ${E.conv?`El puntaje se estima con la ${esc(E.convFuente)}; el real depende de la tabla de cada año.`:"Para esta prueba no doy puntaje: muestro tu porcentaje de logro, porque no tengo la tabla oficial de conversión."}</p>
   </section>`;
