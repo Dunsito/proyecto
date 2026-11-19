@@ -2005,6 +2005,8 @@ function dealUnique(pool,nEns,n){
   return bins.map((b,k)=>{const qs=b.qs.sort((x,y)=>idx.get(x)-idx.get(y));for(let x=0;qs.length<n;x++) qs.push(pool[(k*n+x)%pool.length]);return qs});
 }
 const qsHash=qs=>{let h=2166136261;qs.forEach(q=>{const s=String(q.p);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}});return (h>>>0).toString(36)};
+/* M1 también lleva huella: los ensayos se remodelaron al estilo PAES y el avance de la versión anterior no se mezcla */
+if(ENS.m1) ENS.m1.ensayos.forEach(e=>{e.h=qsHash(e.qs);e.legacyChanged=true});
 function bankEnsayos(id,spec,nEns,minutos,groups,unique){
   const pools=spec.map(s=>bankPool(s.pid,s.g,s.mix));
   const dealt=unique?pools.map((pool,j)=>dealUnique(pool,nEns,spec[j].n)):null;

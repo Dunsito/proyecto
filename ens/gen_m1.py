@@ -4,6 +4,19 @@ sys.path.insert(0, os.path.dirname(__file__))
 from tpl_n import ENTEROS, PORCENTAJE, POTENCIAS
 from tpl_a import EXPRESIONES, PROPORCIONALIDAD, ECUACIONES, SISTEMAS, LINEAL, CUADRATICA
 from tpl_gd import PITAGORAS, CUERPOS, SEMEJANZA, ISOMETRIAS, GRAFICOS, POSICION, PROBABILIDAD
+import tpl_paes as P
+
+# Estilo PAES real: se quitan los ejercicios de cálculo directo ("¿cuál es el valor de…?") y se cambian por
+# situaciones de la vida diaria, preguntas de "¿qué expresión representa…?" y análisis de errores (tpl_paes.py).
+def _sin(lista, *quitar):
+    return [f for f in lista if f.__name__ not in quitar]
+ENTEROS = _sin(ENTEROS, "ent_operaciones", "ent_fracciones", "ent_decimal_frac") + [P.ent_compra, P.ent_bencina, P.ent_ahorro_modelo]
+PORCENTAJE = PORCENTAJE + [P.por_modelo_desc, P.por_anterior]
+POTENCIAS = _sin(POTENCIAS, "pot_propiedades", "pot_negativo", "pot_raices") + [P.pot_archivos, P.pot_terrenos, P.pot_error]
+EXPRESIONES = _sin(EXPRESIONES, "exp_productos", "exp_factorizar", "exp_valorizar") + [P.exp_cinta, P.exp_costo, P.exp_plaza]
+ECUACIONES = _sin(ECUACIONES, "ecu_fraccion", "ecu_inecuacion") + [P.ecu_presupuesto, P.ecu_dinero]
+SISTEMAS = _sin(SISTEMAS, "sis_resolver") + [P.sis_modelo]
+CUADRATICA = _sin(CUADRATICA, "cua_vertice", "cua_raices") + [P.cua_area, P.cua_suelo]
 
 # Distribución por tema: sigue lo que trajeron las PAES oficiales (Invierno 2026 ≈ N18 · A20 · G11 · D16)
 PLAN = [  # (tema, eje, cantidad, plantillas)
