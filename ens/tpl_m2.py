@@ -15,11 +15,11 @@ def re_raices(r):
     s = (m + n) if r.random() < .5 else None
     mm, nn = m * m * a, n * n * a
     if s:
-        p = f"¿Cuál es el valor de {root(mm)} + {root(nn)}?"
+        p = f"Dos terrenos cuadrados tienen áreas de {mm} m² y {nn} m². Si se ponen uno al lado del otro, ¿cuánto mide el largo total, en metros?"
         c = f"{m + n}{root(a)}"; ds = [root(mm + nn), f"{m*n}{root(a)}", f"{m + n}{root(2*a)}"]
-        ex = f"{root(mm)} = {m}{root(a)} y {root(nn)} = {n}{root(a)}. Se suman como términos semejantes: <b>{c}</b>."
+        ex = f"Los lados miden {root(mm)} = {m}{root(a)} y {root(nn)} = {n}{root(a)}. Se suman como términos semejantes: <b>{c}</b>."
     else:
-        p = f"¿Cuál es el valor de {root(mm)} · {root(nn)}?"
+        p = f"Un panel solar rectangular mide {root(mm)} m de largo y {root(nn)} m de ancho. ¿Cuál es su área, en m²?"
         c = fnum(m * n * a); ds = [f"{m*n}{root(a)}", fnum(m * n), fnum((m + n) * a)]
         ex = f"{root(mm)} · {root(nn)} = {m}{root(a)} · {n}{root(a)} = {m*n} · {a} = <b>{c}</b>."
     return Q("reales", "Operatoria con raíces", p, opts(c, ds), ex)
@@ -29,7 +29,7 @@ def re_racionalizar(r):
     a = k * r.randint(1, 4)
     q = a // k
     c = (f"{q}{root(k)}" if q != 1 else root(k))
-    p = f"Al racionalizar <span class=\"fr\"><span>{a}</span><span>{root(k)}</span></span>, se obtiene:"
+    p = f"Al calcular la diagonal de una figura, una persona obtuvo <span class=\"fr\"><span>{a}</span><span>{root(k)}</span></span> metros. Para dejarlo sin raíz en el denominador, ¿qué expresión equivalente debe escribir?"
     ds = [f"{a}{root(k)}", f'<span class="fr"><span>{root(k)}</span><span>{a}</span></span>', f"{a*k}{root(k)}" if q != 1 else f"{k}{root(k)}"]
     ex = f"Se amplifica por {root(k)}: {a}{root(k)} / {k} = <b>{c}</b>."
     return Q("reales", "Racionalización", p, opts(c, ds), ex)
@@ -89,10 +89,10 @@ def lo_valor(r):
     b = r.choice([2, 3, 5, 10]); e = r.randint(2, 4) if b != 10 else r.randint(2, 5)
     x = b ** e; k = r.choice([1, -1])
     if k > 0:
-        p = f"¿Cuál es el valor de log<sub>{b}</sub> {fnum(x)}?"
+        p = f"Una cantidad se multiplica por {b} cada año. ¿Cuántos años tarda en multiplicarse por {fnum(x)}? (Es decir, ¿cuánto vale log<sub>{b}</sub> {fnum(x)}?)"
         c = str(e); ds = [str(x // b), str(e + 1), frac(Fr(1, e))]
     else:
-        p = f"¿Cuál es el valor de log<sub>{b}</sub> {frac(Fr(1, x))}?"
+        p = f"En una escala, el nivel de una señal de intensidad I es log<sub>{b}</sub> I. ¿Qué nivel tiene una señal de intensidad {frac(Fr(1, x))}?"
         c = MINUS + str(e); ds = [str(e), frac(Fr(1, e)), MINUS + frac(Fr(1, e))]
     ex = f"Se busca el exponente: {b}<sup>{c}</sup> = {fnum(x) if k>0 else frac(Fr(1,x))}. Respuesta: <b>{c}</b>."
     return Q("logaritmos", "Definición de logaritmo", p, opts(c, ds), ex)
@@ -101,12 +101,12 @@ def lo_propiedades(r):
     b = r.choice([2, 3]); m, n = r.sample([b, b**2, b**3, b**4], 2)
     tipo = r.choice(["suma", "resta"])
     if tipo == "suma":
-        v = round(math.log(m * n, b)); p = f"log<sub>{b}</sub> {m} + log<sub>{b}</sub> {n} es igual a:"
+        v = round(math.log(m * n, b)); p = f"Un estudiante escribió log<sub>{b}</sub> {m} + log<sub>{b}</sub> {n} = log<sub>{b}</sub> {m + n}. ¿Cuál es el valor correcto de la suma?"
         ds = [str(round(math.log(m, b)) * round(math.log(n, b))), f"log<sub>{b}</sub> {m + n}", str(v + 1)]
         ex = f"log a + log b = log(ab) = log<sub>{b}</sub> {m*n} = <b>{v}</b>."
     else:
         if m < n: m, n = n, m
-        v = round(math.log(m / n, b)); p = f"log<sub>{b}</sub> {m} − log<sub>{b}</sub> {n} es igual a:"
+        v = round(math.log(m / n, b)); p = f"Un estudiante escribió log<sub>{b}</sub> {m} − log<sub>{b}</sub> {n} = log<sub>{b}</sub> {m - n}. ¿Cuál es el valor correcto de la resta?"
         ds = [frac(Fr(round(math.log(m, b)), round(math.log(n, b)))), f"log<sub>{b}</sub> {m - n}", str(v + 2)]
         ex = f"log a − log b = log(a/b) = log<sub>{b}</sub> {m//n} = <b>{v}</b>."
     return Q("logaritmos", "Propiedades", p, opts(str(v), ds, lambda k: str(v + 2 + k)), ex)
@@ -114,7 +114,7 @@ def lo_propiedades(r):
 def lo_ecuacion(r):
     b = r.choice([2, 3, 5]); e = r.randint(1, 3); a = r.randint(1, 9)
     x = b ** e - a
-    p = f"Si log<sub>{b}</sub>(x + {a}) = {e}, ¿cuál es el valor de x?"
+    p = f"Un modelo indica que, a x kilómetros de una antena, la señal cumple log<sub>{b}</sub>(x + {a}) = {e}. ¿A cuántos kilómetros de la antena ocurre esto?"
     o = opts(str(x), [str(b * e - a), str(b ** e + a), str(e * a)], lambda k: str(x + k))
     ex = f"Por definición: x + {a} = {b}<sup>{e}</sup> = {b**e}, así que x = <b>{x}</b>."
     return Q("logaritmos", "Ecuación logarítmica", p, o, ex)
@@ -132,7 +132,7 @@ def rc_pendiente(r):
         x1, y1, x2, y2 = (r.randint(-5, 6) for _ in range(4))
         if x1 != x2 and y1 != y2: break
     m = Fr(y2 - y1, x2 - x1)
-    p = f"¿Cuál es la pendiente de la recta que pasa por ({x1}, {y1}) y ({x2}, {y2})?".replace("-", MINUS)
+    p = f"En el plano de un parque, un sendero recto pasa por los puntos ({x1}, {y1}) y ({x2}, {y2}). ¿Cuál es la pendiente del sendero?".replace("-", MINUS)
     o = opts(frac(m), [frac(1 / m), frac(-m), frac(Fr(y2 + y1, x2 + x1)) if x2 + x1 else frac(m + 1)], lambda k: frac(m + k))
     ex = f"m = (y<sub>2</sub> − y<sub>1</sub>)/(x<sub>2</sub> − x<sub>1</sub>) = {y2 - y1}/{x2 - x1} = <b>{frac(m)}</b>.".replace("-", MINUS) if False else f"m = (y₂ − y₁) / (x₂ − x₁) = ({fnum(y2 - y1)}) / ({fnum(x2 - x1)}) = <b>{frac(m)}</b>."
     return Q("rectas", "Pendiente", p, o, ex)
@@ -158,7 +158,7 @@ def rc_distancia(r):
     x1, y1 = r.randint(-4, 4), r.randint(-4, 4)
     x2, y2 = x1 + a * r.choice([1, -1]), y1 + b * r.choice([1, -1])
     d = int(math.hypot(a, b))
-    p = f"¿Cuál es la distancia entre los puntos A({fnum(x1)}, {fnum(y1)}) y B({fnum(x2)}, {fnum(y2)})?"
+    p = f"En un mapa cuadriculado, cada unidad es 1 km. Una casa está en A({fnum(x1)}, {fnum(y1)}) y un colegio en B({fnum(x2)}, {fnum(y2)}). ¿Cuál es la distancia en línea recta entre ambos, en km?"
     o = opts(str(d), [str(a + b), root(a + b), str(d * d)])
     ex = f"d = √((Δx)² + (Δy)²) = √({a}² + {b}²) = √{d*d} = <b>{d}</b>."
     return Q("rectas", "Distancia entre puntos", p, o, ex)
@@ -169,7 +169,7 @@ def rc_punto_medio(r):
     if (y1 + y2) % 2: y2 += 1
     M = (fnum((x1 + x2) // 2), fnum((y1 + y2) // 2))
     c = f"({M[0]}, {M[1]})"
-    p = f"¿Cuál es el punto medio del segmento de extremos ({fnum(x1)}, {fnum(y1)}) y ({fnum(x2)}, {fnum(y2)})?"
+    p = f"Dos amigos están en los puntos ({fnum(x1)}, {fnum(y1)}) y ({fnum(x2)}, {fnum(y2)}) de un plano y quieren juntarse justo a mitad de camino. ¿En qué punto se juntan?"
     o = opts(c, [f"({fnum(x1 + x2)}, {fnum(y1 + y2)})", f"({fnum((x2 - x1)//2 if (x2-x1)%2==0 else x2-x1)}, {fnum((y2 - y1)//2 if (y2-y1)%2==0 else y2-y1)})", f"({M[1]}, {M[0]})"], lambda k: f"({fnum((x1+x2)//2 + k)}, {M[1]})")
     ex = f"Se promedian las coordenadas: (({fnum(x1)} + {fnum(x2)})/2, ({fnum(y1)} + {fnum(y2)})/2) = <b>{c}</b>."
     return Q("rectas", "Punto medio", p, o, ex)
@@ -203,11 +203,11 @@ def fu_dominio(r):
     a = r.randint(1, 8)
     tipo = r.choice(["raiz", "frac"])
     if tipo == "raiz":
-        p = f"¿Cuál es el dominio de f(x) = √(x − {a}) en los reales?"
+        p = f"El tiempo de frenado de un auto se modela con f(x) = √(x − {a}), donde x es su rapidez. ¿Para qué valores de x el modelo tiene sentido en los reales?"
         c = f"x ≥ {a}"; ds = [f"x > {a}", f"x ≥ {MINUS}{a}", "Todos los reales"]
         ex = f"Lo de dentro de la raíz no puede ser negativo: x − {a} ≥ 0 → <b>x ≥ {a}</b>."
     else:
-        p = f"¿Cuál es el dominio de f(x) = 1 / (x − {a})?"
+        p = f"El costo por persona de un viaje es f(x) = 1 / (x − {a}) (en millones), con x personas inscritas. ¿Para qué valores de x está definida la función?"
         c = f"ℝ − {{{a}}}"; ds = [f"ℝ − {{{MINUS}{a}}}", f"x > {a}", "ℝ − {0}"]
         ex = f"El denominador no puede ser 0: x ≠ {a}. Dominio <b>ℝ − {{{a}}}</b>."
     return Q("funciones", "Dominio", p, opts(c, ds), ex)
@@ -245,7 +245,7 @@ def tf_valor(r):
     A = r.choice([2, 3, 4]); B = r.randint(1, 5)
     f = r.choice(["sen", "cos"]); v = int((s if f == "sen" else c_).replace(MINUS, "-"))
     res = A * v + B
-    p = f"Si g(x) = {A} {f}(x) + {B}, ¿cuál es el valor de g({ang}°)?"
+    p = f"La altura, en metros, de una cabina de una rueda de la fortuna es g(x) = {A} {f}(x) + {B}, con x el ángulo girado. ¿A qué altura está la cabina cuando x = {ang}°?"
     o = opts(fnum(res), [fnum(A + B), fnum(B), fnum(-A + B)], lambda k: fnum(res + 2 * k + 7))
     ex = f"{f}({ang}°) = {s}. g = {A}·({s}) + {B} = <b>{fnum(res)}</b>."
     return Q("trigfun", "Evaluar funciones trigonométricas", p, o, ex)
@@ -272,11 +272,11 @@ def ci_angulos(r):
     a = r.choice([40, 50, 60, 70, 80, 100, 110, 120, 140])
     tipo = r.choice(["ins", "cen"])
     if tipo == "ins":
-        p = f"En una circunferencia, un ángulo del centro mide {a}°. ¿Cuánto mide un ángulo inscrito que subtiende el mismo arco?"
+        p = f"En una plaza circular, desde el centro se ven dos faroles del borde bajo un ángulo de {a}°. ¿Bajo qué ángulo se ven los mismos faroles desde un punto del borde de la plaza (en el arco mayor)?"
         c = f"{a//2}°"; ds = [f"{a}°", f"{2*a}°" if 2 * a < 360 else f"{a+20}°", f"{180-a}°"]
         ex = f"El ángulo inscrito mide la mitad del ángulo del centro que subtiende el mismo arco: <b>{a//2}°</b>."
     else:
-        p = f"En una circunferencia, un ángulo inscrito mide {a//2}°. ¿Cuánto mide el ángulo del centro que subtiende el mismo arco?"
+        p = f"Desde un punto del borde de una pista circular, dos postes del borde se ven bajo un ángulo de {a//2}°. ¿Bajo qué ángulo se ven desde el centro de la pista?"
         c = f"{a}°"; ds = [f"{a//2}°", f"{a//4}°" if a % 4 == 0 else f"{a+10}°", f"{180 - a//2}°"]
         ex = f"El ángulo del centro es el doble del inscrito: <b>{a}°</b>."
     return Q("circunferencia", "Ángulos en la circunferencia", p, opts(c, ds), ex)
@@ -312,11 +312,11 @@ def es_volumen(r):
     V = Fr(4, 3) * R ** 3; A = 4 * R * R
     tipo = r.choice(["V", "A"])
     if tipo == "V":
-        p = f"¿Cuál es el volumen de una esfera de radio {R} cm? (V = 4πr³/3)"
+        p = f"Una fábrica hace pelotas macizas de goma de {R} cm de radio. ¿Cuánta goma lleva cada una? (V = 4πr³/3)"
         c = f"{fnum(int(V))}π cm³"; ds = [f"{fnum(A)}π cm³", f"{fnum(R**3)}π cm³", f"{fnum(int(V)*2)}π cm³"]
         ex = f"V = (4/3)π·{R}³ = (4/3)·{R**3}π = <b>{c}</b>."
     else:
-        p = f"¿Cuál es el área de la superficie de una esfera de radio {R} cm? (A = 4πr²)"
+        p = f"Se quiere forrar con cuero una pelota de {R} cm de radio. ¿Cuánto cuero se necesita, como mínimo? (A = 4πr²)"
         c = f"{fnum(A)}π cm²"; ds = [f"{fnum(int(V))}π cm²", f"{fnum(R*R)}π cm²", f"{fnum(2*R*R)}π cm²"]
         ex = f"A = 4π·{R}² = <b>{c}</b>."
     return Q("esfera", "Volumen y área", p, opts(c, ds), ex)
@@ -340,7 +340,7 @@ def es_cilindro(r):
 def di_desv(r):
     m = r.randint(4, 9); d = r.choice([1, 2, 3])
     data = [m - d, m + d, m - d, m + d]
-    p = f"¿Cuál es la desviación estándar (poblacional) de los datos {', '.join(map(str, data))}?"
+    p = f"Las notas de 4 estudiantes en un control fueron {', '.join(map(str, data))}. ¿Cuál es la desviación estándar (poblacional) de las notas?"
     o = opts(str(d), [str(d * d), str(2 * d), str(m)])
     ex = f"Media {m}. Cada dato se aleja {d}: varianza = {d}² = {d*d}. Desviación estándar = √{d*d} = <b>{d}</b>."
     return Q("dispersion", "Desviación estándar", p, o, ex)
@@ -396,7 +396,7 @@ def co_independ(r):
 # ===================== COMBINATORIA =====================
 def cb_perm(r):
     n = r.randint(4, 6)
-    p = f"¿De cuántas maneras distintas se pueden ordenar {n} libros diferentes en un estante?"
+    p = f"Una tienda quiere exhibir {n} zapatillas distintas en una vitrina, una al lado de la otra, y cambiar el orden cada día sin repetir. ¿Cuántos días puede hacerlo?"
     f = math.factorial(n)
     o = opts(fnum(f), [fnum(n * n), fnum(f // n), fnum(2 ** n)])
     ex = f"Permutación de {n} elementos: {n}! = <b>{fnum(f)}</b>."

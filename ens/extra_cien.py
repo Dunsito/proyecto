@@ -13,7 +13,7 @@ def f_ondas(r):
 
 def f_mru(r):
     v = r.choice([5, 10, 15, 20, 25]); t = r.choice([4, 6, 8, 12])
-    p = f"Un ciclista se mueve con rapidez constante de {v} m/s durante {t} s. ¿Qué distancia recorre?"
+    p = f"Un ciclista entrena en una ciclovía recta. Un amigo mide que avanza a {v} m/s constantes y lo cronometra durante {t} s. ¿Qué distancia recorrió en ese tiempo?"
     return Q("mru", "MRU", p, opts(f"{v*t} m", [f"{v+t} m", f"{fnum(v/t)} m", f"{v*t*2} m"]), f"En MRU, d = v · t = {v} · {t} = <b>{v*t} m</b>.")
 
 def f_mruv(r):
@@ -24,7 +24,7 @@ def f_mruv(r):
 
 def f_newton(r):
     m = r.choice([2, 4, 5, 10, 20]); a = r.choice([2, 3, 5])
-    p = f"¿Qué fuerza neta se necesita para que un cuerpo de {m} kg acelere a {a} m/s²?"
+    p = f"Un grupo de estudiantes empuja un carro de supermercado de {m} kg y quiere que acelere a {a} m/s² sobre un piso sin roce. ¿Qué fuerza neta deben aplicarle?"
     return Q("newton", "Segunda ley de Newton", p, opts(f"{m*a} N", [f"{fnum(m/a)} N", f"{m+a} N", f"{m*a*10} N"]), f"F = m · a = {m} · {a} = <b>{m*a} N</b>.")
 
 def f_ohm(r):
@@ -47,14 +47,14 @@ def f_serie(r):
 
 def f_potencia(r):
     V = r.choice([110, 220]); I = r.choice([2, 5, 10])
-    p = f"Un artefacto conectado a {V} V consume {I} A. ¿Cuál es su potencia?"
+    p = f"En la etiqueta de un artefacto no aparece la potencia, pero un electricista mide que, conectado a {V} V, circulan por él {I} A. ¿Cuál es su potencia?"
     return Q("potencia", "Potencia eléctrica", p, opts(f"{fnum(V*I)} W", [f"{fnum(V/I)} W", f"{fnum(V+I)} W", f"{fnum(V*I*I)} W"]), f"P = V · I = {V} · {I} = <b>{fnum(V*I)} W</b>.")
 
 def q_mol(r):
     sp, M = r.choice([("H₂O", 18), ("CO₂", 44), ("NaCl", 58.5), ("O₂", 32), ("CH₄", 16)])
     n = r.choice([0.5, 2, 3, 4])
     m = n * M
-    p = f"¿Cuál es la masa de {fnum(n)} mol de {sp}? (masa molar {fnum(M)} g/mol)"
+    p = f"Para un experimento, un estudiante necesita exactamente {fnum(n)} mol de {sp}. ¿Cuántos gramos debe masar en la balanza? (masa molar {fnum(M)} g/mol)"
     return Q("mol", "Masa y mol", p, opts(f"{fnum(m)} g", [f"{fnum(M/n)} g", f"{fnum(M)} g", f"{fnum(m*2)} g"]), f"m = n · M = {fnum(n)} · {fnum(M)} = <b>{fnum(m)} g</b>.")
 
 def q_conc(r):
@@ -77,13 +77,13 @@ def q_dil(r):
 
 def q_atomo(r):
     el, Z, A = r.choice([("Na", 11, 23), ("Cl", 17, 35), ("Ca", 20, 40), ("Fe", 26, 56), ("Al", 13, 27), ("K", 19, 39)])
-    p = f"Un átomo neutro de {el} tiene Z = {Z} y A = {A}. ¿Cuántos neutrones tiene?"
+    p = f"En una tabla periódica, un estudiante lee que el {el} tiene Z = {Z} y que su isótopo más común tiene A = {A}. ¿Cuántos neutrones tiene un átomo neutro de ese isótopo?"
     return Q("atomo", "Partículas subatómicas", p, opts(str(A - Z), [str(Z), str(A), str(A + Z)]), f"Neutrones = A − Z = {A} − {Z} = <b>{A-Z}</b>.")
 
 def q_carbono(r):
     n = r.randint(2, 6)
     nom = {2: "etano", 3: "propano", 4: "butano", 5: "pentano", 6: "hexano"}[n]
-    p = f"¿Cuál es la fórmula molecular del {nom}, un alcano de {n} carbonos?"
+    p = f"Un combustible está formado principalmente por {nom}, un alcano de cadena abierta con {n} carbonos. ¿Cuál es su fórmula molecular?"
     return Q("hidrocarburos", "Alcanos", p, opts(f"C{n}H{2*n+2}".translate(str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")), [f"C{n}H{2*n}".translate(str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")), f"C{n}H{2*n-2}".translate(str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")), f"C{n}H{n+2}".translate(str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉"))]), f"Los alcanos siguen CₙH₂ₙ₊₂: con n = {n}, <b>C{n}H{2*n+2}</b>.")
 
 def build(pool_from):
