@@ -100,14 +100,14 @@ const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'
   r=await row(); ok(r&&Object.keys(r.datos.a).length>=2,'...pero el avance sigue a salvo en la cuenta');
 
   // descargar mis datos
-  await A.click('#acct'); await A.click('summary:has-text("Mis datos")');
+  await A.click('#acct'); await A.click('[data-ap="datos"]');
   const [dl]=await Promise.all([A.waitForEvent('download'),A.click('#dlData')]);
   const data=JSON.parse(fs.readFileSync(await dl.path(),'utf8'));
   ok(data.cuenta.correo==='prueba1@gmail.com'&&data.cuenta.nombre==='Ana Pérez'&&data.avance&&data.avance.h.length===1,'"Descargar mis datos" entrega un archivo con todo');
   await A.keyboard.press('Escape');
 
   // borrar la cuenta borra también su avance
-  await A.click('#acct'); await A.click('.danger-zone summary'); await A.fill('#delPass','Cuaderno#2026'); await A.click('#delGo');
+  await A.click('#acct'); await A.click('[data-ap="borrar"]'); await A.fill('#delPass','Cuaderno#2026'); await A.click('#delGo');
   await A.waitForFunction(()=>document.body.textContent.includes('Tu cuenta fue eliminada'));
   const n=(await db.query('select count(*)::int n from privado.avance')).rows[0].n;
   ok(n===0,'al borrar la cuenta se borra su avance de la base');

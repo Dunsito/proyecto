@@ -216,6 +216,7 @@ function inkDots(){document.querySelectorAll("[data-board]").forEach(b=>b.classL
 const sheet=document.getElementById("sheet"), backdrop=document.getElementById("backdrop");
 let CUR=PBY[String(store.get("paes:prueba","m1"))]||PBY.m1, curTemaId=null;
 function openSheet(mode){
+  document.getElementById("sheet").classList.toggle("sheet-acct",mode==="cuenta");
   /* Con la pantalla de registro a la vista, el formulario ya está en la página: no se abre otro igual. */
   if(mode==="cuenta"&&document.body.classList.contains("gated")){const f=document.querySelector("#gateForm input"); if(f) f.focus(); return}
   const body=document.getElementById("sheetBody");
@@ -421,24 +422,26 @@ function renderAcctBtn(){const b=document.getElementById("acct"); if(!b) return;
   b.classList.toggle("in",!!session);
   b.innerHTML=session?`<span>${esc(quien()[0].toUpperCase())}</span>`:ICON_USER;
   b.setAttribute("aria-label",session?`Mi cuenta: ${quien()}`:"Mi cuenta");}
-let acctTab="login";
+let acctTab="login", acctPane="cuenta";
 function renderAccount(body){
   document.getElementById("sheetTitle").textContent="Mi cuenta";
   if(!accountsOn()){
     body.innerHTML=`<p class="sheet-note">Las cuentas todavía no están activadas en este sitio. Puedes usar todo el cuaderno sin cuenta: tu avance se guarda en este dispositivo.</p>`;return}
   if(session&&session.completar){renderCompletar(body);return}
   if(session){
-    body.innerHTML=`<div class="acct-card"><span class="avatar">${esc(quien()[0].toUpperCase())}</span><div><b>${esc(session.nombre||session.usuario||"")}</b><small>${esc(session.correo||"")}</small></div></div>
+    const PANE=k=>`class="acct-p" data-p="${k}"${acctPane===k?"":" hidden"}`;
+    body.innerHTML=`<div class="acct-wrap"><nav class="acct-nav" role="tablist" aria-label="Secciones de mi cuenta"><button type="button" role="tab" data-ap="cuenta" aria-selected="${acctPane==="cuenta"}" class="${acctPane==="cuenta"?"on":""}"><span aria-hidden="true">👤</span>Mi cuenta</button><button type="button" role="tab" data-ap="datos" aria-selected="${acctPane==="datos"}" class="${acctPane==="datos"?"on":""}"><span aria-hidden="true">📄</span>Mis datos</button><button type="button" role="tab" data-ap="clave" aria-selected="${acctPane==="clave"}" class="${acctPane==="clave"?"on":""}"><span aria-hidden="true">🔑</span>Contraseña</button><button type="button" role="tab" data-ap="borrar" aria-selected="${acctPane==="borrar"}" class="${acctPane==="borrar"?"on":""} ap-danger"><span aria-hidden="true">🗑️</span>Borrar cuenta</button></nav>
+    <div class="acct-main"><div ${PANE("cuenta")}><div class="acct-card"><span class="avatar">${esc(quien()[0].toUpperCase())}</span><div><b>${esc(session.nombre||session.usuario||"")}</b><small>${esc(session.correo||"")}</small></div></div>
     <div class="sync-box"><p id="syncLine" class="sync-line" role="status"></p>${avOn()?`<button class="btn" type="button" id="syncGo">Guardar ahora</button>`:`<button class="btn primary" type="button" id="avOnBtn">Activar</button>`}</div>
     <label class="chk"><input type="checkbox" id="logoutWipe"><span>Al cerrar sesión, borrar también mi avance de este dispositivo. <small>${avOn()?"Recomendado en computadores compartidos: queda a salvo en tu cuenta.":"Ojo: como el guardado en la cuenta está desactivado, ese avance se perdería."}</small></span></label>
-    <button class="btn wide" type="button" id="logout">Cerrar sesión</button>
-    <details class="acct-more"><summary>Mis datos</summary>
+    <button class="btn wide" type="button" id="logout">Cerrar sesión</button></div>
+    <div ${PANE("datos")}><h4 class="acct-h">Mis datos</h4>
       <p class="sheet-note">Tu cuenta guarda solo: tu correo, tu nombre, tu contraseña cifrada, el día de tu último ingreso (sin hora) y tu avance de estudio (respuestas, ensayos y puntajes). Nada de IP ni datos del navegador. Si no entras por más de un año, la cuenta se borra sola.</p>
       <button class="btn wide" type="button" id="dlData">Descargar mis datos</button>
       ${avOn()?`<button class="btn wide" type="button" id="avOffBtn" style="margin-top:8px">Dejar de guardar mi avance en la cuenta</button>`:""}
       <div id="wipeWrap" style="margin-top:8px"><button class="btn wide" type="button" id="wipeAv">Empezar de cero: borrar mi avance</button></div>
-    </details>
-    <details class="acct-more"><summary>Cambiar contraseña</summary>
+    </div>
+    <div ${PANE("clave")}><h4 class="acct-h">Cambiar contraseña</h4>
       <form id="pwForm" class="acct-form" novalidate>
         <label>Contraseña actual<input id="pwOld" type="password" autocomplete="current-password" maxlength="72" required></label>
         <label>Contraseña nueva<input id="pwNew" type="password" autocomplete="new-password" maxlength="72" required></label>
@@ -446,14 +449,17 @@ function renderAccount(body){
         <small>Al cambiarla se cierran tus sesiones en otros dispositivos.</small>
         <p class="form-err" id="pwErr" role="alert"></p>
         <button class="btn primary wide" type="submit" id="pwGo">Cambiar contraseña</button>
-      </form></details>
-    <details class="danger-zone"><summary>Borrar mi cuenta</summary>
+      </form></div>
+    <div ${PANE("borrar")}><div class="danger-zone"><h4 class="acct-h">Borrar mi cuenta</h4>
       <p>Se eliminan para siempre tu correo, tu nombre, tu contraseña y el avance guardado en tu cuenta. No se puede deshacer.</p>
       <form id="delForm" class="acct-form" novalidate>
         <label>Escribe tu contraseña para confirmar<input id="delPass" type="password" autocomplete="current-password" maxlength="72" required></label>
         <p class="form-err" id="delErr" role="alert"></p>
         <button class="btn danger wide" type="submit" id="delGo">Borrar mi cuenta para siempre</button>
-      </form></details>`;
+      </form></div></div></div></div>`;
+    body.querySelectorAll("[data-ap]").forEach(b=>b.onclick=()=>{acctPane=b.dataset.ap;
+      body.querySelectorAll("[data-ap]").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-selected",on)});
+      body.querySelectorAll(".acct-p").forEach(p=>p.hidden=p.dataset.p!==acctPane)});
     renderSyncLine();
     const sg=document.getElementById("syncGo"); if(sg) sg.onclick=()=>syncNow();
     const on=document.getElementById("avOnBtn"); if(on) on.onclick=()=>{store.set(AV_OK,true);renderAccount(body);syncNow(true)};
