@@ -2424,7 +2424,7 @@ function metaPlanDe(c,m,p){
 }
 const metaCarrera=m=>CARR&&m.cod?CARR.c.find(x=>x.cod===m.cod)||null:null;
 const corteDe=(c,m)=>m.corte||(c&&c.corte>=100?c.corte:null);
-function corteInfo(c){const f=c&&c.corte>=100&&CARR.cf[String(c.u)];
+function corteInfo(c){const f=c&&c.corte>=100&&(c.cs===1?CARR.cf.m:CARR.cf[String(c.u)]);
   return f?{v:c.corte,txt:`Puntaje del ${esc(f.tipo)} en la Admisión ${esc(f.admision)}`,url:/^https:\/\//.test(f.fuente)?f.fuente:""}:null}
 const uniCorta=u=>u.replace(/^Pontificia Universidad Católica/,"PUC").replace(/^Universidad /,"U. ");
 const fmtCorte=v=>String(Math.round(v*100)/100).replace(".",",");
@@ -2493,7 +2493,7 @@ function drawMeta(){
         <label>Corte año pasado <small>${ci?"(ya cargado)":"(opcional)"}</small><input id="mCorte" type="number" inputmode="numeric" min="100" max="1000" placeholder="${ci?fmtCorte(ci.v):"ej. 820"}" value="${m.corte||""}"></label>
       </div>
       <label>Si la carrera pide Ciencias, ¿cuál rindes?<select id="mCien">${["bio","fis","qui"].filter(id=>PBY[id]).map(id=>`<option value="${id}"${m.cien===id?" selected":""}>${esc(PBY[id].name)}</option>`).join("")}</select></label>
-      <p class="meta-note">NEM y Ranking salen de tus notas de enseñanza media: los ves en tu certificado del DEMRE o te los da tu colegio. Ya cargué los cortes oficiales que publican algunas universidades; si tu carrera no lo tiene, búscalo en la página de admisión de la universidad ("puntajes de ingreso" o "último matriculado"). Tu meta se guarda <b>solo en este dispositivo</b>.</p>
+      <p class="meta-note">NEM y Ranking salen de tus notas de enseñanza media: los ves en tu certificado del DEMRE o te los da tu colegio. El corte del año pasado ya viene cargado en casi todas las carreras (datos oficiales del Mineduc y de las universidades); si tu carrera es nueva y no lo tiene, búscalo en la página de admisión de la universidad. Tu meta se guarda <b>solo en este dispositivo</b>.</p>
     </div>
     ${c?`<p class="meta-sel"><b>${esc(c.nombre)}</b> · ${esc(CARR.u[c.u])} · ${esc(c.sede)} <small>(código ${esc(c.cod)})</small></p>`:""}
     ${c?(ci?`<p class="meta-corte">✅ Corte del año pasado: <b>${fmtCorte(ci.v)}</b> <small>${ci.txt}${ci.url?` · <a href="${esc(ci.url)}" target="_blank" rel="noopener">fuente oficial</a>`:""}${m.corte?` · estás usando el que escribiste (${m.corte})`:""}</small></p>`
