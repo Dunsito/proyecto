@@ -40,7 +40,14 @@ M2=armar("m2",list(PLAN_M2.items()),45)
 # M2: nivel 2 para las plantillas de cálculo, 3 para situaciones
 for q in M2:
     q["lvl"]=2 if len(q["p"])<140 else 3
-js="/* Banco para \"Crea tu ensayo\": preguntas originales estilo PAES armadas con plantillas (respuestas verificadas). */\nwindow.GEN_POOL="+json.dumps({"m1":M1,"m2":M2},ensure_ascii=False,separators=(",",":"))+";\n"
+import tpl_cien_gen as CG, tpl_his_gen as HG
+OTROS={}
+for pid in ["fis","qui","bio"]:
+    OTROS[pid]=armar(pid,CG.plan(pid),40)
+OTROS["his"]=armar("his",HG.plan(),60)
+for pid,L in OTROS.items():
+    for q in L: q["lvl"]=3 if q.get("st")=="Análisis de afirmaciones" else (1 if q.get("st")=="Concepto clave" else 2)
+js="/* Banco para \"Crea tu ensayo\": preguntas originales estilo PAES armadas con plantillas (respuestas verificadas). */\nwindow.GEN_POOL="+json.dumps(dict({"m1":M1,"m2":M2},**OTROS),ensure_ascii=False,separators=(",",":"))+";\n"
 open(os.path.join(os.path.dirname(__file__),"..","cuaderno","d-gen.js"),"w",encoding="utf-8",newline="\n").write(js)
 from collections import Counter
-print(len(M1),len(M2),len(js)//1024,"KB",Counter(q["lvl"] for q in M1),Counter(q["lvl"] for q in M2))
+print(len(M1),len(M2),{k:len(v) for k,v in OTROS.items()},len(js)//1024,"KB",Counter(q["lvl"] for q in M1),Counter(q["lvl"] for q in M2))
