@@ -56,6 +56,9 @@ open(out+'helpers.js','w',encoding='utf-8').write(helpers)
 open(out+'main.js','w',encoding='utf-8').write(main)
 open(out+'register-sw.js','w',encoding='utf-8').write('if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}\n')
 for f in srcs: shutil.copy(d+f,out+f)
+# Datos que la app pide solo cuando los necesita (no van como <script> en la página)
+for f in ['d-gen.js']:
+    if os.path.exists(d+f): shutil.copy(d+f,out+f)
 scripts=['helpers.js']+srcs+['main.js','register-sw.js']
 # Cada publicación pide los archivos con su versión (main.js?v=...): así ningún navegador ni caché
 # puede mezclar la página nueva con un archivo viejo.
@@ -78,6 +81,14 @@ self.addEventListener("fetch", e => {{
   const url = new URL(e.request.url);
   const same = url.origin === self.location.origin;
   if (!same) return;
+  /* Archivos con versión (main.js?v=…) y fuentes nunca cambian: se usan directo desde lo guardado. */
+  if (url.search.startsWith("?v=") || url.pathname.startsWith("/fonts/")) {{
+    e.respondWith(caches.open(CACHE).then(c => c.match(e.request).then(hit => hit || fetch(e.request).then(res => {{
+      if (res && res.ok && res.type === "basic") c.put(e.request, res.clone());
+      return res;
+    }}))));
+    return;
+  }}
   /* Primero internet (así siempre ves la última versión); si no hay conexión, lo guardado. */
   e.respondWith(
     fetch(e.request, {{cache: "no-cache"}}).then(res => {{
@@ -104,8 +115,16 @@ headers=f'''/*
   Cache-Control: no-cache
 /sw.js
   Cache-Control: no-cache
-/*.js
-  Cache-Control: public, max-age=0, must-revalidate
+/main.js
+  Cache-Control: public, max-age=31536000, immutable
+/helpers.js
+  Cache-Control: public, max-age=31536000, immutable
+/config.js
+  Cache-Control: public, max-age=31536000, immutable
+/register-sw.js
+  Cache-Control: public, max-age=31536000, immutable
+/d-*
+  Cache-Control: public, max-age=31536000, immutable
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
 '''
