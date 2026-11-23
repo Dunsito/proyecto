@@ -31,6 +31,11 @@ try:
 except ImportError: pass
 # Ensayos de Historia, Física y Química. Las preguntas nuevas de Física y Química se agregan AL FINAL
 # de las listas: así los ensayos de Biología (que usan las primeras) no cambian.
+# M2: 150 preguntas más AL FINAL para llegar a 8 ensayos (sin repetir enunciados ya publicados).
+_vistos = {q["p"] for q in EXTRA["m2"]}
+for _tag in ("m2b", "m2c", "m2d"):
+    for q in pool_from(PLAN_M2, 10, _tag):
+        if q["p"] not in _vistos and len(EXTRA["m2"]) < 360: _vistos.add(q["p"]); EXTRA["m2"].append(q)
 import extra_his, extra_cien2
 EXTRA["his"] = extra_his.build()
 _c2 = extra_cien2.build()

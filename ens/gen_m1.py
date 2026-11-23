@@ -61,7 +61,7 @@ def build(k):
     piloto = sorted(random.Random(seed("piloto", k)).sample(range(1, 66), 5))
     return {"id": f"m1-{k+1}", "n": k + 1, "qs": out, "piloto": piloto}
 
-ENS = [build(k) for k in range(5)]
+ENS = [build(k) for k in range(8)]  # 8 ensayos (antes 5: los 5 primeros no cambian)
 # chequeos
 for e in ENS:
     assert len(e["qs"]) == 65

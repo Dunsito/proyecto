@@ -786,7 +786,7 @@ function bankEnsayos(id,spec,nEns,minutos,groups,unique){
 if(PBY.cl){ENS.cl=bankEnsayos("cl",[{pid:"cl",g:"CL",n:65}],1,150,[{id:"CL",name:"Competencia Lectora"}]);
   const XC=(window.ENS_EXTRA||{}).cl;
   if(XC) XC.ens.forEach((arr,j)=>ENS.cl.ensayos.push(mkEns("cl",j+1,arr.map((q,i)=>({t:q.t,tp:"cl",g:"CL",p:`<details class="texto" open><summary>Texto de lectura</summary><div class="tx">${XC.tx[q.tx]}</div></details>`+q.p,o:q.o,c:0,ex:q.ex,key:"cl.x"+j+"-"+i,tx:q.tx})))))}
-if(PBY.m2) ENS.m2=bankEnsayos("m2",[{pid:"m2",g:"M2",n:55}],5,140,[{id:"M2",name:"Matemática 2"}],true);
+if(PBY.m2) ENS.m2=bankEnsayos("m2",[{pid:"m2",g:"M2",n:55}],8,140,[{id:"M2",name:"Matemática 2"}],true);
 if(PBY.bio&&PBY.fis&&PBY.qui) ENS.bio=bankEnsayos("bio",[{pid:"bio",g:"BIO",n:44},{pid:"fis",g:"FIS",n:18},{pid:"qui",g:"QUI",n:18}],5,160,
   [{id:"BIO",name:"Biología (común + electivo)"},{id:"FIS",name:"Física (módulo común)"},{id:"QUI",name:"Química (módulo común)"}],true);
 /* Ciencias mención Física y mención Química: 80 preguntas (44 de la mención + 18 y 18 del módulo común de las otras dos), 2 h 40 min. */
@@ -884,7 +884,7 @@ function renderIntensivo(p){
     <details class="panel ens-temas"><summary>Ver preguntas por tema</summary><table class="qtable"><tr><th>Tema</th><th>Preguntas</th></tr>${Object.keys(temas).map(id=>`<tr><td style="text-align:left">${tname(id)}</td><td>${temas[id]}</td></tr>`).join("")}</table></details>
     <section class="closing">
       <h3>Cómo sacarles el jugo</h3>
-      <ul><li><b>Hazlo como el día de la prueba:</b> sin calculadora, en un lugar tranquilo y de una sola vez.</li><li><b>No dejes ninguna en blanco:</b> en la PAES no se descuenta por error.</li><li><b>Después, repasa solo lo que fallaste</b> con el botón "Repasar tema" del resultado.</li><li><b>Uno cada 2 o 3 días</b> hasta la prueba: así llegas con 5 ensayos hechos.</li></ul>
+      <ul><li><b>Hazlo como el día de la prueba:</b> sin calculadora, en un lugar tranquilo y de una sola vez.</li><li><b>No dejes ninguna en blanco:</b> en la PAES no se descuenta por error.</li><li><b>Después, repasa solo lo que fallaste</b> con el botón "Repasar tema" del resultado.</li><li><b>Uno cada 2 o 3 días</b> hasta la prueba: así llegas con ${E.ensayos.length} ensayos hechos.</li></ul>
     </section>
     <p class="sources" style="margin-top:14px">Las preguntas son originales, de estilo PAES, y no son preguntas oficiales: nadie conoce las de diciembre. ${E.conv?`El puntaje se estima con la ${esc(E.convFuente)}; el real depende de la tabla de cada año.`:"Para esta prueba no doy puntaje: muestro tu porcentaje de logro, porque no tengo la tabla oficial de conversión."}</p>
   </section>`;
@@ -1300,11 +1300,25 @@ function drawMeta(){
   document.getElementById("mC").onchange=()=>{save();metaFiltro=null;drawMeta()};
   ["mNem","mRk","mCorte","mCien"].forEach(id=>document.getElementById(id).onchange=()=>{save();drawMeta()});
 }
+/* El banco grande de "Crea tu ensayo" (d-gen.js, varios MB) se descarga solo cuando hace falta:
+   al crear un ensayo, al ver la lista de ensayos o al abrir uno creado. Así la portada carga liviana. */
+let genEstado=0;
+const necesitaGen=h=>/(^|-)crear$|(^|-)ensayos$|^ens-[a-z0-9]+x-\d+/.test(h);
+function loadGen(){
+  if(window.GEN_POOL||genEstado) return; genEstado=1;
+  const me=[...document.scripts].find(x=>/main\.js/.test(x.src)), v=me&&me.src.includes("?")?me.src.slice(me.src.indexOf("?")):"";
+  const sc=document.createElement("script"); sc.src=(PATHS?"/":"")+"d-gen.js"+v; sc.async=true;
+  sc.onload=()=>{genEstado=2; Object.keys(_pool).forEach(k=>delete _pool[k]); Object.keys(_custom).forEach(k=>delete _custom[k]);
+    if(necesitaGen(curH())&&!document.body.classList.contains("exam")) route()};
+  sc.onerror=()=>{genEstado=0};
+  document.head.appendChild(sc);
+}
 function route(){
   let h=curH();
   if(PATHS&&location.hash&&!h){const lh=legacyH(location.hash.slice(1)); if(!document.getElementById(lh)){history.replaceState(null,"",L(lh)); h=lh}}
   else{const lh=legacyH(h); if(lh!==h){if(PATHS) history.replaceState(null,"",L(lh)); h=lh}}
   routedPath=location.pathname;
+  if(necesitaGen(h)) loadGen();
   if(!drawer.hidden) closeDrawer();
   if(!sheet.hidden) closeSheet();
   document.body.classList.remove("gated","exam","landing");
@@ -1481,6 +1495,8 @@ function crearPool(pid){
   const out=bankPool(pid,"X",false), seen=new Set(out.map(q=>q.p)), P=PBY[pid], temas=new Set(P.temas.map(t=>t.id));
   ((ENS[pid]||{}).ensayos||[]).forEach(e=>e.qs.forEach((q,i)=>{if((q.tp||pid)!==pid||!temas.has(q.t)||seen.has(q.p)) return; seen.add(q.p);
     out.push(Object.assign({},q,{tp:pid,key:e.id+"#"+i,lvl:q.lvl||3}))}));
+  ((window.GEN_POOL||{})[pid]||[]).forEach((q,i)=>{if(!temas.has(q.t)||seen.has(q.p)) return; seen.add(q.p);
+    out.push(Object.assign({},q,{tp:pid,c:0,key:"g:"+pid+":"+i,lvl:q.lvl||2}))});
   return _pool[pid]=out;
 }
 /* Revisa una pregunta que llegó de la IA: solo se aceptan las etiquetas de formato que arma nuestro servidor. */
@@ -1526,10 +1542,10 @@ function renderCrear(p){
       <div class="cr-step"><h3><span>2</span> Temas <button class="btn cr-mini" type="button" id="crAll">Todos</button><button class="btn cr-mini" type="button" id="crNone">Ninguno</button></h3>
         ${p.ejes.map(e=>{const ts=p.temas.filter(t=>t.eje===e.id&&pool.some(q=>q.t===t.id)); if(!ts.length) return "";
           return `<p class="cr-eje"><i style="background:${ejeColor(p,e.id)}"></i>${e.name}</p><div class="cr-temas">${ts.map(t=>{const c=pool.filter(q=>q.t===t.id).length;
-            return `<label class="cr-tema${S.temas.has(t.id)?" on":""}"><input type="checkbox" data-t="${t.id}"${S.temas.has(t.id)?" checked":""}><span>${t.n}. ${esc(t.name)}</span><small>${c}</small></label>`}).join("")}</div>`}).join("")}</div>
+            return `<label class="cr-tema${S.temas.has(t.id)?" on":""}"><input type="checkbox" data-t="${t.id}"${S.temas.has(t.id)?" checked":""}><span>${t.n}. ${esc(t.name)}</span></label>`}).join("")}</div>`}).join("")}</div>
       <div class="cr-step"><h3><span>3</span> Dificultad</h3><div class="cr-pills">${[0,1,2,3].map(l=>`<button class="cr-pill${S.lvl===l?" on":""}" type="button" data-l="${l}">${LVLN[l]}</button>`).join("")}</div></div>
       <div class="cr-step"><h3><span>4</span> Cantidad de preguntas</h3><div class="cr-pills">${(ia?[5,10,20,30]:[10,20,30,45,65]).map(x=>`<button class="cr-pill${S.n===x?" on":""}" type="button" data-n="${x}"${!ia&&x>a&&x!==10?" disabled":""}>${x}</button>`).join("")}</div>
-        <p class="cr-note">${ia?"La IA escribe preguntas nuevas de los temas que elegiste y otra IA las revisa antes de dártelas. Tarda entre 20 segundos y 1 minuto. Máximo 10 ensayos con IA al día.":a?`Hay <b>${a}</b> preguntas disponibles con lo que elegiste.`:"No hay preguntas con esa combinación: elige más temas u otra dificultad."}</p></div>
+        <p class="cr-note">${ia?"La IA escribe preguntas nuevas de los temas que elegiste y otra IA las revisa antes de dártelas. Tarda entre 20 segundos y 1 minuto. Máximo 10 ensayos con IA al día.":a?(a>=S.n?"Cada ensayo sale con preguntas distintas, elegidas al azar entre los temas que marcaste.":"Con lo que elegiste alcanzan pocas preguntas: marca más temas u otra dificultad para ensayos más largos."):"No hay preguntas con esa combinación: elige más temas u otra dificultad."}</p></div>
       <div class="cr-go"><div><b>${n} preguntas</b><span>⏱ ${min} min · como en la PAES, ~${Math.round(segQ/6)/10} min por pregunta</span></div>
         <button class="btn primary lp-big" type="button" id="crGo"${n&&S.temas.size&&!(ia&&accountsOn()&&!session)?"":" disabled"}>${ia?`✨ Generar ${n} preguntas con IA`:"✨ Crear y empezar"}</button></div>
     </div>
@@ -1712,16 +1728,21 @@ function renderPortada(){
 /* Fondo "lámpara de lava" de la portada: manchas de color que flotan solas y una que sigue al mouse (o al dedo) con retraso.
    Solo en la portada y se detiene al salir. Si la persona pidió menos movimiento en su sistema, las manchas no flotan solas
    (CSS), pero la del mouse sí lo sigue, porque solo se mueve cuando la persona mueve el mouse. */
-let lavaRaf=0;
+let lavaRaf=0, lavaOn=false;
 function lavaStart(){
-  const m=document.getElementById("lavaM"); if(!m||lavaRaf) return;
+  const m=document.getElementById("lavaM"); if(!m||lavaOn) return;
+  /* En celulares, tablets o con "reducir movimiento" la mancha no sigue al dedo (ahorra batería y los toques responden más rápido) */
+  if(matchMedia("(max-width:999px),(hover:none),(prefers-reduced-motion:reduce)").matches) return;
+  lavaOn=true;
   let x=innerWidth*.7,y=innerHeight*.35,tx=x,ty=y;
-  const mv=e=>{const t=e.touches?e.touches[0]:e; if(t){tx=t.clientX;ty=t.clientY}};
-  window.addEventListener("pointermove",mv,{passive:true}); window.addEventListener("touchmove",mv,{passive:true});
+  const fin=()=>{window.removeEventListener("pointermove",mv);lavaRaf=0;lavaOn=false};
+  const mv=e=>{tx=e.clientX;ty=e.clientY; if(!lavaRaf) lavaRaf=requestAnimationFrame(tick)};
+  /* el bucle se detiene solo cuando la mancha llega a su lugar, y vuelve al mover el mouse */
   const tick=()=>{
-    if(!document.body.classList.contains("landing")){window.removeEventListener("pointermove",mv);window.removeEventListener("touchmove",mv);lavaRaf=0;return}
+    if(!document.body.classList.contains("landing")){fin();return}
     x+=(tx-x)*.06; y+=(ty-y)*.06; m.style.transform=`translate(${(x-130).toFixed(1)}px,${(y-130).toFixed(1)}px)`;
-    lavaRaf=requestAnimationFrame(tick)};
+    lavaRaf=Math.abs(tx-x)+Math.abs(ty-y)>.5?requestAnimationFrame(tick):0};
+  window.addEventListener("pointermove",mv,{passive:true});
   lavaRaf=requestAnimationFrame(tick);
 }
 /* Planes: Gratis = lo que el sitio ya tiene. Pro: $5.990 pago único, gratis para todos hasta el 5 de diciembre. */
@@ -1993,6 +2014,7 @@ checkSession();
 /* Menú y panel quedan fijos al bajar solo si caben enteros en la pantalla; si no, bajan con la página.
    Así nunca hay una barra de desplazamiento interna que "atrape" la rueda del mouse. */
 function fitSticky(){
+  if(window.innerWidth<1000) return; /* en celular el menú y el panel no van fijos: no hace falta medir (medir obliga a calcular toda la página) */
   const tb=document.getElementById("topbar").offsetHeight, room=window.innerHeight-tb-28;
   ["side","rail"].forEach(id=>{const el=document.getElementById(id); if(!el) return;
     el.classList.remove("stick"); if(el.offsetHeight&&el.offsetHeight<=room) el.classList.add("stick")});
