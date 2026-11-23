@@ -4,7 +4,7 @@ ROOT=os.path.dirname(os.path.abspath(__file__)); os.chdir(ROOT)
 d='cuaderno/'; out='pwa/'
 # Dominio del sitio. En Cloudflare Pages se define en la variable SITE_URL (Producción). Para probar en tu compu: SITE_URL=https://midominio.cl python3 build_offline.py
 # (URL es la variable equivalente de Netlify; se mantiene por compatibilidad.)
-SITE=(os.environ.get("SITE_URL") or os.environ.get("URL") or "").rstrip("/")
+SITE=(os.environ.get("SITE_URL") or os.environ.get("URL") or "https://dalepaes.online").rstrip("/")  # dominio oficial por defecto: WhatsApp/Facebook exigen la dirección completa de la imagen
 # El caché del teléfono se renueva solo cuando cambia algún archivo.
 _h=hashlib.sha256()
 for f in sorted(os.listdir(d)): _h.update(open(d+f,'rb').read())
@@ -14,7 +14,7 @@ VER="paes-cuaderno-"+_h.hexdigest()[:10]
 shutil.rmtree(out,ignore_errors=True); shutil.copytree('static',out)
 os.makedirs('build',exist_ok=True)
 src=open(d+'index.html',encoding='utf-8').read()
-desc="DalePAES 2027, preu online gratis: Competencia Lectora, M1, M2, Biología, Física, Química e Historia. Lecciones con ejemplos, 656 preguntas estilo PAES y pizarra. Gratis y sin registro."
+desc="DalePAES, preu online gratis para la PAES 2027: Competencia Lectora, M1, M2, Biología, Física, Química e Historia. Lecciones con ejemplos, preguntas estilo PAES, ensayos completos y Crea tu ensayo."
 inline=re.findall(r'<script>\n?(.*?)</script>',src,flags=re.S)
 assert len(inline)==2, len(inline)   # helpers + main
 helpers,main=inline
@@ -41,7 +41,7 @@ def page_head(pwa,csp_meta):
 <meta property="og:title" content="DalePAES · preu online gratis">
 <meta property="og:description" content="{desc}">
 <meta property="og:type" content="website">
-<meta property="og:image" content="{SITE+'/' if SITE else ''}og-image.png">{f'<link rel="canonical" href="{SITE}/"><meta property="og:url" content="{SITE}/">' if SITE else ''}
+<meta property="og:image" content="{SITE+'/' if SITE else ''}og-image.png?v={VER[-6:]}"><meta property="og:image:alt" content="DalePAES: preu online gratis para la PAES 2027">{f'<link rel="canonical" href="{SITE}/"><meta property="og:url" content="{SITE}/">' if SITE else ''}
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="es_CL">
