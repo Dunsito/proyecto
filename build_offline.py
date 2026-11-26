@@ -57,7 +57,7 @@ open(out+'main.js','w',encoding='utf-8').write(main)
 open(out+'register-sw.js','w',encoding='utf-8').write('if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}\n')
 for f in srcs: shutil.copy(d+f,out+f)
 # Datos que la app pide solo cuando los necesita (no van como <script> en la página)
-for f in ['d-gen.js']:
+for f in ['d-gen.js']+sorted(x for x in os.listdir(d) if x.startswith('d-materia-')):
     if os.path.exists(d+f): shutil.copy(d+f,out+f)
 scripts=['helpers.js']+srcs+['main.js','register-sw.js']
 # Cada publicación pide los archivos con su versión (main.js?v=...): así ningún navegador ni caché

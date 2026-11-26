@@ -1277,6 +1277,21 @@ const rangeTxt=t=>t.freq||`${t.range} preg.`;
 const PRUEBAS=ORDER.map(id=>window.PRUEBAS[id]).filter(Boolean);
 /* Explicaciones ampliadas del resto de las pruebas (d-explica-<prueba>.js): EXPLICA["m2:reales"][i] se agrega al final de la parte i (más pasos, ejemplos resueltos y trampas). */
 PRUEBAS.forEach(p=>{if(p.id==="m1") return; p.temas.forEach(t=>{const ex=(window.EXPLICA||{})[p.id+":"+t.id]; if(ex) t.partes.forEach((pt,i)=>{if(ex[i]) pt.body+=ex[i]})})});
+/* Materia completa (d-materia-<prueba>.js, todas las pruebas incluida M1): MATERIA["<prueba>:<tema>"] = {add:[html para la parte i], nuevas:[{t:"título",body:"html"}]}.
+   "add" se agrega al final de cada parte existente; "nuevas" son partes completas que se suman al final del tema.
+   Son archivos grandes: se descargan solo al abrir un tema de esa prueba (loadMateria) para que la portada siga liviana. */
+const matEstado={};
+function aplicarMateria(p){p.temas.forEach(t=>{const m=(window.MATERIA||{})[p.id+":"+t.id]; if(!m||t._mat) return; t._mat=1;
+  (m.add||[]).forEach((h,i)=>{if(h&&t.partes[i]) t.partes[i].body+=h});
+  (m.nuevas||[]).forEach(x=>{if(x&&x.t&&x.body) t.partes.push({t:x.t,body:x.body})})})}
+function loadMateria(p){
+  if(matEstado[p.id]) return; matEstado[p.id]=1;
+  const me=[...document.scripts].find(x=>/main\.js/.test(x.src)), v=me&&me.src.includes("?")?me.src.slice(me.src.indexOf("?")):"";
+  const sc=document.createElement("script"); sc.src=(PATHS?"/":"")+"d-materia-"+p.id+".js"+v; sc.async=true;
+  sc.onload=()=>{matEstado[p.id]=2; aplicarMateria(p); const h=curH(); if(h.includes("-t-")||/^t-/.test(h)) route()};
+  sc.onerror=()=>{matEstado[p.id]=0};
+  document.head.appendChild(sc);
+}
 PRUEBAS.forEach(p=>{p.temas.sort((a,b)=>a.n-b.n);p.priority=[...p.temas].sort((a,b)=>b.mid-a.mid||a.n-b.n);p.maxMid=Math.max(...p.temas.map(t=>t.mid));p.invCol=p.invCol||"Junio 2026"});
 const PBY=Object.create(null); PRUEBAS.forEach(p=>PBY[p.id]=p);
 const LEVEL={siempre:["siempre","Sale siempre"],frecuente:["frecuente","Frecuente"],aveces:["aveces","A veces"],nuevo:["nuevo","Nuevo 2026"]};
@@ -3094,6 +3109,7 @@ function intensivaHTML(p,d){
 }
 /* ======================= tema ======================= */
 function renderTema(p,t,tab){
+  if(!matEstado[p.id]) loadMateria(p);
   curTemaId=t.id; renderSide(t.id);
   document.getElementById("crumb").textContent=`${t.n}. ${t.name}`;
   const [cls,lbl]=LEVEL[t.level];
