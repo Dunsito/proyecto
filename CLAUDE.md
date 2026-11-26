@@ -11,6 +11,7 @@ El dueño es principiante en programación: explícale los cambios en español s
   - `index.html` — HTML + CSS. **Lleva una copia de `main.js` incrustada**: después de editar `main.js` corre `python3 build_index.py`.
   - `d-*.js` — datos (lecciones y preguntas). Cada archivo agrega temas a `window.PRUEBAS`.
   - Explicación ampliada: M1 usa `d-explica-1.js`/`-2.js` (reemplazan el texto de cada parte). El resto usa `d-explica-m2.js`, `-cl.js`, `-cien.js` y `-his.js`: `EXPLICA["<prueba>:<tema>"][i]` se **agrega** al final de la parte i (un ejemplo "paso a paso" y un "Ojo" con la trampa típica). Deben tener tantas entradas como partes tiene el tema.
+  - **Materia completa** (`d-materia-<prueba>.js`, las 7 pruebas): `MATERIA["<prueba>:<tema>"] = {add:[html al final de la parte i], nuevas:[{t,body}]}` (materia completa, errores típicos, ejemplos estilo PAES y guía de ejercicios con solución en `<details>`). Son grandes: **no van como `<script>`**; `loadMateria(p)` los pide al abrir un tema de esa prueba y `build_offline.py` los copia aparte. Encargo para escribir más: `ens/BRIEF_MATERIA.md`.
   - `d-ens-m1.js`, `d-ens-extra.js` — **generados** por `ens/` (no editar a mano).
   - `config.js` — correo de contacto, Supabase (URL + clave publishable, es pública por diseño), `exigirCuenta` ("todo": hay que registrarse para estudiar, Mi meta y Crea tu ensayo; la portada y las páginas legales son libres), anuncios y estadísticas.
 - `ens/` — generadores en Python de los ensayos.
