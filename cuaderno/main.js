@@ -1254,80 +1254,111 @@ let metaFiltro=null;
    reemplazar por las oficiales del DEMRE cuando se publiquen (enero 2027). Se guarda solo en el dispositivo. */
 const P27_PDF="https://portaldemre.demre.cl/publicaciones/pdf/";
 const P27=[
- {id:"m1",nom:"Matemática 1 (M1)",corto:"M1",forma:"113",pdf:"2027-26-12-02-paes-regular-matematica1-p2027.pdf",
-  k:"1C 2B 3D 4A 5D 6A 7C 8B 9C 12C 14B 15C 16D 17C 20B 22B 23A 24A 26B 27A 28D 31C 32B 35C 36D 37A 41D 42C 43D 44B 45C 46B 47A 48B 49D 50B 51C 52A 53C 57D 58C 59B 60D 64B 65C"},
- {id:"m2",nom:"Matemática 2 (M2)",corto:"M2",forma:"193",pdf:"2027-26-11-30-paes-regular-matematica2-p2027.pdf",
-  k:"2B 3A 4A 7B 9D 10A 12D 13D 14D 15A 16B 18A 19D 20D 21B 22C 23B 25D 28D 30A 31D 32C 34D 37D 38A 40C 41C 42B 43C 44B 48C 49C 50D 51A 52B 53C 54D 55A"},
- {id:"cl",nom:"Competencia Lectora",corto:"Lectora",forma:"103",pdf:"2027-26-12-01-paes-regular-competencia-lectora-p2027.pdf",
-  k:"1B 2D 3B 4A 5A 6B 7A 8C 9B 10C 11A 23D 24C 25B 26C 27D 28C 29B 30B 31D 32C 33A 34C 35A 36D 37A 38B 39D 40B 41A 42D 43D 44B 45B 46C 47A 48B 49C 50A 51B 52C 53D 54A 55C"},
- {id:"his",nom:"Historia y Ciencias Sociales",corto:"Historia",forma:"123",pdf:"2027-26-12-02-paes-regular-historia-p2027.pdf",
-  k:"1B 2A 4B 5B 6C 7B 8C 9A 12B 13D 14D 15B 16C 18A 19B 21C 26B 27C 28C 29D 32A 33D 35D 37D 39D 40D 41C 43D 44B 47D 48A 49A 51D 52C 53A 54A 55D 56B 57D 58A 59C 61C 62B 64D 65D"},
- {id:"qui",nom:"Ciencias · mención Química",corto:"Química",forma:"173",pdf:"2027-26-12-01-paes-regular-ciencias-quimica-p2027.pdf",
-  k:"1B 2D 3C 4A 6D 7C 11B 12C 13D 15D 16D 17A 18C 19A 21B 22A 23C 26C 27B 29D 30D 31D 32C 33D 34A 35C 38C 39B 40D 41A 42D 44C 47B 48C 50A 51C 54C 56D 57B 59C 60B 62B 63A 64B 65D 66B 69C 70D 71C 72A 73A 75D 76C 78A 79C 80C"}
+ {id:"m1",min:140,nom:"Matemática 1 (M1)",corto:"M1",forma:"113",pdf:"2027-26-12-02-paes-regular-matematica1-p2027.pdf",
+  pg:"1:3 2:3 3:4 4:5 5:6 6:6 7:7 8:7 9:8 12:9 14:10 15:11 16:12 17:12 20:13 22:14 23:14 24:15 26:16 27:17 28:17 31:18 32:19 35:19 36:20 37:21 41:22 42:23 43:24 44:25 45:26 46:27 47:28 48:29 49:30 50:31 51:32 52:33 53:34 57:35 58:36 59:37 60:38 64:39 65:40",k:"1C 2B 3D 4A 5D 6A 7C 8B 9C 12C 14B 15C 16D 17C 20B 22B 23A 24A 26B 27A 28D 31C 32B 35C 36D 37A 41D 42C 43D 44B 45C 46B 47A 48B 49D 50B 51C 52A 53C 57D 58C 59B 60D 64B 65C"},
+ {id:"m2",min:140,nom:"Matemática 2 (M2)",corto:"M2",forma:"193",pdf:"2027-26-11-30-paes-regular-matematica2-p2027.pdf",
+  pg:"2:5 3:5 4:6 7:7 9:7 10:8 12:8 13:9 14:9 15:10 16:10 18:11 19:11 20:12 21:12 22:13 23:13 25:14 28:14 30:15 31:16 32:17 34:18 37:19 38:20 40:21 41:22 42:23 43:24 44:24 48:25 49:26 50:27 51:28 52:29 53:29 54:30 55:31",k:"2B 3A 4A 7B 9D 10A 12D 13D 14D 15A 16B 18A 19D 20D 21B 22C 23B 25D 28D 30A 31D 32C 34D 37D 38A 40C 41C 42B 43C 44B 48C 49C 50D 51A 52B 53C 54D 55A"},
+ {id:"cl",min:150,nom:"Competencia Lectora",corto:"Lectora",forma:"103",pdf:"2027-26-12-01-paes-regular-competencia-lectora-p2027.pdf",
+  pg:"1:7 2:7 3:7 4:8 5:8 6:9 7:9 8:10 9:10 10:11 11:11 23:15 24:15 25:15 26:16 27:16 28:17 29:17 30:18 31:18 32:23 33:23 34:23 35:24 36:24 37:25 38:25 39:26 40:26 41:30 42:30 43:30 44:31 45:31 46:32 47:32 48:36 49:36 50:37 51:37 52:38 53:38 54:39 55:39",k:"1B 2D 3B 4A 5A 6B 7A 8C 9B 10C 11A 23D 24C 25B 26C 27D 28C 29B 30B 31D 32C 33A 34C 35A 36D 37A 38B 39D 40B 41A 42D 43D 44B 45B 46C 47A 48B 49C 50A 51B 52C 53D 54A 55C"},
+ {id:"his",min:120,nom:"Historia y Ciencias Sociales",corto:"Historia",forma:"123",pdf:"2027-26-12-02-paes-regular-historia-p2027.pdf",
+  pg:"1:3 2:3 4:4 5:4 6:5 7:5 8:6 9:6 12:7 13:7 14:8 15:8 16:9 18:9 19:10 21:10 26:11 27:12 28:13 29:14 32:15 33:16 35:16 37:17 39:17 40:18 41:19 43:19 44:20 47:21 48:22 49:22 51:23 52:24 53:24 54:25 55:26 56:26 57:27 58:28 59:29 61:29 62:30 64:30 65:31",k:"1B 2A 4B 5B 6C 7B 8C 9A 12B 13D 14D 15B 16C 18A 19B 21C 26B 27C 28C 29D 32A 33D 35D 37D 39D 40D 41C 43D 44B 47D 48A 49A 51D 52C 53A 54A 55D 56B 57D 58A 59C 61C 62B 64D 65D"},
+ {id:"qui",min:160,nom:"Ciencias · mención Química",corto:"Química",forma:"173",pdf:"2027-26-12-01-paes-regular-ciencias-quimica-p2027.pdf",
+  pg:"1:3 2:4 3:4 4:5 6:6 7:6 11:7 12:8 13:9 15:9 16:10 17:11 18:12 19:13 21:14 22:14 23:15 26:16 27:16 29:17 30:17 31:18 32:18 33:19 34:20 35:20 38:21 39:21 40:22 41:23 42:24 44:24 47:25 48:25 50:26 51:26 54:27 56:28 57:28 59:29 60:29 62:30 63:31 64:31 65:32 66:33 69:34 70:34 71:35 72:35 73:36 75:36 76:37 78:38 79:38 80:39",k:"1B 2D 3C 4A 6D 7C 11B 12C 13D 15D 16D 17A 18C 19A 21B 22A 23C 26C 27B 29D 30D 31D 32C 33D 34A 35C 38C 39B 40D 41A 42D 44C 47B 48C 50A 51C 54C 56D 57B 59C 60B 62B 63A 64B 65D 66B 69C 70D 71C 72A 73A 75D 76C 78A 79C 80C"}
 ];
-P27.forEach(p=>{p.keys=p.k.split(" ").map(x=>({n:+x.slice(0,-1),c:x.slice(-1)}))});
+P27.forEach(p=>{const pg={};p.pg.split(" ").forEach(x=>{const [n,g]=x.split(":");pg[n]=+g});p.keys=p.k.split(" ").map(x=>({n:+x.slice(0,-1),c:x.slice(-1),pg:pg[x.slice(0,-1)]||1}))});
 let p27cur="m1", p27filtro="todas";
 const p27get=id=>{const s=store.get("paes2027:"+id,null);return s&&typeof s==="object"&&s.r?s:{r:{},v:false}};
 const p27set=(id,s)=>store.set("paes2027:"+id,s);
 function renderP27(){
   document.body.classList.add("landing"); curTemaId=null;
-  const hh=(location.hash||"").slice(1); if(P27.some(p=>p.id===hh)) p27cur=hh;
+  const hh=store.get("paes2027:cur",""); if(P27.some(p=>p.id===hh)) p27cur=hh;
   document.getElementById("crumb").textContent="PAES 2027"; document.title=`${SITE.name} · PAES 2027 + clavijero`;
-  appbar([{icon:"swap",label:"Pruebas",id:"abPrueba",onclick:()=>openSheet("pruebas")},{icon:"board",label:"Pizarra",onclick:()=>p27board(),primary:true}]);
   drawP27();
 }
-function p27board(){const p=P27.find(x=>x.id===p27cur);openDrawer({title:`PAES 2027 · ${p.corto}`,key:"p27-"+p.id,opener:document.getElementById("p27Board")})}
+const p27key=(p,q)=>`p27-${p.id}-${q.n}`;
+function p27board(){const p=P27.find(x=>x.id===p27cur),s=p27get(p.id),q=p.keys[s.cur||0];
+  openDrawer({title:`${p.corto} · pregunta ${q.n}`,key:p27key(p,q),opener:document.getElementById("p27Board")})}
 function drawP27(){
-  const V=document.getElementById("view"), p=P27.find(x=>x.id===p27cur), s=p27get(p.id), N=p.keys.length, resp=p.keys.filter(q=>s.r[q.n]).length;
-  const tabs=P27.map(x=>`<button class="p27-tab${x.id===p.id?" on":""}" data-p27tab="${x.id}" aria-pressed="${x.id===p.id}">${x.corto}<small>Forma ${x.forma}</small></button>`).join("");
-  let body;
-  if(!s.v){
-    body=`<div class="p27-prog"><div class="p27-bar"><i style="width:${resp/N*100}%"></i></div><span>${resp} de ${N} respondidas</span></div>
-    <div class="p27-sheet">${p.keys.map(q=>`<div class="p27-row"><span class="p27-n">${q.n}</span>${["A","B","C","D"].map(o=>`<button class="p27-o${s.r[q.n]===o?" on":""}" data-p27q="${q.n}" data-p27o="${o}" aria-pressed="${s.r[q.n]===o}" aria-label="Pregunta ${q.n}, alternativa ${o}">${o}</button>`).join("")}</div>`).join("")}</div>
-    <div class="p27-foot"><button class="p27-btn ghost" data-p27act="borrar">Borrar respuestas</button><button class="p27-btn" data-p27act="revisar">✔ Revisar clavijero</button></div>`;
-  } else {
+  const V=document.getElementById("view"), p=P27.find(x=>x.id===p27cur), s=p27get(p.id), N=p.keys.length;
+  const nA=p.keys.filter(q=>s.r[q.n]).length;
+  const tabs=`<div class="p27-tabs">${P27.map(x=>`<button class="p27-tab${x.id===p.id?" on":""}" data-p27tab="${x.id}" aria-pressed="${x.id===p.id}">${x.corto}<small>Forma ${x.forma}</small></button>`).join("")}</div>`;
+  const head=`<section class="p27"><p class="p27-kick">¡Ya terminó la PAES! 🎉</p><h1 class="p27-t">PAES Regular 2026 <em>· Admisión 2027</em></h1>${tabs}`;
+  if(s.v){ clearInterval(p27T);
     let ok=0,bad=0,om=0; p.keys.forEach(q=>{const r=s.r[q.n]; if(!r) om++; else if(r===q.c) ok++; else bad++});
     const fs=[["todas","Todas"],["bad","Incorrectas"],["om","Sin responder"],["ok","Correctas"]];
-    body=`<div class="p27-score"><div><b>${Math.round(ok/N*100)}%</b><span>de logro</span></div><div class="ok"><b>${ok}</b><span>correctas</span></div><div class="bad"><b>${bad}</b><span>incorrectas</span></div><div><b>${om}</b><span>sin responder</span></div></div>
+    V.innerHTML=head+`<div class="p27-card"><div class="p27-head"><div><h2>${p.nom}</h2><p>Forma ${p.forma} · ${N} preguntas · tiempo usado ${fmtT(s.el||0)}</p></div></div>
+    <div class="p27-score"><div><b>${Math.round(ok/N*100)}%</b><span>de logro</span></div><div class="ok"><b>${ok}</b><span>correctas</span></div><div class="bad"><b>${bad}</b><span>incorrectas</span></div><div><b>${om}</b><span>sin responder</span></div></div>
     <h3 class="p27-h3">Clavijero</h3>
     <div class="p27-chips">${fs.map(([v,l])=>`<button class="p27-chip${p27filtro===v?" on":""}" data-p27f="${v}">${l}</button>`).join("")}</div>
-    <div class="p27-key">${p.keys.map(q=>{const r=s.r[q.n],t=!r?"om":r===q.c?"ok":"bad";
-      return `<div class="p27-k ${t}"${p27filtro!=="todas"&&p27filtro!==t?" hidden":""}><span class="n">Pregunta ${q.n}</span><b>${q.c}</b><span class="y">${!r?"No respondiste":t==="ok"?"✓ Tu respuesta":"✗ Marcaste "+r}</span></div>`}).join("")}</div>
-    <div class="p27-foot"><button class="p27-btn ghost" data-p27act="volver">← Volver a mis respuestas</button><button class="p27-btn ghost" data-p27act="otra">Intentar de nuevo</button></div>`;
+    <div class="p27-key">${p.keys.map((q,i)=>{const r=s.r[q.n],t=!r?"om":r===q.c?"ok":"bad";
+      return `<button class="p27-k ${t}" data-p27go="${i}"${p27filtro!=="todas"&&p27filtro!==t?" hidden":""}><span class="n">Pregunta ${q.n}</span><b>${q.c}</b><span class="y">${!r?"No respondiste":t==="ok"?"✓ Tu respuesta":"✗ Marcaste "+r}</span></button>`}).join("")}</div>
+    <div class="p27-foot"><button class="p27-btn ghost" data-p27act="volver">← Volver a mis respuestas</button><button class="p27-btn ghost" data-p27act="otra">Intentar de nuevo</button></div></div>
+    <p class="p27-fine">Prueba oficial: DEMRE – Universidad de Chile. Claves referenciales hasta que salgan las oficiales. Tus respuestas se guardan solo en este dispositivo.</p></section>`;
+    appbar([{icon:"swap",label:"Pruebas",id:"abPrueba",onclick:()=>openSheet("pruebas")},{icon:"left",label:"Mis respuestas",onclick:()=>{s.v=false;p27set(p.id,s);drawP27()},primary:true}]);
+    return;
   }
-  V.innerHTML=`<section class="p27">
-    <p class="p27-kick">¡Ya terminó la PAES! 🎉</p>
-    <h1 class="p27-t">PAES Regular 2026 <em>· Admisión 2027</em></h1>
-    <p class="p27-lead">Elige la prueba, ábrela, marca tus respuestas aquí y usa la pizarra para tus cálculos. Cuando termines, revisa el clavijero.</p>
-    <div class="p27-tabs">${tabs}</div>
-    <div class="p27-card">
-      <div class="p27-head"><div><h2>${p.nom}</h2><p>Forma ${p.forma} · ${N} preguntas</p></div>
-        <div class="p27-acts"><a class="p27-btn ghost" href="${P27_PDF+p.pdf}" target="_blank" rel="noopener">📄 Abrir la prueba</a><button class="p27-btn" id="p27Board" data-board="p27-${p.id}" data-p27act="pizarra">✏️ Pizarra</button></div></div>
-      ${body}
-    </div>
-    <p class="p27-fine">Prueba oficial: DEMRE – Universidad de Chile. Claves referenciales hasta que salgan las oficiales. Tus respuestas se guardan solo en este dispositivo.</p>
-    <dialog class="p27-dlg" id="p27Dlg"><h3>¿Revisar el clavijero?</h3><p id="p27DlgP"></p><div class="p27-acts"><button class="p27-btn" data-p27act="ok">Sí, revisar</button><button class="p27-btn ghost" data-p27act="no">Seguir respondiendo</button></div></dialog>
-  </section>`;
+  if(!s.go){ clearInterval(p27T);
+    const hm=m=>`${Math.floor(m/60)} h${m%60?" "+m%60+" min":""}`;
+    V.innerHTML=head+`<div class="p27-card p27-start"><h2>${p.nom}</h2><p class="p27-sub">Forma ${p.forma}</p>
+      <div class="p27-score"><div><b>${N}</b><span>preguntas</span></div><div><b>${hm(p.min)}</b><span>tiempo oficial</span></div><div><b>A–D</b><span>alternativas</span></div></div>
+      <ul class="p27-how"><li>📄 Cada pregunta trae un botón que abre la prueba oficial justo en su página.</li><li>✏️ Usa la pizarra para tus cálculos: cada pregunta tiene la suya.</li><li>⏱ El reloj parte cuando tocas <b>Comenzar prueba</b>.</li><li>✔ Al terminar ves tu puntaje y el clavijero.</li></ul>
+      <button class="p27-btn p27-go" data-p27act="comenzar">Comenzar prueba →</button></div></section>`;
+    appbar([{icon:"swap",label:"Pruebas",id:"abPrueba",onclick:()=>openSheet("pruebas")},{icon:"play",label:"Comenzar",primary:true,onclick:()=>{s.go=1;p27set(p.id,s);drawP27()}}]);
+    return;
+  }
+  const i=Math.min(s.cur||0,N-1), q=p.keys[i], ch=s.r[q.n];
+  V.innerHTML=head+`<div class="ens-top"><div class="ens-bar"><span class="ens-pos"><b>${i+1}</b> / ${N}</span><span class="ens-prog"><i style="width:${(nA/N*100).toFixed(1)}%"></i></span>
+    <button class="btn" type="button" data-p27act="grilla">Grilla</button><button class="btn primary" type="button" data-p27act="revisar">Terminar</button></div></div>
+  <div class="q ens-q">
+    <div class="q-top"><span class="q-num">Pregunta ${q.n}</span><span class="ens-clock" id="p27Clock" title="Tiempo oficial de la prueba"></span></div>
+    <a class="p27-ver" href="${P27_PDF+p.pdf}#page=${q.pg}" target="_blank" rel="noopener"><span>📄</span><span><b>Lee la pregunta ${q.n}</b><small>Se abre la prueba oficial en la página ${q.pg}</small></span><span class="p27-arr">↗</span></a>
+    <button class="btn board-btn wide" type="button" id="p27Board" data-board="${p27key(p,q)}" data-p27act="pizarra">${ICON.board} Abrir pizarra<span class="dot"></span></button>
+    <div class="opts p27-opts" role="radiogroup" aria-label="Alternativas">${["A","B","C","D"].map(o=>`<button class="opt${ch===o?" sel":""}" type="button" role="radio" aria-checked="${ch===o}" data-p27o="${o}"><span class="L">${o}</span><span>Alternativa ${o}</span></button>`).join("")}</div>
+    <div class="q-actions"><button class="btn" type="button" data-p27act="prev"${i===0?" disabled":""}>← Anterior</button><button class="btn primary" type="button" data-p27act="next">${i===N-1?"Terminar":"Siguiente →"}</button></div>
+  </div></section>
+  <dialog class="p27-dlg" id="p27Dlg"><h3>¿Terminar y revisar el clavijero?</h3><p id="p27DlgP"></p><div class="p27-acts"><button class="p27-btn" data-p27act="ok">Sí, revisar</button><button class="p27-btn ghost" data-p27act="no">Seguir respondiendo</button></div></dialog>`;
+  if(!drawer.hidden&&pad.key&&pad.key.startsWith(`p27-${p.id}-`)&&pad.key!==p27key(p,q)){pad.setKey(p27key(p,q));padSync();drawer.setAttribute("aria-label",`Pizarra: ${p.corto} · pregunta ${q.n}`)}
+  p27clock(p,s);
+  clearInterval(p27T); let last=Date.now();
+  p27T=setInterval(()=>{if(curH()!=="paes2027"||p27cur!==p.id){clearInterval(p27T);return}
+    const now=Date.now(); if(document.visibilityState==="visible") s.el=(s.el||0)+(now-last)/1000; last=now; p27clock(p,s);
+    const c=p27get(p.id);c.el=s.el;p27set(p.id,c)},1000);
   inkDots();
+  const go=d=>p27go(p,s,i+d);
+  appbar([{icon:"list",label:"Grilla",onclick:()=>p27grid(p,s)},{icon:"left",label:"Anterior",disabled:i===0,onclick:()=>go(-1)},
+    {icon:"board",label:"Pizarra",chalk:true,onclick:p27board},{icon:"right",label:i===N-1?"Terminar":"Siguiente",primary:true,onclick:()=>go(1)}]);
+}
+let p27T=null;
+function p27clock(p,s){const el=document.getElementById("p27Clock"); if(!el) return; const left=p.min*60-(s.el||0);
+  el.textContent="⏱ "+(left>=0?fmtT(left):"+"+fmtT(-left)); el.classList.toggle("over",left<0); el.classList.toggle("low",left>=0&&left<600)}
+function p27go(p,s,j){const N=p.keys.length; if(j<0) return; if(j>=N){p27ask(p,s);return} s.cur=j; p27set(p.id,s); drawP27(); window.scrollTo(0,0)}
+function p27ask(p,s){const d=document.getElementById("p27Dlg"),N=p.keys.length,resp=p.keys.filter(q=>s.r[q.n]).length;
+  document.getElementById("p27DlgP").textContent=resp<N?`Te faltan ${N-resp} preguntas por responder. Al revisar verás todas las respuestas correctas.`:"Respondiste todas. Al revisar verás tu puntaje y las respuestas correctas.";
+  if(d&&d.showModal) d.showModal(); else{s.v=true;p27set(p.id,s);drawP27()}}
+function p27grid(p,s){
+  const body=document.getElementById("sheetBody"); document.getElementById("sheetTitle").textContent=`${p.nom} · Forma ${p.forma}`;
+  const nA=p.keys.filter(q=>s.r[q.n]).length;
+  body.innerHTML=`<p class="sheet-note">${nA} de ${p.keys.length} respondidas. Toca un número para ir a esa pregunta.</p><div class="ens-grid">${p.keys.map((q,i)=>`<button type="button" class="eg${s.r[q.n]?" ans":""}${i===(s.cur||0)?" cur":""}" data-p27go="${i}">${q.n}</button>`).join("")}</div>`;
+  sheet.hidden=false; backdrop.hidden=false; document.body.classList.add("locked"); document.getElementById("sheetClose").focus();
 }
 document.addEventListener("click",e=>{
-  const t=e.target.closest&&e.target.closest("[data-p27tab],[data-p27q],[data-p27f],[data-p27act]"); if(!t||!t.closest(".p27")) return;
+  const t=e.target.closest&&e.target.closest("[data-p27tab],[data-p27o],[data-p27f],[data-p27act],[data-p27go]"); if(!t||curH()!=="paes2027") return;
   const p=P27.find(x=>x.id===p27cur), s=p27get(p.id);
-  if(t.dataset.p27tab){p27cur=t.dataset.p27tab;p27filtro="todas";history.replaceState(null,"",location.pathname+"#"+p27cur);drawP27();return}
-  if(t.dataset.p27q){const n=t.dataset.p27q,o=t.dataset.p27o; if(s.r[n]===o) delete s.r[n]; else s.r[n]=o; p27set(p.id,s);
-    const row=t.parentNode; row.querySelectorAll(".p27-o").forEach(b=>{const on=s.r[n]===b.dataset.p27o;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
-    const N=p.keys.length,resp=p.keys.filter(q=>s.r[q.n]).length,pr=document.querySelector(".p27-prog");
-    if(pr){pr.querySelector("i").style.width=(resp/N*100)+"%";pr.querySelector("span").textContent=`${resp} de ${N} respondidas`} return}
+  if(t.dataset.p27tab){p27cur=t.dataset.p27tab;p27filtro="todas";if(!drawer.hidden) closeDrawer();store.set("paes2027:cur",p27cur);drawP27();return}
+  if(t.dataset.p27go!==undefined){if(!sheet.hidden) closeSheet(); s.cur=+t.dataset.p27go; s.v=false; p27set(p.id,s); drawP27(); window.scrollTo(0,0); return}
+  if(t.dataset.p27o){const q=p.keys[Math.min(s.cur||0,p.keys.length-1)],o=t.dataset.p27o; if(s.r[q.n]===o) delete s.r[q.n]; else s.r[q.n]=o; p27set(p.id,s); drawP27(); return}
   if(t.dataset.p27f){p27filtro=t.dataset.p27f;drawP27();return}
-  const a=t.dataset.p27act, d=document.getElementById("p27Dlg");
+  const a=t.dataset.p27act, d=document.getElementById("p27Dlg"), i=s.cur||0;
+  if(a==="comenzar"){s.go=1;p27set(p.id,s);drawP27();window.scrollTo(0,0);return}
   if(a==="pizarra") p27board();
-  else if(a==="revisar"){const N=p.keys.length,resp=p.keys.filter(q=>s.r[q.n]).length;
-    document.getElementById("p27DlgP").textContent=resp<N?`Te faltan ${N-resp} preguntas por responder. Al revisar verás todas las respuestas correctas.`:"Respondiste todas. Al revisar verás tu puntaje y las respuestas correctas.";
-    if(d.showModal) d.showModal(); else{s.v=true;p27set(p.id,s);drawP27()}}
-  else if(a==="ok"){d.close();s.v=true;p27filtro="todas";p27set(p.id,s);drawP27();window.scrollTo({top:0,behavior:"smooth"})}
+  else if(a==="grilla") p27grid(p,s);
+  else if(a==="prev") p27go(p,s,i-1);
+  else if(a==="next") p27go(p,s,i+1);
+  else if(a==="revisar") p27ask(p,s);
+  else if(a==="ok"){d.close();if(!drawer.hidden) closeDrawer();s.v=true;p27filtro="todas";p27set(p.id,s);drawP27();window.scrollTo({top:0,behavior:"smooth"})}
   else if(a==="no") d.close();
   else if(a==="volver"){s.v=false;p27set(p.id,s);drawP27()}
-  else if((a==="borrar"||a==="otra")&&confirm("¿Borrar tus respuestas de esta prueba?")){p27set(p.id,{r:{},v:false});drawP27()}
+  else if(a==="otra"&&confirm("¿Borrar tus respuestas de esta prueba?")){p27set(p.id,{r:{},v:false,cur:0,el:0,go:0});drawP27()}
 });
 function renderMeta(){
   document.body.classList.add("landing"); curTemaId=null;
