@@ -22,5 +22,6 @@ window.PAES_CONFIG = {
   adsenseSlotIzq: "",
   adsenseSlotDer: "",
   anunciosDemo: false,
-  estadisticasCloudflare: ""
+  estadisticasCloudflare: "",
+  ensayosIA: "no"   // "si" muestra la opción "Nuevas con IA" en Crea tu ensayo (necesita IA_ACTIVA="si" y GEMINI_API_KEY en Cloudflare)
 };

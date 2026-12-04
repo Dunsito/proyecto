@@ -2786,6 +2786,7 @@ function customListHTML(p){
   return `<section class="block"><p class="eyebrow">Creados por ti</p><h2>Tus ensayos a medida</h2>
     <div class="ens-list">${mine.map(d=>{const f=customFind(`${p.id}x-${d.k}`);return f?ensCardHTML(f.E,f.e).replace(`<b>Ensayo ${d.k}`,`<b>${esc(d.titulo)}`):""}).join("")}</div></section>`;
 }
+const IA_ON=(window.PAES_CONFIG||{}).ensayosIA==="si";   /* encender también IA_ACTIVA="si" en Cloudflare */
 let crearSel=null;
 function renderCrear(p){
   curTemaId=null; renderSide("ensayos");
@@ -2795,12 +2796,16 @@ function renderCrear(p){
   const S=crearSel;
   const avail=()=>pool.filter(q=>S.temas.has(q.t)&&(!S.lvl||(q.lvl||3)===S.lvl)).length;
   const draw=()=>{
-    const ia=false;
+    const ia=IA_ON&&S.src==="ia"; if(ia&&![5,10,20,30].includes(S.n)) S.n=10;
     const a=ia?99:avail(), n=ia?S.n:Math.min(S.n,a), min=Math.max(5,Math.round(n*segQ/60/5)*5);
     document.getElementById("view").innerHTML=`
     <section class="hero crear-hero"><p class="hero-kicker">✨ Pase Pro · gratis hasta el 5 de diciembre</p><h1>Crea tu <em>ensayo</em></h1>
       <p class="hero-lead">Elige la prueba, los temas, la dificultad y cuántas preguntas quieres. Se arma al tiro, con cronómetro y corrección al final. Sin límites: crea todos los que quieras.</p></section>
     <div class="crear">
+      ${IA_ON?`<div class="cr-src">
+        <button type="button" class="cr-src-b${ia?"":" on"}" data-src="banco"><b>📚 Banco del sitio</b><small>Al instante · sin límites</small></button>
+        <button type="button" class="cr-src-b${ia?" on":""}" data-src="ia"><b>✨ Nuevas con IA</b><small>Preguntas que nunca has visto · máx. 10 al día</small></button>
+      </div>`:""}
       <div class="cr-step"><h3><span>1</span> Prueba</h3><div class="cr-pills">${PRUEBAS.filter(x=>crearPool(x.id).length).map(x=>`<a class="cr-pill${x===p?" on":""}" href="${L(x.id+"-crear")}">${P_IC[x.id]||""} ${x.short}</a>`).join("")}</div></div>
       <div class="cr-step"><h3><span>2</span> Temas <button class="btn cr-mini" type="button" id="crAll">Todos</button><button class="btn cr-mini" type="button" id="crNone">Ninguno</button></h3>
         ${p.ejes.map(e=>{const ts=p.temas.filter(t=>t.eje===e.id&&pool.some(q=>q.t===t.id)); if(!ts.length) return "";
@@ -2815,6 +2820,7 @@ function renderCrear(p){
     ${customListHTML(p)}`;
     document.querySelectorAll("[data-t]").forEach(c=>c.onchange=()=>{c.checked?S.temas.add(c.dataset.t):S.temas.delete(c.dataset.t);draw()});
     document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{S.lvl=+b.dataset.l;draw()});
+    document.querySelectorAll("[data-src]").forEach(b=>b.onclick=()=>{S.src=b.dataset.src;draw()});
     document.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{S.n=+b.dataset.n;draw()});
     document.getElementById("crAll").onclick=()=>{p.temas.forEach(t=>{if(pool.some(q=>q.t===t.id)) S.temas.add(t.id)});draw()};
     document.getElementById("crNone").onclick=()=>{S.temas.clear();draw()};
