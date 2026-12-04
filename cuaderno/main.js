@@ -998,7 +998,7 @@ function ensShow(){
     fb=`<div class="feedback ${ok?"ok":"no"}"><span class="verdict">${chosen===undefined?`Sin responder. La respuesta es la ${LETTERS[pos]}.`:ok?"Correcta.":`Incorrecta. La respuesta es la ${LETTERS[pos]}.`}</span><span>${q.ex}</span></div>
       <p class="ens-tema">Tema: <a href="${L(p_temaHref(v.p,(q.tp||"")+"|"+q.t))}">${temaName(v.p,(q.tp||"")+"|"+q.t)}</a>${e.piloto.includes(i+1)?" · <i>pregunta piloto (no contó para el puntaje)</i>":""}</p>`}
   document.getElementById("ensQ").innerHTML=`<div class="q ens-q">
-    <div class="q-top"><span class="q-num">Pregunta ${i+1}${q.ia?`<span class="ia-tag" title="Pregunta nueva creada con IA y revisada automáticamente">✨ Generada con IA</span>`:""}</span><span class="ens-clock" id="ensClock" aria-live="off" title="Tiempo restante"></span>${rev?"":`<button class="mk-btn${marked?" on":""}" type="button" id="ensMark" aria-pressed="${marked}">${marked?"★ Marcada":"☆ Marcar para revisar"}</button>`}</div>
+    <div class="q-top"><span class="q-num">Pregunta ${i+1}</span><span class="ens-clock" id="ensClock" aria-live="off" title="Tiempo restante"></span>${rev?"":`<button class="mk-btn${marked?" on":""}" type="button" id="ensMark" aria-pressed="${marked}">${marked?"★ Marcada":"☆ Marcar para revisar"}</button>`}</div>
     <div class="q-prompt">${wrapTables(q.p)}</div>
     <button class="btn board-btn wide" type="button" id="ensBoard" data-board="ens-${e.id}-${i}">${ICON.board} Abrir pizarra<span class="dot"></span></button>
     <div class="opts" role="radiogroup" aria-label="Alternativas">${order.map((oi,pos)=>{
@@ -1548,7 +1548,7 @@ function renderCrear(p){
   const S=crearSel;
   const avail=()=>pool.filter(q=>S.temas.has(q.t)&&(!S.lvl||(q.lvl||3)===S.lvl)).length;
   const draw=()=>{
-    const ia=IA_ON; if(ia&&![5,10,20,30].includes(S.n)) S.n=10;
+    const ia=IA_ON; if(ia&&![5,10,20,30,45,65].includes(S.n)) S.n=10;
     const a=ia?99:avail(), n=ia?S.n:Math.min(S.n,a), min=Math.max(5,Math.round(n*segQ/60/5)*5);
     document.getElementById("view").innerHTML=`
     <section class="hero crear-hero"><p class="hero-kicker">✨ Pase Pro · gratis hasta el 5 de diciembre</p><h1>Crea tu <em>ensayo</em></h1>
@@ -1559,8 +1559,8 @@ function renderCrear(p){
         ${p.ejes.map(e=>{const ts=p.temas.filter(t=>t.eje===e.id&&pool.some(q=>q.t===t.id)); if(!ts.length) return "";
           return `<p class="cr-eje"><i style="background:${ejeColor(p,e.id)}"></i>${e.name}</p><div class="cr-temas">${ts.map(t=>{const c=pool.filter(q=>q.t===t.id).length;
             return `<label class="cr-tema${S.temas.has(t.id)?" on":""}"><input type="checkbox" data-t="${t.id}"${S.temas.has(t.id)?" checked":""}><span>${t.n}. ${esc(t.name)}</span></label>`}).join("")}</div>`}).join("")}</div>
-      <div class="cr-step"><h3><span>3</span> Cantidad de preguntas</h3><div class="cr-pills">${(ia?[5,10,20,30]:[10,20,30,45,65]).map(x=>`<button class="cr-pill${S.n===x?" on":""}" type="button" data-n="${x}"${!ia&&x>a&&x!==10?" disabled":""}>${x}</button>`).join("")}</div>
-        <p class="cr-note">${ia?"La IA escribe preguntas nuevas de los temas que elegiste y otra IA las revisa antes de dártelas. Tarda entre 20 segundos y 1 minuto. Máximo 10 ensayos con IA al día.":a?(a>=S.n?"Cada ensayo sale con preguntas distintas, elegidas al azar entre los temas que marcaste.":"Con lo que elegiste alcanzan pocas preguntas: marca más temas u otra dificultad para ensayos más largos."):"No hay preguntas con esa combinación: elige más temas u otra dificultad."}</p></div>
+      <div class="cr-step"><h3><span>3</span> Cantidad de preguntas</h3><div class="cr-pills">${(ia?[5,10,20,30,45,65]:[10,20,30,45,65]).map(x=>`<button class="cr-pill${S.n===x?" on":""}" type="button" data-n="${x}"${!ia&&x>a&&x!==10?" disabled":""}>${x}</button>`).join("")}</div>
+        <p class="cr-note">${ia?"La IA escribe preguntas nuevas de los temas que elegiste y otra IA las revisa antes de dártelas. Tarda unos 20 segundos (hasta 1 minuto con 45 o 65 preguntas). Máximo 10 ensayos con IA al día.":a?(a>=S.n?"Cada ensayo sale con preguntas distintas, elegidas al azar entre los temas que marcaste.":"Con lo que elegiste alcanzan pocas preguntas: marca más temas u otra dificultad para ensayos más largos."):"No hay preguntas con esa combinación: elige más temas u otra dificultad."}</p></div>
       <div class="cr-go"><div><b>${n} preguntas</b><span>⏱ ${min} min · como en la PAES, ~${Math.round(segQ/6)/10} min por pregunta</span></div>
         <button class="btn primary lp-big" type="button" id="crGo"${n&&S.temas.size&&!(ia&&accountsOn()&&!session)?"":" disabled"}>${ia?"✨ Generar ensayo":"✨ Crear y empezar"}</button></div>
     </div>
@@ -1601,13 +1601,11 @@ const IA_ERR={sesion:"Tu sesión venció. Vuelve a iniciar sesión para generar 
 function iaLoading(on,n){
   let el=document.getElementById("iaLoad");
   if(!on){if(el){clearInterval(el._t);el.remove()} document.body.classList.remove("locked");return}
-  const pasos=["Escribiendo tus preguntas…","Pensando distractores tramposos…","Otra IA está revisando las respuestas…","Descartando las que no pasan la revisión…","Armando tu ensayo…"];
   el=document.createElement("div"); el.id="iaLoad"; el.className="ia-load"; el.setAttribute("role","alertdialog"); el.setAttribute("aria-live","polite");
-  el.innerHTML=`<div class="ia-box"><div class="ia-spin" aria-hidden="true">✨</div><h3>Cargando tu ensayo…</h3><p id="iaPaso">${pasos[0]}</p>
-    <div class="ia-bar"><i></i></div><small id="iaSeg">${n} preguntas nuevas · 0 s</small><button class="btn" type="button" id="iaCancel">Cancelar</button></div>`;
+  el.innerHTML=`<div class="ia-box"><div class="ia-logo brand" aria-hidden="true"><span class="b-dale">dale</span><span class="b-paes">PAES</span><span class="b-x">!</span></div>
+    <h3 class="ia-gen">Generando ensayo<span class="ia-dots"><i>.</i><i>.</i><i>.</i></span></h3>
+    <div class="ia-bar"><i></i></div><button class="btn" type="button" id="iaCancel">Cancelar</button></div>`;
   document.body.appendChild(el); document.body.classList.add("locked");
-  const t0=Date.now(); el._t=setInterval(()=>{const s=Math.round((Date.now()-t0)/1000);
-    document.getElementById("iaPaso").textContent=pasos[Math.min(pasos.length-1,Math.floor(s/9))]; document.getElementById("iaSeg").textContent=`${n} preguntas nuevas · ${s} s`},1000);
   return el;
 }
 async function generarIA(p,S,n,min){
@@ -1633,7 +1631,7 @@ async function generarIA(p,S,n,min){
   const mine=getMine(), used=new Set(mine.filter(x=>x.pid===p.id).map(x=>x.k)); let k=1; while(used.has(k)&&k<99) k++;
   if(used.has(k)){const old=mine.filter(x=>x.pid===p.id).sort((a,b)=>a.c-b.c)[0]; k=old.k; mine.splice(mine.indexOf(old),1); try{localStorage.removeItem(ensKey({id:`${p.id}x-${k}`}))}catch(e){}}
   const temasTxt=S.temas.size===p.temas.length?"todos los temas":`${S.temas.size} tema${S.temas.size>1?"s":""}`;
-  mine.push({pid:p.id,k,qs,min:Math.max(5,Math.round(qs.length*min/n/5)*5),c:Date.now(),titulo:`✨ Ensayo IA ${k} · ${qs.length} preguntas, ${temasTxt}`});
+  mine.push({pid:p.id,k,qs,min:Math.max(5,Math.round(qs.length*min/n/5)*5),c:Date.now(),titulo:`Ensayo ${k} · ${qs.length} preguntas, ${temasTxt}`});
   store.set(MINE_KEY,mine); navTo(`#ens-${p.id}x-${k}`);
 }
 /* ======================= PORTADA (página principal del sitio) ======================= */

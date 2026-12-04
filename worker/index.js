@@ -23,7 +23,9 @@ function leerJSON(txt) {
   if (a >= 0 && b > a) { try { return JSON.parse(txt.slice(a, b + 1)) } catch {} }
   return null;
 }
-const POR_LLAMADA = 5, N_PERMITIDOS = [5, 10, 15, 20, 30];
+const N_PERMITIDOS = [5, 10, 15, 20, 30, 45, 65];
+// Lotes chicos = respuestas más rápidas; con muchas preguntas, lotes un poco más grandes para no hacer demasiadas llamadas.
+const porLlamada = n => n <= 10 ? 3 : n <= 30 ? 4 : 5;
 
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: {
   "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
@@ -160,10 +162,11 @@ async function generar(req, env, url) {
   // genera en paralelo, de a POR_LLAMADA preguntas, repartiendo los temas
   const vistos = new Set(), out = [];
   for (let ronda = 0; ronda < 2 && out.length < n; ronda++) {
-    const faltan = n - out.length, llamadas = Math.ceil(faltan / POR_LLAMADA);
+    // se pide ~35 % extra: la revisión bota algunas y así casi nunca hace falta una segunda vuelta (que duplica el tiempo)
+    const POR_LLAMADA = porLlamada(n), faltan = n - out.length, pedir = ronda ? faltan + 2 : Math.ceil(faltan * 1.35), llamadas = Math.ceil(pedir / POR_LLAMADA);
     const lotes = await Promise.all([...Array(llamadas)].map(async (_, k) => {
       const sub = temas.filter((_, i) => i % llamadas === k); const usar = sub.length ? sub : [temas[k % temas.length]];
-      const r = await deepseek(env, SISTEMA, pedido(P, usar, Math.min(POR_LLAMADA, faltan - k * POR_LLAMADA) || POR_LLAMADA, lvl), 4000);
+      const r = await deepseek(env, SISTEMA, pedido(P, usar, Math.min(POR_LLAMADA, pedir - k * POR_LLAMADA) || POR_LLAMADA, lvl), 900 * POR_LLAMADA + 600);
       const lista = Array.isArray(r?.preguntas) ? r.preguntas.filter(valida) : [];
       return lista.length ? await verificar(env, P, lista).then(ok => ok.map(q => ({ q, temaDef: usar[0][0] }))) : [];
     }));
