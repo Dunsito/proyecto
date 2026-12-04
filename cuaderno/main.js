@@ -1548,16 +1548,12 @@ function renderCrear(p){
   const S=crearSel;
   const avail=()=>pool.filter(q=>S.temas.has(q.t)&&(!S.lvl||(q.lvl||3)===S.lvl)).length;
   const draw=()=>{
-    const ia=IA_ON&&S.src==="ia"; if(ia&&![5,10,20,30].includes(S.n)) S.n=10;
+    const ia=IA_ON; if(ia&&![5,10,20,30].includes(S.n)) S.n=10;
     const a=ia?99:avail(), n=ia?S.n:Math.min(S.n,a), min=Math.max(5,Math.round(n*segQ/60/5)*5);
     document.getElementById("view").innerHTML=`
     <section class="hero crear-hero"><p class="hero-kicker">✨ Pase Pro · gratis hasta el 5 de diciembre</p><h1>Crea tu <em>ensayo</em></h1>
       <p class="hero-lead">Elige la prueba, los temas, la dificultad y cuántas preguntas quieres. Se arma al tiro, con cronómetro y corrección al final. Sin límites: crea todos los que quieras.</p></section>
     <div class="crear">
-      ${IA_ON?`<div class="cr-src">
-        <button type="button" class="cr-src-b${ia?"":" on"}" data-src="banco"><b>📚 Banco del sitio</b><small>Al instante · sin límites</small></button>
-        <button type="button" class="cr-src-b${ia?" on":""}" data-src="ia"><b>✨ Nuevas con IA</b><small>Preguntas que nunca has visto · máx. 10 al día</small></button>
-      </div>`:""}
       <div class="cr-step"><h3><span>1</span> Prueba</h3><div class="cr-pills">${PRUEBAS.filter(x=>crearPool(x.id).length).map(x=>`<a class="cr-pill${x===p?" on":""}" href="${L(x.id+"-crear")}">${P_IC[x.id]||""} ${x.short}</a>`).join("")}</div></div>
       <div class="cr-step"><h3><span>2</span> Temas <button class="btn cr-mini" type="button" id="crAll">Todos</button><button class="btn cr-mini" type="button" id="crNone">Ninguno</button></h3>
         ${p.ejes.map(e=>{const ts=p.temas.filter(t=>t.eje===e.id&&pool.some(q=>q.t===t.id)); if(!ts.length) return "";
@@ -1567,12 +1563,11 @@ function renderCrear(p){
       <div class="cr-step"><h3><span>4</span> Cantidad de preguntas</h3><div class="cr-pills">${(ia?[5,10,20,30]:[10,20,30,45,65]).map(x=>`<button class="cr-pill${S.n===x?" on":""}" type="button" data-n="${x}"${!ia&&x>a&&x!==10?" disabled":""}>${x}</button>`).join("")}</div>
         <p class="cr-note">${ia?"La IA escribe preguntas nuevas de los temas que elegiste y otra IA las revisa antes de dártelas. Tarda entre 20 segundos y 1 minuto. Máximo 10 ensayos con IA al día.":a?(a>=S.n?"Cada ensayo sale con preguntas distintas, elegidas al azar entre los temas que marcaste.":"Con lo que elegiste alcanzan pocas preguntas: marca más temas u otra dificultad para ensayos más largos."):"No hay preguntas con esa combinación: elige más temas u otra dificultad."}</p></div>
       <div class="cr-go"><div><b>${n} preguntas</b><span>⏱ ${min} min · como en la PAES, ~${Math.round(segQ/6)/10} min por pregunta</span></div>
-        <button class="btn primary lp-big" type="button" id="crGo"${n&&S.temas.size&&!(ia&&accountsOn()&&!session)?"":" disabled"}>${ia?`✨ Generar ${n} preguntas con IA`:"✨ Crear y empezar"}</button></div>
+        <button class="btn primary lp-big" type="button" id="crGo"${n&&S.temas.size&&!(ia&&accountsOn()&&!session)?"":" disabled"}>${ia?"✨ Generar ensayo":"✨ Crear y empezar"}</button></div>
     </div>
     ${customListHTML(p)}`;
     document.querySelectorAll("[data-t]").forEach(c=>c.onchange=()=>{c.checked?S.temas.add(c.dataset.t):S.temas.delete(c.dataset.t);draw()});
     document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{S.lvl=+b.dataset.l;draw()});
-    document.querySelectorAll("[data-src]").forEach(b=>b.onclick=()=>{S.src=b.dataset.src;draw()});
     document.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{S.n=+b.dataset.n;draw()});
     document.getElementById("crAll").onclick=()=>{p.temas.forEach(t=>{if(pool.some(q=>q.t===t.id)) S.temas.add(t.id)});draw()};
     document.getElementById("crNone").onclick=()=>{S.temas.clear();draw()};
