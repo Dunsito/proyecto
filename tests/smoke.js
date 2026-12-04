@@ -5,7 +5,7 @@ const BIO_HUELLA=2689711604;  /* huella de los ensayos de Biología publicados (
 (async()=>{
   const b=await chromium.launch(); const pg=await b.newPage(); const errs=[];
   /* La prueba recorre el sitio sin cuentas, sin importar lo que diga config.js */
-  await pg.addInitScript(()=>{let c;Object.defineProperty(window,'PAES_CONFIG',{configurable:true,get(){return c},set(v){c=Object.assign({},v,{supabaseUrl:'',exigirCuenta:'no'})}})});
+  await pg.addInitScript(()=>{let c;Object.defineProperty(window,'PAES_CONFIG',{configurable:true,get(){return c},set(v){c=Object.assign({},v,{supabaseUrl:'',exigirCuenta:'no',ensayosIA:'no'})}})});
   pg.on('pageerror',e=>errs.push(e.message));
   await pg.goto('file://'+path.join(__dirname,'..','cuaderno','index.html'));
   const routes=['#inicio','#ensayos','#cl-ensayos','#m2-ensayos','#bio-ensayos','#his-ensayos','#fis-ensayos','#qui-ensayos','#ens-m1-1','#ens-cl-5','#ens-m2-5','#ens-bio-5','#ens-his-5','#ens-fis-5','#ens-qui-5','#his','#fis','#privacidad','#terminos'];
