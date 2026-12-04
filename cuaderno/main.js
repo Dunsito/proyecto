@@ -1538,6 +1538,7 @@ function customListHTML(p){
   return `<section class="block"><p class="eyebrow">Creados por ti</p><h2>Tus ensayos a medida</h2>
     <div class="ens-list">${mine.map(d=>{const f=customFind(`${p.id}x-${d.k}`);return f?ensCardHTML(f.E,f.e).replace(`<b>Ensayo ${d.k}`,`<b>${esc(d.titulo)}`):""}).join("")}</div></section>`;
 }
+const IA_ON=(window.PAES_CONFIG||{}).ensayosIA==="si";   /* encender también IA_ACTIVA="si" en Cloudflare */
 let crearSel=null;
 function renderCrear(p){
   curTemaId=null; renderSide("ensayos");
@@ -1547,7 +1548,7 @@ function renderCrear(p){
   const S=crearSel;
   const avail=()=>pool.filter(q=>S.temas.has(q.t)&&(!S.lvl||(q.lvl||3)===S.lvl)).length;
   const draw=()=>{
-    const ia=false;
+    const ia=IA_ON; if(ia&&![5,10,20,30].includes(S.n)) S.n=10;
     const a=ia?99:avail(), n=ia?S.n:Math.min(S.n,a), min=Math.max(5,Math.round(n*segQ/60/5)*5);
     document.getElementById("view").innerHTML=`
     <section class="hero crear-hero"><p class="hero-kicker">✨ Pase Pro · gratis hasta el 5 de diciembre</p><h1>Crea tu <em>ensayo</em></h1>
@@ -1562,7 +1563,7 @@ function renderCrear(p){
       <div class="cr-step"><h3><span>4</span> Cantidad de preguntas</h3><div class="cr-pills">${(ia?[5,10,20,30]:[10,20,30,45,65]).map(x=>`<button class="cr-pill${S.n===x?" on":""}" type="button" data-n="${x}"${!ia&&x>a&&x!==10?" disabled":""}>${x}</button>`).join("")}</div>
         <p class="cr-note">${ia?"La IA escribe preguntas nuevas de los temas que elegiste y otra IA las revisa antes de dártelas. Tarda entre 20 segundos y 1 minuto. Máximo 10 ensayos con IA al día.":a?(a>=S.n?"Cada ensayo sale con preguntas distintas, elegidas al azar entre los temas que marcaste.":"Con lo que elegiste alcanzan pocas preguntas: marca más temas u otra dificultad para ensayos más largos."):"No hay preguntas con esa combinación: elige más temas u otra dificultad."}</p></div>
       <div class="cr-go"><div><b>${n} preguntas</b><span>⏱ ${min} min · como en la PAES, ~${Math.round(segQ/6)/10} min por pregunta</span></div>
-        <button class="btn primary lp-big" type="button" id="crGo"${n&&S.temas.size&&!(ia&&accountsOn()&&!session)?"":" disabled"}>${ia?`✨ Generar ${n} preguntas con IA`:"✨ Crear y empezar"}</button></div>
+        <button class="btn primary lp-big" type="button" id="crGo"${n&&S.temas.size&&!(ia&&accountsOn()&&!session)?"":" disabled"}>${ia?"✨ Generar ensayo":"✨ Crear y empezar"}</button></div>
     </div>
     ${customListHTML(p)}`;
     document.querySelectorAll("[data-t]").forEach(c=>c.onchange=()=>{c.checked?S.temas.add(c.dataset.t):S.temas.delete(c.dataset.t);draw()});
