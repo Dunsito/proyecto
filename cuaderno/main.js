@@ -243,7 +243,7 @@ function openSheet(mode){
   } else {
     const p=CUR;
     document.getElementById("sheetTitle").textContent=`Temas · ${p.short}`;
-    body.innerHTML=(ensOf(p)?`<a class="trow" href="${ensHomeHref(p)}"><span class="tn tn-p" style="background:var(--marker);color:var(--marker-ink)">⚡</span><span class="tname">Ultra intensivo<small>${ensOf(p).ensayos.length} ensayos completos con puntaje</small></span><span></span></a>`:"")+p.ejes.map(e=>{const ts=p.temas.filter(t=>t.eje===e.id);if(!ts.length) return "";
+    body.innerHTML=(ensOf(p)?`<a class="trow" href="${ensHomeHref(p)}"><span class="tn tn-p" style="background:var(--marker);color:var(--marker-ink)">⚡</span><span class="tname">Ensayos completos<small>${ensOf(p).ensayos.length} ensayos completos con puntaje</small></span><span></span></a>`:"")+p.ejes.map(e=>{const ts=p.temas.filter(t=>t.eje===e.id);if(!ts.length) return "";
       return `<h4><i style="background:${ejeColor(p,e.id)}"></i>${e.name}</h4>`+ts.map(t=>{const r=temaProgress(p,t);const [,lbl]=LEVEL[t.level];
       return `<a class="trow${t.id===curTemaId?" on":""}" href="${temaHref(p,t,"t")}"><span class="tn" style="background:${ejeColor(p,t.eje)}">${t.n}</span><span class="tname">${t.name}<small>${lbl} · ${rangeTxt(t)}</small></span>${ring(r.ok,r.n)}</a>`}).join("")}).join("")+
       `<a class="trow" href="#" data-switch><span class="tn tn-p">${ICON.swap}</span><span class="tname">Cambiar de prueba<small>Lectora, M1, M2, Ciencias, Historia</small></span><span></span></a>`;
@@ -857,7 +857,7 @@ function ensStop(){if(ensTimer){clearInterval(ensTimer);ensTimer=null}}
 /* ---------- página del apartado ---------- */
 function renderIntensivo(p){
   const E=ensOf(p); curTemaId=null; renderSide("ensayos");
-  document.getElementById("crumb").textContent="Ultra intensivo"; document.title=`Ultra intensivo · ${p.short}`;
+  document.getElementById("crumb").textContent="Ensayos"; document.title=`Ensayos · ${p.short}`;
   const dist={}; E.ensayos[0].qs.forEach(q=>dist[q.g]=(dist[q.g]||0)+1);
   const temas={}; E.ensayos[0].qs.forEach(q=>{const k=(q.tp||"")+"|"+q.t;temas[k]=(temas[k]||0)+1});
   const tname=id=>temaName(p,id);
@@ -871,7 +871,7 @@ function renderIntensivo(p){
     his:"65 preguntas como la PAES de Historia y Ciencias Sociales: historia de Chile y del mundo de los siglos XIX y XX, formación ciudadana, economía y habilidades de pensamiento histórico (fuentes, tiempo y multicausalidad)."};
   document.getElementById("view").innerHTML=`
   <section class="hero intens-hero">
-    <p class="hero-kicker">⚡ Ultra intensivo · ${p.short}</p>
+    <p class="hero-kicker">📝 Ensayos · ${p.short}</p>
     <h1>Ensayos <em>PAES</em></h1>
     <p class="hero-lead">${E.ensayos.length} ensayo${E.ensayos.length>1?"s":""} completo${E.ensayos.length>1?"s":""}, armado${E.ensayos.length>1?"s":""} como la prueba real: ${N0} preguntas, ${Math.floor(E.minutos/60)} h ${E.minutos%60} min, sin ver la respuesta hasta que termines. Al final te doy ${E.conv?"tu <b>puntaje estimado</b> con la tabla oficial del DEMRE":"tu <b>porcentaje de logro</b>"} y qué temas repasar.</p>
     <div class="facts">
@@ -1131,7 +1131,7 @@ function renderSide(cur){
   document.getElementById("side").innerHTML=h; requestAnimationFrame(()=>window.fitSticky&&fitSticky());
   /* botón ⚡ Ultra intensivo al centro de la barra superior */
   const ti=document.getElementById("tbIntens"), E=ensOf(p);
-  if(ti){ti.hidden=!E; if(E){ti.href=ensHomeHref(p); ti.classList.toggle("on",cur==="ensayos");
+  if(ti){ti.hidden=true; if(E){ti.href=ensHomeHref(p); ti.classList.toggle("on",cur==="ensayos");
     const dn=E.ensayos.filter(e=>ensState(e).done).length; document.getElementById("tbIntensN").textContent=`${dn}/${E.ensayos.length}`;
     ti.setAttribute("aria-label",`Ultra intensivo de ${p.short}: ${dn} de ${E.ensayos.length} ensayos hechos`)}}
   document.getElementById("pickName").textContent=p.short;
@@ -1544,7 +1544,7 @@ function renderCrear(p){
   curTemaId=null; renderSide("ensayos");
   document.getElementById("crumb").textContent="Crea tu ensayo"; document.title=`Crea tu ensayo · ${p.short}`;
   const pool=crearPool(p.id), E=ensOf(p), segQ=E?Math.round(E.minutos*60/E.ensayos[0].qs.length):120;
-  if(!crearSel||crearSel.pid!==p.id) crearSel={pid:p.id,temas:new Set(p.temas.filter(t=>pool.some(q=>q.t===t.id)).map(t=>t.id)),lvl:0,n:20,src:(crearSel&&crearSel.src)||"banco"};
+  if(!crearSel||crearSel.pid!==p.id) crearSel={pid:p.id,temas:new Set(p.temas.filter(t=>pool.some(q=>q.t===t.id)).map(t=>t.id)),lvl:IA_ON?3:0,n:20,src:(crearSel&&crearSel.src)||"banco"};
   const S=crearSel;
   const avail=()=>pool.filter(q=>S.temas.has(q.t)&&(!S.lvl||(q.lvl||3)===S.lvl)).length;
   const draw=()=>{
@@ -1559,15 +1559,13 @@ function renderCrear(p){
         ${p.ejes.map(e=>{const ts=p.temas.filter(t=>t.eje===e.id&&pool.some(q=>q.t===t.id)); if(!ts.length) return "";
           return `<p class="cr-eje"><i style="background:${ejeColor(p,e.id)}"></i>${e.name}</p><div class="cr-temas">${ts.map(t=>{const c=pool.filter(q=>q.t===t.id).length;
             return `<label class="cr-tema${S.temas.has(t.id)?" on":""}"><input type="checkbox" data-t="${t.id}"${S.temas.has(t.id)?" checked":""}><span>${t.n}. ${esc(t.name)}</span></label>`}).join("")}</div>`}).join("")}</div>
-      <div class="cr-step"><h3><span>3</span> Dificultad</h3><div class="cr-pills">${[0,1,2,3].map(l=>`<button class="cr-pill${S.lvl===l?" on":""}" type="button" data-l="${l}">${LVLN[l]}</button>`).join("")}</div></div>
-      <div class="cr-step"><h3><span>4</span> Cantidad de preguntas</h3><div class="cr-pills">${(ia?[5,10,20,30]:[10,20,30,45,65]).map(x=>`<button class="cr-pill${S.n===x?" on":""}" type="button" data-n="${x}"${!ia&&x>a&&x!==10?" disabled":""}>${x}</button>`).join("")}</div>
+      <div class="cr-step"><h3><span>3</span> Cantidad de preguntas</h3><div class="cr-pills">${(ia?[5,10,20,30]:[10,20,30,45,65]).map(x=>`<button class="cr-pill${S.n===x?" on":""}" type="button" data-n="${x}"${!ia&&x>a&&x!==10?" disabled":""}>${x}</button>`).join("")}</div>
         <p class="cr-note">${ia?"La IA escribe preguntas nuevas de los temas que elegiste y otra IA las revisa antes de dártelas. Tarda entre 20 segundos y 1 minuto. Máximo 10 ensayos con IA al día.":a?(a>=S.n?"Cada ensayo sale con preguntas distintas, elegidas al azar entre los temas que marcaste.":"Con lo que elegiste alcanzan pocas preguntas: marca más temas u otra dificultad para ensayos más largos."):"No hay preguntas con esa combinación: elige más temas u otra dificultad."}</p></div>
       <div class="cr-go"><div><b>${n} preguntas</b><span>⏱ ${min} min · como en la PAES, ~${Math.round(segQ/6)/10} min por pregunta</span></div>
         <button class="btn primary lp-big" type="button" id="crGo"${n&&S.temas.size&&!(ia&&accountsOn()&&!session)?"":" disabled"}>${ia?"✨ Generar ensayo":"✨ Crear y empezar"}</button></div>
     </div>
     ${customListHTML(p)}`;
     document.querySelectorAll("[data-t]").forEach(c=>c.onchange=()=>{c.checked?S.temas.add(c.dataset.t):S.temas.delete(c.dataset.t);draw()});
-    document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{S.lvl=+b.dataset.l;draw()});
     document.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{S.n=+b.dataset.n;draw()});
     document.getElementById("crAll").onclick=()=>{p.temas.forEach(t=>{if(pool.some(q=>q.t===t.id)) S.temas.add(t.id)});draw()};
     document.getElementById("crNone").onclick=()=>{S.temas.clear();draw()};
@@ -1781,8 +1779,10 @@ function planesHTML(){
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-lpstart]")) openSheet("pruebas")});
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("#tbNav a[data-sec]");
   if(!a||document.body.classList.contains("landing")) return;
-  e.preventDefault(); const id=a.dataset.sec; nav("");
-  requestAnimationFrame(()=>{const el=document.getElementById(id); if(el) el.scrollIntoView()})});
+  e.preventDefault(); const id=a.dataset.sec;
+  if(id==="pruebas"){openSheet("pruebas");return}
+  if(id==="planes"){nav("planes");return}
+  nav(""); let k=0; const go=()=>{const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:"smooth"}); else if(k++<20) setTimeout(go,60)}; setTimeout(go,60)});
 /* ======================= TU RESUMEN (columna derecha en PC, tarjetas en celular) ======================= */
 const dayKey=ms=>{const d=new Date(ms);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 /* Actividad por día, calculada con lo que ya se guarda (hora de cada respuesta y ensayos terminados). No se guarda nada nuevo. */
