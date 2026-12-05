@@ -14,7 +14,7 @@ const API = "https://api.deepseek.com/chat/completions", MODELO = "deepseek-flas
 // Gemini por su entrada compatible con OpenAI. El modelo se puede cambiar con la variable GEMINI_MODELO.
 const API_GEMINI = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", MODELO_GEMINI = "gemini-3.6-flash";
 const proveedor = env => env.GEMINI_API_KEY
-  ? { url: API_GEMINI, clave: env.GEMINI_API_KEY, cuerpo: { model: env.GEMINI_MODELO || MODELO_GEMINI, reasoning_effort: "low" } }
+  ? { url: API_GEMINI, clave: env.GEMINI_API_KEY, cuerpo: { model: env.GEMINI_MODELO || MODELO_GEMINI, reasoning_effort: "low", temperature: 1.1 } }
   : env.DEEPSEEK_API_KEY ? { url: API, clave: env.DEEPSEEK_API_KEY, cuerpo: { model: MODELO, response_format: { type: "json_object" } } } : null;
 // Lee el json de la respuesta aunque venga envuelto en ```json … ``` o con texto alrededor.
 function leerJSON(txt) {
@@ -83,7 +83,9 @@ async function deepseek(env, sistema, usuario, maxTokens) {
       const r = await fetch(P.url, { method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json", Authorization: "Bearer " + P.clave },
         body: JSON.stringify({ ...P.cuerpo, max_tokens: maxTokens,
           messages: [{ role: "system", content: sistema }, { role: "user", content: usuario }] }) });
-      if (r.status === 429 || r.status >= 500) continue;
+      // registro solo del código de error del proveedor (sin datos de personas), para ver en Cloudflare → Observability
+      if (!r.ok) console.log("IA error", r.status, (await r.text().catch(() => "")).slice(0, 300));
+      if (r.status === 429 || r.status >= 500) { await new Promise(f => setTimeout(f, 1500 * (intento + 1))); continue; }
       if (!r.ok) return null;
       const j = await r.json(), txt = j?.choices?.[0]?.message?.content || "";
       if (!txt.trim()) continue;                  // a veces responde vacío: se reintenta
@@ -110,6 +112,15 @@ const ESTILO = {
 };
 const NIVEL = { 0: "de dificultad variada (1 básico, 2 intermedio, 3 nivel PAES)", 1: "de nivel básico (nivel 1)", 2: "de nivel intermedio (nivel 2)", 3: "de nivel PAES, exigentes (nivel 3)" };
 
+// Variedad: cada pedido recibe escenarios y enfoques al azar, así los ensayos no repiten siempre las mismas preguntas.
+const ESCENAS = ["feria libre", "micro y metro", "supermercado", "partido de fútbol", "huerto escolar", "viaje al sur", "cuenta de la luz", "kermés del colegio",
+  "app de delivery", "carrete de cumpleaños", "trabajo de verano", "playa en Viña", "receta de sopaipillas", "plan de celular", "terremoto y prevención",
+  "Fiestas Patrias", "ciclovía", "laboratorio del liceo", "biblioteca municipal", "campeonato de básquetbol", "observatorio en el norte", "glaciar en Aysén",
+  "panadería del barrio", "encuesta del curso", "videojuego", "concierto", "reciclaje", "ahorro para la gira de estudios", "consultorio", "vendimia"];
+const ENFOQUES = ["interpretar una tabla en texto", "detectar un error en un procedimiento", "elegir la expresión que representa la situación",
+  "comparar dos casos", "predecir qué pasa si cambia un dato", "evaluar qué afirmación es siempre verdadera", "estimar o redondear", "sacar una conclusión válida"];
+const azar = (arr, k) => [...arr].sort(() => Math.random() - .5).slice(0, k);
+
 function pedido(P, temas, n, lvl) {
   const desc = temas.map(([id, t]) => `- ${t.name} (id "${id}")${t.partes ? `: ${t.partes}` : ""}${t.ejemplos.length ? `\n  Ejemplos de estilo (no los repitas): ${t.ejemplos.join(" | ")}` : ""}`).join("\n");
   const lect = P.lectura;
@@ -117,6 +128,8 @@ function pedido(P, temas, n, lvl) {
 ${P.estilo ? P.estilo + "\n" : ""}Temas (reparte las preguntas entre ellos):
 ${desc}
 Escribe ${n} preguntas nuevas y distintas entre sí, ${NIVEL[lvl] || NIVEL[0]}.
+Para que sean distintas a otras veces, usa estos escenarios (uno por pregunta, adáptalos al tema): ${azar(ESCENAS, n + 2).join(", ")}.
+Varía el tipo de pregunta; incluye por ejemplo: ${azar(ENFOQUES, 3).join("; ")}. Cambia números, nombres y datos; nada de preguntas típicas de libro. (código de variación ${Math.random().toString(36).slice(2, 8)})
 ${lect ? "Si la pregunta necesita un texto o fuente, inclúyelo en \"texto\" (original, máximo 180 palabras); si no, deja \"texto\" vacío." : "Deja \"texto\" vacío."}
 Devuelve json con este formato exacto:
 {"preguntas":[{"tema":"id del tema","texto":"","enunciado":"...","correcta":"...","incorrectas":["...","...","..."],"explicacion":"explicación breve, paso a paso","nivel":2}]}`;

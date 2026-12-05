@@ -7,6 +7,7 @@
 {
   "name": "dalepaes",
   "compatibility_date": "2025-09-01",
+  "observability": { "enabled": true },
   "main": "worker/index.js",
   "assets": {
     "directory": "./pwa",
