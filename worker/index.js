@@ -88,6 +88,7 @@ async function deepseek(env, sistema, usuario, maxTokens) {
       if (r.status === 429 || r.status >= 500) { await new Promise(f => setTimeout(f, 1500 * (intento + 1))); continue; }
       if (!r.ok) return null;
       const j = await r.json(), txt = j?.choices?.[0]?.message?.content || "";
+      console.log("IA resp", j?.choices?.[0]?.finish_reason, txt.length, j?.usage ? JSON.stringify(j.usage) : "", txt.slice(0, 200));
       if (!txt.trim()) continue;                  // a veces responde vacío: se reintenta
       const obj = leerJSON(txt); if (obj) return obj;
     } catch { /* tiempo agotado o red: se reintenta */ } finally { clearTimeout(timer) }
@@ -145,6 +146,7 @@ async function verificar(env, P, lista) {
   const r = await deepseek(env, `Eres un profesor experto de ${P.name}. Resuelve cada pregunta con cuidado. Responde SOLO en json.`,
     `Resuelve estas preguntas. Para cada una indica la letra correcta y si estás seguro (true/false).\n${items.join("\n\n")}\nFormato json: {"respuestas":[{"n":1,"letra":"A","seguro":true}]}`, 1500);
   const R = Array.isArray(r?.respuestas) ? r.respuestas : [];
+  console.log("IA revision", JSON.stringify(R).slice(0, 300), lista.map(q => q._letra).join(""));
   return lista.filter((q, i) => { const a = R.find(x => +x.n === i + 1); return a && a.seguro === true && String(a.letra).toUpperCase() === q._letra });
 }
 
@@ -181,6 +183,7 @@ async function generar(req, env, url) {
       const sub = temas.filter((_, i) => i % llamadas === k); const usar = sub.length ? sub : [temas[k % temas.length]];
       const r = await deepseek(env, SISTEMA, pedido(P, usar, Math.min(POR_LLAMADA, pedir - k * POR_LLAMADA) || POR_LLAMADA, lvl), 900 * POR_LLAMADA + 600);
       const lista = Array.isArray(r?.preguntas) ? r.preguntas.filter(valida) : [];
+      console.log("IA lote", Array.isArray(r?.preguntas) ? r.preguntas.length : "sin_json", "validas", lista.length);
       return lista.length ? await verificar(env, P, lista).then(ok => ok.map(q => ({ q, temaDef: usar[0][0] }))) : [];
     }));
     for (const { q, temaDef } of lotes.flat()) {
