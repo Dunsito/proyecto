@@ -83,7 +83,9 @@ async function deepseek(env, sistema, usuario, maxTokens) {
       const r = await fetch(P.url, { method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json", Authorization: "Bearer " + P.clave },
         body: JSON.stringify({ ...P.cuerpo, max_tokens: maxTokens,
           messages: [{ role: "system", content: sistema }, { role: "user", content: usuario }] }) });
-      if (r.status === 429 || r.status >= 500) continue;
+      // registro solo del código de error del proveedor (sin datos de personas), para ver en Cloudflare → Observability
+      if (!r.ok) console.log("IA error", r.status, (await r.text().catch(() => "")).slice(0, 300));
+      if (r.status === 429 || r.status >= 500) { await new Promise(f => setTimeout(f, 1500 * (intento + 1))); continue; }
       if (!r.ok) return null;
       const j = await r.json(), txt = j?.choices?.[0]?.message?.content || "";
       if (!txt.trim()) continue;                  // a veces responde vacío: se reintenta
