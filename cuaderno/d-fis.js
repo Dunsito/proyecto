@@ -5,14 +5,14 @@ const C=window.CIENCIAS;
 const P = window.PRUEBAS.fis = {temas:[]};
 Object.assign(P,{
  id:"fis", short:"FIS", name:"Ciencias · Física", tipo:"Electiva",
- kicker:"Ciencias · diciembre 2026",
+ kicker:"Ciencias · PAES 2027",
  h1:`Ciencias<br><em>Física</em>`,
  lead:`Ondas y luz, movimiento y fuerzas, la Tierra y el universo, y electricidad: todo el temario de Física 2027 con fórmulas, ejemplos con números y preguntas estilo PAES.`,
  facts:C.facts,
  ejes:[{id:"O",name:"Ondas y luz"},{id:"M",name:"Mecánica"},{id:"T",name:"Tierra y universo"},{id:"E",name:"Electricidad"},{id:"K",name:"Habilidades científicas"}],
  radar:{rows:[{label:"Física en la PAES de Invierno · Adm. 2027",sub:"18 del común + 26 del electivo",parts:[["O",13],["M",12],["T",8],["E",9],["K",2]]}],total:44,
    note:C.estructura+` En junio, ondas y mecánica fueron lo que más salió.`},
- novedades:`Para diciembre 2026 se agregaron a Mecánica la <mark>descripción del movimiento</mark>, la <mark>relatividad de Galileo</mark>, el <mark>MRU y el MRUA</mark> (ecuaciones y gráficos), los <mark>modelos geocéntrico y heliocéntrico</mark> y las <mark>teorías del origen del universo</mark>. No salieron en junio: es muy probable que aparezcan.`,
+ novedades:`Respecto del temario anterior se agregaron a Mecánica la <mark>descripción del movimiento</mark>, la <mark>relatividad de Galileo</mark>, el <mark>MRU y el MRUA</mark> (ecuaciones y gráficos), los <mark>modelos geocéntrico y heliocéntrico</mark> y las <mark>teorías del origen del universo</mark>. No salieron en junio: es muy probable que aparezcan.`,
  formatos:[["Gráficos de movimiento","Leer posición-tiempo y velocidad-tiempo: pendientes y áreas."],["Circuitos","Calcular corriente, resistencia equivalente o potencia en circuitos simples."],["Fenómenos cotidianos","Explicar con física lo que pasa con una ambulancia, un lápiz en un vaso o un sismo."]],
  plan:[["Semana 1","Temas 5, 6 y 9: lo nuevo de mecánica y cosmología."],["Semana 2","Temas 7, 8, 1 y 2: fuerzas y ondas."],["Semana 3","Temas 3, 4, 10, 11 y 12. Más Biología y Química del módulo común."],["Última semana","Tema 13 y ensayos oficiales con reloj (2 h 40 min)."]],
 });

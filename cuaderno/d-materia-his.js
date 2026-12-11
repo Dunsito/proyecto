@@ -1498,7 +1498,7 @@ nuevas: [
 <li>Clasifica en individual o colectivo: sueldo mínimo, sindicalización, vacaciones, huelga.<details><summary>Ver solución</summary><p>Individuales: sueldo mínimo y vacaciones. Colectivos: sindicalización y huelga.</p></details></li>
 <li>¿Qué institución fiscaliza el cumplimiento de la ley laboral?<details><summary>Ver solución</summary><p>La Dirección del Trabajo, a través de las Inspecciones del Trabajo.</p></details></li>
 <li>¿Qué cambió el Plan Laboral de 1979?<details><summary>Ver solución</summary><p>Restringió la negociación colectiva al nivel de empresa y limitó la huelga, debilitando a los sindicatos.</p></details></li>
-<li>¿Cuál es la jornada máxima semanal en Chile a fines de 2026?<details><summary>Ver solución</summary><p>42 horas, según la gradualidad de la ley de 40 horas (44 en 2024, 42 en 2026, 40 en 2028).</p></details></li>
+<li>¿Cuál es la jornada máxima semanal en Chile a fines de 2027?<details><summary>Ver solución</summary><p>42 horas, según la gradualidad de la ley de 40 horas (44 en 2024, 42 en 2026, 40 en 2028).</p></details></li>
 <li>¿Qué es el derecho a desconexión?<details><summary>Ver solución</summary><p>El derecho del teletrabajador a un período en que no está obligado a responder comunicaciones del empleador.</p></details></li>
 <li>¿Qué es la subcontratación?<details><summary>Ver solución</summary><p>Cuando una empresa contratista, con sus propios trabajadores, presta servicios para otra empresa (la principal).</p></details></li>
 <li>¿Por qué la informalidad es un problema para el trabajador?<details><summary>Ver solución</summary><p>Porque no tiene cotizaciones para su pensión, ni seguro de salud, accidentes o cesantía, y sus ingresos son inestables.</p></details></li>

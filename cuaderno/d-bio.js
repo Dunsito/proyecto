@@ -5,14 +5,14 @@ const C=window.CIENCIAS;
 const P = window.PRUEBAS.bio = {temas:[]};
 Object.assign(P,{
  id:"bio", short:"BIO", name:"Ciencias · Biología", tipo:"Electiva",
- kicker:"Ciencias · diciembre 2026",
+ kicker:"Ciencias · PAES 2027",
  h1:`Ciencias<br><em>Biología</em>`,
  lead:`Todos los temas de Biología del temario 2027, del módulo común y del electivo, explicados con ejemplos y con preguntas estilo PAES.`,
  facts:C.facts,
  ejes:[{id:"C",name:"Organización celular"},{id:"P",name:"Procesos y funciones"},{id:"H",name:"Herencia y evolución"},{id:"O",name:"Organismo y ambiente"},{id:"K",name:"Habilidades científicas"}],
  radar:{rows:[{label:"Biología en la PAES de Invierno · Adm. 2027",sub:"18 del común + 26 del electivo",parts:[["C",8],["P",13],["H",14],["O",8],["K",1]]}],total:44,
    note:C.estructura+` En junio, lo que más salió fue reproducción (13) y herencia y evolución (14).`},
- novedades:`Para diciembre 2026 se agregaron <mark>el sistema nervioso</mark> (neurona, impulso nervioso, sinapsis, arco reflejo, efectos de drogas) y <mark>los aspectos biológicos de la sexualidad y reproducción</mark>. El sistema nervioso no salió en junio porque esa prueba usó el temario anterior: es probable que aparezca.`,
+ novedades:`Respecto del temario anterior se agregaron <mark>el sistema nervioso</mark> (neurona, impulso nervioso, sinapsis, arco reflejo, efectos de drogas) y <mark>los aspectos biológicos de la sexualidad y reproducción</mark>. El sistema nervioso no salió en junio porque esa prueba usó el temario anterior: es probable que aparezca.`,
  formatos:[["Interpretar gráficos","Curvas hormonales del ciclo, fotosíntesis según la luz, cantidad de ADN en el ciclo celular."],["Experimentos","Identificar variables, hipótesis y conclusiones con contenido biológico."],["Relación estructura-función","Por qué una célula tiene muchas mitocondrias, microvellosidades o mucho retículo."]],
  plan:[["Semana 1","Temas 4, 5 y 3: reproducción, sexualidad y sistema nervioso (nuevo)."],["Semana 2","Temas 1, 2, 6 y 7: célula, transporte, mitosis y meiosis."],["Semana 3","Temas 8, 9 y 10: manipulación genética, evolución y fotosíntesis. Más Física y Química del módulo común."],["Última semana","Tema 11 y ensayos oficiales con reloj (2 h 40 min)."]],
 });

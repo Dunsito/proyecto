@@ -5,14 +5,14 @@ const P = window.PRUEBAS.cl = window.PRUEBAS.cl || {temas:[]};
 const T=(titulo,parrafos)=>`<p class="tx-t">${titulo}</p>`+parrafos.map((p,i)=>`<p><span class="pn">${i+1}</span>${p}</p>`).join("");
 Object.assign(P,{
  id:"cl", short:"CL", name:"Competencia Lectora", tipo:"Obligatoria",
- kicker:"Obligatoria · diciembre 2026",
+ kicker:"Obligatoria · PAES 2027",
  h1:`Competencia<br><em>Lectora</em>`,
  lead:`La prueba no evalúa contenidos que se memorizan: evalúa cómo lees. Aquí aprendes cada tipo de pregunta con su estrategia y practicas con textos originales al estilo PAES.`,
  facts:[["65","preguntas (60 cuentan)"],["2 h 30 min","≈ 21 min por texto"],["7","textos"],["4","alternativas"]],
  ejes:[{id:"X",name:"Estrategia"},{id:"L",name:"Localizar"},{id:"I",name:"Interpretar"},{id:"E",name:"Evaluar"}],
  radar:{rows:[{label:"Invierno · Adm. 2027",sub:"rendida junio 2026",parts:[["L",24],["I",33],["E",8]]}],total:65,
    note:`Más de un tercio de la prueba es localizar información, y la mitad es interpretar. Los textos fueron: dos artículos de divulgación, dos académicos, un cuento, una columna de opinión, un ensayo y una crónica.`},
- novedades:`El temario de Competencia Lectora no tiene cambios para diciembre 2026. Siguen 7 textos, literarios y no literarios, con 65 preguntas.`,
+ novedades:`El temario de Competencia Lectora no tiene cambios recientes. Siguen 7 textos, literarios y no literarios, con 65 preguntas.`,
  formatos:[["Información explícita","\"Según el texto…\": la respuesta está escrita, muchas veces con otras palabras."],["Función","\"¿Cuál es la función del párrafo 3?\" o \"¿Qué función cumple el ejemplo…?\". Salieron 10 en junio."],["Inferencia","\"Se puede inferir que…\". Hay que deducir algo no dicho, sin inventar."],["Aplicar o relacionar","Llevar la idea del texto a una situación nueva o compararla con otro fragmento."]],
  plan:[["Semana 1","Temas 1 y 2: estrategia y localizar. Haz un texto al día."],["Semana 2","Temas 3, 4 y 6: relaciones, inferencias y función."],["Semana 3","Temas 5, 7, 8, 9 y 10."],["Última semana","Ensayos oficiales completos con reloj: 2 h 30 min."]],
 });

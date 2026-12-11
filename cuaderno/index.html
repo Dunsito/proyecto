@@ -442,7 +442,7 @@ details.ej[open] .ej-top em{background:var(--rule);color:var(--ink)}
 .doc-box{background:var(--card);border:1.5px dashed var(--ink);border-radius:12px;padding:14px 16px;margin:10px 0;display:grid;gap:8px}
 .doc-box h3{font-size:1.05rem}
 .doc-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.btn.danger{background:var(--red);color:#fff;border-color:var(--red)}
+.btn.danger{background:var(--red);color:#2a0e07;border-color:var(--red)}
 .site-foot{margin-top:48px;padding-top:18px;border-top:1.5px dashed var(--rule);display:grid;gap:8px;font-size:.86rem;color:var(--ink-soft);max-width:820px}
 .site-foot nav{display:flex;flex-wrap:wrap;gap:6px 16px}
 .site-foot a{color:var(--ink);font-weight:700}
@@ -579,7 +579,7 @@ body.gated .side,body.gated .appbar,body.gated .score,body.gated .ad-rail{displa
 .intensiva{margin-top:36px;max-width:820px;background:var(--marker);color:var(--marker-ink);border:2px solid var(--ink);border-radius:18px;padding:18px 16px 16px;box-shadow:6px 6px 0 var(--ink)}
 .int-head h2{font-family:var(--f-display);font-weight:800;font-size:clamp(1.9rem,7vw,3rem);letter-spacing:.02em;line-height:1;margin:8px 0}
 .int-head p{margin:0 0 14px;font-size:1rem;max-width:60ch}
-.int-badge{display:inline-block;background:var(--red);color:#fff;font-weight:800;font-size:.85rem;border-radius:999px;padding:4px 12px}
+.int-badge{display:inline-block;background:var(--red);color:#2a0e07;font-weight:800;font-size:.85rem;border-radius:999px;padding:4px 12px}
 .int-grid{display:grid;gap:10px}
 @media (min-width:700px){ .int-grid{grid-template-columns:1.3fr 1fr 1fr} }
 .int-card{display:flex;flex-direction:column;gap:3px;background:var(--card);color:var(--ink);border:1.5px solid var(--ink);border-radius:14px;padding:12px 14px;text-decoration:none;min-height:44px}
@@ -778,8 +778,8 @@ body.gated .rail,body.gated .rs-strip{display:none!important}
 /* Cronómetro en la esquina superior derecha de la pregunta */
 .ens-q .q-top{align-items:center}
 .ens-q .ens-clock{margin-left:auto;display:inline-flex;align-items:center;gap:4px;background:var(--ink);color:var(--paper);border-radius:999px;padding:5px 12px;font-family:var(--f-display);font-size:1.05rem;box-shadow:2px 2px 0 var(--marker)}
-.ens-q .ens-clock.low{background:var(--red);color:#fff;text-decoration:none}
-.ens-q .ens-clock.over{background:var(--red);color:#fff;text-decoration:none}
+.ens-q .ens-clock.low{background:var(--red);color:#2a0e07;text-decoration:none}
+.ens-q .ens-clock.over{background:var(--red);color:#2a0e07;text-decoration:none}
 .ens-q .mk-btn{margin-left:8px}
 
 /* ===== Rueda del mouse sin trabas =====
@@ -1062,11 +1062,11 @@ body.landing #pick,body.landing #crumb,body.landing #score,body.landing #tbInten
 .lp-p b{font-family:var(--f-display);font-size:1.15rem}
 .lp-p small{font-size:.8rem;color:var(--ink-soft);line-height:1.25}
 .lp-p i{position:absolute;left:0;bottom:0;height:4px;width:var(--w);background:var(--green)}
-.lp-two{display:grid;gap:16px;padding-top:30px;align-items:start}
+.lp-two{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding-top:30px;align-items:start}
 @media (min-width:860px){ .lp-two{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px} }
 .lp-demo{background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:14px;box-shadow:5px 5px 0 var(--ink);scroll-margin-top:calc(var(--tb) + 12px)}
 .lp-demo-t{margin:0 0 8px;font-weight:800;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
-.dq{display:grid;gap:10px}
+.dq{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .dq-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .dq-badge{font-size:.78rem;font-weight:700;background:var(--accent-soft);color:var(--ink);border-radius:999px;padding:3px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:75%}
 .dq-n{font-size:.78rem;color:var(--ink-soft)}
@@ -1283,8 +1283,8 @@ const ST=x=>`<h4 class="st">${x}</h4>`;
   window.PRUEBAS=window.PRUEBAS||{};
   window.PRUEBAS.m1={
     id:"m1",short:"M1",name:"Competencia Matemática 1",tipo:"Obligatoria",legacy:true,
-    kicker:"Obligatoria · diciembre 2026",h1:`Competencia<br>Matemática <em>1</em>`,
-    lead:`Los 16 temas que entran este año, explicados parte por parte con ejemplos, y preguntas estilo PAES que se corrigen solas. Cada pregunta tiene su pizarra.`,
+    kicker:"Obligatoria · PAES 2027",h1:`Competencia<br>Matemática <em>1</em>`,
+    lead:`Los 16 temas de la prueba, explicados parte por parte con ejemplos, y preguntas estilo PAES que se corrigen solas. Cada pregunta tiene su pizarra.`,
     facts:[["65","preguntas (60 cuentan)"],["2 h 20 min","≈ 2 min c/u"],["Sin calculadora","practica a mano"],["Sin descuento","no dejes en blanco"]],
     ejes:[{id:"N",name:"Números"},{id:"A",name:"Álgebra y funciones"},{id:"G",name:"Geometría"},{id:"D",name:"Probabilidad y estadística"}],
     invCol:"Junio 2025",
@@ -1293,7 +1293,7 @@ const ST=x=>`<h4 class="st">${x}</h4>`;
     novedades:`El DEMRE agregó <mark>semejanza y escalas</mark> y <mark>cilindros</mark>. Nunca han salido en una PAES y tu libro Moraleja (septiembre 2025) usa el temario anterior. Están completos en el <a href="#t-semejanza">tema 12</a> y el <a href="#t-cuerpos">tema 11</a>.`,
     formatos:[["Análisis de error","Un desarrollo por pasos: ¿en cuál está el primer error?"],["¿Cuál afirmación es verdadera?","Revisa todas las alternativas."],["Traducir un enunciado","De palabras a una expresión o ecuación."],["Leer tablas y gráficos","Casi un tercio de la prueba."]],
     extra:["Sobre los \"10 años anteriores\"","La PAES existe desde fines de 2022; antes, la PDT y la PSU tenían otro temario. Por eso la predicción usa solo pruebas PAES. Las PSU antiguas sirven para practicar porcentajes, potencias, Pitágoras, probabilidad y semejanza; sáltate logaritmos, trigonometría, Euclides y ángulos en la circunferencia."],
-    plan:[["Semana 1","Temas 1, 2, 3 y 14. Casi un 40% de la prueba."],["Semana 2","Temas 13, 10, 5 y 6, más los nuevos 11 y 12."],["Semana 3","Temas 16, 8, 4, 9, 15 y 7."],["Última semana","Ensayos oficiales con reloj (2 h 20 min) y repaso de lo que fallaste."]],
+    plan:[["Semana 1","Temas 1, 2, 3 y 14. Casi un 40% de la prueba."],["Semana 2","Temas 13, 10, 5 y 6, más los nuevos 11 y 12."],["Semana 3","Temas 16, 8, 4, 9, 15 y 7."],["Última semana","Ensayos con reloj (2 h 20 min) y repaso de lo que fallaste."]],
     temas
   };
 })();
@@ -1319,7 +1319,7 @@ function loadMateria(p){
 }
 PRUEBAS.forEach(p=>{p.temas.sort((a,b)=>a.n-b.n);p.priority=[...p.temas].sort((a,b)=>b.mid-a.mid||a.n-b.n);p.maxMid=Math.max(...p.temas.map(t=>t.mid));p.invCol=p.invCol||"Junio 2026"});
 const PBY=Object.create(null); PRUEBAS.forEach(p=>PBY[p.id]=p);
-const LEVEL={siempre:["siempre","Sale siempre"],frecuente:["frecuente","Frecuente"],aveces:["aveces","A veces"],nuevo:["nuevo","Nuevo 2026"]};
+const LEVEL={siempre:["siempre","Sale siempre"],frecuente:["frecuente","Frecuente"],aveces:["aveces","A veces"],nuevo:["nuevo","Nuevo"]};
 const LVL={1:"Básico",2:"Intermedio",3:"Nivel PAES"};
 const LETTERS=["A","B","C","D","E"];
 const PALETTE=["var(--eN)","var(--eA)","var(--eG)","var(--eD)","var(--eE)"];
@@ -1512,7 +1512,7 @@ function openSheet(mode){
   else if(mode==="pruebas"){
     document.getElementById("sheetTitle").textContent="Elige la prueba";
     body.innerHTML=`<p class="sheet-note">Tu avance se guarda por separado en cada prueba.</p>`+PRUEBAS.map(p=>{const r=pruebaProgress(p);
-      return `<a class="trow${p===CUR?" on":""}" href="${homeHref(p)}"><span class="tn tn-p">${p.short}</span><span class="tname">${p.name}<small>${p.tipo} · ${p.temas.length} temas · ${r.n} preguntas</small></span>${ring(r.ok,r.n)}</a>`}).join("");
+      return `<a class="trow${p===CUR?" on":""}" href="${homeHref(p)}"><span class="tn tn-p">${p.short}</span><span class="tname">${p.name}<small>${p.tipo} · ${p.temas.length} temas</small></span>${ring(r.ok,r.n)}</a>`}).join("");
   } else {
     const p=CUR;
     document.getElementById("sheetTitle").textContent=`Temas · ${p.short}`;
@@ -1541,7 +1541,7 @@ const ADS_GAM=GAM_RE.test(String(CFG.adManagerIzq))&&GAM_RE.test(String(CFG.adMa
 const ADS_ADSENSE=!ADS_GAM&&/^ca-pub-\d{10,20}$/.test(String(CFG.adsenseCliente))&&/^\d{6,12}$/.test(String(CFG.adsenseSlotIzq))&&/^\d{6,12}$/.test(String(CFG.adsenseSlotDer));
 const ADS_REAL=ADS_GAM||ADS_ADSENSE;
 const ACCOUNT_MODE=["todo","practica","no"].includes(CFG.exigirCuenta)?CFG.exigirCuenta:"todo";
-const SITE={name:"DalePAES",contact:String(CFG.contacto||"").trim(),updated:"11 de noviembre de 2026"};
+const SITE={name:"DalePAES",contact:String(CFG.contacto||"").trim(),updated:"11 de diciembre de 2026"};
 const contactHTML=()=>/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(SITE.contact)?`<a href="mailto:${esc(SITE.contact)}">${esc(SITE.contact)}</a>`:`<b>(correo de contacto pendiente)</b>`;
 const validContact=()=>/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(SITE.contact);
 const reportHref=(p,t,i,id)=>"mailto:"+SITE.contact+"?subject="+encodeURIComponent(`Error en ${p.short} · ${t.name} · pregunta ${i+1}`)+"&body="+encodeURIComponent(`Código: ${id}\n\nQué está mal:\n`);
@@ -1572,7 +1572,7 @@ const DOCS=Object.assign(Object.create(null),{
   <h2>7. Menores de edad</h2>
   <p>El sitio está pensado para estudiantes, muchos menores de 18 años. Para crear una cuenta debes declarar que tienes 14 años o más, o que cuentas con autorización de tu madre, padre o tutor. Pedimos el mínimo de datos: correo, nombre (puede ser solo tu primer nombre o un apodo) y contraseña.</p>
   <h2>8. Tus derechos</h2>
-  <p>En Chile la protección de datos personales se rige por la Ley N° 19.628 y por la Ley N° 21.719, cuya entrada en vigencia está prevista para el 1 de diciembre de 2026. Tienes derecho a acceder a tus datos, rectificarlos, suprimirlos y oponerte a su tratamiento. En <b>Mi cuenta → Mis datos</b> puedes <b>descargar</b> todo lo que guardamos de ti, borrar tu avance o borrar tu cuenta completa. Para otras solicitudes, escríbenos; te pediremos iniciar sesión para comprobar que la cuenta es tuya.</p>
+  <p>En Chile la protección de datos personales se rige por la Ley N° 19.628 y por la Ley N° 21.719, que entró en vigencia el 1 de diciembre de 2026. Tienes derecho a acceder a tus datos, rectificarlos, suprimirlos y oponerte a su tratamiento. En <b>Mi cuenta → Mis datos</b> puedes <b>descargar</b> todo lo que guardamos de ti, borrar tu avance o borrar tu cuenta completa. Para otras solicitudes, escríbenos; te pediremos iniciar sesión para comprobar que la cuenta es tuya.</p>
   <h2>9. Seguridad</h2>
   <ul><li>Las contraseñas se guardan con bcrypt y nunca en texto legible.</li><li>Las tablas no son accesibles desde internet: la página solo puede usar unas pocas funciones (crear cuenta, iniciar sesión, ver o completar tu cuenta, cambiar la contraseña, borrar la cuenta, y leer, guardar o borrar tu avance). Cada una exige tu sesión y solo actúa sobre tu propia cuenta.</li><li>Rechazamos las contraseñas más usadas (como 12345678) y bloqueamos la cuenta 15 minutos tras 5 intentos fallidos.</li><li>El avance que llega a la base se revisa: si no tiene la forma esperada o es demasiado grande, se rechaza.</li><li>Las sesiones van firmadas y vencen a los 30 días.</li><li>El sitio se sirve por HTTPS y su política de seguridad impide ejecutar código de otros sitios.</li></ul>
   <h2>10. Cambios</h2>
@@ -1582,7 +1582,7 @@ const DOCS=Object.assign(Object.create(null),{
   <h2>1. Qué es este sitio</h2>
   <p>Material de estudio gratuito para la PAES: explicaciones, ejemplos, preguntas de práctica y enlaces a documentos oficiales. Las preguntas y textos del sitio son <b>originales, de estilo PAES</b>; no son preguntas oficiales ni filtradas.</p>
   <h2>2. Sin garantías</h2>
-  <p>Hacemos nuestro mejor esfuerzo para que el contenido sea correcto y esté al día con los temarios oficiales, pero puede tener errores. No garantizamos ningún puntaje ni resultado. Las predicciones sobre qué temas saldrán son estimaciones basadas en pruebas anteriores. Ante cualquier duda, manda la información oficial del DEMRE. Si encuentras un error, avísanos.</p>
+  <p>Hacemos nuestro mejor esfuerzo para que el contenido sea correcto y esté al día con los temarios oficiales, pero puede tener errores. No garantizamos ningún puntaje ni resultado. Las predicciones sobre qué temas saldrán son estimaciones basadas en pruebas anteriores. Ante cualquier duda, vale la información oficial del DEMRE. Si encuentras un error, avísanos.</p>
   <h2>3. No afiliación</h2>
   <p>${SITE.name} no pertenece ni está asociado al DEMRE, a la Universidad de Chile, al Ministerio de Educación ni a ninguna institución oficial. La PAES es aplicada por el DEMRE de la Universidad de Chile. Los nombres de instituciones se usan solo para identificar sus documentos.</p>
   <h2>4. Cuentas</h2>
@@ -1611,7 +1611,7 @@ ${ADS_REAL?`  <h2>5. Anuncios</h2>
   <ul><li>Temarios oficiales y pruebas publicadas por el DEMRE, usados para elegir los temas y estimar cuántas preguntas salen de cada uno.</li><li>Textos escolares y recursos del Ministerio de Educación (curriculumnacional.cl), enlazados como guías.</li><li>Guías de repaso de otras instituciones educativas, enlazadas en su sitio original.</li></ul>
   <p>Las explicaciones y preguntas son originales y fueron redactadas con ayuda de inteligencia artificial a partir de los temarios públicos; no usan preguntas oficiales. Pueden contener errores: si encuentras uno, avísanos.</p>
   <h2>Servicios usados</h2>
-  <p>Alojamiento del sitio: Cloudflare Pages. Base de datos de cuentas: Supabase.${STATS_ON?" Estadísticas de visitas: Cloudflare Web Analytics.":""}${ADS_REAL?" Anuncios: Google "+(ADS_GAM?"Ad Manager":"AdSense")+".":""} Tipografías: Atkinson Hyperlegible (Braille Institute), Bricolage Grotesque y Caveat, con licencia SIL Open Font License, incluidas en el propio sitio.</p>
+  <p>Alojamiento del sitio: Cloudflare. Base de datos de cuentas: Supabase.${STATS_ON?" Estadísticas de visitas: Cloudflare Web Analytics.":""}${ADS_REAL?" Anuncios: Google "+(ADS_GAM?"Ad Manager":"AdSense")+".":""} Tipografías: Atkinson Hyperlegible (Braille Institute), Bricolage Grotesque y Caveat, con licencia SIL Open Font License, incluidas en el propio sitio.</p>
   <h2>Accesibilidad</h2>
   <p>El sitio usa una tipografía diseñada para baja visión, buen contraste y modo oscuro automático, y se puede usar con teclado. Si algo no te funciona, escríbenos.</p>`}
 });
@@ -1870,14 +1870,13 @@ let gateTabSet=false;
 function renderGate(){
   document.body.classList.add("gated"); curTemaId=null;
   document.getElementById("crumb").textContent=session?"Completa tu cuenta":"Crea tu cuenta"; document.title="DalePAES · Crea tu cuenta gratis";
-  const nq=PRUEBAS.reduce((a,p)=>a+p.temas.reduce((b,t)=>b+t.qs.length,0),0);
   if(!gateTabSet){gateTabSet=true; if(!store.get("paes:visto",false)) acctTab="signup"}
   document.getElementById("view").innerHTML=`<section class="gate">
     <div class="gate-intro">
-      <p class="hero-kicker">Gratis · PAES diciembre 2026</p>
+      <p class="hero-kicker">Gratis · PAES 2027</p>
       <h1>Dale<em>PAES</em></h1>
       <p class="hero-lead">${ACCOUNT_MODE==="todo"?"Crea tu cuenta gratis para empezar.":"Para practicar necesitas una cuenta gratis."} Solo te pedimos tu nombre, tu correo y una contraseña.</p>
-      <ul class="gate-list"><li><b>${PRUEBAS.length} pruebas:</b> Lectora, M1, M2, Biología, Física, Química e Historia</li><li><b>${nq} preguntas</b> estilo PAES que se corrigen solas</li><li>Explicaciones con ejemplos, guías y pizarra para cada pregunta</li></ul>
+      <ul class="gate-list"><li><b>${PRUEBAS.length} pruebas:</b> Lectora, M1, M2, Biología, Física, Química e Historia</li><li><b>Preguntas</b> estilo PAES que se corrigen solas</li><li>Explicaciones con ejemplos, guías y pizarra para cada pregunta</li></ul>
     </div>
     <div class="gate-form" id="gateForm"></div>
   </section>`;
@@ -2164,7 +2163,7 @@ function renderIntensivo(p){
   </section>
   <section class="block">
     <p class="eyebrow">Cómo están hechos</p>
-    <h2>Lo más probable de diciembre</h2>
+    <h2>Lo más probable en la prueba</h2>
     <p class="sub">${DESC[E.desc]||""}</p>
     <div class="panel"><div class="stack"><div class="stack-row"><div class="stack-label">Cada ensayo<small>${E.ensayos[0].qs.length} preguntas</small></div>
       <div class="bar">${E.groups.map(G=>`<span style="width:${(dist[G.id]/N0*100).toFixed(2)}%;background:${gColor(E,G.id)}">${dist[G.id]}</span>`).join("")}</div></div></div>
@@ -2172,9 +2171,9 @@ function renderIntensivo(p){
     <details class="panel ens-temas"><summary>Ver preguntas por tema</summary><table class="qtable"><tr><th>Tema</th><th>Preguntas</th></tr>${Object.keys(temas).map(id=>`<tr><td style="text-align:left">${tname(id)}</td><td>${temas[id]}</td></tr>`).join("")}</table></details>
     <section class="closing">
       <h3>Cómo sacarles el jugo</h3>
-      <ul><li><b>Hazlo como el día de la prueba:</b> sin calculadora, en un lugar tranquilo y de una sola vez.</li><li><b>No dejes ninguna en blanco:</b> en la PAES no se descuenta por error.</li><li><b>Después, repasa solo lo que fallaste</b> con el botón "Repasar tema" del resultado.</li><li><b>Uno cada 2 o 3 días</b> hasta la prueba: así llegas con ${E.ensayos.length} ensayos hechos.</li></ul>
+      <ul><li><b>Hazlo como el día de la prueba:</b> sin calculadora, en un lugar tranquilo y de una sola vez.</li><li><b>No dejes ninguna en blanco:</b> en la PAES no se descuenta por error.</li><li><b>Después, repasa solo lo que fallaste</b> con el botón "Repasar tema" del resultado.</li><li><b>Uno cada 1 o 2 semanas</b> al comienzo y, cuando falte poco, uno cada 2 o 3 días: así llegas con ${E.ensayos.length} ensayos hechos.</li></ul>
     </section>
-    <p class="sources" style="margin-top:14px">Las preguntas son originales, de estilo PAES, y no son preguntas oficiales: nadie conoce las de diciembre. ${E.conv?`El puntaje se estima con la ${esc(E.convFuente)}; el real depende de la tabla de cada año.`:"Para esta prueba no doy puntaje: muestro tu porcentaje de logro, porque no tengo la tabla oficial de conversión."}</p>
+    <p class="sources" style="margin-top:14px">Las preguntas son originales, de estilo PAES, y no son preguntas oficiales: nadie conoce las de la prueba real. ${E.conv?`El puntaje se estima con la ${esc(E.convFuente)}; el real depende de la tabla de cada año.`:"Para esta prueba no doy puntaje: muestro tu porcentaje de logro, porque no tengo la tabla oficial de conversión."}</p>
   </section>`;
   appbar([
     {icon:"swap",label:"Prueba",id:"abPrueba",onclick:()=>openSheet("pruebas")},
@@ -2356,7 +2355,7 @@ function renderEnsResult(p,E,e,st){
     <div class="panel pred-wrap" style="display:block"><table class="pred"><thead><tr><th>Tema</th><th>Correctas</th><th></th></tr></thead><tbody>
       ${temaRows.map(r=>`<tr><td>${temaName(p,r.id)}</td><td class="num ${r.pc>=0.8?"good":r.pc<0.5?"bad":""}">${r.ok}/${r.n}</td><td><a class="btn" href="${L(p_temaHref(p,r.id))}">Repasar</a></td></tr>`).join("")}
     </tbody></table></div>
-    <p class="sources">${E.conv?`Puntaje estimado con la ${esc(E.convFuente)}. El puntaje real de diciembre depende de la tabla de ese año.`:"Logro = correctas sobre las preguntas que cuentan (5 son piloto)."}</p>
+    <p class="sources">${E.conv?`Puntaje estimado con la ${esc(E.convFuente)}. El puntaje real depende de la tabla de ese año.`:"Logro = correctas sobre las preguntas que cuentan (5 son piloto)."}</p>
   </section>`;
   document.getElementById("ensRetry").onclick=()=>{const b=document.getElementById("ensRetry");
     if(b.dataset.armed){try{localStorage.removeItem(ensKey(e))}catch(x){} tomb("e",e.id); syncSoon(); localKeys().filter(k=>k.startsWith(`m1v2:board:ens-${e.id}-`)).forEach(k=>{try{localStorage.removeItem(k)}catch(x){}}); navTo(ensHref(e)); route(); return}
@@ -2556,7 +2555,7 @@ function drawMeta(){
       ${tabla}
       <h2 class="meta-h">📅 Tu plan de hoy ${dl>0?`<small>quedan ${dl} días</small>`:""}</h2>
       ${plan.length?`<div class="meta-plan">${plan.map(t=>`<a href="${t.href}"><span class="mp-ic">${t.ic}</span><span><b>${t.t}</b><small>${t.s}</small></span>${ICON.play}</a>`).join("")}</div>`:`<p class="sub">¡Terminaste todo lo de tus pruebas! Repite ensayos para afirmar el puntaje.</p>`}
-      <p class="sub meta-how">El plan cambia solo: se enfoca en las pruebas que más pesan en tu carrera y donde más puntos puedes ganar. Tu puntaje en cada prueba sale de tus últimos 3 ensayos (o de tu práctica si aún no haces ensayos) y es <b>aproximado</b>: el real depende de la tabla de diciembre.</p>
+      <p class="sub meta-how">El plan cambia solo: se enfoca en las pruebas que más pesan en tu carrera y donde más puntos puedes ganar. Tu puntaje en cada prueba sale de tus últimos 3 ensayos (o de tu práctica si aún no haces ensayos) y es <b>aproximado</b>: el real depende de la tabla de ese año.</p>
     </div>`;
   }
   V.innerHTML=`<section class="meta-wrap">
@@ -2578,7 +2577,7 @@ function drawMeta(){
     ${c?(ci?`<p class="meta-corte">✅ Corte del año pasado: <b>${fmtCorte(ci.v)}</b> <small>${ci.txt}${ci.url?` · <a href="${esc(ci.url)}" target="_blank" rel="noopener">fuente oficial</a>`:""}${m.corte?` · estás usando el que escribiste (${m.corte})`:""}</small></p>`
       :`<p class="meta-corte no">Todavía no tengo el corte oficial de esta carrera: escríbelo arriba si lo sabes.</p>`):""}
     ${res}
-    <p class="sources">Mi meta está <b>en prueba</b>: puede tener errores. Ponderaciones: ${esc(CARR.fuente)}. Revisa siempre la información oficial antes de postular.</p>
+    <p class="sources">Mi meta está <b>en prueba</b>: puede tener errores. Ponderaciones: ${esc(CARR.fuente)}. Las de tu año se publican a fines de ese año; mientras tanto, estas sirven de guía. Revisa siempre la información oficial antes de postular.</p>
   </section>`;
   const val=id=>document.getElementById(id).value;
   const save=()=>{const n=metaGet();
@@ -2704,7 +2703,7 @@ function ensayosList(p,title){
 function renderInicio(p){
   curTemaId=null; renderSide("inicio");
   document.getElementById("crumb").textContent=p.name;
-  const totalQ=p.temas.reduce((a,t)=>a+t.qs.length,0), d=daysLeft(), nx=continueTarget(p);
+  const d=daysLeft(), nx=continueTarget(p);
   const legend=p.ejes.map(e=>`<span><i style="background:${ejeColor(p,e.id)}"></i>${e.name}</span>`).join("");
   const avAsk=session&&accountsOn()&&store.get(AV_OK,null)===null;
   document.getElementById("view").innerHTML=`
@@ -2713,7 +2712,7 @@ function renderInicio(p){
   <section class="hero">
     <p class="hero-kicker">${p.kicker}</p>
     <h1>${p.h1}</h1>
-    <p class="hero-lead">${p.lead} ${p.temas.length} temas y ${totalQ} preguntas.</p>
+    <p class="hero-lead">${p.lead} ${p.temas.length} temas.</p>
     <div class="countdown">${d>0?`<span class="n">${d}</span><p><b>días</b> para la PAES 2027<br>fines de noviembre (fecha aprox.)</p>`:`<p>La PAES Regular 2027 se rinde a fines de noviembre.</p>`}</div>
     ${nx?`<a class="continue" href="${temaHref(p,nx,temaProgress(p,nx).done?"p":"t")}"><span><small>${temaProgress(p,nx).done?"Sigue practicando":"Empieza por aquí"}</small><b>${nx.n}. ${nx.name}</b></span>${ICON.play}</a>`:""}
     ${metaCardHTML(p)}
@@ -2726,11 +2725,11 @@ function renderInicio(p){
   <section class="block">
     <p class="eyebrow">Tu ruta</p>
     <h2>Temas en orden de prioridad</h2>
-    <p class="sub">Primero los que más preguntas traen. "${p.invCol}" es lo que salió en la PAES de Invierno de esa fecha; la estimación para diciembre es mía, basada en las pruebas oficiales.</p>
+    <p class="sub">Primero los que más preguntas traen. "${p.invCol}" es lo que salió en la PAES de Invierno de esa fecha; la estimación para la próxima PAES es mía, basada en las pruebas oficiales.</p>
     <div class="rank-list">${p.priority.map((t,i)=>{const [cls,lbl]=LEVEL[t.level];const r=temaProgress(p,t);
       return `<a class="rcard" href="${temaHref(p,t,"t")}"><span class="rk">${i+1}</span><span><span class="nm">${t.n}. ${t.name}</span><span class="meta"><span class="chip ${cls}">${lbl}</span>${meter(p,t.mid)} ${rangeTxt(t)}</span></span>${ring(r.ok,r.n)}</a>`}).join("")}</div>
     <div class="panel pred-wrap"><table class="pred">
-      <thead><tr><th></th><th>Tema</th><th>${p.invCol}</th><th>Estimación dic.</th><th>Prioridad</th><th>Tu avance</th></tr></thead>
+      <thead><tr><th></th><th>Tema</th><th>${p.invCol}</th><th>Estimación</th><th>Prioridad</th><th>Tu avance</th></tr></thead>
       <tbody>${p.priority.map((t,i)=>{const [cls,lbl]=LEVEL[t.level];const r=temaProgress(p,t);return `<tr>
         <td class="rank">${i+1}</td><td><a href="${temaHref(p,t,"t")}">${t.n}. ${t.name}</a></td>
         <td class="num">${t.inv===0?"—":t.inv}</td><td class="num">${meter(p,t.mid)} ${t.range}</td>
@@ -2749,13 +2748,13 @@ function renderInicio(p){
         <div class="bar" role="img" aria-label="${row.label}: ${row.parts.map(([id,v])=>(p.ejes.find(e=>e.id===id)||{}).name+' '+v).join(', ')}">${row.parts.map(([id,v])=>`<span style="width:${(v/tot*100).toFixed(2)}%;background:${ejeColor(p,id)}">${v}</span>`).join("")}</div></div>`}).join("")}</div>
       <div class="legend">${legend}</div>
     </div>
-    <div class="panel callout-new"><h3>Lo nuevo de diciembre 2026</h3><p>${p.novedades}</p></div>
+    <div class="panel callout-new"><h3>Lo nuevo del temario</h3><p>${p.novedades}</p></div>
     <div class="twocol">
       <div class="panel"><h3>Formatos que se repiten</h3><ul class="styles">${p.formatos.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join("")}</ul></div>
       ${p.extra?`<div class="panel"><h3>${p.extra[0]}</h3><p style="font-size:.95rem">${p.extra[1]}</p></div>`:`<div class="panel"><h3>Cómo usar esta sección</h3><p style="font-size:.95rem">Cada tema tiene dos pestañas: en <b>Aprende</b> lees las partes con sus ejemplos; en <b>Practica</b> respondes de a una pregunta, de básicas a nivel PAES, con la pizarra al lado.</p></div>`}
     </div>
     <section class="closing">
-      <h3>Plan para las semanas que quedan</h3>
+      <h3>Plan para las últimas semanas</h3>
       <ul>${p.plan.map(([a,b])=>`<li><b>${a}:</b> ${b}</li>`).join("")}</ul>
     </section>
     ${ensayosList(p,"Ensayos oficiales DEMRE para descargar")}
@@ -2835,7 +2834,7 @@ function renderCrear(p){
           return `<p class="cr-eje"><i style="background:${ejeColor(p,e.id)}"></i>${e.name}</p><div class="cr-temas">${ts.map(t=>{const c=pool.filter(q=>q.t===t.id).length;
             return `<label class="cr-tema${S.temas.has(t.id)?" on":""}"><input type="checkbox" data-t="${t.id}"${S.temas.has(t.id)?" checked":""}><span>${t.n}. ${esc(t.name)}</span></label>`}).join("")}</div>`}).join("")}</div>
       <div class="cr-step"><h3><span>3</span> Cantidad de preguntas</h3><div class="cr-pills">${[5,10,20,30,45,65].map(x=>`<button class="cr-pill${S.n===x?" on":""}" type="button" data-n="${x}"${!ia&&x>a&&x>10?" disabled":""}>${x}</button>`).join("")}</div>
-        <p class="cr-note">${ia?"La IA escribe preguntas nuevas de los temas que elegiste y otra IA las revisa antes de dártelas. Tarda unos 20 segundos (hasta 1 minuto con 45 o 65 preguntas). Máximo 10 ensayos con IA al día.":a?(a>=S.n?"Cada ensayo sale distinto: se arma al azar con miles de preguntas de los temas que marcaste, y primero usa las que aún no has visto.":"Con lo que elegiste alcanzan pocas preguntas: marca más temas u otra dificultad para ensayos más largos."):"No hay preguntas con esa combinación: elige más temas u otra dificultad."}</p></div>
+        <p class="cr-note">${ia?"La IA escribe preguntas nuevas de los temas que elegiste y otra IA las revisa antes de dártelas. Tarda unos 20 segundos (hasta 1 minuto con 45 o 65 preguntas). Máximo 10 ensayos con IA al día.":a?(a>=S.n?"Cada ensayo sale distinto: se arma al azar con los temas que marcaste y primero usa las preguntas que aún no has visto.":"Con lo que elegiste alcanzan pocas preguntas: marca más temas u otra dificultad para ensayos más largos."):"No hay preguntas con esa combinación: elige más temas u otra dificultad."}</p></div>
       <div class="cr-go"><div><b>${n} preguntas</b><span>⏱ ${min} min · como en la PAES, ~${Math.round(segQ/6)/10} min por pregunta</span></div>
         <button class="btn primary lp-big" type="button" id="crGo"${n&&S.temas.size&&!(ia&&accountsOn()&&!session)?"":" disabled"}>✨ Generar ensayo</button></div>
     </div>
@@ -2965,9 +2964,9 @@ function renderPortada(){
       <p class="lp-note">${d>0?`⏰ Quedan <b>${d} días</b> para la PAES 2027`:"⏰ PAES 2027 · fines de noviembre"}</p>
       <p class="lp-q">¿Vas a dar la PAES 2027?</p>
       <h1>¿Llevas más racha en TikTok <em>que en el cuaderno?</em> <span class="lp-bird" aria-hidden="true">🔥</span></h1>
-      <p class="lp-lead"><b>Parte antes que todos</b>: unos minutos al día desde ahora valen más que un mes de pánico en noviembre<span class="lp-lx">: ${S.ensayos} ensayos con reloj, ${fmtMil(S.total)}+ preguntas explicadas y lecciones de todas las pruebas</span>.</p>
+      <p class="lp-lead"><b>Parte antes que todos</b>: unos minutos al día desde ahora valen más que un mes de pánico en noviembre<span class="lp-lx">: ${S.ensayos} ensayos con reloj, preguntas explicadas y lecciones de todas las pruebas</span>.</p>
       <div class="lp-cta"><a class="btn primary lp-big" href="#pruebas">Abrir mi cuaderno ✏️</a><a class="btn lp-big" href="#demo">Hacer una pregunta de prueba</a></div>
-      <ul class="lp-checks"><li>100% gratis</li><li>Sin correo ni tarjeta</li><li>Funciona sin internet</li></ul>
+      <ul class="lp-checks"><li>100% gratis</li><li>Sin tarjeta ni pagos</li><li>Funciona sin internet</li></ul>
     </div>
   </section>
   <section class="lp-block" id="pruebas">
@@ -2983,7 +2982,7 @@ function renderPortada(){
         <li><b>Lee y practica</b><span>Los temas van en orden de lo que más sale. Cada respuesta trae su explicación.</span></li>
         <li><b>Mide tu avance</b><span>Ensayos con reloj, puntaje estimado y qué temas repasar.</span></li>
       </ol>
-      <div class="lp-nums"><span><b>${fmtMil(S.total)}+</b>preguntas</span><span><b>${S.ensayos}</b>ensayos</span><span><b>${S.pruebas}</b>pruebas</span><span><b>$0</b>gratis</span></div>
+      <div class="lp-nums"><span><b>${S.ensayos}</b>ensayos</span><span><b>∞</b>ensayos propios</span><span><b>${S.pruebas}</b>pruebas</span><span><b>$0</b>gratis</span></div>
     </div>
   </section>
   ${planesHTML()}
@@ -2993,7 +2992,7 @@ function renderPortada(){
       <p class="lp-about-t">${esc(SITE.name)} es un proyecto <b>independiente y gratuito</b>, hecho en Chile. Creemos que prepararse para la PAES no debería depender de cuánto puedas pagar por un preu: por eso lo esencial es gratis y seguirá siéndolo.</p>
       <div class="lp-vals">
         <div><b>📖 Preguntas propias</b><span>Todas son originales, al estilo PAES. No copiamos material del DEMRE.</span></div>
-        <div><b>🔒 Tu privacidad primero</b><span>No pedimos correo ni nombre y no guardamos tu IP. <a href="${L("privacidad")}">Ver la política</a>.</span></div>
+        <div><b>🔒 Tu privacidad primero</b><span>Pedimos solo lo mínimo (nombre, correo y contraseña) y no guardamos tu IP. <a href="${L("privacidad")}">Ver la política</a>.</span></div>
         <div><b>🤝 Hecho para ayudar</b><span>Sin anuncios encima del contenido y sin trucos para que pagues.${validContact()?` ¿Ideas o errores? Escríbenos: ${contactHTML()}.`:""}</span></div>
       </div>
     </div>
@@ -3004,10 +3003,10 @@ function renderPortada(){
       <details><summary>¿De verdad es gratis?</summary><p>Sí. Lecciones, preguntas y ensayos son gratis y sin límites. El Pase Pro costará $5.990 (pago único), pero si creas tu cuenta antes del 31 de enero lo tienes gratis.</p></details>
       <details><summary>¿Necesito una cuenta?</summary><p>${mustAccount()?"Sí, una cuenta gratis: solo tu nombre, tu correo y una contraseña. Con ella sigues tu avance en el celular y el computador.":"No. Tu avance queda en tu dispositivo. Con tu cuenta gratis (solo nombre, correo y contraseña) lo sigues en el celular y el computador."}</p></details>
       <details><summary>¿Son las preguntas oficiales?</summary><p>No: son preguntas originales al estilo PAES. Las pruebas oficiales están en el sitio del DEMRE.</p></details>
-      <details><summary>Me quedan pocos días, ¿me sirve?</summary><p>Sí. Empieza por los temas que más salen (aparecen primero) y haz un ensayo cada 2 o 3 días.</p></details>
+      <details><summary>Todavía falta mucho, ¿me sirve empezar ya?</summary><p>Sí. Empezar temprano te deja repasar con calma: parte por los temas que más salen (aparecen primero), haz un ensayo cada 1 o 2 semanas y, cuando se acerque la prueba, uno cada 2 o 3 días.</p></details>
     </div>
   </section>
-  <section class="lp-final"><h2>Cada pregunta que haces hoy es un punto más en diciembre.</h2><a class="btn primary lp-big" href="#pruebas">Abrir mi cuaderno ✏️</a></section>`;
+  <section class="lp-final"><h2>Cada pregunta que haces hoy es un punto más en noviembre.</h2><a class="btn primary lp-big" href="#pruebas">Abrir mi cuaderno ✏️</a></section>`;
   lavaStart();
   const tm=document.querySelector(".tbn-meta"); if(tm) tm.href=L("meta");
   const tc=document.querySelector(".tbn-crear"); if(tc) tc.href=L("crear");
@@ -3041,7 +3040,7 @@ function lavaStart(){
 /* Planes: Gratis = lo que el sitio ya tiene. Pro: $5.990 pago único, gratis para quien se registre antes del 31 de enero de 2027. */
 function planesHTML(){
   const S=siteStats();
-  const gratis=[`Lecciones de las ${S.pruebas} pruebas`,`${fmtMil(S.total)}+ preguntas con explicación`,`${S.ensayos} ensayos con reloj, ilimitados`,"Puntaje estimado y % de logro","Avance en PC y celular con tu cuenta"];
+  const gratis=[`Lecciones de las ${S.pruebas} pruebas`,"Preguntas explicadas paso a paso",`${S.ensayos} ensayos con reloj, ilimitados`,"Puntaje estimado y % de logro","Avance en PC y celular con tu cuenta"];
   const pro=[`<a href="${L(CUR.id+"-crear")}">Ensayos a tu medida</a>, con preguntas que no has visto`,"Tutor con IA <small>(pronto)</small>",`<a href="${L("meta")}">Puntaje para tu carrera</a>`,`<a href="${L("meta")}">Plan diario según tu carrera</a>`,"Ensayos en PDF <small>(pronto)</small>"];
   return `<section class="lp-block" id="planes">
     <h2><span class="lp-n">03</span> Planes</h2>
@@ -3129,12 +3128,12 @@ function intensivaHTML(p,d){
     :`<a class="int-card" href="${temaHref(p,p.priority[0],"p")}"><small>Práctica rápida</small><b>Sin errores pendientes</b><em>Practica ${p.priority[0].n}. ${p.priority[0].name}, el tema que más sale</em></a>`;
   let plan="";
   if(d>0){const pend=E?E.ensayos.filter(e=>!ensState(e).done).length:0, cada=pend?Math.max(1,Math.floor((d-1)/pend)):0;
-    plan=`<div class="int-card plan"><small>Tu plan de ${d} día${d>1?"s":""}</small><b>${pend?`1 ensayo cada ${cada===1?"día":cada+" días"}`:"Repaso de errores"}</b>
+    plan=`<div class="int-card plan"><small>Tu plan de ${d} día${d>1?"s":""}</small><b>${pend?(cada>14?"1 ensayo cada 2 semanas":`1 ensayo cada ${cada===1?"día":cada+" días"}`):"Repaso de errores"}</b>
       <em>${pend?`Te quedan ${pend} ensayo${pend>1?"s":""}. Los días sin ensayo, corrige errores 30 minutos.`:"Rehaz los temas en rojo de tus ensayos y descansa la víspera."}</em></div>`}
   const otras=PRUEBAS.filter(x=>x!==p&&ensOf(x)).map(x=>{const E2=ensOf(x),dn=E2.ensayos.filter(e=>ensState(e).done).length;return `<a href="${ensHomeHref(x)}">${x.short} <small>${dn}/${E2.ensayos.length}</small></a>`}).join("");
   return `<section class="intensiva" aria-labelledby="intH">
     <div class="int-head">${d>0?`<span class="int-badge">⏳ Quedan ${d} día${d>1?"s":""}</span>`:""}<h2 id="intH">PRÁCTICA INTENSIVA</h2>
-      <p>${d>0?"Faltan pocos días.":"Últimos repasos."} Lo que más sube tu puntaje ahora: ensayos completos con reloj y corregir lo que fallas.</p></div>
+      <p>${d>60?"Aún queda tiempo, y empezar temprano ayuda.":d>0?"Faltan pocos días.":"Últimos repasos."} Lo que más sube tu puntaje ahora: ensayos completos con reloj y corregir lo que fallas.</p></div>
     <div class="int-grid">${ensCard}${errCard}${plan}</div>
     ${otras?`<nav class="int-otras" aria-label="Ensayos de otras pruebas"><span>Ensayos de otras pruebas:</span>${otras}</nav>`:""}
   </section>`;
@@ -3330,7 +3329,7 @@ function showWelcome(){
   const w=document.createElement("div"); w.className="welcome"; w.setAttribute("role","dialog"); w.setAttribute("aria-modal","true"); w.setAttribute("aria-labelledby","wTitle");
   w.innerHTML=`<div class="welcome-box">
     <button class="welcome-x" type="button" aria-label="Cerrar">×</button>
-    ${d>0?`<div class="w-count"><b>${d}</b><span id="wTitle">día${d>1?"s":""} para la PAES<small>30 nov – 2 dic</small></span></div>`:`<p id="wTitle" class="w-hi">¡Hola!</p>`}
+    ${d>0?`<div class="w-count"><b>${d}</b><span id="wTitle">día${d>1?"s":""} para la PAES<small>fines de noviembre (fecha aprox.)</small></span></div>`:`<p id="wTitle" class="w-hi">¡Hola!</p>`}
     ${invitar?`<div class="w-acc"><h4>☁️ PC y celular</h4><p>Crea una cuenta gratis y sigue tu avance en cualquier dispositivo.</p>
       <button class="btn primary wide" type="button" id="wAcct">Crear cuenta o entrar</button>
       <button class="btn wide" type="button" id="wGo">Ahora no, a estudiar</button></div>`

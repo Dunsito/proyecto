@@ -27,7 +27,7 @@ const G={
  },
  fis:{
   ondas:[["Texto Física 1° y 2° medio (Mineduc), lección 1: las ondas, pág. 6",T.fis]],
-  fenomenos:[["Texto Física 1° y 2° medio (Mineduc), lección 2: el sonido, pág. 16",T.fis],["Guía de sonido con ejercicios y respuestas (Instituto San Lorenzo)","https://isl.cl/wp-content/uploads/2020/05/Guia-N%C2%B05-Sonido-I-medio.pdf"]],
+  fenomenos:[["Texto Física 1° y 2° medio (Mineduc), lección 2: el sonido, pág. 16",T.fis]],
   espectro:[["Texto Física 1° y 2° medio (Mineduc), lección 3: la luz y su naturaleza, pág. 36",T.fis]],
   optica:[["Texto Física 1° y 2° medio (Mineduc), lección 4: aplicaciones de la luz, pág. 44",T.fis]],
   tierra:[["Texto Física 1° y 2° medio (Mineduc), lecciones 5 y 6: sismos, pág. 60",T.fis]],

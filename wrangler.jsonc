@@ -22,8 +22,8 @@
   "vars": {
     // Dominio oficial: quien entra por *.workers.dev o por www. llega aquí (ver worker/index.js).
     "DOMINIO": "dalepaes.online",
-    // Ensayos con IA encendidos (si se pone en el panel de Cloudflare se borra en cada publicación).
-    "IA_ACTIVA": "si",
+    // Ensayos con IA APAGADOS (pedido del dueño; el sitio usa el banco). Para encenderlos: "si" (y el secreto GEMINI_API_KEY).
+    "IA_ACTIVA": "no",
     "SUPABASE_URL": "https://quiiamnervgonrgpbsac.supabase.co",
     "SUPABASE_KEY": "sb_publishable_yiQDfuldnpIKQtbX_Tc4vQ_nNikNEZ6"
   }

@@ -6,14 +6,14 @@ const P = window.PRUEBAS.qui = {temas:[]};
 const sub=n=>String(n).replace(/\d/g,d=>"₀₁₂₃₄₅₆₇₈₉"[d]);
 Object.assign(P,{
  id:"qui", short:"QUI", name:"Ciencias · Química", tipo:"Electiva",
- kicker:"Ciencias · diciembre 2026",
+ kicker:"Ciencias · PAES 2027",
  h1:`Ciencias<br><em>Química</em>`,
  lead:`Materia y átomos, química orgánica, estequiometría y disoluciones: todo el temario de Química 2027, con los cálculos paso a paso y preguntas estilo PAES.`,
  facts:C.facts,
  ejes:[{id:"A",name:"Materia y átomo"},{id:"O",name:"Química orgánica"},{id:"R",name:"Reacciones y estequiometría"},{id:"D",name:"Disoluciones"},{id:"K",name:"Habilidades científicas"}],
  radar:{rows:[{label:"Química en la PAES de Invierno · Adm. 2027",sub:"18 del común + 26 del electivo",parts:[["A",11],["O",10],["R",10],["D",9],["K",4]]}],total:44,
    note:C.estructura+` La prueba trae una tabla periódica con las masas atómicas. En junio, los cuatro ejes salieron casi parejo.`},
- novedades:`El temario de Química no tiene cambios para diciembre 2026.`,
+ novedades:`El temario de Química no tiene cambios recientes.`,
  formatos:[["Cálculos","Moles, masa molar, concentraciones y diluciones. Llegan con números redondos: practica sin calculadora."],["Nombrar y reconocer","Grupos funcionales y nombres de compuestos orgánicos."],["Experimentos","Gráficos de solubilidad, tablas de datos, variables."]],
  plan:[["Semana 1","Temas 7, 10 y 11: mol, concentración y dilución (los cálculos que más se repiten)."],["Semana 2","Temas 3, 4 y 5: química orgánica."],["Semana 3","Temas 1, 2, 6, 8 y 9. Más Biología y Física del módulo común."],["Última semana","Tema 12 y ensayos oficiales con reloj (2 h 40 min)."]],
 });
