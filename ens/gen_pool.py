@@ -35,16 +35,16 @@ plan1=[]
 for tema,_,_,tpls in G.PLAN:
     fs=list(dict.fromkeys(list(orig.get(tema,[]))+list(tpls)))
     plan1.append((tema,fs))
-M1=armar("m1",plan1,35)
-M2=armar("m2",list(PLAN_M2.items()),45)
+M1=armar("m1",plan1,80)
+M2=armar("m2",list(PLAN_M2.items()),100)
 # M2: nivel 2 para las plantillas de cálculo, 3 para situaciones
 for q in M2:
     q["lvl"]=2 if len(q["p"])<140 else 3
 import tpl_cien_gen as CG, tpl_his_gen as HG
 OTROS={}
 for pid in ["fis","qui","bio"]:
-    OTROS[pid]=armar(pid,CG.plan(pid),40)
-OTROS["his"]=armar("his",HG.plan(),60)
+    OTROS[pid]=armar(pid,CG.plan(pid),90)
+OTROS["his"]=armar("his",HG.plan(),130)
 for pid,L in OTROS.items():
     for q in L: q["lvl"]=3 if q.get("st")=="Análisis de afirmaciones" else (1 if q.get("st")=="Concepto clave" else 2)
 js="/* Banco para \"Crea tu ensayo\": preguntas originales estilo PAES armadas con plantillas (respuestas verificadas). */\nwindow.GEN_POOL="+json.dumps(dict({"m1":M1,"m2":M2},**OTROS),ensure_ascii=False,separators=(",",":"))+";\n"

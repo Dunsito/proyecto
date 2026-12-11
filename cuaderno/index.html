@@ -2154,7 +2154,7 @@ function renderIntensivo(p){
       <div class="fact"><b>${E.conv?"Puntaje":"% de logro"}</b>${E.conv?"con la tabla oficial":"y temas a repasar"}</div>
     </div>
   </section>
-  <a class="crear-cta" href="${L(p.id+"-crear")}"><span class="cc-i">✨</span><span><small>Pase Pro · gratis hasta el 5 de diciembre</small><b>Crea tu propio ensayo</b><em>Elige temas, dificultad y cantidad de preguntas.</em></span><span class="cc-go">→</span></a>
+  <a class="crear-cta" href="${L(p.id+"-crear")}"><span class="cc-i">✨</span><span><small>Pase Pro gratis si te registras antes del 31 de enero</small><b>Crea tu propio ensayo</b><em>Elige temas, dificultad y cantidad de preguntas.</em></span><span class="cc-go">→</span></a>
   ${customListHTML(p)}
   <section class="block">
     <p class="eyebrow">Tus ensayos</p>
@@ -2560,7 +2560,7 @@ function drawMeta(){
     </div>`;
   }
   V.innerHTML=`<section class="meta-wrap">
-    <p class="hero-kicker">🎯 Mi meta · <span class="meta-beta">En prueba</span> · Pase Pro gratis hasta el 5 de diciembre</p>
+    <p class="hero-kicker">🎯 Mi meta · <span class="meta-beta">En prueba</span> · Pase Pro gratis si te registras antes del 31 de enero</p>
     <h1>¿A qué carrera <em>quieres entrar?</em></h1>
     <p class="sub">Elige tu universidad y carrera. Con las ponderaciones oficiales calculo tu puntaje estimado y te armo un plan para cada día.</p>
     <div class="meta-form">
@@ -2694,7 +2694,9 @@ window.addEventListener("resize",setTopbarHeight);
 
 /* ======================= inicio de cada prueba ======================= */
 function meter(p,mid){const on=Math.max(1,Math.round(Math.min(5,mid/p.maxMid*5)));return `<span class="meter" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i class="${i<on?'on':''}"></i>`).join("")}</span>`}
-function daysLeft(){return Math.ceil((new Date("2026-11-30T08:00:00-03:00")-new Date())/86400000)}
+// PAES Regular 2027 (Admisión 2028): fecha aproximada (fines de noviembre); cambiarla cuando el DEMRE publique el calendario.
+const PAES_FECHA="2027-11-29T08:00:00-03:00";
+function daysLeft(){return Math.ceil((new Date(PAES_FECHA)-new Date())/86400000)}
 function ensayosList(p,title){
   if(!p.ensayos||!p.ensayos.length) return "";
   return `<section class="guias"><p class="eyebrow">Repaso total</p><h3>${title}</h3><ul>${p.ensayos.map(([n,u])=>`<li><a href="${u}" target="_blank" rel="noopener noreferrer">${n}<span>PDF ↓</span></a></li>`).join("")}</ul></section>`;
@@ -2712,7 +2714,7 @@ function renderInicio(p){
     <p class="hero-kicker">${p.kicker}</p>
     <h1>${p.h1}</h1>
     <p class="hero-lead">${p.lead} ${p.temas.length} temas y ${totalQ} preguntas.</p>
-    <div class="countdown">${d>0?`<span class="n">${d}</span><p><b>días</b> para el inicio de la PAES Regular<br>30 de noviembre al 2 de diciembre</p>`:`<p>La PAES Regular se rinde entre el 30 de noviembre y el 2 de diciembre de 2026.</p>`}</div>
+    <div class="countdown">${d>0?`<span class="n">${d}</span><p><b>días</b> para la PAES 2027<br>fines de noviembre (fecha aprox.)</p>`:`<p>La PAES Regular 2027 se rinde a fines de noviembre.</p>`}</div>
     ${nx?`<a class="continue" href="${temaHref(p,nx,temaProgress(p,nx).done?"p":"t")}"><span><small>${temaProgress(p,nx).done?"Sigue practicando":"Empieza por aquí"}</small><b>${nx.n}. ${nx.name}</b></span>${ICON.play}</a>`:""}
     ${metaCardHTML(p)}
     ${intensivaHTML(p,d)}
@@ -2824,7 +2826,7 @@ function renderCrear(p){
     const ia=IA_ON; if(ia&&![5,10,20,30,45,65].includes(S.n)) S.n=10;
     const a=ia?99:avail(), n=ia?S.n:Math.min(S.n,a), min=Math.max(5,Math.round(n*segQ/60/5)*5);
     document.getElementById("view").innerHTML=`
-    <section class="hero crear-hero"><p class="hero-kicker">✨ Pase Pro · gratis hasta el 5 de diciembre</p><h1>Crea tu <em>ensayo</em></h1>
+    <section class="hero crear-hero"><p class="hero-kicker">✨ Pase Pro gratis si te registras antes del 31 de enero</p><h1>Crea tu <em>ensayo</em></h1>
       <p class="hero-lead">Elige la prueba, los temas, la dificultad y cuántas preguntas quieres. Se arma al tiro, con cronómetro y corrección al final. Sin límites: crea todos los que quieras.</p></section>
     <div class="crear">
       <div class="cr-step"><h3><span>1</span> Prueba</h3><div class="cr-pills">${PRUEBAS.filter(x=>crearPool(x.id).length).map(x=>`<a class="cr-pill${x===p?" on":""}" href="${L(x.id+"-crear")}">${P_IC[x.id]||""} ${x.short}</a>`).join("")}</div></div>
@@ -2832,10 +2834,10 @@ function renderCrear(p){
         ${p.ejes.map(e=>{const ts=p.temas.filter(t=>t.eje===e.id&&pool.some(q=>q.t===t.id)); if(!ts.length) return "";
           return `<p class="cr-eje"><i style="background:${ejeColor(p,e.id)}"></i>${e.name}</p><div class="cr-temas">${ts.map(t=>{const c=pool.filter(q=>q.t===t.id).length;
             return `<label class="cr-tema${S.temas.has(t.id)?" on":""}"><input type="checkbox" data-t="${t.id}"${S.temas.has(t.id)?" checked":""}><span>${t.n}. ${esc(t.name)}</span></label>`}).join("")}</div>`}).join("")}</div>
-      <div class="cr-step"><h3><span>3</span> Cantidad de preguntas</h3><div class="cr-pills">${(ia?[5,10,20,30,45,65]:[10,20,30,45,65]).map(x=>`<button class="cr-pill${S.n===x?" on":""}" type="button" data-n="${x}"${!ia&&x>a&&x!==10?" disabled":""}>${x}</button>`).join("")}</div>
-        <p class="cr-note">${ia?"La IA escribe preguntas nuevas de los temas que elegiste y otra IA las revisa antes de dártelas. Tarda unos 20 segundos (hasta 1 minuto con 45 o 65 preguntas). Máximo 10 ensayos con IA al día.":a?(a>=S.n?"Cada ensayo sale con preguntas distintas, elegidas al azar entre los temas que marcaste.":"Con lo que elegiste alcanzan pocas preguntas: marca más temas u otra dificultad para ensayos más largos."):"No hay preguntas con esa combinación: elige más temas u otra dificultad."}</p></div>
+      <div class="cr-step"><h3><span>3</span> Cantidad de preguntas</h3><div class="cr-pills">${[5,10,20,30,45,65].map(x=>`<button class="cr-pill${S.n===x?" on":""}" type="button" data-n="${x}"${!ia&&x>a&&x>10?" disabled":""}>${x}</button>`).join("")}</div>
+        <p class="cr-note">${ia?"La IA escribe preguntas nuevas de los temas que elegiste y otra IA las revisa antes de dártelas. Tarda unos 20 segundos (hasta 1 minuto con 45 o 65 preguntas). Máximo 10 ensayos con IA al día.":a?(a>=S.n?"Cada ensayo sale distinto: se arma al azar con miles de preguntas de los temas que marcaste, y primero usa las que aún no has visto.":"Con lo que elegiste alcanzan pocas preguntas: marca más temas u otra dificultad para ensayos más largos."):"No hay preguntas con esa combinación: elige más temas u otra dificultad."}</p></div>
       <div class="cr-go"><div><b>${n} preguntas</b><span>⏱ ${min} min · como en la PAES, ~${Math.round(segQ/6)/10} min por pregunta</span></div>
-        <button class="btn primary lp-big" type="button" id="crGo"${n&&S.temas.size&&!(ia&&accountsOn()&&!session)?"":" disabled"}>${ia?"✨ Generar ensayo":"✨ Crear y empezar"}</button></div>
+        <button class="btn primary lp-big" type="button" id="crGo"${n&&S.temas.size&&!(ia&&accountsOn()&&!session)?"":" disabled"}>✨ Generar ensayo</button></div>
     </div>
     ${customListHTML(p)}`;
     document.querySelectorAll("[data-t]").forEach(c=>c.onchange=()=>{c.checked?S.temas.add(c.dataset.t):S.temas.delete(c.dataset.t);draw()});
@@ -2859,7 +2861,10 @@ function renderCrear(p){
       if(used.has(k)){const old=mine.filter(x=>x.pid===p.id).sort((a,b)=>a.c-b.c)[0]; k=old.k; mine.splice(mine.indexOf(old),1); try{localStorage.removeItem(ensKey({id:`${p.id}x-${k}`}))}catch(e){}}
       const temasTxt=S.temas.size===p.temas.length?"todos los temas":`${S.temas.size} tema${S.temas.size>1?"s":""}`;
       mine.push({pid:p.id,k,keys:pick.map(q=>q.key),min,c:Date.now(),titulo:`Mi ensayo ${k} · ${n} preguntas, ${temasTxt}${S.lvl?", "+LVLN[S.lvl].toLowerCase():""}`});
-      store.set(MINE_KEY,mine); navTo(`#ens-${p.id}x-${k}`);
+      store.set(MINE_KEY,mine);
+      /* pantalla de carga corta (logo + "Generando ensayo…") antes de abrirlo */
+      const ld=iaLoading(true,n), tm=setTimeout(()=>{iaLoading(false);navTo(`#ens-${p.id}x-${k}`)},1300);
+      ld.querySelector("#iaCancel").onclick=()=>{clearTimeout(tm);iaLoading(false);draw()};
     };
   };
   draw();
@@ -2868,7 +2873,7 @@ function renderCrear(p){
 }
 
 /* ---------- Ensayo nuevo con IA: lo pide al servidor del sitio y muestra una pantalla de carga ---------- */
-const IA_ERR={sesion:"Tu sesión venció. Vuelve a iniciar sesión para generar con IA.",limite_dia:"Hoy se alcanzó el máximo de ensayos con IA del sitio. Prueba mañana; mientras, el banco del sitio no tiene límites.",
+const IA_ERR={ia_cupo:"La IA está muy pedida en este momento. Inténtalo en un rato; mientras, puedes armar un ensayo con el banco del sitio.",sesion:"Tu sesión venció. Vuelve a iniciar sesión para generar con IA.",limite_dia:"Hoy se alcanzó el máximo de ensayos con IA del sitio. Prueba mañana; mientras, el banco del sitio no tiene límites.",
   no_configurado:"La generación con IA todavía no está activada en el sitio. Mientras, usa el banco del sitio.",ia_fallo:"La IA no logró armar preguntas que pasaran la revisión. Inténtalo de nuevo.",
   red:"No hay conexión. Revisa tu internet e inténtalo de nuevo.",datos:"No se pudo generar con esa combinación. Prueba con otros temas.",servidor:"No se pudo generar el ensayo. Inténtalo de nuevo en un rato."};
 function iaLoading(on,n){
@@ -2905,7 +2910,10 @@ async function generarIA(p,S,n,min){
   if(used.has(k)){const old=mine.filter(x=>x.pid===p.id).sort((a,b)=>a.c-b.c)[0]; k=old.k; mine.splice(mine.indexOf(old),1); try{localStorage.removeItem(ensKey({id:`${p.id}x-${k}`}))}catch(e){}}
   const temasTxt=S.temas.size===p.temas.length?"todos los temas":`${S.temas.size} tema${S.temas.size>1?"s":""}`;
   mine.push({pid:p.id,k,qs,min:Math.max(5,Math.round(qs.length*min/n/5)*5),c:Date.now(),titulo:`Ensayo ${k} · ${qs.length} preguntas, ${temasTxt}`});
-  store.set(MINE_KEY,mine); navTo(`#ens-${p.id}x-${k}`);
+  store.set(MINE_KEY,mine);
+      /* pantalla de carga corta (logo + "Generando ensayo…") antes de abrirlo */
+      const ld=iaLoading(true,n), tm=setTimeout(()=>{iaLoading(false);navTo(`#ens-${p.id}x-${k}`)},1300);
+      ld.querySelector("#iaCancel").onclick=()=>{clearTimeout(tm);iaLoading(false);draw()};
 }
 /* ======================= PORTADA (página principal del sitio) ======================= */
 /* Se muestra a quien entra por primera vez (sin prueba elegida) y en #portada.
@@ -2954,10 +2962,10 @@ function renderPortada(){
   document.getElementById("view").innerHTML=`
   <section class="lp-hero">
     <div class="lp-sheet">
-      <p class="lp-note">${d>0?`⏰ Quedan <b>${d} días</b> para la PAES`:"⏰ PAES 2026 · 30 de noviembre"}</p>
-      <p class="lp-q">¿Aún no estudias para la PAES?</p>
+      <p class="lp-note">${d>0?`⏰ Quedan <b>${d} días</b> para la PAES 2027`:"⏰ PAES 2027 · fines de noviembre"}</p>
+      <p class="lp-q">¿Vas a dar la PAES 2027?</p>
       <h1>¿Llevas más racha en TikTok <em>que en el cuaderno?</em> <span class="lp-bird" aria-hidden="true">🔥</span></h1>
-      <p class="lp-lead"><b>Aún estás a tiempo</b> con nuestros ensayos intensivos. Haz varios y vas a ver los resultados<span class="lp-lx">: ${S.ensayos} ensayos con reloj, ${fmtMil(S.total)}+ preguntas explicadas y lecciones de todas las pruebas</span>.</p>
+      <p class="lp-lead"><b>Parte antes que todos</b>: unos minutos al día desde ahora valen más que un mes de pánico en noviembre<span class="lp-lx">: ${S.ensayos} ensayos con reloj, ${fmtMil(S.total)}+ preguntas explicadas y lecciones de todas las pruebas</span>.</p>
       <div class="lp-cta"><a class="btn primary lp-big" href="#pruebas">Abrir mi cuaderno ✏️</a><a class="btn lp-big" href="#demo">Hacer una pregunta de prueba</a></div>
       <ul class="lp-checks"><li>100% gratis</li><li>Sin correo ni tarjeta</li><li>Funciona sin internet</li></ul>
     </div>
@@ -2993,7 +3001,7 @@ function renderPortada(){
   <section class="lp-block" id="dudas">
     <h2><span class="lp-n">05</span> Dudas comunes</h2>
     <div class="lp-faq">
-      <details><summary>¿De verdad es gratis?</summary><p>Sí. Lecciones, preguntas y ensayos son gratis y sin límites. El Pase Pro costará $5.990 (pago único), pero es gratis para todos hasta el 5 de diciembre.</p></details>
+      <details><summary>¿De verdad es gratis?</summary><p>Sí. Lecciones, preguntas y ensayos son gratis y sin límites. El Pase Pro costará $5.990 (pago único), pero si creas tu cuenta antes del 31 de enero lo tienes gratis.</p></details>
       <details><summary>¿Necesito una cuenta?</summary><p>${mustAccount()?"Sí, una cuenta gratis: solo tu nombre, tu correo y una contraseña. Con ella sigues tu avance en el celular y el computador.":"No. Tu avance queda en tu dispositivo. Con tu cuenta gratis (solo nombre, correo y contraseña) lo sigues en el celular y el computador."}</p></details>
       <details><summary>¿Son las preguntas oficiales?</summary><p>No: son preguntas originales al estilo PAES. Las pruebas oficiales están en el sitio del DEMRE.</p></details>
       <details><summary>Me quedan pocos días, ¿me sirve?</summary><p>Sí. Empieza por los temas que más salen (aparecen primero) y haz un ensayo cada 2 o 3 días.</p></details>
@@ -3030,7 +3038,7 @@ function lavaStart(){
   window.addEventListener("pointermove",mv,{passive:true});
   lavaRaf=requestAnimationFrame(tick);
 }
-/* Planes: Gratis = lo que el sitio ya tiene. Pro: $5.990 pago único, gratis para todos hasta el 5 de diciembre. */
+/* Planes: Gratis = lo que el sitio ya tiene. Pro: $5.990 pago único, gratis para quien se registre antes del 31 de enero de 2027. */
 function planesHTML(){
   const S=siteStats();
   const gratis=[`Lecciones de las ${S.pruebas} pruebas`,`${fmtMil(S.total)}+ preguntas con explicación`,`${S.ensayos} ensayos con reloj, ilimitados`,"Puntaje estimado y % de logro","Avance en PC y celular con tu cuenta"];
@@ -3041,7 +3049,7 @@ function planesHTML(){
       <div class="plan"><p class="plan-k">Gratis</p><p class="plan-price"><b>$0</b><span>para siempre</span></p>
         <ul>${gratis.map(x=>`<li>${x}</li>`).join("")}</ul>
         <a class="btn wide" href="#pruebas">Abrir mi cuaderno</a></div>
-      <div class="plan pro"><p class="plan-k">Pase Pro <span class="pro-tag">🎁 gratis hasta el 5 dic</span></p><p class="plan-price"><b><s>$5.990</s> $0</b><span>pago único · sin tarjeta</span></p>
+      <div class="plan pro"><p class="plan-k">Pase Pro <span class="pro-tag">🎁 gratis registrándote hasta el 31 ene</span></p><p class="plan-price"><b><s>$5.990</s> $0</b><span>pago único · sin tarjeta</span></p>
         <ul>${pro.map(x=>`<li>${x}</li>`).join("")}</ul>
         <a class="btn primary wide" href="${L(CUR.id+"-crear")}">✨ Crea tu ensayo</a></div>
     </div>
