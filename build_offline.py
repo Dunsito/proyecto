@@ -142,9 +142,21 @@ open(out+'404.html','w',encoding='utf-8').write('''<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Página no encontrada · DalePAES</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#fdf8ef;color:#1a2342;text-align:center;padding:24px}
-@media (prefers-color-scheme:dark){body{background:#0c1c24;color:#e7eee9}a{color:#8db6ff}}a{color:#2a56d6;font-weight:700}h1{font-size:2.4rem;margin:0 0 8px}</style></head>
-<body><main><h1>Esta página no existe</h1><p>Puede que el enlace esté mal escrito.</p><p><a href="/">Volver a DalePAES</a></p></main></body></html>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:"Segoe UI",system-ui,sans-serif;background:#1a1626 radial-gradient(700px 420px at 90% -100px,rgba(185,163,255,.2),transparent 70%),radial-gradient(600px 400px at 0% 100%,rgba(255,180,138,.14),transparent 70%);color:#fbefe6;padding:24px;line-height:1.6}
+main{max-width:480px;width:100%;background:#231d33;border:1px solid rgba(255,236,220,.12);border-radius:28px;padding:32px 28px}
+p.logo{display:inline-flex;align-items:center;gap:1px;line-height:1;font-weight:800;font-size:1.3rem;margin:0 0 22px;color:#eaf6f3}
+.logo u{text-decoration:none;font-family:"Caveat","Comic Sans MS",cursive;font-size:1.55em;font-weight:700;background:linear-gradient(90deg,#ef4f6b,#ff7a2f);-webkit-background-clip:text;background-clip:text;color:transparent;transform:rotate(-8deg) translateY(-2px);display:inline-block;padding-right:3px}
+.logo b{color:#fff;background:linear-gradient(120deg,#12b5a5,#1f6fd1);border:2px solid #eaf6f3;border-radius:8px;padding:3px 7px 2px;transform:rotate(3deg);box-shadow:2px 2px 0 #eaf6f3;display:inline-block;letter-spacing:.02em}
+.logo i{font-size:1.3em;color:#ff7a2f;font-style:normal;margin-left:2px}
+.cod{margin:0;color:#ffb48a;font-weight:800;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase}
+h1{font-size:2.3rem;line-height:1.05;letter-spacing:-.045em;margin:6px 0 10px}
+p{margin:0 0 18px;color:#cbbfc9;font-size:1.05rem}
+a{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:14px;background:linear-gradient(120deg,#ffb48a,#ff8f7a);color:#2a1a22;font-weight:800;text-decoration:none}
+a:hover{filter:brightness(1.05)}a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+</style></head>
+<body><main><p class="logo" aria-label="DalePAES"><u>dale</u><b>PAES</b><i>!</i></p><p class="cod">Error 404</p><h1>Esta página no existe</h1><p>Puede que el enlace esté mal escrito.</p><a href="/">Volver a DalePAES</a></main></body></html>
 ''')
 m=json.load(open(out+'manifest.webmanifest',encoding='utf-8')); m['description']=desc
 json.dump(m,open(out+'manifest.webmanifest','w',encoding='utf-8'),ensure_ascii=False,indent=2)
