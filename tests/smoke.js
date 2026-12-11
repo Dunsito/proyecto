@@ -8,7 +8,7 @@ const BIO_HUELLA=2689711604;  /* huella de los ensayos de Biología publicados (
   await pg.addInitScript(()=>{let c;Object.defineProperty(window,'PAES_CONFIG',{configurable:true,get(){return c},set(v){c=Object.assign({},v,{supabaseUrl:'',exigirCuenta:'no',ensayosIA:'no'})}})});
   pg.on('pageerror',e=>errs.push(e.message));
   await pg.goto('file://'+path.join(__dirname,'..','cuaderno','index.html'));
-  const routes=['#inicio','#ensayos','#cl-ensayos','#m2-ensayos','#bio-ensayos','#his-ensayos','#fis-ensayos','#qui-ensayos','#ens-m1-1','#ens-cl-5','#ens-m2-5','#ens-bio-5','#ens-his-5','#ens-fis-5','#ens-qui-5','#his','#fis','#privacidad','#terminos'];
+  const routes=['#inicio','#ensayos','#cl-ensayos','#m2-ensayos','#bio-ensayos','#his-ensayos','#fis-ensayos','#qui-ensayos','#ens-m1-1','#ens-cl-5','#ens-m2-5','#ens-bio-5','#ens-his-5','#ens-fis-5','#ens-qui-5','#his','#fis','#privacidad','#terminos','#me-alcanza','#desafio'];
   for(const h of routes){await pg.evaluate(x=>location.hash=x,h); await pg.waitForTimeout(150);
     const len=await pg.evaluate(()=>(document.querySelector('main')||document.body).innerText.length);
     if(len<100) errs.push('ruta vacía: '+h)}
@@ -56,6 +56,76 @@ const BIO_HUELLA=2689711604;  /* huella de los ensayos de Biología publicados (
   /* Los ensayos de Biología ya publicados no deben cambiar (la gente puede tenerlos a medias). */
   const huella=await pg.evaluate(()=>{let h=2166136261;for(const e of ENS.bio.ensayos)for(const q of e.qs){const s=q.p+'|'+q.o[q.c||0];for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}}return h>>>0});
   if(huella!==BIO_HUELLA) errs.push('cambiaron los ensayos de Biología (huella '+huella+')');
+  /* ¿Me alcanza? y Desafío diario: sin cuenta, todo en el dispositivo y sin pedir nada a internet */
+  {
+    const pg2=await b.newPage({viewport:{width:375,height:800}}), url='file://'+path.join(__dirname,'..','cuaderno','index.html'), ext=[];
+    await pg2.addInitScript(()=>{let c;Object.defineProperty(window,'PAES_CONFIG',{configurable:true,get(){return c},set(v){c=Object.assign({},v,{supabaseUrl:'',exigirCuenta:'todo',ensayosIA:'no'})}})});  // 'todo': aun así deben ser libres
+    const carr=require('fs').readFileSync(path.join(__dirname,'..','static','carreras.json'),'utf8');
+    await pg2.addInitScript(j=>{const f=window.fetch;window.fetch=(u,...a)=>/carreras\.json/.test(String(u))?Promise.resolve(new Response(j,{status:200,headers:{'Content-Type':'application/json'}})):f(u,...a)},carr);
+    pg2.on('pageerror',e=>errs.push('pág. nueva: '+e.message));
+    pg2.on('request',r=>{if(!/^(file|data|blob):/.test(r.url())) ext.push(r.method()+' '+r.url())});
+    const ir=async h=>{await pg2.goto(url+h); await pg2.reload(); await pg2.waitForTimeout(500)};
+    await pg2.goto(url); await pg2.evaluate(()=>localStorage.clear());
+    /* portada: bloque destacado y menú */
+    await ir('#');
+    const por=await pg2.evaluate(()=>({n:document.querySelectorAll('.lp-promo .lp-pr').length,nav:!!document.querySelector('#tbNav .tbn-alc')&&!!document.querySelector('#tbNav .tbn-des')}));
+    if(por.n!==2||!por.nav) errs.push('portada sin las tarjetas o el menú de las funciones nuevas: '+JSON.stringify(por));
+    /* Desafío: la misma pregunta para la misma fecha, y la prueba rota día a día */
+    await ir('#desafio');
+    const ids=await pg2.evaluate(()=>{const f=d=>desafioDe(d);const dias=[...Array(14)].map((_,i)=>new Date(Date.UTC(2026,11,11+i)).toISOString().slice(0,10));
+      return {a:f('2026-12-11').id,b:f('2026-12-11').id,c:f('2026-12-12').id,pruebas:new Set(dias.slice(0,7).map(d=>f(d).p.id)).size,hoy:desafioDe(hoyCL()).id}});
+    if(ids.a!==ids.b) errs.push('el desafío cambia para la misma fecha');
+    if(ids.a===ids.c) errs.push('el desafío no cambia de un día a otro');
+    if(ids.pruebas<6) errs.push('el desafío no rota las pruebas ('+ids.pruebas+' en 7 días)');
+    await pg2.reload(); await pg2.waitForTimeout(400);
+    if(await pg2.evaluate(()=>desafioDe(hoyCL()).id)!==ids.hoy) errs.push('el desafío de hoy cambió al recargar');
+    await pg2.click('#desCard .opt'); await pg2.waitForTimeout(200);
+    const r1=await pg2.evaluate(()=>({fb:!!document.querySelector('#desCard .feedback'),g:JSON.parse(localStorage.getItem('paes:desafio')),txt:document.getElementById('desRacha').innerText,dis:document.querySelectorAll('#desCard .opt:disabled').length}));
+    if(!r1.fb||r1.g.racha!==1||!/1 día de racha/.test(r1.txt)||r1.dis<4) errs.push('el desafío no registró la respuesta: '+JSON.stringify(r1));
+    /* racha: ayer + hoy = 5 días seguidos; responder dos veces el mismo día no suma */
+    await pg2.evaluate(()=>{const ayer=new Date((diaNum(hoyCL())-1)*864e5).toISOString().slice(0,10);localStorage.setItem('paes:desafio',JSON.stringify({ult:ayer,racha:4,rec:4}))});
+    await pg2.reload(); await pg2.waitForTimeout(400);
+    await pg2.click('#desCard .opt'); await pg2.waitForTimeout(200);
+    await pg2.reload(); await pg2.waitForTimeout(400);
+    const r2=await pg2.evaluate(()=>({g:JSON.parse(localStorage.getItem('paes:desafio')),dis:document.querySelectorAll('#desCard .opt:disabled').length}));
+    if(r2.g.racha!==5||r2.g.rec!==5||r2.dis<4) errs.push('la racha no sumó bien: '+JSON.stringify(r2));
+    await pg2.evaluate(()=>localStorage.setItem('paes:desafio',JSON.stringify({ult:'2020-01-01',racha:9,rec:9})));
+    await pg2.reload(); await pg2.waitForTimeout(400);
+    if(!/Empieza tu racha/.test(await pg2.evaluate(()=>document.getElementById('desRacha').innerText))) errs.push('una racha vieja no volvió a cero');
+    /* Compartir: usa el menú de compartir si existe y el texto no lleva datos personales */
+    await pg2.evaluate(()=>{window.__t=null;navigator.share=async o=>{window.__t=o.text}});
+    await pg2.evaluate(()=>localStorage.setItem('paes:desafio',JSON.stringify({ult:hoyCL(),racha:5,rec:5,hoy:{f:hoyCL(),a:0}})));
+    await pg2.reload(); await pg2.waitForTimeout(400);
+    await pg2.evaluate(()=>{window.__t=null;navigator.share=async o=>{window.__t=o.text}}); await pg2.click('#desShare'); await pg2.waitForTimeout(100);
+    const txt=await pg2.evaluate(()=>window.__t);
+    if(txt!=='🔥 Racha de 5 días en el Desafío diario de DalePAES · dalepaes.online/desafio') errs.push('texto de compartir inesperado: '+txt);
+    /* ¿Me alcanza?: calcula con el mismo ponderado de Mi meta y lista carreras */
+    await pg2.evaluate(()=>localStorage.setItem('paes:alcanza',JSON.stringify({nem:750,rk:780,cl:700,m1:720,m2:650,cien:640})));
+    await ir('#me-alcanza'); await pg2.waitForSelector('.alc-row',{timeout:5000});
+    const al=await pg2.evaluate(()=>{
+      const s=alcGet(), c=CARR.c.find(x=>x.his===0&&x.m2>0&&x.cien>0&&x.esp===0&&x.corte>=100), r=alcCalc(c,s);
+      const a=(c.nem*750+c.rk*780+c.cl*700+c.m1*720+c.m2*650+c.cien*640)/(100-c.esp);   // fórmula escrita a mano
+      const f=alcResultados(s), con=f.filter(x=>x.margen!==undefined);
+      return {ok:Math.abs(r.pond-a)<1e-9,filas:document.querySelectorAll('.alc-row').length,chips:document.querySelectorAll('.alc-chip').length,
+        est:[...new Set(con.map(x=>x.est))].sort().join(),txt:document.getElementById('alcOut').innerText,ancho:document.documentElement.scrollWidth}});
+    if(!al.ok) errs.push('¿Me alcanza? calcula distinto a la fórmula de ponderado');
+    if(al.filas<1||al.chips!==5) errs.push('¿Me alcanza? no lista carreras: '+JSON.stringify({f:al.filas,c:al.chips}));
+    if(al.est!=='alcanza,falta,justo') errs.push('¿Me alcanza? no da los tres estados: '+al.est);
+    if(!/Te alcanza|Justo|Te falta/.test(al.txt)||!/no es oficial/i.test(await pg2.evaluate(()=>document.querySelector('.alc-aviso').innerText))) errs.push('¿Me alcanza? sin etiquetas o sin el aviso');
+    if(al.ancho>375) errs.push('¿Me alcanza? se sale de la pantalla en celular ('+al.ancho+' px)');
+    await pg2.click('.alc-chip[data-f="todas"]'); await pg2.fill('#alcQ','medicina'); await pg2.waitForTimeout(500);
+    const bus=await pg2.evaluate(()=>[...document.querySelectorAll('.alc-row .alc-main b')].every(x=>/medicina/i.test(x.textContent)&&true)||document.querySelectorAll('.alc-row').length===0);
+    if(!bus) errs.push('la búsqueda de carrera no filtra');
+    await pg2.evaluate(()=>{window.__t=null;navigator.share=async o=>{window.__t=o.text}}); await pg2.click('#alcShare'); await pg2.waitForTimeout(100);
+    const t2=await pg2.evaluate(()=>window.__t); if(!t2||/\d{3}/.test(t2.replace('dalepaes.online/me-alcanza',''))) errs.push('el texto de compartir de ¿Me alcanza? lleva puntajes: '+t2);
+    await pg2.click('.alc-go'); await pg2.waitForTimeout(300);
+    const meta=await pg2.evaluate(()=>({m:JSON.parse(localStorage.getItem('paes:meta')),h:location.hash}));
+    if(!/^\d{5}$/.test(meta.m.cod)||meta.m.nem!==750||meta.h!=='#meta') errs.push('"Llevar a Mi meta" no funcionó: '+JSON.stringify(meta));
+    await pg2.evaluate(()=>localStorage.removeItem('paes:alcanza')); await ir('#me-alcanza');
+    if(!await pg2.evaluate(()=>/Escribe tus puntajes/.test(document.getElementById('alcOut').innerText))) errs.push('¿Me alcanza? sin puntajes no avisa');
+    if(ext.length) errs.push('las funciones nuevas pidieron cosas a internet: '+ext.slice(0,3).join(' | '));
+    await pg2.close();
+  }
   await b.close();
   if(errs.length){console.error('FALLÓ:\n'+errs.join('\n'));process.exit(1)}
   console.log('OK: '+routes.length+' rutas y ensayos sin errores ni repetidas');

@@ -49,6 +49,12 @@ export default {
     if ((req.method === "GET" || req.method === "HEAD") && esRutaApp(url.pathname)) {
       const r = await env.ASSETS.fetch(new Request(new URL("/", url), { method: req.method, headers: req.headers }));
       const h = new Headers(r.headers); h.set("Cache-Control", "no-cache");
+      // /me-alcanza y /desafio llevan título y descripción propios para que el enlace se vea bien al compartirlo (WhatsApp, Instagram…).
+      const mt = META_RUTA[url.pathname.replace(/\/$/, "")];
+      if (mt && r.status === 200 && (h.get("Content-Type") || "").includes("text/html")) {
+        h.delete("Content-Length"); h.delete("ETag");
+        return new Response(req.method === "HEAD" ? null : conMeta(await r.text(), mt, url.origin), { status: 200, headers: h });
+      }
       return new Response(r.body, { status: r.status, headers: h });
     }
     return env.ASSETS.fetch(req);
@@ -57,8 +63,24 @@ export default {
 
 // Un solo tramo, sin punto (los archivos como main.js o icon.png no entran aquí), y con forma de ruta conocida.
 const PIDS = Object.keys(TEMAS).join("|");
-const RUTA = new RegExp(`^/(inicio|portada|login|planes|meta|crear|ensayos|privacidad|terminos|aviso|inicio-?(${PIDS})|(${PIDS})(-crear|-ensayos|-[tp]-[a-z0-9]+)?|[tp]-[a-z0-9]+|ens-[a-z0-9]+-\\d+(-rev)?)/?$`);
+const RUTA = new RegExp(`^/(inicio|portada|login|planes|meta|me-alcanza|desafio|crear|ensayos|privacidad|terminos|aviso|inicio-?(${PIDS})|(${PIDS})(-crear|-ensayos|-[tp]-[a-z0-9]+)?|[tp]-[a-z0-9]+|ens-[a-z0-9]+-\\d+(-rev)?)/?$`);
 export const esRutaApp = p => RUTA.test(p);
+
+// Título y descripción propios de las dos funciones nuevas (los rastreadores de WhatsApp o Instagram no ejecutan JavaScript).
+export const META_RUTA = {
+  "/me-alcanza": { t: "¿Me alcanza? Descubre a qué carreras quedas · DalePAES", d: "Escribe tus puntajes de la PAES y mira en qué carreras te alcanza. Gratis, sin cuenta y tus puntajes no salen de tu dispositivo.", u: "/me-alcanza" },
+  "/desafio": { t: "Desafío diario de la PAES: 1 pregunta al día · DalePAES", d: "Una pregunta al día, la misma para todos. Responde, aprende la explicación y mantén tu racha. Gratis y sin cuenta.", u: "/desafio" }
+};
+export function conMeta(html, m, origen) {
+  const url = origen + m.u, t = esc(m.t), d = esc(m.d);
+  return String(html)
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${t}</title>`)
+    .replace(/<meta name="description" content="[^"]*">/, () => `<meta name="description" content="${d}">`)
+    .replace(/<meta property="og:title" content="[^"]*">/, () => `<meta property="og:title" content="${t}">`)
+    .replace(/<meta property="og:description" content="[^"]*">/, () => `<meta property="og:description" content="${d}">`)
+    .replace(/<link rel="canonical" href="[^"]*">/, () => `<link rel="canonical" href="${url}">`)
+    .replace(/<meta property="og:url" content="[^"]*">/, () => `<meta property="og:url" content="${url}">`);
+}
 
 // ---------- utilidades (exportadas para las pruebas) ----------
 export const strip = s => String(s ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
