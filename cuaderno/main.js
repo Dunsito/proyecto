@@ -1138,7 +1138,8 @@ function renderSide(cur){
   document.getElementById("brand").href=L("");
 }
 function updateScore(){
-  const r=pruebaProgress(CUR);
+  const r=pruebaProgress(CUR), tbs=document.getElementById("tbStreak");
+  if(tbs){const a=actividad().racha; tbs.hidden=false; tbs.className="tb-streak"+(a?"":" off"); tbs.innerHTML=`<i aria-hidden="true">🔥</i>${a}`; tbs.setAttribute("aria-label",a?`Racha: ${a} ${a===1?"día":"días"} estudiando`:"Sin racha todavía: responde una pregunta hoy")}
   document.getElementById("score").innerHTML=`${ring(r.ok,r.n,26)}<span><b>${r.ok}</b><span class="long"> correctas</span> / ${r.n}</span>`;
   renderRail();
 }
@@ -1554,7 +1555,8 @@ function route(){
   if(necesitaGen(h)) loadGen();
   if(!drawer.hidden) closeDrawer();
   if(!sheet.hidden) closeSheet();
-  document.body.classList.remove("gated","exam","landing");
+  document.body.classList.remove("gated","exam","landing","foco");
+  if(lecScroll){window.removeEventListener("scroll",lecScroll);lecScroll=null}
   ensStop(); ensView=null;
   if(DOCS[h]){renderDoc(h);window.scrollTo(0,0);return}
   let em=h.match(/^ens-([a-z0-9]+-\d+)(-rev)?$/);
@@ -2117,6 +2119,19 @@ function intensivaHTML(p,d){
   </section>`;
 }
 /* ======================= tema ======================= */
+/* Modo concentración: oculta menú, panel derecho y adornos para leer o practicar sin distracciones. Preferencia solo de este dispositivo ("paes:foco"). */
+const FOCO_K="paes:foco";
+let lecScroll=null;
+function focoOn(){return store.get(FOCO_K,false)===true}
+function focoApply(){
+  const on=focoOn(); document.body.classList.toggle("foco",on);
+  document.querySelectorAll("[data-foco]").forEach(b=>{b.setAttribute("aria-pressed",on);const l=b.querySelector(".fc-l");if(l) l.textContent=on?"Salir de concentración":"Modo concentración"});
+  const f=document.getElementById("focoFab"); if(f) f.hidden=!on;
+  requestAnimationFrame(()=>window.fitSticky&&fitSticky());
+}
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-foco]")){store.set(FOCO_K,!focoOn());focoApply()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("foco")&&drawer.hidden&&sheet.hidden&&!document.querySelector(".welcome")){store.set(FOCO_K,false);focoApply()}});
+const FOCO_BTN=`<button class="btn foco-btn" type="button" data-foco aria-pressed="false" title="Oculta el menú y el panel para concentrarte (Esc para salir)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/></svg><span class="fc-l">Modo concentración</span></button>`;
 function renderTema(p,t,tab){
   if(!matEstado[p.id]) loadMateria(p);
   curTemaId=t.id; renderSide(t.id);
@@ -2127,7 +2142,7 @@ function renderTema(p,t,tab){
   const freq=t.freq||(t.inv===0&&t.level==="nuevo"?"Contenido nuevo":`${t.range} preguntas esperadas`);
   document.getElementById("view").innerHTML=`
   <header class="tema-head th-${tab}" style="--band:${ejeColor(p,t.eje)}">
-    <p class="eje">${p.short} · ${eje.name} · tema ${t.n} de ${p.temas.length}</p>
+    <div class="th-top"><p class="eje">${p.short} · ${eje.name} · tema ${t.n} de ${p.temas.length}</p>${FOCO_BTN}</div>
     <h2>${t.name}</h2>
     <div class="chips"><span class="chip ${cls}">${lbl}</span><span class="chip aveces">${freq}</span>${t.book?`<span class="chip libro">${t.book}</span>`:""}</div>
     <p class="tema-intro">${t.intro}</p>
@@ -2141,7 +2156,9 @@ function renderTema(p,t,tab){
     ${prev?`<a class="btn" href="${temaHref(p,prev,"t")}">← ${prev.n}. ${prev.name}</a>`:`<a class="btn" href="${homeHref(p)}">← Inicio ${p.short}</a>`}
     ${next?`<a class="btn" href="${temaHref(p,next,"t")}">${next.n}. ${next.name} →</a>`:`<a class="btn" href="${homeHref(p)}">Volver al inicio →</a>`}
   </nav>`;
+  if(!document.getElementById("focoFab")){const fb=document.createElement("button");fb.id="focoFab";fb.type="button";fb.className="foco-fab";fb.hidden=true;fb.setAttribute("data-foco","");fb.setAttribute("aria-pressed","true");fb.innerHTML='<span class="fc-l">Salir de concentración</span>';document.body.appendChild(fb)}
   if(tab==="aprende") renderAprende(p,t); else renderPractica(p,t);
+  focoApply();
   updateScore();
 }
 
@@ -2149,10 +2166,14 @@ function renderAprende(p,t){
   const body=document.getElementById("tabBody");
   const guias=t.guias||[];
   body.innerHTML=`
-  <div class="parts-index" id="partsIndex">${t.partes.map((x,i)=>`<button type="button" data-goto="parte-${i+1}">${i+1}. ${x.t}</button>`).join("")}</div>
+  <div class="lec-nav" id="lecNav">
+    <div class="lec-meta"><span class="lec-count" id="lecCount" aria-live="polite">Parte 1 de ${t.partes.length}</span><span class="lec-pct" id="lecPct">0%</span></div>
+    <div class="lec-prog" id="lecProg" role="progressbar" aria-label="Avance de la lección" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="lecBar"></i></div>
+    <div class="parts-index" id="partsIndex">${t.partes.map((x,i)=>`<button type="button" data-goto="parte-${i+1}">${i+1}. ${x.t}</button>`).join("")}</div>
+  </div>
   ${t.partes.map((x,i)=>`
   <section class="parte" id="parte-${i+1}">
-    <p class="parte-num">parte ${i+1} de ${t.partes.length}</p>
+    <p class="parte-num">Parte ${i+1} de ${t.partes.length}</p>
     <h3>${x.t}</h3>
     <div class="parte-body">${x.body}</div>
     ${x.ej&&x.ej.length?`<div class="ejs"><p class="ejs-title">Ejemplos · intenta antes de abrir la solución</p>
@@ -2175,8 +2196,15 @@ function renderAprende(p,t){
   const chips=[...body.querySelectorAll("[data-goto]")];
   chips.forEach(b=>b.onclick=()=>document.getElementById(b.dataset.goto).scrollIntoView({behavior:"smooth",block:"start"}));
   body.querySelectorAll("[data-board]").forEach(b=>b.onclick=()=>openDrawer({title:b.dataset.title,key:b.dataset.board,opener:b}));
-  const io=new IntersectionObserver(ents=>{ents.forEach(en=>{if(en.isIntersecting){const id=en.target.id;chips.forEach(c=>{const on=c.dataset.goto===id;c.classList.toggle("on",on);if(on) centerInRow(c)})}})},{rootMargin:"-30% 0px -60% 0px"});
+  body.querySelectorAll(".parte-body .key").forEach(k=>{if(/^\s*Ojo/i.test(k.textContent)) k.classList.add("ojo")});
+  const io=new IntersectionObserver(ents=>{ents.forEach(en=>{if(en.isIntersecting){const id=en.target.id;chips.forEach(c=>{const on=c.dataset.goto===id;c.classList.toggle("on",on);if(on) centerInRow(c)});
+    const lc=document.getElementById("lecCount"); if(lc) lc.textContent=`Parte ${id.replace("parte-","")} de ${t.partes.length}`}})},{rootMargin:"-30% 0px -60% 0px"});
   body.querySelectorAll(".parte").forEach(s=>io.observe(s));
+  /* barra de progreso de la lección: cuánto de las partes ya pasaste al bajar (no se guarda) */
+  const partes=[...body.querySelectorAll(".parte")], bar=document.getElementById("lecBar"), pct=document.getElementById("lecPct"), pg=document.getElementById("lecProg");
+  let tick=0; const upd=()=>{tick=0; if(!partes.length||!bar) return; const a=partes[0].getBoundingClientRect().top+window.scrollY, z=partes[partes.length-1].getBoundingClientRect().bottom+window.scrollY-window.innerHeight*.6;
+    const v=Math.max(0,Math.min(1,(window.scrollY+window.innerHeight*.35-a)/Math.max(1,z-a))), n=Math.round(v*100); bar.style.transform=`scaleX(${v.toFixed(3)})`; pct.textContent=n+"%"; pg.setAttribute("aria-valuenow",n)};
+  lecScroll=()=>{if(!tick) tick=requestAnimationFrame(upd)}; window.addEventListener("scroll",lecScroll,{passive:true}); upd();
   inkDots();
   appbar([
     {icon:"list",label:"Temas",id:"abTemas",onclick:()=>openSheet("temas")},
@@ -2185,13 +2213,31 @@ function renderAprende(p,t){
   ]);
 }
 
+/* ===== Celebración pequeña (aviso + confeti de CSS). Con "reducir movimiento" solo sale el aviso. ===== */
+let toastT=0;
+function celebra(msg,confeti){
+  let t=document.getElementById("toast");
+  if(!t){t=document.createElement("div");t.id="toast";t.className="toast";t.setAttribute("role","status");t.setAttribute("aria-live","polite");document.body.appendChild(t);t.addEventListener("click",()=>{t.classList.remove("on")})}
+  t.innerHTML=`<span class="toast-ic" aria-hidden="true">${confeti?"🎉":"✓"}</span><span>${msg}</span>`; t.classList.remove("on"); void t.offsetWidth; t.classList.add("on");
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("on"),4200);
+  if(confeti&&!matchMedia("(prefers-reduced-motion:reduce)").matches){
+    const c=document.createElement("div"); c.className="confetti"; c.setAttribute("aria-hidden","true");
+    const col=["#5ad3c4","#6fd3ff","#ffa62b","#ff8a70","#d9b8ff","#6ad7a0"];
+    c.innerHTML=Array.from({length:28},(_,i)=>`<i style="--x:${(Math.random()*100).toFixed(1)}%;--dx:${(Math.random()*160-80).toFixed(0)}px;--r:${(Math.random()*720-360).toFixed(0)}deg;--d:${(.9+Math.random()*.9).toFixed(2)}s;--w:${(Math.random()*.25).toFixed(2)}s;background:${col[i%col.length]}"></i>`).join("");
+    document.body.appendChild(c); setTimeout(()=>c.remove(),2400);
+  }
+}
+/* ¿Esta respuesta hizo cumplir la meta de hoy? (cuenta lo que ya se guarda: la hora de cada respuesta) */
+function checkMetaHoy(antes){
+  const g=metaDiaria(), d=actividad().hoy; if(antes<g&&d>=g) celebra(`¡Meta de hoy cumplida! ${g} preguntas respondidas. Así se arma la racha.`,true);
+}
 function firstPending(p,t){for(let i=0;i<t.qs.length;i++){if(answers[qidOf(p,t,i)]===undefined) return i}return 0}
 const ckey=(p,t)=>p.id+"."+t.id;
 
 function renderPractica(p,t){
   if(curQ[ckey(p,t)]===undefined) curQ[ckey(p,t)]=firstPending(p,t);
   document.getElementById("tabBody").innerHTML=`<div class="prac">
-    <div class="prac-top"><div class="dots" id="dots" role="group" aria-label="Preguntas del tema"></div><p class="prac-count" id="pracCount"></p></div>
+    <div class="prac-top"><div class="prac-row"><p class="prac-count" id="pracCount"></p><span id="pracErrBox"></span></div><div class="dots" id="dots" role="group" aria-label="Preguntas del tema"></div></div>
     <div class="prac-grid">
       <div id="qbox"></div>
     </div>
@@ -2201,10 +2247,12 @@ function renderPractica(p,t){
 }
 
 function answerQ(id,oi){
+  const antes=actividad().hoy;
   answers[id]=oi; store.set("m1v2:answers",answers); stampAnswer(id); syncSoon();
   const {p,t}=QS[id]; showQ(p,t); updateScore(); renderSide(t.id);
   try{navigator.vibrate&&navigator.vibrate(oi===QS[id].correct?15:[30,40,30])}catch(e){}
   const fb=document.querySelector("#qbox .feedback"); if(fb) fb.scrollIntoView({block:"nearest",behavior:"smooth"});
+  checkMetaHoy(antes);
 }
 function goQ(p,t,i){curQ[ckey(p,t)]=i;showQ(p,t);document.getElementById("dots").scrollIntoView({block:"nearest",behavior:"smooth"})}
 
@@ -2217,16 +2265,19 @@ function showQ(p,t){
   dots.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>goQ(p,t,+b.dataset.j));
   const cur=dots.querySelector(".cur"); if(cur) centerInRow(cur);
   const r=temaProgress(p,t);
-  document.getElementById("pracCount").innerHTML=`<b>${r.ok}</b> correctas de <b>${r.n}</b>`;
+  document.getElementById("pracCount").innerHTML=`<b>${r.ok}</b> correctas de <b>${r.n}</b><span class="prac-bar" aria-hidden="true"><i style="width:${r.n?(r.done/r.n*100).toFixed(0):0}%"></i></span>`;
+  const nErr=t.qs.filter((_,j)=>{const qid=qidOf(p,t,j);return answers[qid]!==undefined&&!isRight(qid)}).length;
+  document.getElementById("pracErrBox").innerHTML=nErr?`<button class="btn err-btn" type="button" id="pracErr">${ICON.pencil}Repasar mis errores <b>${nErr}</b></button>`:"";
+  const pe=document.getElementById("pracErr"); if(pe) pe.onclick=()=>{const j=t.qs.findIndex((_,k)=>{const qid=qidOf(p,t,k);return answers[qid]!==undefined&&!isRight(qid)&&k!==i}); goQ(p,t,j>=0?j:firstWrong(p,t))};
   let fb="";
   if(chosen!==undefined){
     const ok=chosen===correct, pos=order.indexOf(correct);
-    fb=`<div class="feedback ${ok?"ok":"no"}"><span class="verdict">${ok?"Correcta.":`Incorrecta. La respuesta es la ${LETTERS[pos]}.`}</span><span>${q.ex}</span></div>`;
+    fb=`<div class="feedback ${ok?"ok":"no"}" role="status"><span class="verdict">${ok?"¡Correcta!":`Casi. La respuesta correcta es la ${LETTERS[pos]}.`}</span><span class="fb-ex">${q.ex}</span></div>`;
   }
   const last=i===t.qs.length-1;
   document.getElementById("qbox").innerHTML=`<div class="q">
     <div class="q-top"><span class="q-num">Pregunta ${i+1} de ${t.qs.length}</span><span class="lvl lvl-${q.lvl}">${LVL[q.lvl]}</span></div>
-    <p class="q-style">${q.st||""}</p>
+    ${q.st?`<p class="q-style">${q.st}</p>`:""}
     ${textoBlock(t,q,true)}
     <div class="q-prompt">${wrapTables(q.p)}</div>
     <button class="btn board-btn wide" type="button" id="qBoard" data-board="q-${id}">${ICON.board} Abrir pizarra<span class="dot"></span></button>
@@ -2275,8 +2326,19 @@ function showSummary(p,t){
   </div>`;
   el.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>goQ(p,t,+b.dataset.go));
   el.scrollIntoView({block:"start",behavior:"smooth"});
+  if(r.ok===r.n) celebra(`¡Tema ${t.n} dominado! ${r.ok} de ${r.n} correctas.`,true); else if(!pending.length&&wrong.length===0) celebra("Terminaste el tema.",false);
 }
 
+/* Teclado en la práctica: A–E (o 1–5) eligen alternativa; Enter o → pasan a la siguiente; ← vuelve */
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||!document.querySelector("#qbox .q")||!sheet.hidden||!drawer.hidden||document.querySelector(".welcome")) return;
+  const tg=e.target; if(tg&&/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)) return;
+  const opts=[...document.querySelectorAll("#qbox .opt")], k=e.key.toLowerCase(), i=LETTERS.map(x=>x.toLowerCase()).indexOf(k), n=/^[1-5]$/.test(k)?+k-1:i;
+  if(n>=0&&n<opts.length&&!opts[n].disabled){e.preventDefault();opts[n].click();return}
+  if((e.key==="Enter"||e.key==="ArrowRight")&&tg&&tg.closest&&tg.closest(".opt,button,a")&&e.key==="Enter") return;
+  if(e.key==="ArrowRight"||(e.key==="Enter"&&opts.length&&opts[0].disabled)){const b=document.getElementById("qNextIn"); if(b){e.preventDefault();b.click()}}
+  else if(e.key==="ArrowLeft"){const b=document.getElementById("abPrev"); if(b&&!b.disabled){e.preventDefault();b.click()}}
+});
 document.getElementById("skipLink").onclick=()=>{const v=document.getElementById("view");v.focus();v.scrollIntoView()};
 if(STATS_ON){const sc=document.createElement("script");sc.defer=true;sc.src="https://static.cloudflareinsights.com/beacon.min.js";
   sc.setAttribute("data-cf-beacon",JSON.stringify({token:CFG.estadisticasCloudflare,spa:true}));document.head.appendChild(sc);}
