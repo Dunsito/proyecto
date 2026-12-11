@@ -981,23 +981,24 @@ function renderEnsayo(p,E,e,rev){
 function ensClock(){
   const v=ensView; if(!v) return; const el=document.getElementById("ensClock"); if(!el) return;
   const left=v.E.minutos*60-v.st.el;
-  el.textContent=v.rev?"Revisión":"⏱ "+(left>=0?fmtT(left):"+"+fmtT(-left)); el.classList.toggle("over",!v.rev&&left<0); el.classList.toggle("low",!v.rev&&left>=0&&left<600);
+  el.textContent=v.rev?"Revisión":(left>=0?fmtT(left):"+"+fmtT(-left)); if(!v.rev) el.setAttribute("title","Tiempo restante"); el.classList.toggle("over",!v.rev&&left<0); el.classList.toggle("low",!v.rev&&left>=0&&left<600);
 }
 function ensShow(){
   const v=ensView, {e,st,rev}=v, i=st.cur, q=e.qs[i], order=ensOrder(e,i), chosen=st.a[i], n=e.qs.length;
   const nA=Object.keys(st.a).length, marked=st.mk.includes(i);
   document.getElementById("ensTop").innerHTML=`<div class="ens-bar">
-    <span class="ens-pos"><b>${i+1}</b> / ${n}</span>
-    <span class="ens-prog"><i style="width:${(nA/n*100).toFixed(1)}%"></i></span>
-    <button class="btn" type="button" id="ensSwitchBtn">Ensayos</button>
-    <button class="btn" type="button" id="ensGridBtn">${rev?"Preguntas":"Grilla"}</button>
-    ${rev?`<a class="btn" href="${ensHref(e)}">Resultado</a>`:`<button class="btn primary" type="button" id="ensEnd">Terminar</button>`}</div>`;
+    <span class="ens-pos"><b>${i+1}</b><span>/${n}</span></span>
+    <span class="ens-clock" id="ensClock" aria-live="off" title="Tiempo restante"></span>
+    <span class="ens-prog" role="progressbar" aria-label="Preguntas respondidas" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${nA}"><i style="width:${(nA/n*100).toFixed(1)}%"></i></span>
+    <button class="btn ens-b" type="button" id="ensSwitchBtn" aria-label="Cambiar de ensayo">${ICON.swap}<span>Ensayos</span></button>
+    <button class="btn ens-b" type="button" id="ensGridBtn" aria-label="${rev?"Ver las preguntas":"Ver la grilla de preguntas"}">${ICON.list}<span>${rev?"Preguntas":"Grilla"}</span></button>
+    ${rev?`<a class="btn ens-b" href="${ensHref(e)}">Resultado</a>`:`<button class="btn primary ens-b" type="button" id="ensEnd">Terminar</button>`}</div>`;
   let fb="";
   if(rev){const ok=chosen===corIdx(q), pos=order.indexOf(corIdx(q));
-    fb=`<div class="feedback ${ok?"ok":"no"}"><span class="verdict">${chosen===undefined?`Sin responder. La respuesta es la ${LETTERS[pos]}.`:ok?"Correcta.":`Incorrecta. La respuesta es la ${LETTERS[pos]}.`}</span><span>${q.ex}</span></div>
+    fb=`<div class="feedback ${ok?"ok":"no"}" role="status"><span class="verdict">${chosen===undefined?`Sin responder. La respuesta correcta es la ${LETTERS[pos]}.`:ok?"¡Correcta!":`Casi. La respuesta correcta es la ${LETTERS[pos]}.`}</span><span>${q.ex}</span></div>
       <p class="ens-tema">Tema: <a href="${L(p_temaHref(v.p,(q.tp||"")+"|"+q.t))}">${temaName(v.p,(q.tp||"")+"|"+q.t)}</a>${e.piloto.includes(i+1)?" · <i>pregunta piloto (no contó para el puntaje)</i>":""}</p>`}
   document.getElementById("ensQ").innerHTML=`<div class="q ens-q">
-    <div class="q-top"><span class="q-num">Pregunta ${i+1}</span><span class="ens-clock" id="ensClock" aria-live="off" title="Tiempo restante"></span>${rev?"":`<button class="mk-btn${marked?" on":""}" type="button" id="ensMark" aria-pressed="${marked}">${marked?"★ Marcada":"☆ Marcar para revisar"}</button>`}</div>
+    <div class="q-top"><span class="q-num">Pregunta ${i+1}</span>${rev?"":`<button class="mk-btn${marked?" on":""}" type="button" id="ensMark" aria-pressed="${marked}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"${marked?' fill="currentColor"':""}/></svg>${marked?"Marcada para revisar":"Marcar para revisar"}</button>`}</div>
     <div class="q-prompt">${wrapTables(q.p)}</div>
     <button class="btn board-btn wide" type="button" id="ensBoard" data-board="ens-${e.id}-${i}">${ICON.board} Abrir pizarra<span class="dot"></span></button>
     <div class="opts" role="radiogroup" aria-label="Alternativas">${order.map((oi,pos)=>{
@@ -1053,7 +1054,7 @@ function ensAskEnd(){
     <div class="doc-actions"><button class="btn primary" type="button" id="endYes">Terminar y ver mi puntaje</button><button class="btn" type="button" id="endNo">Seguir respondiendo</button></div>`;
   document.getElementById("endNo").onclick=closeSheet;
   document.getElementById("endYes").onclick=()=>{st.done=true; ensSave(e,st); ensStop(); closeSheet();
-    {const sc=ensScore(v.E,e,st),h=getHist(); h.push({e:e.id,f:Date.now(),ok:sc.ok,n:e.qs.length,pts:sc.puntaje||null,pct:sc.pct,el:Math.round(st.el)}); store.set(HIST_KEY,cleanHist(h)); syncNow()} renderEnsResult(v.p,v.E,e,st); window.scrollTo(0,0)};
+    {const sc=ensScore(v.E,e,st),h=getHist(); h.push({e:e.id,f:Date.now(),ok:sc.ok,n:e.qs.length,pts:sc.puntaje||null,pct:sc.pct,el:Math.round(st.el)}); store.set(HIST_KEY,cleanHist(h)); syncNow()} renderEnsResult(v.p,v.E,e,st); window.scrollTo(0,0); {const sc2=ensScore(v.E,e,st); celebra(`¡Terminaste el ensayo ${e.n}! ${sc2.puntaje?sc2.puntaje+" puntos estimados":sc2.pct+"% de logro"}. Mira abajo qué estudiar ahora.`,true)}};
   sheet.hidden=false; backdrop.hidden=false; document.body.classList.add("locked"); document.getElementById("endYes").focus();
 }
 
@@ -1065,12 +1066,25 @@ function renderEnsResult(p,E,e,st){
   const temaRows=Object.keys(sc.byTema).map(id=>({id,...sc.byTema[id],pc:sc.byTema[id].ok/sc.byTema[id].n})).sort((a,b)=>a.pc-b.pc||b.n-a.n);
   const weak=temaRows.filter(r=>r.pc<0.6).slice(0,4);
   const lv=sc.puntaje||(sc.pct>=85?800:sc.pct>=65?650:sc.pct>=45?500:0);const nivel=lv>=800?"Excelente: estás en el nivel de las carreras más exigentes.":lv>=650?"Muy bien. Afinando tus temas débiles puedes subir harto.":lv>=500?"Vas bien encaminado. Repasa los temas en rojo y haz otro ensayo en 2 o 3 días.":"Hay que reforzar la base. Repasa los temas en rojo antes del próximo ensayo.";
+  const ids=new Set(E.ensayos.map(x=>x.id)), hh=getHist().filter(x=>ids.has(x.e)), val=x=>E.conv&&x.pts!==null?x.pts:x.pct;
+  let ix=-1; hh.forEach((x,k)=>{if(x.e===e.id) ix=k}); const prevH=ix>0?hh[ix-1]:null, curH_=ix>=0?hh[ix]:null, delta=prevH&&curH_?val(curH_)-val(prevH):null;
+  const frac=sc.puntaje?Math.max(0,Math.min(1,sc.puntaje/1000)):sc.pct/100, R=54, C=2*Math.PI*R;
+  const gauge=`<svg class="res-gauge" viewBox="0 0 128 128" aria-hidden="true"><circle class="bg" cx="64" cy="64" r="${R}"/><circle class="fg" cx="64" cy="64" r="${R}" style="stroke-dasharray:${(C*frac).toFixed(1)} ${C.toFixed(1)}"/></svg>`;
+  const proximo=weak.length?`<div class="res-next"><p class="eyebrow">Qué estudiar ahora</p><h3>Parte por estos ${weak.length>1?weak.length+" temas":"tema"}</h3>
+      <ul class="res-weak">${weak.map(r=>`<li><span><b>${temaName(p,r.id)}</b><small>${r.ok} de ${r.n} correctas</small></span><a class="btn primary" href="${L(p_temaHref(p,r.id))}">Repasar</a></li>`).join("")}</ul>
+      <p class="res-tip">Después, haz otro ensayo en 2 o 3 días y mira si subes.</p></div>`
+    :`<div class="res-next"><p class="eyebrow">Qué estudiar ahora</p><h3>Sin temas flojos en este ensayo</h3><p class="res-tip">Sigue con tu rutina: un ensayo cada 1 o 2 semanas y práctica diaria de los temas que más salen para mantener el nivel.</p></div>`;
   document.getElementById("view").innerHTML=`
   <section class="ens-res">
-    <p class="hero-kicker">Ensayo ${e.n} · ${p.short}</p>
-    <div class="res-main"><div class="res-score"><small>${sc.puntaje?"Puntaje estimado":"Logro"}</small><b>${sc.puntaje||sc.pct+"%"}</b><span>${sc.puntaje?"de 1.000":"de las que cuentan"}</span></div>
-      <div class="res-side"><p><b>${sc.ok}</b> correctas de ${n}</p><p><b>${sc.okP}</b> de ${sc.cuentan} cuentan${sc.puntaje?" para el puntaje":""}<br><small>(5 piloto no cuentan, como en la PAES)</small></p><p>Tiempo: <b>${fmtT(st.el)}</b> de ${fmtT(E.minutos*60)}</p>${sc.blank?`<p>Sin responder: <b>${sc.blank}</b></p>`:""}</div></div>
-    <p class="res-msg">${nivel}</p>
+    <p class="hero-kicker eyebrow">Ensayo ${e.n} · ${p.short} · resultado</p>
+    <div class="res-main"><div class="res-score"><div class="res-g">${gauge}<b>${sc.puntaje||sc.pct+"%"}</b></div><small>${sc.puntaje?"Puntaje estimado de 1.000":"Logro sobre las que cuentan"}</small></div>
+      <div class="res-side">
+        <p class="res-msg">${nivel}</p>
+        ${delta!==null?`<p class="res-delta ${delta>0?"up":delta<0?"down":""}">${delta>0?`▲ Subiste ${delta} ${sc.puntaje?"puntos":"puntos de logro"} desde tu ensayo anterior`:delta<0?`▼ Bajaste ${-delta} ${sc.puntaje?"puntos":"puntos de logro"}: repasa los temas de abajo`:"Te mantienes igual que en tu ensayo anterior"}</p>`:`<p class="res-delta">Tu primer ensayo de ${p.short}: desde aquí vas a ver tu avance</p>`}
+        <dl class="res-stats"><div><dt>Correctas</dt><dd>${sc.ok}<span>/${n}</span></dd></div><div><dt>Cuentan</dt><dd>${sc.okP}<span>/${sc.cuentan}</span></dd></div><div><dt>Tiempo</dt><dd>${fmtT(st.el)}</dd></div>${sc.blank?`<div><dt>Sin responder</dt><dd>${sc.blank}</dd></div>`:""}</dl>
+        <p class="res-nota">5 preguntas son piloto y no cuentan, como en la PAES.</p>
+      </div></div>
+    ${proximo}
     <div class="doc-actions"><a class="btn primary" href="${ensHref(e,true)}">Revisar preguntas</a><a class="btn" href="${e.custom?L(`${p.id}-crear`):ensHomeHref(p)}">${e.custom?"Crear otro ensayo":"Volver a los ensayos"}</a><button class="btn" type="button" id="ensRetry">Repetir ensayo</button></div>
     ${desInvita()}
   </section>
@@ -1078,7 +1092,6 @@ function renderEnsResult(p,E,e,st){
     <p class="eyebrow">Por eje</p>
     <div class="panel res-ejes">${E.groups.filter(G=>sc.byEje[G.id]).map(G=>{const k=G.id,r=sc.byEje[k],pc=r.ok/r.n;
       return `<div class="re-row"><span>${G.name}</span><span class="re-bar"><i style="width:${(pc*100).toFixed(0)}%;background:${gColor(E,k)}"></i></span><b>${r.ok}/${r.n}</b></div>`}).join("")}</div>
-    ${weak.length?`<div class="panel callout-new"><h3>Repasa primero</h3><p>${weak.map(r=>`<a href="${L(p_temaHref(p,r.id))}">${temaName(p,r.id)}</a> (${r.ok}/${r.n})`).join(" · ")}</p></div>`:""}
     <p class="eyebrow" style="margin-top:20px">Por tema</p>
     <div class="panel pred-wrap" style="display:block"><table class="pred"><thead><tr><th>Tema</th><th>Correctas</th><th></th></tr></thead><tbody>
       ${temaRows.map(r=>`<tr><td>${temaName(p,r.id)}</td><td class="num ${r.pc>=0.8?"good":r.pc<0.5?"bad":""}">${r.ok}/${r.n}</td><td><a class="btn" href="${L(p_temaHref(p,r.id))}">Repasar</a></td></tr>`).join("")}
@@ -2329,6 +2342,16 @@ function showSummary(p,t){
   if(r.ok===r.n) celebra(`¡Tema ${t.n} dominado! ${r.ok} de ${r.n} correctas.`,true); else if(!pending.length&&wrong.length===0) celebra("Terminaste el tema.",false);
 }
 
+/* Teclado en el ensayo: A–E eligen (o quitan) la alternativa, ← → cambian de pregunta, M marca para revisar */
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||!ensView||!document.querySelector("#ensQ .q")||!sheet.hidden||!drawer.hidden||document.querySelector(".welcome")) return;
+  const tg=e.target; if(tg&&/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)) return;
+  const opts=[...document.querySelectorAll("#ensQ .opt")], k=e.key.toLowerCase(), n=LETTERS.map(x=>x.toLowerCase()).indexOf(k);
+  if(n>=0&&n<opts.length&&!opts[n].disabled){e.preventDefault();opts[n].click();return}
+  if(e.key==="ArrowRight"){const b=document.getElementById("ensNext"); if(b){e.preventDefault();b.click()}}
+  else if(e.key==="ArrowLeft"){const b=document.getElementById("ensPrev"); if(b&&!b.disabled){e.preventDefault();b.click()}}
+  else if(k==="m"){const b=document.getElementById("ensMark"); if(b){e.preventDefault();b.click()}}
+});
 /* Teclado en la práctica: A–E (o 1–5) eligen alternativa; Enter o → pasan a la siguiente; ← vuelve */
 document.addEventListener("keydown",e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||!document.querySelector("#qbox .q")||!sheet.hidden||!drawer.hidden||document.querySelector(".welcome")) return;
