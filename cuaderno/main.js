@@ -1934,7 +1934,7 @@ async function generarIA(p,S,n,min){
 /* ======================= PORTADA (página principal del sitio) ======================= */
 /* Se muestra a quien entra por primera vez (sin prueba elegida) y en #portada.
    Todo lo que dice es real: las cifras se calculan con el contenido del sitio. */
-const P_COL={cl:"#ef4f6b",m1:"#3d7bff",m2:"#8b5cf6",bio:"#16a86a",fis:"#ff7a2f",qui:"#06b0cf",his:"#d9468f"};
+const P_COL={cl:"#ff4d6d",m1:"#4f8dff",m2:"#a066ff",bio:"#1fd08a",fis:"#ff8a2b",qui:"#14d1e6",his:"#ff5fb0"};
 const P_IC={cl:"📖",m1:"🔢",m2:"📐",bio:"🧬",fis:"🧲",qui:"🧪",his:"🌎"};
 let _stats=null;
 function siteStats(){
@@ -2032,6 +2032,22 @@ function planesHTML(){
   </section>`;
 }
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-lpstart]")) openSheet("pruebas")});
+/* Animaciones suaves de entrada (solo opacidad y transform). Se apagan con "reducir movimiento". Nada se guarda. */
+(function(){
+  const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+  if(reduce||!("IntersectionObserver" in window)||!("MutationObserver" in window)) return;
+  document.documentElement.classList.add("js-rv");
+  const SEL=".lp-hero .lp-copy>*,.lp-pr,.lp-p,.lp-flow li,.lp-demo,.plan,.lp-faq details,.plan-hoy,.meta-card,.intensiva .int-card,.rcard,.ens-card,.crear-cta,.tema-head,.tabs,.cr-step,.res-main,.res-next,.res-det,.alc-row,.des-card,.des-racha,.meta-form,.alc-form,.q,.summary,.rs-strip .rs-card,.side-now,.hist";
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in"); io.unobserve(e.target)}}),{rootMargin:"0px 0px -6% 0px",threshold:.05});
+  let q=0;
+  const run=()=>{q=0; const v=document.getElementById("view"); if(!v) return;
+    v.querySelectorAll(SEL).forEach(el=>{if(el.classList.contains("rv")) return;
+      const sib=[...el.parentElement.children].filter(x=>x.matches(SEL)), k=Math.min(sib.indexOf(el),9);
+      el.style.setProperty("--d",(k*55)+"ms"); el.classList.add("rv"); io.observe(el)})};
+  const start=()=>{const v=document.getElementById("view"); if(!v) return;
+    new MutationObserver(()=>{if(!q) q=requestAnimationFrame(run)}).observe(v,{childList:true}); run()};
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start); else start();
+})();
 /* Menú de arriba: "Más" (escritorio) y hamburguesa (pantallas medianas y páginas de estudio) */
 (function(){
   const nav=()=>document.getElementById("tbNav"), mb=()=>document.getElementById("tbMenu"), mo=()=>document.getElementById("tbMore");
