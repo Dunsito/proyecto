@@ -75,18 +75,34 @@ function valida(q) {
     && new Set(o.map(x => x.toLowerCase())).size === 4 && strip(q.explicacion).length >= 10 && (!q.texto || strip(q.texto).length <= 1600);
 }
 
+// Cada modelo de Gemini tiene su propio cupo gratis: si uno responde 429 (sin cupo), se usa el siguiente.
+// Lista cambiable con la variable GEMINI_RESPALDO (nombres separados por coma).
+const RESPALDO_GEMINI = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+const agotado = new Map();   // modelo -> hora hasta la que no se usa (10 minutos tras un 429)
+function modelos(env, P) {
+  if (!env.GEMINI_API_KEY) return [P.cuerpo.model];
+  const extra = env.GEMINI_RESPALDO ? String(env.GEMINI_RESPALDO).split(",").map(x => x.trim()).filter(Boolean) : RESPALDO_GEMINI;
+  const todos = [...new Set([P.cuerpo.model, ...extra])], ahora = Date.now();
+  const libres = todos.filter(m => !(agotado.get(m) > ahora));
+  return libres.length ? libres : todos;
+}
+
 async function deepseek(env, sistema, usuario, maxTokens) {
   const P = proveedor(env); if (!P) return null;
-  for (let intento = 0; intento < 2; intento++) {
+  const lista = modelos(env, P);
+  for (let intento = 0, m = 0; intento < 2 + lista.length && m < lista.length; intento++) {
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 55000);
     try {
       const r = await fetch(P.url, { method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json", Authorization: "Bearer " + P.clave },
-        body: JSON.stringify({ ...P.cuerpo, max_tokens: maxTokens,
+        body: JSON.stringify({ ...P.cuerpo, model: lista[m], max_tokens: maxTokens,
           messages: [{ role: "system", content: sistema }, { role: "user", content: usuario }] }) });
-      // registro solo del código de error del proveedor (sin datos de personas), para ver en Cloudflare → Observability
-      if (!r.ok) console.log("IA error", r.status, (await r.text().catch(() => "")).slice(0, 300));
-      if (r.status === 429) env._cupo = true;   // el proveedor dice "sin cupo"
-      if (r.status === 429 || r.status >= 500) { await new Promise(f => setTimeout(f, 1500 * (intento + 1))); continue; }
+      // registro solo del código de error del proveedor (sin datos de personas), para ver en Cloudflare -> Observability
+      if (!r.ok) console.log("IA error", lista[m], r.status, (await r.text().catch(() => "")).slice(0, 200));
+      if (r.status === 429 || r.status === 404) {          // sin cupo (o modelo que ya no existe): pasar al siguiente
+        if (r.status === 429) { env._cupo = true; agotado.set(lista[m], Date.now() + 600000) }
+        m++; continue;
+      }
+      if (r.status >= 500) { await new Promise(f => setTimeout(f, 1500)); continue; }
       if (!r.ok) return null;
       const j = await r.json(), txt = j?.choices?.[0]?.message?.content || "";
       if (!txt.trim()) continue;                  // a veces responde vacío: se reintenta
