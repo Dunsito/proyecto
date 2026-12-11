@@ -4,7 +4,7 @@ window.PRUEBAS = window.PRUEBAS || {};
 const P = window.PRUEBAS.his = window.PRUEBAS.his || {temas:[]};
 Object.assign(P,{
  id:"his", short:"HIS", name:"Historia y Ciencias Sociales", tipo:"Electiva",
- kicker:"Electiva · diciembre 2026",
+ kicker:"Electiva · PAES 2027",
  h1:`Historia y<br>Ciencias <em>Sociales</em>`,
  lead:`Todo el temario 2027: siglo XIX, siglo XX, formación ciudadana y economía. Cada tema explicado con ejemplos, fechas clave y preguntas estilo PAES con fuentes.`,
  facts:[["65","preguntas (60 cuentan)"],["2 h","≈ 1 min 50 s c/u"],["4","alternativas"],["3 ejes","Historia, ciudadanía, economía"]],

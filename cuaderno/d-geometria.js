@@ -74,7 +74,7 @@ window.TEMAS.push(
  ]},
 
 {id:"cuerpos",eje:"G",n:11,name:"Cuerpos geométricos y cilindro",inv:1,range:"1–2",mid:1.5,level:"nuevo",book:"Moraleja cap. 13 · pág. 315 (cilindro: pág. 316)",
- intro:`Entre 1 y 2 preguntas. Entran el paralelepípedo, el cubo y, como novedad de este año, el cilindro. El cilindro no ha salido en ninguna PAES anterior, así que es probable que lo pregunten.`,
+ intro:`Entre 1 y 2 preguntas. Entran el paralelepípedo, el cubo y, como novedad del temario, el cilindro. El cilindro no ha salido en ninguna PAES anterior, así que es probable que lo pregunten.`,
  partes:[
   {t:"Paralelepípedo y cubo",
    body:`<p>El <b>paralelepípedo</b> es una caja: 6 caras rectangulares, 12 aristas y 8 vértices. El <b>cubo</b> es el caso con todas sus aristas iguales.</p>

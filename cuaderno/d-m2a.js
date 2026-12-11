@@ -5,7 +5,7 @@ const CEP=p=>`https://www.cec.uchile.cl/~peabingenieria/comagui/${p}`;
 const P = window.PRUEBAS.m2 = window.PRUEBAS.m2 || {temas:[]};
 Object.assign(P,{
  id:"m2", short:"M2", name:"Competencia Matemática 2", tipo:"Electiva",
- kicker:"Electiva · diciembre 2026",
+ kicker:"Electiva · PAES 2027",
  h1:`Competencia<br>Matemática <em>2</em>`,
  lead:`La M2 incluye todo lo de la M1 y suma 14 contenidos propios. Aquí están todos, explicados parte por parte con ejemplos, más preguntas estilo PAES y el formato de suficiencia de datos.`,
  facts:[["55","preguntas (50 cuentan)"],["2 h 20 min","≈ 2,5 min c/u"],["4 o 5","alternativas"],["4","de suficiencia de datos"]],
@@ -154,7 +154,7 @@ P.temas.push(
  guias:[["Cepech: Función exponencial y logarítmica I",CEP("Ecuaciones%20y%20funciones/Funcion_Exponencial_y_Logaritmica_I_Cepech.pdf")],["Cepech: Función exponencial y logarítmica II",CEP("Ecuaciones%20y%20funciones/Funcion_Exponencial_y_Logaritmica_II_Cepech.pdf")]]},
 
 {id:"rectas",eje:"A",n:4,name:"Rectas en el plano y sistemas",inv:2,range:"2–3",mid:2.5,level:"nuevo",
- intro:`Las rectas en el plano son contenido nuevo de 2026. Se unen con los sistemas 2×2: cada ecuación es una recta, y su posición dice cuántas soluciones tiene el sistema.`,
+ intro:`Las rectas en el plano son contenido nuevo del temario. Se unen con los sistemas 2×2: cada ecuación es una recta, y su posición dice cuántas soluciones tiene el sistema.`,
  partes:[
   {t:"La ecuación de la recta",body:`<p>Se puede escribir de tres formas:</p>
   <ul class="steps"><li><b>Principal:</b> y = mx + n (m pendiente, n corte con el eje Y)</li><li><b>General:</b> ax + by + c = 0. Despejando y: m = −${F('a','b')} y n = −${F('c','b')}</li><li><b>Punto-pendiente:</b> y − y₁ = m(x − x₁), si conoces un punto y la pendiente</li></ul>
