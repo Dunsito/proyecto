@@ -2834,10 +2834,10 @@ function renderCrear(p){
         ${p.ejes.map(e=>{const ts=p.temas.filter(t=>t.eje===e.id&&pool.some(q=>q.t===t.id)); if(!ts.length) return "";
           return `<p class="cr-eje"><i style="background:${ejeColor(p,e.id)}"></i>${e.name}</p><div class="cr-temas">${ts.map(t=>{const c=pool.filter(q=>q.t===t.id).length;
             return `<label class="cr-tema${S.temas.has(t.id)?" on":""}"><input type="checkbox" data-t="${t.id}"${S.temas.has(t.id)?" checked":""}><span>${t.n}. ${esc(t.name)}</span></label>`}).join("")}</div>`}).join("")}</div>
-      <div class="cr-step"><h3><span>3</span> Cantidad de preguntas</h3><div class="cr-pills">${(ia?[5,10,20,30,45,65]:[10,20,30,45,65]).map(x=>`<button class="cr-pill${S.n===x?" on":""}" type="button" data-n="${x}"${!ia&&x>a&&x!==10?" disabled":""}>${x}</button>`).join("")}</div>
-        <p class="cr-note">${ia?"La IA escribe preguntas nuevas de los temas que elegiste y otra IA las revisa antes de dártelas. Tarda unos 20 segundos (hasta 1 minuto con 45 o 65 preguntas). Máximo 10 ensayos con IA al día.":a?(a>=S.n?"Cada ensayo sale con preguntas distintas, elegidas al azar entre los temas que marcaste.":"Con lo que elegiste alcanzan pocas preguntas: marca más temas u otra dificultad para ensayos más largos."):"No hay preguntas con esa combinación: elige más temas u otra dificultad."}</p></div>
+      <div class="cr-step"><h3><span>3</span> Cantidad de preguntas</h3><div class="cr-pills">${[5,10,20,30,45,65].map(x=>`<button class="cr-pill${S.n===x?" on":""}" type="button" data-n="${x}"${!ia&&x>a&&x>10?" disabled":""}>${x}</button>`).join("")}</div>
+        <p class="cr-note">${ia?"La IA escribe preguntas nuevas de los temas que elegiste y otra IA las revisa antes de dártelas. Tarda unos 20 segundos (hasta 1 minuto con 45 o 65 preguntas). Máximo 10 ensayos con IA al día.":a?(a>=S.n?"Cada ensayo sale distinto: se arma al azar con miles de preguntas de los temas que marcaste, y primero usa las que aún no has visto.":"Con lo que elegiste alcanzan pocas preguntas: marca más temas u otra dificultad para ensayos más largos."):"No hay preguntas con esa combinación: elige más temas u otra dificultad."}</p></div>
       <div class="cr-go"><div><b>${n} preguntas</b><span>⏱ ${min} min · como en la PAES, ~${Math.round(segQ/6)/10} min por pregunta</span></div>
-        <button class="btn primary lp-big" type="button" id="crGo"${n&&S.temas.size&&!(ia&&accountsOn()&&!session)?"":" disabled"}>${ia?"✨ Generar ensayo":"✨ Crear y empezar"}</button></div>
+        <button class="btn primary lp-big" type="button" id="crGo"${n&&S.temas.size&&!(ia&&accountsOn()&&!session)?"":" disabled"}>✨ Generar ensayo</button></div>
     </div>
     ${customListHTML(p)}`;
     document.querySelectorAll("[data-t]").forEach(c=>c.onchange=()=>{c.checked?S.temas.add(c.dataset.t):S.temas.delete(c.dataset.t);draw()});
@@ -2861,7 +2861,10 @@ function renderCrear(p){
       if(used.has(k)){const old=mine.filter(x=>x.pid===p.id).sort((a,b)=>a.c-b.c)[0]; k=old.k; mine.splice(mine.indexOf(old),1); try{localStorage.removeItem(ensKey({id:`${p.id}x-${k}`}))}catch(e){}}
       const temasTxt=S.temas.size===p.temas.length?"todos los temas":`${S.temas.size} tema${S.temas.size>1?"s":""}`;
       mine.push({pid:p.id,k,keys:pick.map(q=>q.key),min,c:Date.now(),titulo:`Mi ensayo ${k} · ${n} preguntas, ${temasTxt}${S.lvl?", "+LVLN[S.lvl].toLowerCase():""}`});
-      store.set(MINE_KEY,mine); navTo(`#ens-${p.id}x-${k}`);
+      store.set(MINE_KEY,mine);
+      /* pantalla de carga corta (logo + "Generando ensayo…") antes de abrirlo */
+      const ld=iaLoading(true,n), tm=setTimeout(()=>{iaLoading(false);navTo(`#ens-${p.id}x-${k}`)},1300);
+      ld.querySelector("#iaCancel").onclick=()=>{clearTimeout(tm);iaLoading(false);draw()};
     };
   };
   draw();
@@ -2907,7 +2910,10 @@ async function generarIA(p,S,n,min){
   if(used.has(k)){const old=mine.filter(x=>x.pid===p.id).sort((a,b)=>a.c-b.c)[0]; k=old.k; mine.splice(mine.indexOf(old),1); try{localStorage.removeItem(ensKey({id:`${p.id}x-${k}`}))}catch(e){}}
   const temasTxt=S.temas.size===p.temas.length?"todos los temas":`${S.temas.size} tema${S.temas.size>1?"s":""}`;
   mine.push({pid:p.id,k,qs,min:Math.max(5,Math.round(qs.length*min/n/5)*5),c:Date.now(),titulo:`Ensayo ${k} · ${qs.length} preguntas, ${temasTxt}`});
-  store.set(MINE_KEY,mine); navTo(`#ens-${p.id}x-${k}`);
+  store.set(MINE_KEY,mine);
+      /* pantalla de carga corta (logo + "Generando ensayo…") antes de abrirlo */
+      const ld=iaLoading(true,n), tm=setTimeout(()=>{iaLoading(false);navTo(`#ens-${p.id}x-${k}`)},1300);
+      ld.querySelector("#iaCancel").onclick=()=>{clearTimeout(tm);iaLoading(false);draw()};
 }
 /* ======================= PORTADA (página principal del sitio) ======================= */
 /* Se muestra a quien entra por primera vez (sin prueba elegida) y en #portada.

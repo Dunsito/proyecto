@@ -23,7 +23,7 @@ const BIO_HUELLA=2689711604;  /* huella de los ensayos de Biología publicados (
   if(mol.length) errs.push('preguntas del mismo molde dentro de un ensayo: '+mol.slice(0,8).join(', '));
   /* Crea tu ensayo: arma uno, abre el examen y queda guardado */
   await pg.evaluate(()=>{location.hash='#his-crear'}); await pg.waitForTimeout(200);
-  await pg.evaluate(()=>document.getElementById('crGo').click()); await pg.waitForTimeout(300);
+  await pg.evaluate(()=>document.getElementById('crGo').click()); await pg.waitForTimeout(1800);  // pantalla de carga de 1,3 s
   const cr=await pg.evaluate(()=>({h:location.hash,n:ensView&&ensView.e.qs.length}));
   if(cr.h!=='#ens-hisx-1'||cr.n!==20) errs.push('Crea tu ensayo no funcionó: '+JSON.stringify(cr));
   /* El aviso de bienvenida aparece al entrar y solo una vez por visita */
