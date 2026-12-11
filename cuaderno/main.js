@@ -1934,7 +1934,7 @@ async function generarIA(p,S,n,min){
 /* ======================= PORTADA (página principal del sitio) ======================= */
 /* Se muestra a quien entra por primera vez (sin prueba elegida) y en #portada.
    Todo lo que dice es real: las cifras se calculan con el contenido del sitio. */
-const P_COL={cl:"#ff4d6d",m1:"#4f8dff",m2:"#a066ff",bio:"#1fd08a",fis:"#ff8a2b",qui:"#14d1e6",his:"#ff5fb0"};
+const P_COL={cl:"#ff8fa3",m1:"#8fb4ff",m2:"#b9a3ff",bio:"#7fe3a8",fis:"#ffb07a",qui:"#7fdbe8",his:"#ff9ccf"};
 const P_IC={cl:"📖",m1:"🔢",m2:"📐",bio:"🧬",fis:"🧲",qui:"🧪",his:"🌎"};
 let _stats=null;
 function siteStats(){
