@@ -1541,6 +1541,150 @@ body.landing .tb-nav{gap:2px}
 .lp-final p{margin:0 0 6px;color:var(--ink-soft);max-width:44ch}
 @media (max-width:700px){ .lp-final{margin-top:52px;padding:34px 18px} }
 
+/* ======================= INICIO DE CADA PRUEBA ======================= */
+.layout{gap:32px}
+@media (min-width:1000px){ .layout{padding-top:28px} }
+.hero{max-width:860px;border-bottom:0;padding-bottom:0;gap:16px}
+.ini-head{display:grid;gap:8px;max-width:62ch}
+.hero-kicker{transform:none;font-family:var(--f-body);font-size:.76rem;line-height:1.2;color:var(--accent);letter-spacing:.12em}
+.hero h1{font-size:clamp(2.1rem,6.6vw,3.3rem);letter-spacing:-.04em;line-height:1;font-weight:800}
+.hero h1 em{font-style:normal;background:none;color:var(--accent);padding:0}
+.hero-lead{font-size:1rem;line-height:1.55;color:var(--ink-soft);max-width:60ch}
+.av-banner{border-radius:var(--r-l);background:var(--accent-soft);border:1px solid rgba(90,211,196,.3)}
+
+/* Tu plan de hoy */
+.plan-hoy{display:grid;gap:16px;background:linear-gradient(160deg,rgba(90,211,196,.1),var(--card) 55%);border:1px solid rgba(90,211,196,.26);border-radius:var(--r-xl);padding:20px;max-width:860px}
+@media (min-width:860px){ .plan-hoy{grid-template-columns:minmax(0,1fr) 230px;gap:24px;padding:26px} }
+.ph-main{display:grid;gap:14px;align-content:start;min-width:0}
+.ph-main .eyebrow{color:var(--accent)}
+.ph-main h2{font-size:clamp(1.45rem,4.4vw,2rem);letter-spacing:-.035em;line-height:1.05}
+.ph-big{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:76px;padding:14px 20px;border-radius:18px;text-align:left}
+.ph-big span{display:grid;gap:2px;min-width:0}
+.ph-big small{font-size:.8rem;font-weight:700;opacity:.8;letter-spacing:.01em}
+.ph-big b{font-family:var(--f-display);font-size:1.22rem;letter-spacing:-.02em;line-height:1.15}
+.ph-big svg{width:28px;height:28px;flex:none;stroke-width:2.4}
+.ph-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ph-it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;text-decoration:none;color:var(--ink);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:16px;padding:12px 14px;min-height:64px;transition:background-color .15s,border-color .15s,transform .12s var(--ease)}
+.ph-it:hover{background:rgba(255,255,255,.07);border-color:var(--line-2)}
+.ph-it:active{transform:scale(.985)}
+.ph-ic{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--accent-soft);color:var(--accent)}
+.ph-ic svg{width:20px;height:20px}
+.ph-tx{display:grid;gap:1px;min-width:0}
+.ph-tx b{font-size:.98rem;line-height:1.25}
+.ph-tx small{color:var(--ink-soft);font-size:.85rem;line-height:1.35}
+.ph-go{color:var(--ink-faint)}
+.ph-go svg{width:18px;height:18px}
+.ph-it.done{background:var(--green-soft);border-color:rgba(106,215,160,.3)}
+.ph-it.done .ph-ic{background:rgba(106,215,160,.2);color:var(--green)}
+.ph-it.done .ph-tx b{color:var(--green)}
+.ph-side{display:grid;gap:10px;align-content:start}
+@media (max-width:859px){ .ph-side{grid-template-columns:1fr 1fr} .ph-side .ph-note{grid-column:1 / -1} }
+.ph-goal,.ph-streak{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.ph-goal p,.ph-streak p{margin:0;display:grid;gap:0;line-height:1.2}
+.ph-goal b{font-family:var(--f-display);font-size:1.7rem;letter-spacing:-.03em}
+.ph-goal b span{font-size:1rem;color:var(--ink-soft);font-weight:700}
+.ph-goal small,.ph-streak small{font-size:.8rem;color:var(--ink-soft);line-height:1.3}
+.ph-goal.ok{background:var(--green-soft);border-color:rgba(106,215,160,.35)}
+.goal-ring{flex:none}
+.goal-ring circle{fill:none;stroke-width:6}
+.goal-ring .bg{stroke:rgba(255,255,255,.1)}
+.goal-ring .fg{stroke:var(--accent);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dasharray .6s var(--ease)}
+.ph-goal.ok .goal-ring .fg{stroke:var(--green)}
+.ph-streak>span{font-size:1.9rem;line-height:1;width:44px;text-align:center}
+.ph-streak b{font-family:var(--f-display);font-size:1.25rem;letter-spacing:-.02em}
+.ph-streak.off>span{filter:grayscale(1);opacity:.55}
+.ph-note{font-size:.76rem;color:var(--ink-faint);line-height:1.4}
+@media (max-width:859px){ .ph-goal,.ph-streak{flex-direction:column;align-items:flex-start;gap:8px} .ph-streak>span{text-align:left;width:auto} }
+
+/* Mi meta (tarjeta) */
+.meta-card{max-width:none;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-l);padding:14px 16px;box-shadow:none;transition:border-color .15s,background-color .15s}
+.meta-card:hover{border-color:var(--line-2);background:var(--card-2)}
+.meta-card small{color:var(--accent);font-size:.7rem;letter-spacing:.1em}
+.mc-ic{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--warm-soft);font-size:1.45rem}
+.meta-card svg{color:var(--ink-faint)}
+.meta-hoy{max-width:none}
+.meta-plan a{border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.meta-plan a:hover{background:var(--card-2)}
+
+/* Práctica intensiva */
+.intensiva{margin-top:6px;max-width:none;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-xl);padding:22px;box-shadow:none}
+.int-head{display:grid;gap:6px}
+.int-head h2{font-size:1.5rem;letter-spacing:-.03em;text-transform:lowercase;margin:2px 0 0}
+.int-head h2::first-letter{text-transform:uppercase}
+.int-head p{color:var(--ink-soft);margin:0 0 14px;max-width:62ch;font-size:.96rem}
+.int-badge{justify-self:start;background:var(--warm-soft);color:var(--warm);font-size:.78rem;font-weight:700;border-radius:999px;padding:3px 11px}
+.int-grid{gap:10px}
+.int-card{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:18px;padding:16px;gap:4px;transition:background-color .15s,border-color .15s}
+a.int-card:hover{transform:none;box-shadow:none;background:rgba(255,255,255,.07);border-color:var(--line-2)}
+.int-card small{color:var(--ink-faint);letter-spacing:.09em;font-size:.7rem}
+.int-card b{font-size:1.1rem;letter-spacing:-.02em}
+.int-card em{color:var(--ink-soft)}
+.int-card.big{background:linear-gradient(150deg,rgba(90,211,196,.2),rgba(90,211,196,.06));border-color:rgba(90,211,196,.4);color:var(--ink)}
+.int-card.big small,.int-card.big em{color:var(--ink-soft);opacity:1}
+.int-card.big b{font-size:1.28rem}
+.int-dots i{width:12px;height:12px;border:0;background:rgba(255,255,255,.14);opacity:1}
+.int-dots i.on{background:var(--accent)}
+.int-otras a{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--ink);border-radius:10px}
+.hero .intensiva{margin-top:0}
+
+/* datos rápidos */
+.facts{max-width:none;gap:8px}
+.fact{border-radius:14px;padding:10px 14px;background:transparent;border:1px solid var(--line);font-size:.82rem;color:var(--ink-soft)}
+.fact b{font-size:1.1rem;color:var(--ink);letter-spacing:-.02em}
+
+/* ruta de temas */
+.block{padding-top:44px}
+.block>h2,.block h2{font-size:clamp(1.5rem,4.2vw,2.1rem);letter-spacing:-.035em;margin:4px 0 8px}
+.block .eyebrow{color:var(--accent)}
+.rank-list{max-width:none;gap:8px}
+.rcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;transition:border-color .15s,background-color .15s}
+.rcard:hover{border-color:var(--line-2);background:var(--card-2)}
+.rcard .rk{color:var(--ink-faint)}
+.pred-wrap.panel{padding:6px 10px;max-width:none}
+.pred th{border-bottom:1px solid var(--line);color:var(--ink-faint);font-size:.7rem;padding:12px 10px}
+.pred td{border-bottom:1px solid var(--line);padding:12px 10px}
+.pred tbody tr:last-child td{border-bottom:0}
+.pred tbody tr{transition:background-color .12s}
+.pred tbody tr:hover{background:rgba(255,255,255,.03)}
+.pred a{border-bottom:0;color:var(--ink)}
+.pred a:hover{color:var(--accent)}
+.panel,.twocol{max-width:none}
+.twocol{gap:12px}
+.styles li{border-left:2px solid var(--accent)}
+.callout-new{background:var(--marker-soft);border-color:rgba(111,211,255,.28)}
+.closing{max-width:none;border-radius:var(--r-l)}
+.radar-d{padding-top:44px}
+.radar-d>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-l);padding:18px 20px;min-height:64px}
+.radar-d>summary::-webkit-details-marker{display:none}
+.radar-d>summary>span{display:grid;gap:2px}
+.radar-d>summary b{font-family:var(--f-display);font-size:1.25rem;letter-spacing:-.02em}
+.radar-d>summary::after{content:"+";display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.07);font-size:1.3rem;transition:transform .2s var(--ease)}
+.radar-d[open]>summary::after{transform:rotate(45deg)}
+.radar-d>summary .eyebrow{color:var(--accent)}
+.radar-d[open]>summary{margin-bottom:6px}
+
+/* Tu resumen (panel derecho y tarjetas del celular) */
+.rs-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-l);padding:16px 18px;gap:10px}
+.rs-big b{font-size:1.9rem;letter-spacing:-.03em}
+.rs-big small,.rs-note{color:var(--ink-soft)}
+.rs-eje{grid-template-columns:minmax(0,1fr) 64px 38px}
+.rs-eje i{height:6px;background:rgba(255,255,255,.09)}
+.rs-eje em{color:var(--ink-faint)}
+.rs-num b{font-size:1.7rem;letter-spacing:-.03em}
+.rs-week i{opacity:.4;border-radius:5px 5px 2px 2px}
+.rs-week .hoy i{opacity:1}
+.rs-list a{color:var(--ink)}
+.rs-list em{background:var(--red-soft);border-radius:999px;padding:0 8px}
+.rs-strip{max-width:860px;margin-top:6px}
+.rs-spark polyline{stroke:var(--accent)}
+@media (min-width:1000px){ .rs-card{padding:14px 16px;border-radius:var(--r-l)} }
+.ph-big em{font-style:normal;font-size:.82rem;font-weight:700;opacity:.75}
+.ph-sub{margin:4px 0 -6px;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint)}
+@media (min-width:1200px){ body:not(.landing) .crumb{display:none} }
+.rs-list li{align-items:center}
+.rs-list em{display:inline-grid;place-items:center;min-width:24px;height:22px;line-height:1;font-size:.8rem}
+@media (max-width:699px){ .ini-head .hero-lead{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} }
+
 /* ===== REWORK END ===== */
 </style>
 
@@ -3279,6 +3423,52 @@ function ensayosList(p,title){
   if(!p.ensayos||!p.ensayos.length) return "";
   return `<section class="guias"><p class="eyebrow">Repaso total</p><h3>${title}</h3><ul>${p.ensayos.map(([n,u])=>`<li><a href="${u}" target="_blank" rel="noopener noreferrer">${n}<span>PDF ↓</span></a></li>`).join("")}</ul></section>`;
 }
+/* ======================= TU PLAN DE HOY (inicio de cada prueba) =======================
+   Todo sale de lo que ya se guarda en el dispositivo (respuestas, hora de cada respuesta, ensayos y desafío): no se guarda nada nuevo en el servidor.
+   La meta diaria (cuántas preguntas por día) es una preferencia del dispositivo: "paes:meta-dia". */
+const DAILY_K="paes:meta-dia";
+const metaDiaria=()=>{const n=store.get(DAILY_K,5);return Number.isInteger(n)&&n>=1&&n<=50?n:5};
+function erroresDe(p){
+  const l=p.temas.map(t=>({t,n:t.qs.filter((q,i)=>{const id=qidOf(p,t,i);return answers[id]!==undefined&&!isRight(id)}).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n);
+  return {lista:l,total:l.reduce((a,x)=>a+x.n,0)};
+}
+const firstWrong=(p,t)=>{const i=t.qs.findIndex((q,j)=>{const id=qidOf(p,t,j);return answers[id]!==undefined&&!isRight(id)});return i<0?null:i};
+/* "Repasar mis errores": al tocar un enlace con data-err="<prueba>.<tema>" la práctica abre en la primera pregunta fallada */
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-err]"); if(!a) return;
+  const [pid,tid]=a.dataset.err.split("."), P=PBY[pid], T=P&&P.temas.find(x=>x.id===tid); if(!T) return;
+  const i=firstWrong(P,T); if(i!==null) curQ[ckey(P,T)]=i},true);
+function ultimoEnsayo(p){
+  const E=ensOf(p); if(!E) return null; const ids=new Set(E.ensayos.map(e=>e.id)), h=getHist().filter(x=>ids.has(x.e));
+  return h.length?Math.max(...h.map(x=>x.f)):0;
+}
+function metaRing(n,goal,size){
+  const r=26,c=2*Math.PI*r,f=Math.min(1,goal?n/goal:0);
+  return `<svg class="goal-ring" viewBox="0 0 64 64" style="width:${size}px;height:${size}px" aria-hidden="true"><circle class="bg" cx="32" cy="32" r="${r}"/><circle class="fg" cx="32" cy="32" r="${r}" style="stroke-dasharray:${(c*f).toFixed(1)} ${c.toFixed(1)}"/></svg>`;
+}
+function planHoy(p){
+  const d=daysLeft(), nx=continueTarget(p), act=actividad(), goal=metaDiaria(), hoy=act.hoy, cumplida=hoy>=goal;
+  const er=erroresDe(p), E=ensOf(p), de=desEstado(), ult=ultimoEnsayo(p), R=nx?temaProgress(p,nx):null;
+  const items=[]; const chk='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+  if(er.total) items.push({ic:"pencil",t:`Repasa tus errores (${er.total})`,s:`Parte por ${er.lista[0].t.n}. ${er.lista[0].t.name}`,href:temaHref(p,er.lista[0].t,"p"),err:`${p.id}.${er.lista[0].t.id}`});
+  items.push({ic:"play",t:"Desafío de hoy",s:de.hecho?`Hecho · racha de ${desDias(de.racha)}`:"Una pregunta, un minuto",href:L("desafio"),done:de.hecho});
+  if(E){const nE=E.ensayos.find(e=>!ensState(e).done), dias=ult?Math.floor((Date.now()-ult)/864e5):null;
+    if(nE&&(ult===0||dias>=7)) items.push({ic:"list",t:ult===0?"Mide tu nivel con un ensayo":`Hace ${dias} días que no mides tu nivel`,s:ult===0?`Todavía no haces ninguno de ${p.short}. Con reloj, como la prueba real.`:`Haz el ensayo ${nE.n} y revisa qué te falló`,href:ensHref(nE)}) }
+  const big=nx?{href:temaHref(p,nx,R.done?"p":"t"),t:R.done?"Seguir donde quedé":"Empezar por aquí",s:`${nx.n}. ${nx.name}`,d:`${R.done} de ${R.n} preguntas respondidas`}:{href:temaHref(p,p.temas[0],"t"),t:"Repasar desde el principio",s:`${p.temas[0].n}. ${p.temas[0].name}`};
+  return `<section class="plan-hoy" aria-labelledby="phH">
+    <div class="ph-main">
+      <p class="eyebrow">Tu plan de hoy</p>
+      <h2 id="phH">${cumplida?"¡Meta de hoy cumplida!":hoy?`Vas ${hoy} de ${goal} hoy`:"Esto toca hoy"}</h2>
+      <a class="btn primary ph-big" href="${big.href}"><span><small>${big.t}</small><b>${big.s}</b>${big.d?`<em>${big.d}</em>`:""}</span>${ICON.play}</a>
+      <p class="ph-sub">Y además, hoy:</p>
+      <ul class="ph-list">${items.map(it=>`<li><a class="ph-it${it.done?" done":""}" href="${it.href}"${it.err?` data-err="${it.err}"`:""}><span class="ph-ic" aria-hidden="true">${it.done?chk:ICON[it.ic]}</span><span class="ph-tx"><b>${it.t}</b><small>${it.s}</small></span><span class="ph-go" aria-hidden="true">${ICON.right}</span></a></li>`).join("")}</ul>
+    </div>
+    <aside class="ph-side" aria-label="Tu ritmo">
+      <div class="ph-goal${cumplida?" ok":""}">${metaRing(hoy,goal,76)}<p><b>${Math.min(hoy,goal)}<span>/${goal}</span></b><small>preguntas de hoy</small></p></div>
+      <div class="ph-streak${act.racha?"":" off"}"><span aria-hidden="true">🔥</span><p><b>${act.racha} ${act.racha===1?"día":"días"}</b><small>${act.racha?"de racha estudiando":"Responde una pregunta y parte tu racha"}</small></p></div>
+      <small class="ph-note">${d>0?`Faltan ${d} días para la PAES. `:""}Se guarda solo en tu dispositivo.</small>
+    </aside>
+  </section>`;
+}
 function renderInicio(p){
   curTemaId=null; renderSide("inicio");
   document.getElementById("crumb").textContent=p.name;
@@ -3288,12 +3478,13 @@ function renderInicio(p){
   document.getElementById("view").innerHTML=`
   ${avAsk?`<div class="av-banner" role="region" aria-label="Novedad"><p><b>Novedad:</b> ahora tu avance (respuestas, ensayos y puntajes) puede guardarse en tu cuenta, para no perderlo si cambias de celular o computador. La pizarra sigue quedando solo en tu dispositivo. Puedes borrarlo cuando quieras en <b>Mi cuenta</b>.</p><div class="doc-actions"><button class="btn primary" type="button" id="avYes">Guardar mi avance en la cuenta</button><button class="btn" type="button" id="avNo">Ahora no</button></div></div>`:""}
   ${ppSel(p,"pp2-m")}
-  <section class="hero">
-    <p class="hero-kicker">${p.kicker}</p>
-    <h1>${p.h1}</h1>
-    <p class="hero-lead">${p.lead} ${p.temas.length} temas.</p>
-    <div class="countdown">${d>0?`<span class="n">${d}</span><p><b>días</b> para la PAES 2027<br>fines de noviembre (fecha aprox.)</p>`:`<p>La PAES Regular 2027 se rinde a fines de noviembre.</p>`}</div>
-    ${nx?`<a class="continue" href="${temaHref(p,nx,temaProgress(p,nx).done?"p":"t")}"><span><small>${temaProgress(p,nx).done?"Sigue practicando":"Empieza por aquí"}</small><b>${nx.n}. ${nx.name}</b></span>${ICON.play}</a>`:""}
+  <section class="hero ini-hero">
+    <header class="ini-head">
+      <p class="hero-kicker eyebrow">${p.kicker}</p>
+      <h1>${p.h1}</h1>
+      <p class="hero-lead">${p.lead} ${p.temas.length} temas.</p>
+    </header>
+    ${planHoy(p)}
     ${metaCardHTML(p)}
     ${intensivaHTML(p,d)}
     <div class="facts">${p.facts.map(([b,s])=>`<div class="fact"><b>${b}</b>${s}</div>`).join("")}</div>
@@ -3317,9 +3508,8 @@ function renderInicio(p){
     </table></div>
   </section>
 
-  <section class="block">
-    <p class="eyebrow">Análisis de pruebas oficiales</p>
-    <h2>Radar: qué sale y cuánto</h2>
+  <details class="block radar-d">
+    <summary><span><span class="eyebrow">Análisis de pruebas oficiales</span><b>Radar: qué sale y cuánto</b></span></summary>
     <div class="panel">
       <h3>Preguntas por eje en pruebas reales</h3>
       <p class="note">${p.radar.note}</p>
@@ -3338,7 +3528,7 @@ function renderInicio(p){
     </section>
     ${ensayosList(p,"Ensayos oficiales DEMRE para descargar")}
     <p class="sources" style="margin-top:14px;max-width:820px">Fuentes: temarios oficiales y pruebas publicadas por el DEMRE. Las preguntas y textos de este cuaderno son originales, al estilo PAES.</p>
-  </section>`;
+  </details>`;
   document.getElementById("heroSwitch").onclick=()=>openSheet("pruebas");
   if(avAsk){document.getElementById("avYes").onclick=()=>{store.set(AV_OK,true);document.querySelector(".av-banner").remove();syncNow(true)};
     document.getElementById("avNo").onclick=()=>{store.set(AV_OK,"no");document.querySelector(".av-banner").remove()}}

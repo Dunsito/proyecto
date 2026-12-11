@@ -1648,6 +1648,52 @@ function ensayosList(p,title){
   if(!p.ensayos||!p.ensayos.length) return "";
   return `<section class="guias"><p class="eyebrow">Repaso total</p><h3>${title}</h3><ul>${p.ensayos.map(([n,u])=>`<li><a href="${u}" target="_blank" rel="noopener noreferrer">${n}<span>PDF ↓</span></a></li>`).join("")}</ul></section>`;
 }
+/* ======================= TU PLAN DE HOY (inicio de cada prueba) =======================
+   Todo sale de lo que ya se guarda en el dispositivo (respuestas, hora de cada respuesta, ensayos y desafío): no se guarda nada nuevo en el servidor.
+   La meta diaria (cuántas preguntas por día) es una preferencia del dispositivo: "paes:meta-dia". */
+const DAILY_K="paes:meta-dia";
+const metaDiaria=()=>{const n=store.get(DAILY_K,5);return Number.isInteger(n)&&n>=1&&n<=50?n:5};
+function erroresDe(p){
+  const l=p.temas.map(t=>({t,n:t.qs.filter((q,i)=>{const id=qidOf(p,t,i);return answers[id]!==undefined&&!isRight(id)}).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n);
+  return {lista:l,total:l.reduce((a,x)=>a+x.n,0)};
+}
+const firstWrong=(p,t)=>{const i=t.qs.findIndex((q,j)=>{const id=qidOf(p,t,j);return answers[id]!==undefined&&!isRight(id)});return i<0?null:i};
+/* "Repasar mis errores": al tocar un enlace con data-err="<prueba>.<tema>" la práctica abre en la primera pregunta fallada */
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-err]"); if(!a) return;
+  const [pid,tid]=a.dataset.err.split("."), P=PBY[pid], T=P&&P.temas.find(x=>x.id===tid); if(!T) return;
+  const i=firstWrong(P,T); if(i!==null) curQ[ckey(P,T)]=i},true);
+function ultimoEnsayo(p){
+  const E=ensOf(p); if(!E) return null; const ids=new Set(E.ensayos.map(e=>e.id)), h=getHist().filter(x=>ids.has(x.e));
+  return h.length?Math.max(...h.map(x=>x.f)):0;
+}
+function metaRing(n,goal,size){
+  const r=26,c=2*Math.PI*r,f=Math.min(1,goal?n/goal:0);
+  return `<svg class="goal-ring" viewBox="0 0 64 64" style="width:${size}px;height:${size}px" aria-hidden="true"><circle class="bg" cx="32" cy="32" r="${r}"/><circle class="fg" cx="32" cy="32" r="${r}" style="stroke-dasharray:${(c*f).toFixed(1)} ${c.toFixed(1)}"/></svg>`;
+}
+function planHoy(p){
+  const d=daysLeft(), nx=continueTarget(p), act=actividad(), goal=metaDiaria(), hoy=act.hoy, cumplida=hoy>=goal;
+  const er=erroresDe(p), E=ensOf(p), de=desEstado(), ult=ultimoEnsayo(p), R=nx?temaProgress(p,nx):null;
+  const items=[]; const chk='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+  if(er.total) items.push({ic:"pencil",t:`Repasa tus errores (${er.total})`,s:`Parte por ${er.lista[0].t.n}. ${er.lista[0].t.name}`,href:temaHref(p,er.lista[0].t,"p"),err:`${p.id}.${er.lista[0].t.id}`});
+  items.push({ic:"play",t:"Desafío de hoy",s:de.hecho?`Hecho · racha de ${desDias(de.racha)}`:"Una pregunta, un minuto",href:L("desafio"),done:de.hecho});
+  if(E){const nE=E.ensayos.find(e=>!ensState(e).done), dias=ult?Math.floor((Date.now()-ult)/864e5):null;
+    if(nE&&(ult===0||dias>=7)) items.push({ic:"list",t:ult===0?"Mide tu nivel con un ensayo":`Hace ${dias} días que no mides tu nivel`,s:ult===0?`Todavía no haces ninguno de ${p.short}. Con reloj, como la prueba real.`:`Haz el ensayo ${nE.n} y revisa qué te falló`,href:ensHref(nE)}) }
+  const big=nx?{href:temaHref(p,nx,R.done?"p":"t"),t:R.done?"Seguir donde quedé":"Empezar por aquí",s:`${nx.n}. ${nx.name}`,d:`${R.done} de ${R.n} preguntas respondidas`}:{href:temaHref(p,p.temas[0],"t"),t:"Repasar desde el principio",s:`${p.temas[0].n}. ${p.temas[0].name}`};
+  return `<section class="plan-hoy" aria-labelledby="phH">
+    <div class="ph-main">
+      <p class="eyebrow">Tu plan de hoy</p>
+      <h2 id="phH">${cumplida?"¡Meta de hoy cumplida!":hoy?`Vas ${hoy} de ${goal} hoy`:"Esto toca hoy"}</h2>
+      <a class="btn primary ph-big" href="${big.href}"><span><small>${big.t}</small><b>${big.s}</b>${big.d?`<em>${big.d}</em>`:""}</span>${ICON.play}</a>
+      <p class="ph-sub">Y además, hoy:</p>
+      <ul class="ph-list">${items.map(it=>`<li><a class="ph-it${it.done?" done":""}" href="${it.href}"${it.err?` data-err="${it.err}"`:""}><span class="ph-ic" aria-hidden="true">${it.done?chk:ICON[it.ic]}</span><span class="ph-tx"><b>${it.t}</b><small>${it.s}</small></span><span class="ph-go" aria-hidden="true">${ICON.right}</span></a></li>`).join("")}</ul>
+    </div>
+    <aside class="ph-side" aria-label="Tu ritmo">
+      <div class="ph-goal${cumplida?" ok":""}">${metaRing(hoy,goal,76)}<p><b>${Math.min(hoy,goal)}<span>/${goal}</span></b><small>preguntas de hoy</small></p></div>
+      <div class="ph-streak${act.racha?"":" off"}"><span aria-hidden="true">🔥</span><p><b>${act.racha} ${act.racha===1?"día":"días"}</b><small>${act.racha?"de racha estudiando":"Responde una pregunta y parte tu racha"}</small></p></div>
+      <small class="ph-note">${d>0?`Faltan ${d} días para la PAES. `:""}Se guarda solo en tu dispositivo.</small>
+    </aside>
+  </section>`;
+}
 function renderInicio(p){
   curTemaId=null; renderSide("inicio");
   document.getElementById("crumb").textContent=p.name;
@@ -1657,12 +1703,13 @@ function renderInicio(p){
   document.getElementById("view").innerHTML=`
   ${avAsk?`<div class="av-banner" role="region" aria-label="Novedad"><p><b>Novedad:</b> ahora tu avance (respuestas, ensayos y puntajes) puede guardarse en tu cuenta, para no perderlo si cambias de celular o computador. La pizarra sigue quedando solo en tu dispositivo. Puedes borrarlo cuando quieras en <b>Mi cuenta</b>.</p><div class="doc-actions"><button class="btn primary" type="button" id="avYes">Guardar mi avance en la cuenta</button><button class="btn" type="button" id="avNo">Ahora no</button></div></div>`:""}
   ${ppSel(p,"pp2-m")}
-  <section class="hero">
-    <p class="hero-kicker">${p.kicker}</p>
-    <h1>${p.h1}</h1>
-    <p class="hero-lead">${p.lead} ${p.temas.length} temas.</p>
-    <div class="countdown">${d>0?`<span class="n">${d}</span><p><b>días</b> para la PAES 2027<br>fines de noviembre (fecha aprox.)</p>`:`<p>La PAES Regular 2027 se rinde a fines de noviembre.</p>`}</div>
-    ${nx?`<a class="continue" href="${temaHref(p,nx,temaProgress(p,nx).done?"p":"t")}"><span><small>${temaProgress(p,nx).done?"Sigue practicando":"Empieza por aquí"}</small><b>${nx.n}. ${nx.name}</b></span>${ICON.play}</a>`:""}
+  <section class="hero ini-hero">
+    <header class="ini-head">
+      <p class="hero-kicker eyebrow">${p.kicker}</p>
+      <h1>${p.h1}</h1>
+      <p class="hero-lead">${p.lead} ${p.temas.length} temas.</p>
+    </header>
+    ${planHoy(p)}
     ${metaCardHTML(p)}
     ${intensivaHTML(p,d)}
     <div class="facts">${p.facts.map(([b,s])=>`<div class="fact"><b>${b}</b>${s}</div>`).join("")}</div>
@@ -1686,9 +1733,8 @@ function renderInicio(p){
     </table></div>
   </section>
 
-  <section class="block">
-    <p class="eyebrow">Análisis de pruebas oficiales</p>
-    <h2>Radar: qué sale y cuánto</h2>
+  <details class="block radar-d">
+    <summary><span><span class="eyebrow">Análisis de pruebas oficiales</span><b>Radar: qué sale y cuánto</b></span></summary>
     <div class="panel">
       <h3>Preguntas por eje en pruebas reales</h3>
       <p class="note">${p.radar.note}</p>
@@ -1707,7 +1753,7 @@ function renderInicio(p){
     </section>
     ${ensayosList(p,"Ensayos oficiales DEMRE para descargar")}
     <p class="sources" style="margin-top:14px;max-width:820px">Fuentes: temarios oficiales y pruebas publicadas por el DEMRE. Las preguntas y textos de este cuaderno son originales, al estilo PAES.</p>
-  </section>`;
+  </details>`;
   document.getElementById("heroSwitch").onclick=()=>openSheet("pruebas");
   if(avAsk){document.getElementById("avYes").onclick=()=>{store.set(AV_OK,true);document.querySelector(".av-banner").remove();syncNow(true)};
     document.getElementById("avNo").onclick=()=>{store.set(AV_OK,"no");document.querySelector(".av-banner").remove()}}
