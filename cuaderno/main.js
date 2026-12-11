@@ -1526,10 +1526,11 @@ function desInvita(){
 /* Bloque destacado de la portada (debajo del hero): las dos funciones nuevas */
 function promoHTML(){
   const E=desEstado(), D=desafioDe(E.f);
-  const dtxt=E.hecho?`Hecho por hoy ✓ · racha de ${desDias(E.racha)}`:E.viva?`Llevas ${desDias(E.racha)} de racha: ¡no la pierdas!`:"Empieza tu racha hoy";
-  return `<section class="lp-promo" aria-label="Novedades">
-    <a class="lp-pr lp-pr-alc" href="${L("me-alcanza")}"><span class="lp-pr-tag">Nuevo</span><span class="lp-pr-ic" aria-hidden="true">🎓</span><b>¿Me alcanza?</b><span class="lp-pr-t">Escribe tus puntajes y mira a qué carreras quedas. Gratis y sin cuenta.</span><em>Probar ahora</em></a>
-    <a class="lp-pr lp-pr-des" href="${L("desafio")}"><span class="lp-pr-tag">Nuevo</span><span class="lp-pr-ic" aria-hidden="true">🔥</span><b>Desafío de hoy</b><span class="lp-pr-t">Hoy toca ${esc(D.p.name)}. Una pregunta, un minuto.</span><em>${dtxt}</em></a>
+  const dtxt=E.hecho?`Hecho por hoy · racha de ${desDias(E.racha)}`:E.viva?`Llevas ${desDias(E.racha)} de racha: ¡no la pierdas!`:"Empieza tu racha hoy";
+  const arrow='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  return `<section class="lp-promo" aria-label="Herramientas gratis">
+    <a class="lp-pr lp-pr-alc" href="${L("me-alcanza")}"><span class="lp-pr-ic" aria-hidden="true">🎓</span><span class="lp-pr-b"><span class="lp-pr-tag">Nuevo</span><b>¿Me alcanza?</b><span class="lp-pr-t">Escribe tus puntajes y mira a qué carreras quedas. Gratis y sin cuenta.</span><em>Probar ahora ${arrow}</em></span></a>
+    <a class="lp-pr lp-pr-des" href="${L("desafio")}"><span class="lp-pr-ic" aria-hidden="true">🔥</span><span class="lp-pr-b"><span class="lp-pr-tag">Nuevo</span><b>Desafío de hoy</b><span class="lp-pr-t">Hoy toca ${esc(D.p.name)}. Una pregunta, un minuto.</span><em>${dtxt} ${arrow}</em></span></a>
   </section>`;
 }
 /* El banco grande de "Crea tu ensayo" (d-gen.js, varios MB) se descarga solo cuando hace falta:
@@ -1902,42 +1903,46 @@ function demoBind(){
 function renderPortada(){
   document.body.classList.add("landing"); curTemaId=null;
   document.getElementById("crumb").textContent="Inicio"; document.title=`${SITE.name} · Preu online gratis para la PAES`;
-  const S=siteStats(), d=daysLeft();
+  const S=siteStats(), d=daysLeft(), arrow='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   const pruebas=PRUEBAS.map(p=>{const r=pruebaProgress(p),pct=r.n?Math.round(r.done/r.n*100):0;
-    return `<a class="lp-p" style="--pc:${P_COL[p.id]||"var(--accent)"}" href="${homeHref(p)}"><span class="lp-p-ic">${P_IC[p.id]||"📘"}</span><b>${esc(p.short)}</b><small>${esc(p.name)}</small>${pct?`<i style="--w:${pct}%"></i>`:""}</a>`}).join("");
+    return `<a class="lp-p" style="--pc:${P_COL[p.id]||"var(--accent)"}" href="${homeHref(p)}"><span class="lp-p-ic">${P_IC[p.id]||"📘"}</span><span class="lp-p-t"><b>${esc(p.short)}</b><small>${esc(p.name)}</small></span>${pct?`<span class="lp-p-pct" aria-label="${pct}% avanzado">${pct}%</span><i style="--w:${pct}%"></i>`:`<span class="lp-p-go" aria-hidden="true">${arrow}</span>`}</a>`}).join("");
+  const nx=continueTarget(CUR), vuelve=pruebaProgress(CUR).done>0&&nx;
+  const cta=vuelve?`<a class="btn primary lp-big" href="${temaHref(CUR,nx,temaProgress(CUR,nx).done?"p":"t")}">Seguir donde quedé ${arrow}</a>`:`<a class="btn primary lp-big" href="#pruebas">Elegir mi prueba y empezar ${arrow}</a>`;
   document.getElementById("view").innerHTML=`
   <section class="lp-hero">
-    <div class="lp-sheet">
-      <p class="lp-note">${d>0?`⏰ Quedan <b>${d} días</b> para la PAES 2027`:"⏰ PAES 2027 · fines de noviembre"}</p>
-      <p class="lp-q">¿Vas a dar la PAES 2027?</p>
-      <h1>¿Llevas más racha en TikTok <em>que en el cuaderno?</em> <span class="lp-bird" aria-hidden="true">🔥</span></h1>
-      <p class="lp-lead"><b>Parte antes que todos</b>: unos minutos al día desde ahora valen más que un mes de pánico en noviembre<span class="lp-lx">: ${S.ensayos} ensayos con reloj, preguntas explicadas y lecciones de todas las pruebas</span>.</p>
-      <div class="lp-cta"><a class="btn primary lp-big" href="#pruebas">Abrir mi cuaderno ✏️</a><a class="btn lp-big" href="#demo">Hacer una pregunta de prueba</a></div>
+    <div class="lp-copy">
+      <p class="lp-badge"><span aria-hidden="true"></span>${d>0?`PAES 2027 · quedan <b>${d} días</b>`:"PAES 2027 · fines de noviembre"}</p>
+      <h1>Estudia para la PAES 2027 <em>un poco cada día</em></h1>
+      <p class="lp-lead">Lecciones claras, preguntas explicadas paso a paso y ensayos con reloj para Lectora, M1, M2, Ciencias e Historia. Gratis y hecho en Chile.</p>
+      <div class="lp-cta">${cta}<a class="btn lp-big" href="#demo">Probar una pregunta</a></div>
       <ul class="lp-checks"><li>100% gratis</li><li>Sin tarjeta ni pagos</li><li>Funciona sin internet</li></ul>
     </div>
+    ${promoHTML()}
   </section>
-  ${promoHTML()}
   <section class="lp-block" id="pruebas">
-    <h2><span class="lp-n">01</span> ¿Qué vas a estudiar?</h2>
-    <div class="lp-grid">${pruebas}<a class="lp-p lp-new" href="${L(CUR.id+"-crear")}"><span class="lp-p-ic">✨</span><b>Crea tu ensayo</b><small>A tu medida, al tiro</small></a><a class="lp-p lp-new" href="${L("meta")}"><span class="lp-p-ic">🎯</span><b>Mi meta</b><small>Tu carrera y plan diario · en prueba</small></a></div>
+    <p class="eyebrow">Paso 1</p>
+    <h2>¿Qué prueba vas a dar?</h2>
+    <p class="lp-sec-sub">Elige una y parte por los temas que más salen. Puedes cambiar cuando quieras.</p>
+    <div class="lp-grid">${pruebas}<a class="lp-p lp-new" href="${L(CUR.id+"-crear")}"><span class="lp-p-ic">✨</span><span class="lp-p-t"><b>Crea tu ensayo</b><small>A tu medida, al tiro</small></span><span class="lp-p-go" aria-hidden="true">${arrow}</span></a><a class="lp-p lp-new" href="${L("meta")}"><span class="lp-p-ic">🎯</span><span class="lp-p-t"><b>Mi meta</b><small>Tu carrera y plan diario · en prueba</small></span><span class="lp-p-go" aria-hidden="true">${arrow}</span></a></div>
   </section>
   <section class="lp-two" id="como">
-    <div class="lp-demo" id="demo"><p class="lp-demo-t">✏️ Pregunta de prueba · sin registrarte</p><div id="demoQ" class="dq"></div></div>
     <div class="lp-how">
-      <h2><span class="lp-n">02</span> Cómo se usa el cuaderno</h2>
+      <p class="eyebrow">Así se estudia aquí</p>
+      <h2>Tres pasos, todos los días</h2>
       <ol class="lp-steps">
-        <li><b>Abre tu prueba</b><span>Lectora, M1, M2, Ciencias o Historia. Cambias cuando quieras.</span></li>
-        <li><b>Lee y practica</b><span>Los temas van en orden de lo que más sale. Cada respuesta trae su explicación.</span></li>
-        <li><b>Mide tu avance</b><span>Ensayos con reloj, puntaje estimado y qué temas repasar.</span></li>
+        <li><b>Lee una lección corta</b><span>Los temas van en orden de lo que más sale, con ejemplos y la trampa típica.</span></li>
+        <li><b>Practica y corrige al tiro</b><span>Cada respuesta trae su explicación. Tus errores quedan guardados para repasarlos.</span></li>
+        <li><b>Mide tu avance con ensayos</b><span>Ensayos con reloj, puntaje estimado y qué temas repasar después.</span></li>
       </ol>
-      <div class="lp-nums"><span><b>${S.ensayos}</b>ensayos</span><span><b>∞</b>ensayos propios</span><span><b>${S.pruebas}</b>pruebas</span><span><b>$0</b>gratis</span></div>
     </div>
+    <div class="lp-demo" id="demo"><p class="lp-demo-t">Pregunta de prueba · sin registrarte</p><div id="demoQ" class="dq"></div></div>
   </section>
   ${planesHTML()}
   <section class="lp-block" id="nosotros">
-    <h2><span class="lp-n">04</span> Quiénes somos</h2>
+    <p class="eyebrow">Quiénes somos</p>
+    <h2>Un proyecto independiente y gratuito</h2>
     <div class="lp-about">
-      <p class="lp-about-t">${esc(SITE.name)} es un proyecto <b>independiente y gratuito</b>, hecho en Chile. Creemos que prepararse para la PAES no debería depender de cuánto puedas pagar por un preu: por eso lo esencial es gratis y seguirá siéndolo.</p>
+      <p class="lp-about-t">${esc(SITE.name)} está hecho en Chile. Creemos que prepararse para la PAES no debería depender de cuánto puedas pagar por un preu: por eso lo esencial es gratis y seguirá siéndolo.</p>
       <div class="lp-vals">
         <div><b>📖 Preguntas propias</b><span>Todas son originales, al estilo PAES. No copiamos material del DEMRE.</span></div>
         <div><b>🔒 Tu privacidad primero</b><span>Pedimos solo lo mínimo (nombre, correo y contraseña) y no guardamos tu IP. <a href="${L("privacidad")}">Ver la política</a>.</span></div>
@@ -1946,7 +1951,8 @@ function renderPortada(){
     </div>
   </section>
   <section class="lp-block" id="dudas">
-    <h2><span class="lp-n">05</span> Dudas comunes</h2>
+    <p class="eyebrow">Dudas comunes</p>
+    <h2>Lo que más nos preguntan</h2>
     <div class="lp-faq">
       <details><summary>¿De verdad es gratis?</summary><p>Sí. Lecciones, preguntas y ensayos son gratis y sin límites. El Pase Pro costará $5.990 (pago único), pero si creas tu cuenta antes del 31 de enero lo tienes gratis.</p></details>
       <details><summary>¿Necesito una cuenta?</summary><p>${mustAccount()?"Sí, una cuenta gratis: solo tu nombre, tu correo y una contraseña. Con ella sigues tu avance en el celular y el computador.":"No. Tu avance queda en tu dispositivo. Con tu cuenta gratis (solo nombre, correo y contraseña) lo sigues en el celular y el computador."}</p></details>
@@ -1954,8 +1960,7 @@ function renderPortada(){
       <details><summary>Todavía falta mucho, ¿me sirve empezar ya?</summary><p>Sí. Empezar temprano te deja repasar con calma: parte por los temas que más salen (aparecen primero), haz un ensayo cada 1 o 2 semanas y, cuando se acerque la prueba, uno cada 2 o 3 días.</p></details>
     </div>
   </section>
-  <section class="lp-final"><h2>Cada pregunta que haces hoy es un punto más en noviembre.</h2><a class="btn primary lp-big" href="#pruebas">Abrir mi cuaderno ✏️</a></section>`;
-  lavaStart();
+  <section class="lp-final"><h2>¿Llevas más racha en TikTok que en el cuaderno?</h2><p>Unos minutos al día desde ahora valen más que un mes de pánico en noviembre.</p><a class="btn primary lp-big" href="#pruebas">Abrir mi cuaderno ${arrow}</a></section>`;
   demoBind();
   appbar([
     {icon:"swap",label:"Pruebas",id:"abPrueba",onclick:()=>openSheet("pruebas")},
@@ -1963,38 +1968,19 @@ function renderPortada(){
   ]);
   updateScore();
 }
-/* Fondo "lámpara de lava" de la portada: manchas de color que flotan solas y una que sigue al mouse (o al dedo) con retraso.
-   Solo en la portada y se detiene al salir. Si la persona pidió menos movimiento en su sistema, las manchas no flotan solas
-   (CSS), pero la del mouse sí lo sigue, porque solo se mueve cuando la persona mueve el mouse. */
-let lavaRaf=0, lavaOn=false;
-function lavaStart(){
-  const m=document.getElementById("lavaM"); if(!m||lavaOn) return;
-  /* En celulares, tablets o con "reducir movimiento" la mancha no sigue al dedo (ahorra batería y los toques responden más rápido) */
-  if(matchMedia("(max-width:999px),(hover:none),(prefers-reduced-motion:reduce)").matches) return;
-  lavaOn=true;
-  let x=innerWidth*.7,y=innerHeight*.35,tx=x,ty=y;
-  const fin=()=>{window.removeEventListener("pointermove",mv);lavaRaf=0;lavaOn=false};
-  const mv=e=>{tx=e.clientX;ty=e.clientY; if(!lavaRaf) lavaRaf=requestAnimationFrame(tick)};
-  /* el bucle se detiene solo cuando la mancha llega a su lugar, y vuelve al mover el mouse */
-  const tick=()=>{
-    if(!document.body.classList.contains("landing")){fin();return}
-    x+=(tx-x)*.06; y+=(ty-y)*.06; m.style.transform=`translate(${(x-130).toFixed(1)}px,${(y-130).toFixed(1)}px)`;
-    lavaRaf=Math.abs(tx-x)+Math.abs(ty-y)>.5?requestAnimationFrame(tick):0};
-  window.addEventListener("pointermove",mv,{passive:true});
-  lavaRaf=requestAnimationFrame(tick);
-}
 /* Planes: Gratis = lo que el sitio ya tiene. Pro: $5.990 pago único, gratis para quien se registre antes del 31 de enero de 2027. */
 function planesHTML(){
   const S=siteStats();
   const gratis=[`Lecciones de las ${S.pruebas} pruebas`,"Preguntas explicadas paso a paso",`${S.ensayos} ensayos con reloj, ilimitados`,"Puntaje estimado y % de logro","Avance en PC y celular con tu cuenta"];
   const pro=[`<a href="${L(CUR.id+"-crear")}">Ensayos a tu medida</a>, con preguntas que no has visto`,"Tutor con IA <small>(pronto)</small>",`<a href="${L("meta")}">Puntaje para tu carrera</a>`,`<a href="${L("meta")}">Plan diario según tu carrera</a>`,"Ensayos en PDF <small>(pronto)</small>"];
   return `<section class="lp-block" id="planes">
-    <h2><span class="lp-n">03</span> Planes</h2>
+    <p class="eyebrow">Planes</p>
+    <h2>Gratis para estudiar, sin letra chica</h2>
     <div class="lp-plans">
       <div class="plan"><p class="plan-k">Gratis</p><p class="plan-price"><b>$0</b><span>para siempre</span></p>
         <ul>${gratis.map(x=>`<li>${x}</li>`).join("")}</ul>
         <a class="btn wide" href="#pruebas">Abrir mi cuaderno</a></div>
-      <div class="plan pro"><p class="plan-k">Pase Pro <span class="pro-tag">🎁 gratis registrándote hasta el 31 ene</span></p><p class="plan-price"><b><s>$5.990</s> $0</b><span>pago único · sin tarjeta</span></p>
+      <div class="plan pro"><p class="plan-k">Pase Pro <span class="pro-tag">Gratis registrándote hasta el 31 ene</span></p><p class="plan-price"><b><s>$5.990</s> $0</b><span>pago único · sin tarjeta</span></p>
         <ul>${pro.map(x=>`<li>${x}</li>`).join("")}</ul>
         <a class="btn primary wide" href="${L(CUR.id+"-crear")}">✨ Crea tu ensayo</a></div>
     </div>
