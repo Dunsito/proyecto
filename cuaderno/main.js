@@ -1175,7 +1175,9 @@ function appbar(items){
       :`<button class="${cls}" type="button" id="${it.id}"${it.disabled?" disabled":""}>${ICON[it.icon]}<span>${it.label}</span></button>`}).join("");
   items.forEach(it=>{if(it.onclick){const el=document.getElementById(it.id);if(el) el.onclick=it.onclick}});
 }
-function setPrueba(p){if(CUR!==p||store.get("paes:prueba",null)!==p.id){CUR=p;store.set("paes:prueba",p.id)} document.title=`DalePAES · ${p.short}`}
+/* Color de la prueba que se estudia (solo visual): lo usan barras, títulos y botones del inicio, la lección y la práctica */
+const colorPrueba=p=>document.body.style.setProperty("--pc",(typeof P_COL!=="undefined"&&P_COL[p.id])||"#5ad3c4");
+function setPrueba(p){if(CUR!==p||store.get("paes:prueba",null)!==p.id){CUR=p;store.set("paes:prueba",p.id)} document.title=`DalePAES · ${p.short}`; colorPrueba(p)}
 
 let routedPath="";
 /* ======================= Mi meta: carrera, puntaje estimado y plan diario =======================
@@ -1580,7 +1582,7 @@ function route(){
   if(necesitaGen(h)) loadGen();
   if(!drawer.hidden) closeDrawer();
   if(!sheet.hidden) closeSheet();
-  document.body.classList.remove("gated","exam","landing","foco","en-tema");
+  document.body.classList.remove("gated","exam","landing","foco","en-tema"); if(window.tbClose) tbClose();
   if(lecScroll){window.removeEventListener("scroll",lecScroll);lecScroll=null}
   ensStop(); ensView=null;
   if(DOCS[h]){renderDoc(h);window.scrollTo(0,0);return}
@@ -2030,6 +2032,19 @@ function planesHTML(){
   </section>`;
 }
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-lpstart]")) openSheet("pruebas")});
+/* Menú de arriba: "Más" (escritorio) y hamburguesa (pantallas medianas y páginas de estudio) */
+(function(){
+  const nav=()=>document.getElementById("tbNav"), mb=()=>document.getElementById("tbMenu"), mo=()=>document.getElementById("tbMore");
+  const closeAll=()=>{const n=nav(); if(n) n.classList.remove("open","more"); const b=mb(); if(b) b.setAttribute("aria-expanded","false"); const m=mo(); if(m) m.setAttribute("aria-expanded","false")};
+  window.tbClose=closeAll;
+  document.addEventListener("click",e=>{
+    const t=e.target; if(!t.closest) return;
+    if(t.closest("#tbMenu")){const n=nav(), on=!n.classList.contains("open"); closeAll(); if(on){n.classList.add("open"); mb().setAttribute("aria-expanded","true")} return}
+    if(t.closest("#tbMore")){const n=nav(), on=!n.classList.contains("more"); closeAll(); if(on){n.classList.add("more"); mo().setAttribute("aria-expanded","true")} return}
+    if(t.closest("#tbNav a")||!t.closest("#tbNav")) closeAll();
+  });
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"){const n=nav(); if(n&&(n.classList.contains("open")||n.classList.contains("more"))){closeAll(); const b=mb(); if(b&&b.offsetParent) b.focus()}}});
+})();
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("#tbNav a[data-sec]");
   if(!a||document.body.classList.contains("landing")) return;
   e.preventDefault(); const id=a.dataset.sec;

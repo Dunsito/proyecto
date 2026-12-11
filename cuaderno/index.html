@@ -1253,11 +1253,6 @@ p,li{text-wrap:pretty}
   font-family:var(--f-body);font-size:.74rem;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-soft)}
 
 /* ---------- logo: palabra plana, sin inclinar ---------- */
-.brand{gap:0;font-size:1.28rem;letter-spacing:-.03em}
-.brand .b-dale{font-family:var(--f-display);font-weight:800;font-size:1em;background:none!important;-webkit-background-clip:border-box;background-clip:border-box;-webkit-text-fill-color:currentColor;color:var(--ink);transform:none!important}
-.brand .b-paes{font-family:var(--f-display);font-weight:800;font-size:.86em;letter-spacing:.01em;color:var(--accent-ink);background:var(--accent);border:0;border-radius:7px;padding:3px 7px 2px;margin-left:3px;transform:none!important}
-.brand .b-x{font-size:1.05em;color:var(--warm);margin-left:1px;animation:none}
-.brand:hover .b-paes,.brand:hover .b-dale{transform:none}
 
 /* ---------- barra superior ---------- */
 .topbar{background:rgba(11,27,35,.78);-webkit-backdrop-filter:saturate(1.5) blur(16px);backdrop-filter:saturate(1.5) blur(16px);border-bottom:1px solid var(--line)}
@@ -1337,7 +1332,6 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 .boot-t{font-family:var(--f-body);font-size:1rem;color:var(--ink-soft);letter-spacing:.01em}
 .boot-bar{width:160px;height:4px;background:rgba(255,255,255,.1)}
 .boot-bar i{background:var(--accent)}
-.boot-logo{font-size:2.4rem;animation:none}
 
 /* ---------- barra de abajo (celular): dock flotante ---------- */
 .appbar{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));gap:4px;padding:6px;border:1px solid var(--line-2);border-radius:22px;
@@ -1408,6 +1402,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){ .btn,.ab,.opt,.side a.tl{transition:none} }
 body.landing #tbStreak{display:none}
 @media (max-width:560px){ .crumb{display:none} .tb-left{flex:1} .tb-right{gap:6px} }
+
+/* Logo original de la marca (no se cambia): "dale" manuscrito con degradado, PAES en caja con degradado y "!" naranja */
+.brand .b-dale{font-family:"Caveat","Comic Sans MS",cursive}
+.brand .b-paes{border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
 
 /* ======================= PORTADA ======================= */
 body.landing .layout{display:block;max-width:1120px;padding-top:6px}
@@ -2206,6 +2204,120 @@ body.en-tema .rail,body.en-tema .rs-strip{display:none!important}
 #heroSwitch{display:none}
 @media (max-width:999px){ .rs-strip{display:none!important} .int-otras{display:none} }
 
+/* ======================= COLOR: paleta de la marca + color de cada prueba ======================= */
+:root{
+  --coral:#ef4f6b; --naranja:#ff7a2f; --turq:#12b5a5; --azul:#1f6fd1; --azul-l:#8db6ff; --rosa-l:#ff8aa0;
+  --g-marca:linear-gradient(100deg,#ff9a4d,#ff6b8a 52%,#8db6ff);
+  --g-btn:linear-gradient(120deg,#5ad3c4,#8db6ff);
+}
+body{--pc:#5ad3c4;--pc-l:color-mix(in srgb,var(--pc) 58%,#fff);--pc-b:color-mix(in srgb,var(--pc) 66%,#fff)}
+body{background-image:radial-gradient(900px 480px at 8% -120px,rgba(239,79,107,.13),transparent 70%),radial-gradient(1000px 520px at 60% -160px,rgba(90,211,196,.14),transparent 70%),radial-gradient(800px 460px at 105% 10%,rgba(31,111,209,.16),transparent 70%),radial-gradient(700px 400px at 0% 85%,rgba(255,122,47,.07),transparent 70%)}
+/* botones principales con degradado de marca */
+.btn.primary,.btn.primary:hover{background:var(--g-btn);color:var(--accent-ink);border-color:transparent}
+.btn.primary:hover{filter:brightness(1.08)}
+.tab.on,.acct-tabs button.on,.sn-tabs a.on{background:var(--g-btn)}
+.cr-pill.on{background:var(--g-btn);border-color:transparent}
+.ph-chip[aria-checked="true"]{background:var(--g-btn);border-color:transparent}
+/* titulares con color */
+.lp-hero h1 em{background:var(--g-marca);-webkit-background-clip:text;background-clip:text;color:transparent}
+.meta-wrap h1 em{background:linear-gradient(90deg,#ff6b8a,#ffa62b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.alc-wrap h1 em{background:linear-gradient(90deg,#5ad3c4,#8db6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.des-wrap h1 em{background:linear-gradient(90deg,#ffa62b,#ff6b8a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gate h1 em,.intens-hero h1 em,.hero h1 em{background:none;color:var(--pc-l);-webkit-background-clip:initial;background-clip:initial}
+.crear-wrap h1 em,.cr-wrap h1 em{background:var(--g-marca);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lp-block h2{display:flex;align-items:center;gap:10px}
+.lp-block h2::before{content:"";width:6px;height:1.1em;border-radius:3px;background:linear-gradient(180deg,#ff9a4d,#ff6b8a)}
+#planes h2::before{background:linear-gradient(180deg,#5ad3c4,#8db6ff)}
+#dudas h2::before{background:linear-gradient(180deg,#8db6ff,#b69bff)}
+/* portada: tarjetas de prueba con su color */
+.lp-p{border-top:3px solid var(--pc);background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 14%,var(--card)),var(--card) 75%)}
+.lp-p b{color:color-mix(in srgb,var(--pc) 45%,#fff)}
+.lp-p-ic{background:color-mix(in srgb,var(--pc) 34%,transparent)}
+.lp-p:hover{border-color:var(--pc);background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 24%,var(--card)),var(--card) 80%)}
+.lp-p.lp-new{--pc:#5ad3c4}
+.lp-p.lp-new:nth-last-child(1){--pc:#ffa62b}
+.lp-pr{background:linear-gradient(140deg,color-mix(in srgb,var(--pc) 28%,var(--card)),var(--card) 78%);border-color:color-mix(in srgb,var(--pc) 55%,transparent)}
+.lp-pr-alc{--pc:#2dd4bf}
+.lp-pr-des{--pc:#ff8a3d}
+.lp-flow li:nth-child(1) b{background:color-mix(in srgb,#ef4f6b 25%,transparent);color:var(--rosa-l)}
+.lp-flow li:nth-child(2) b{background:color-mix(in srgb,#ff7a2f 25%,transparent);color:#ffb27a}
+.lp-flow li:nth-child(3) b{background:color-mix(in srgb,#1f6fd1 30%,transparent);color:var(--azul-l)}
+.lp-badge{background:linear-gradient(100deg,rgba(239,79,107,.16),rgba(90,211,196,.16));border-color:rgba(255,255,255,.18)}
+.plan{border-top:3px solid #8db6ff}
+.plan.pro{border-top-color:#ffa62b}
+.lp-faq details:nth-child(5n+1) summary::after{color:var(--rosa-l)}
+.lp-faq details:nth-child(5n+2) summary::after{color:#ffb27a}
+.lp-faq details:nth-child(5n+3) summary::after{color:#5ad3c4}
+.lp-faq details:nth-child(5n+4) summary::after{color:var(--azul-l)}
+/* inicio de prueba, lección y práctica: color de la prueba */
+.hero-kicker,.ph-main .eyebrow,.parte-num,.tema-head .eje{color:var(--pc-l)}
+.plan-hoy{border-color:color-mix(in srgb,var(--pc) 55%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--pc) 22%,var(--card)),var(--card) 62%);border-top:3px solid var(--pc)}
+.ph-big{background:linear-gradient(120deg,var(--pc-b),color-mix(in srgb,var(--pc-b) 55%,#ffd27a));color:#0b1b23;border-color:transparent}
+.ph-ic{background:color-mix(in srgb,var(--pc) 28%,transparent);color:var(--pc-l)}
+.goal-ring .fg{stroke:var(--pc-b)}
+.side-now{border-left-color:var(--pc);background:linear-gradient(160deg,color-mix(in srgb,var(--pc) 16%,var(--card)),var(--card) 70%)}
+.side-now .tl-bar i,.lec-prog i,.prac-bar i{background:linear-gradient(90deg,var(--pc),var(--pc-b))}
+.tema-head{border-top:3px solid var(--band)}
+.rcard .rk{color:var(--pc-l)}
+.ens-card.going .ens-n{background:var(--pc-b);color:#0b1b23}
+.res-gauge .fg{stroke:var(--pc-b)}
+.res-next .eyebrow,.res-next h3{color:var(--ink)}
+.res-main{background:linear-gradient(160deg,color-mix(in srgb,var(--pc) 24%,var(--card)),var(--card) 62%);border-color:color-mix(in srgb,var(--pc) 55%,transparent)}
+.tl.on{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 18%,transparent)}
+.meta-card{border-left:3px solid #ffa62b}
+.intensiva .int-card.big{border-left:3px solid var(--pc)}
+.intensiva .int-card.big small{color:var(--pc-l)}
+.qdot.cur,.eg.cur{border-color:var(--pc-b);box-shadow:0 0 0 3px color-mix(in srgb,var(--pc) 35%,transparent)}
+.opt:hover:not(:disabled){border-color:var(--pc-b)}
+.sn-parts button span{background:color-mix(in srgb,var(--pc) 25%,transparent);color:var(--pc-l)}
+/* Crea tu ensayo, Mi meta, ¿Me alcanza?, Desafío */
+.cr-step:nth-of-type(3n+1) h3 span{background:#ff8aa0}
+.cr-step:nth-of-type(3n+2) h3 span{background:#5ad3c4}
+.cr-step:nth-of-type(3n+3) h3 span{background:#8db6ff}
+.des-card{border-top:3px solid #ffa62b}
+.alc-wrap .alc-form{border-top:3px solid #5ad3c4}
+.meta-form{border-top:3px solid #ff8aa0}
+.side .home.on{background:linear-gradient(120deg,var(--pc-b),color-mix(in srgb,var(--pc-b) 60%,#ffd27a));color:#0b1b23}
+
+/* ======================= BARRA SUPERIOR: pocos ítems, aire y menú plegable ======================= */
+.topbar-in{gap:16px}
+.tb-burger{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1px solid var(--line-2);background:transparent;color:var(--ink);cursor:pointer;flex:none}
+.tb-burger:hover{background:rgba(255,255,255,.07)}
+.tb-burger svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+body.exam .tb-burger{display:none}
+/* por defecto el menú está guardado; se abre con la hamburguesa */
+body .tb-nav,body.landing .tb-nav,body:not(.landing):not(.exam) .tb-nav{display:none;grid-row:auto;grid-column:auto;margin:0;padding:0;overflow:visible}
+body .tb-nav.open{display:grid;position:absolute;z-index:60;top:calc(100% + 6px);left:12px;right:12px;gap:0;padding:8px;background:var(--card);border:1px solid var(--line-2);border-radius:18px;box-shadow:var(--sh-pop)}
+@media (min-width:700px){ body .tb-nav.open{left:auto;right:16px;width:300px} }
+.tb-nav a,.tbn-more-b{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;background:none!important;border:0;border-radius:10px;color:var(--ink-soft);font:inherit;font-weight:700;font-size:.95rem;text-decoration:none;white-space:nowrap;cursor:pointer}
+.tb-nav a:hover,.tbn-more-b:hover{color:var(--ink);background:rgba(255,255,255,.07)!important}
+.tb-nav a.tbn-alc,.tb-nav a.tbn-des,.tb-nav a.tbn-meta,.tb-nav a.tbn-crear{color:var(--ink-soft)}
+.tb-nav a[aria-current="page"]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--accent);border-radius:0}
+.tbn-more{position:static;display:contents}
+.tbn-more-b svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;transition:transform .2s var(--ease)}
+.tb-nav.more .tbn-more-b svg{transform:rotate(180deg)}
+.tbn-new{display:inline-block;width:7px;height:7px;padding:0;margin:-8px 0 0 -2px;border-radius:50%;background:var(--warm);font-size:0;vertical-align:top;letter-spacing:0}
+.tbn-pop{display:contents}
+/* dentro de la hamburguesa: lista completa, "Más" no hace falta */
+.tb-nav.open .tbn-more-b{display:none}
+.tb-nav.open a{border-bottom:1px solid var(--line);border-radius:0;min-height:48px;padding:0 10px}
+.tb-nav.open a:last-child{border-bottom:0}
+/* escritorio en la portada (y páginas sueltas con barra de portada): menú a la vista */
+@media (min-width:1100px){
+  body.landing .tb-nav{display:flex;align-items:center;justify-content:center;gap:24px}
+  body.landing .tb-nav a,body.landing .tbn-more-b{padding:0 2px;border-radius:0}
+  body.landing .tb-burger{display:none}
+  body.landing .tb-nav.open{display:flex;position:static;width:auto;background:none;border:0;box-shadow:none;padding:0}
+  body.landing .tbn-more{position:relative;display:block}
+  body.landing .tbn-pop{display:none;position:absolute;top:calc(100% + 8px);right:-12px;min-width:190px;padding:6px;background:var(--card);border:1px solid var(--line-2);border-radius:16px;box-shadow:var(--sh-pop);z-index:70}
+  body.landing .tb-nav.more .tbn-pop{display:grid}
+  body.landing .tbn-pop a{padding:0 12px;border-radius:10px}
+  body.landing .tbn-more-b{display:flex}
+}
+/* páginas de estudio: barra mínima (logo, racha, avance y cuenta) */
+@media (max-width:560px){ .topbar-in{gap:8px} .tb-right{gap:6px} }
+body:not(.landing) .crumb{display:none}
+
 /* ===== REWORK END ===== */
 </style>
 
@@ -2217,13 +2329,14 @@ body.en-tema .rail,body.en-tema .rs-strip{display:none!important}
       <button class="pick" type="button" id="pick" aria-label="Cambiar de prueba"><span id="pickName">M1</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
       <span class="crumb" id="crumb"></span>
     </div>
-    <nav class="tb-nav" id="tbNav" aria-label="Secciones de la portada">
-      <a href="#pruebas" data-sec="pruebas">Pruebas</a><a href="/me-alcanza" class="tbn-alc">🎓 ¿Me alcanza? <i class="tbn-new">Nuevo</i></a><a href="/desafio" class="tbn-des">🔥 Desafío <i class="tbn-new">Nuevo</i></a><a href="/meta" class="tbn-meta">🎯 Mi meta</a><a href="/crear" class="tbn-crear">✨ Crea tu ensayo</a><a href="#como" data-sec="como">Cómo funciona</a><a href="#planes" data-sec="planes">Planes</a><a href="#nosotros" data-sec="nosotros">Quiénes somos</a><a href="#dudas" data-sec="dudas">Dudas</a>
+    <nav class="tb-nav" id="tbNav" aria-label="Secciones">
+      <a href="#pruebas" data-sec="pruebas">Pruebas</a><a href="/me-alcanza" class="tbn-alc">¿Me alcanza?<i class="tbn-new"><span class="sr-only"> nuevo</span></i></a><a href="/desafio" class="tbn-des">Desafío<i class="tbn-new"><span class="sr-only"> nuevo</span></i></a><a href="/crear" class="tbn-crear">Crea tu ensayo</a><span class="tbn-more"><button type="button" class="tbn-more-b" id="tbMore" aria-expanded="false" aria-controls="tbPop">Más<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="tbn-pop" id="tbPop"><a href="/meta" class="tbn-meta">Mi meta</a><a href="#planes" data-sec="planes">Planes</a><a href="#dudas" data-sec="dudas">Dudas</a></span></span>
     </nav>
     <a class="tb-intens" id="tbIntens" href="#ensayos" hidden aria-hidden="true"><span></span><small id="tbIntensN"></small></a>
     <div class="tb-right">
       <span class="tb-streak" id="tbStreak" hidden></span>
       <div class="score" id="score" aria-live="polite"></div>
+      <button class="tb-burger" type="button" id="tbMenu" aria-label="Menú" aria-expanded="false" aria-controls="tbNav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <button class="acct" type="button" id="acct" aria-label="Mi cuenta"></button>
     </div>
   </div>
@@ -3472,7 +3585,9 @@ function appbar(items){
       :`<button class="${cls}" type="button" id="${it.id}"${it.disabled?" disabled":""}>${ICON[it.icon]}<span>${it.label}</span></button>`}).join("");
   items.forEach(it=>{if(it.onclick){const el=document.getElementById(it.id);if(el) el.onclick=it.onclick}});
 }
-function setPrueba(p){if(CUR!==p||store.get("paes:prueba",null)!==p.id){CUR=p;store.set("paes:prueba",p.id)} document.title=`DalePAES · ${p.short}`}
+/* Color de la prueba que se estudia (solo visual): lo usan barras, títulos y botones del inicio, la lección y la práctica */
+const colorPrueba=p=>document.body.style.setProperty("--pc",(typeof P_COL!=="undefined"&&P_COL[p.id])||"#5ad3c4");
+function setPrueba(p){if(CUR!==p||store.get("paes:prueba",null)!==p.id){CUR=p;store.set("paes:prueba",p.id)} document.title=`DalePAES · ${p.short}`; colorPrueba(p)}
 
 let routedPath="";
 /* ======================= Mi meta: carrera, puntaje estimado y plan diario =======================
@@ -3877,7 +3992,7 @@ function route(){
   if(necesitaGen(h)) loadGen();
   if(!drawer.hidden) closeDrawer();
   if(!sheet.hidden) closeSheet();
-  document.body.classList.remove("gated","exam","landing","foco","en-tema");
+  document.body.classList.remove("gated","exam","landing","foco","en-tema"); if(window.tbClose) tbClose();
   if(lecScroll){window.removeEventListener("scroll",lecScroll);lecScroll=null}
   ensStop(); ensView=null;
   if(DOCS[h]){renderDoc(h);window.scrollTo(0,0);return}
@@ -4327,6 +4442,19 @@ function planesHTML(){
   </section>`;
 }
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-lpstart]")) openSheet("pruebas")});
+/* Menú de arriba: "Más" (escritorio) y hamburguesa (pantallas medianas y páginas de estudio) */
+(function(){
+  const nav=()=>document.getElementById("tbNav"), mb=()=>document.getElementById("tbMenu"), mo=()=>document.getElementById("tbMore");
+  const closeAll=()=>{const n=nav(); if(n) n.classList.remove("open","more"); const b=mb(); if(b) b.setAttribute("aria-expanded","false"); const m=mo(); if(m) m.setAttribute("aria-expanded","false")};
+  window.tbClose=closeAll;
+  document.addEventListener("click",e=>{
+    const t=e.target; if(!t.closest) return;
+    if(t.closest("#tbMenu")){const n=nav(), on=!n.classList.contains("open"); closeAll(); if(on){n.classList.add("open"); mb().setAttribute("aria-expanded","true")} return}
+    if(t.closest("#tbMore")){const n=nav(), on=!n.classList.contains("more"); closeAll(); if(on){n.classList.add("more"); mo().setAttribute("aria-expanded","true")} return}
+    if(t.closest("#tbNav a")||!t.closest("#tbNav")) closeAll();
+  });
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"){const n=nav(); if(n&&(n.classList.contains("open")||n.classList.contains("more"))){closeAll(); const b=mb(); if(b&&b.offsetParent) b.focus()}}});
+})();
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("#tbNav a[data-sec]");
   if(!a||document.body.classList.contains("landing")) return;
   e.preventDefault(); const id=a.dataset.sec;
