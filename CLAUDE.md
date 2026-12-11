@@ -41,6 +41,7 @@ El dueño es principiante en programación: explícale los cambios en español s
 - **Lecciones**: columna ~68 caracteres, barra sticky con "Parte N de M" + avance, **modo concentración** (`paes:foco`, botón y Esc para salir; `body.foco` oculta menú y paneles).
 - **Práctica**: alternativas de 64 px con letra, respuesta con `.feedback.ok/.no` (explicación), botón "Repasar mis errores" (`#pracErr`), atajos A–D / Enter / flechas. `celebra(msg, confeti)` muestra aviso y confeti CSS (se omite con reducir movimiento); `checkMetaHoy` celebra al cruzar la meta del día.
 - **Ensayos**: vista de examen tranquila (`body.exam`, barra `.ens-bar` con posición, reloj discreto, progreso, grilla y "Marcar para revisar"; atajos A–D, flechas, M). Resultado (`renderEnsResult`): puntaje en anillo, comparación con el ensayo anterior y "Qué estudiar ahora" con botones Repasar.
+- **Compacto**: portada corta (título + 1 línea + 1 botón, tarjetas de pruebas en grilla densa, "Dudas" plegables), inicio de prueba con una sola tarjeta "Tu plan de hoy" (la racha solo en la barra), resultados con lo esencial arriba y el detalle plegado (`.res-det`). Dentro de un tema el menú izquierdo muestra solo ese tema (`renderSide(cur,tab)`: volver, avance, Aprende/Practica, partes) y "Ver todos los temas" plegado; el panel derecho se oculta (`body.en-tema`). Esos estilos están al final del bloque REWORK.
 - `build_offline.py` genera también la página 404 (tema oscuro propio).
 
 ## Comandos
