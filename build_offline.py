@@ -142,9 +142,19 @@ open(out+'404.html','w',encoding='utf-8').write('''<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Página no encontrada · DalePAES</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#fdf8ef;color:#1a2342;text-align:center;padding:24px}
-@media (prefers-color-scheme:dark){body{background:#0c1c24;color:#e7eee9}a{color:#8db6ff}}a{color:#2a56d6;font-weight:700}h1{font-size:2.4rem;margin:0 0 8px}</style></head>
-<body><main><h1>Esta página no existe</h1><p>Puede que el enlace esté mal escrito.</p><p><a href="/">Volver a DalePAES</a></p></main></body></html>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:"Segoe UI",system-ui,sans-serif;background:#0b1b23 radial-gradient(900px 420px at 50% -120px,rgba(90,211,196,.14),transparent 70%);color:#eaf6f3;padding:24px;line-height:1.6}
+main{max-width:480px;width:100%;background:#112832;border:1px solid rgba(159,200,206,.2);border-radius:28px;padding:32px 28px}
+p.logo{color:#eaf6f3;display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:1.5rem;letter-spacing:-.04em;margin:0 0 22px}
+.logo b{background:#5ad3c4;color:#04211e;border-radius:9px;padding:0 8px;font-weight:800}.logo i{color:#ffa62b;font-style:normal}
+.cod{margin:0;color:#5ad3c4;font-weight:800;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase}
+h1{font-size:2.3rem;line-height:1.05;letter-spacing:-.045em;margin:6px 0 10px}
+p{margin:0 0 18px;color:#9fbfc2;font-size:1.05rem}
+a{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:14px;background:#5ad3c4;color:#04211e;font-weight:800;text-decoration:none}
+a:hover{background:#7ae0d3}a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+</style></head>
+<body><main><p class="logo" aria-label="DalePAES">dale<b>PAES</b><i>!</i></p><p class="cod">Error 404</p><h1>Esta página no existe</h1><p>Puede que el enlace esté mal escrito.</p><a href="/">Volver a DalePAES</a></main></body></html>
 ''')
 m=json.load(open(out+'manifest.webmanifest',encoding='utf-8')); m['description']=desc
 json.dump(m,open(out+'manifest.webmanifest','w',encoding='utf-8'),ensure_ascii=False,indent=2)

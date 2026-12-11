@@ -1528,7 +1528,8 @@ function desDraw(D,recienRespondida){
   card.querySelectorAll("[data-oi]").forEach(b=>b.onclick=()=>{desResponder(+b.dataset.oi);desDraw(D,true)});
   des.innerHTML=hecho?`<div class="des-fin"><div class="doc-actions"><button class="btn primary" type="button" id="desShare">Compartir mi racha</button><a class="btn" href="${homeHref(p)}">Seguir practicando ${esc(p.short)}</a></div>
     <small>Se comparte solo un texto con tu racha, sin datos personales.</small></div>`:"";
-  if(recienRespondida){racha.classList.remove("sube"); void racha.offsetWidth; racha.classList.add("sube"); const fb=card.querySelector(".feedback"); if(fb) fb.focus()}
+  if(recienRespondida){ if(a===correct) celebra(`¡Correcta! Llevas ${desDias(E.racha)} de racha.`,true); else celebra(`Racha de ${desDias(E.racha)}. Mañana hay otra pregunta.`,false);
+    racha.classList.remove("sube"); void racha.offsetWidth; racha.classList.add("sube"); const fb=card.querySelector(".feedback"); if(fb) fb.focus()}
   const sh=document.getElementById("desShare"); if(sh) sh.onclick=()=>compartir(desTexto(desEstado().racha),sh);
 }
 /* Invitación corta al Desafío al terminar un ensayo o un tema (sin ventanas que tapen nada) */
@@ -1674,6 +1675,8 @@ function erroresDe(p){
 }
 const firstWrong=(p,t)=>{const i=t.qs.findIndex((q,j)=>{const id=qidOf(p,t,j);return answers[id]!==undefined&&!isRight(id)});return i<0?null:i};
 /* "Repasar mis errores": al tocar un enlace con data-err="<prueba>.<tema>" la práctica abre en la primera pregunta fallada */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-meta-dia]"); if(!b) return;
+  store.set(DAILY_K,+b.dataset.metaDia); if(/^inicio/.test(curH())||curH()==="") renderInicio(CUR); celebra(`Listo: tu meta es ${b.dataset.metaDia} preguntas al día.`,false)});
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-err]"); if(!a) return;
   const [pid,tid]=a.dataset.err.split("."), P=PBY[pid], T=P&&P.temas.find(x=>x.id===tid); if(!T) return;
   const i=firstWrong(P,T); if(i!==null) curQ[ckey(P,T)]=i},true);
@@ -1705,7 +1708,8 @@ function planHoy(p){
     <aside class="ph-side" aria-label="Tu ritmo">
       <div class="ph-goal${cumplida?" ok":""}">${metaRing(hoy,goal,76)}<p><b>${Math.min(hoy,goal)}<span>/${goal}</span></b><small>preguntas de hoy</small></p></div>
       <div class="ph-streak${act.racha?"":" off"}"><span aria-hidden="true">🔥</span><p><b>${act.racha} ${act.racha===1?"día":"días"}</b><small>${act.racha?"de racha estudiando":"Responde una pregunta y parte tu racha"}</small></p></div>
-      <small class="ph-note">${d>0?`Faltan ${d} días para la PAES. `:""}Se guarda solo en tu dispositivo.</small>
+      <details class="ph-set"><summary>Cambiar mi meta diaria</summary><div class="ph-chips" role="radiogroup" aria-label="Preguntas por día">${[5,10,15,20].map(n=>`<button type="button" class="ph-chip" role="radio" aria-checked="${n===goal}" data-meta-dia="${n}">${n} al día</button>`).join("")}</div></details>
+      <small class="ph-note">${d>0?`Faltan ${d} días para la PAES. `:""}La meta y la racha se guardan solo en tu dispositivo.</small>
     </aside>
   </section>`;
 }

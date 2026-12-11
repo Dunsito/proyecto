@@ -1226,7 +1226,7 @@ body.landing #pick,body.landing #crumb,body.landing #score,body.landing #tbInten
   --ink:#eaf6f3; --ink-soft:#9fbfc2; --ink-faint:#7ea2a6;
   --rule:#244957; --line:rgba(159,200,206,.16); --line-2:rgba(159,200,206,.3);
   --accent:#5ad3c4; --accent-ink:#04211e; --accent-soft:rgba(90,211,196,.12); --accent-2:#3fb9aa;
-  --marker:#6fd3ff; --marker-soft:rgba(111,211,255,.16); --marker-ink:#06232c;
+  --marker:#5ad3c4; --marker-soft:rgba(90,211,196,.16); --marker-ink:#04211e;
   --warm:#ffa62b; --warm-soft:rgba(255,166,43,.14);
   --red:#ff8a70; --red-soft:rgba(255,96,80,.22); --green:#6ad7a0; --green-soft:rgba(106,215,160,.13);
   --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px -14px rgba(0,0,0,.55);
@@ -1686,6 +1686,15 @@ a.int-card:hover{transform:none;box-shadow:none;background:rgba(255,255,255,.07)
 .rs-list li{align-items:center}
 .rs-list em{display:inline-grid;place-items:center;min-width:24px;height:22px;line-height:1;font-size:.8rem}
 @media (max-width:699px){ .ini-head .hero-lead{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} }
+.ph-set{font-size:.85rem}
+.ph-set summary{cursor:pointer;color:var(--accent);font-weight:700;list-style:none;padding:6px 2px;min-height:36px;display:flex;align-items:center}
+.ph-set summary::-webkit-details-marker{display:none}
+.ph-set summary::after{content:"›";margin-left:6px;transition:transform .2s var(--ease)}
+.ph-set[open] summary::after{transform:rotate(90deg)}
+.ph-chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 6px}
+.ph-chip{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--ink-soft);font-weight:700;font-size:.86rem;transition:background-color .15s,color .15s,border-color .15s}
+.ph-chip:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+.ph-chip[aria-checked="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 
 /* ======================= LECCIONES (lectura cómoda) ======================= */
 .tema-head{max-width:none;border-radius:var(--r-xl);padding:22px 24px 22px;gap:10px;background:linear-gradient(160deg,color-mix(in srgb,var(--band) 12%,var(--card)),var(--card) 60%);border:1px solid color-mix(in srgb,var(--band) 28%,transparent)}
@@ -1974,6 +1983,72 @@ body.exam main{max-width:760px;margin:0 auto}
 @media (min-width:801px){ .ens-top{margin:0 0 16px;border:1px solid var(--line);border-radius:16px;padding:8px 12px;top:calc(env(safe-area-inset-top,0px) + var(--tb) + 8px)} }
 .pred-wrap{overflow-x:auto}
 @media (max-width:560px){ .pred th,.pred td{padding:10px 6px} .pred td .btn{min-height:38px;padding:4px 12px} }
+
+/* ======================= PULIDO: resto de pantallas ======================= */
+/* Un solo acento (turquesa): lo que antes era celeste ahora usa el mismo color que los botones */
+.gate h1{font-size:clamp(2.6rem,11vw,4.4rem);letter-spacing:-.045em}
+.gate h1 em{background:none;color:var(--accent);padding:0}
+.gate-form{border-radius:var(--r-xl);padding:20px}
+.acct-tabs{background:var(--paper-2);border:1px solid var(--line);border-radius:14px;padding:4px}
+.acct-tabs button{border-radius:11px;min-height:44px;color:var(--ink-soft);font-weight:700}
+.acct-tabs button.on,.acct-tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.sheet-card,.sheet-panel{border-radius:26px 26px 0 0}
+/* Crea tu ensayo */
+.cr-step{border-radius:var(--r-l);padding:18px;background:var(--card);border:1px solid var(--line)}
+.cr-step h3{font-size:1.15rem;letter-spacing:-.03em}
+.cr-step h3 span{background:var(--accent);color:var(--accent-ink);font-family:var(--f-display);font-weight:800}
+.cr-pill{min-height:42px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--ink);font-weight:700;padding:6px 16px;box-shadow:none;transition:background-color .15s,border-color .15s}
+.cr-pill:hover{background:rgba(255,255,255,.06)}
+.cr-pill.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.cr-mini{min-height:34px;padding:4px 12px;font-size:.78rem}
+.cr-go{background:linear-gradient(130deg,rgba(90,211,196,.18),var(--card) 70%);color:var(--ink);border:1px solid rgba(90,211,196,.4);border-radius:var(--r-xl);box-shadow:none;padding:20px}
+.cr-go b{font-family:var(--f-display);font-size:1.5rem;letter-spacing:-.035em}
+.cr-go small{color:var(--ink-soft)}
+.cr-src-b.on{background:var(--accent-soft);border-color:var(--accent);color:var(--ink);box-shadow:none}
+.cr-src-b.on small{color:var(--ink-soft)}
+.cr-tema{border-radius:14px}
+/* Mi meta, ¿Me alcanza?, Desafío */
+.meta-wrap h1,.alc-wrap h1,.des-wrap h1{letter-spacing:-.045em}
+.meta-form,.alc-form{border-radius:var(--r-xl);padding:20px;background:var(--card);border:1px solid var(--line);box-shadow:none}
+.alc-aviso{border-radius:16px;background:var(--accent-soft);border:1px solid rgba(90,211,196,.35);color:var(--ink)}
+.alc-row{border-radius:var(--r-l);background:var(--card);border:1px solid var(--line);box-shadow:none}
+.alc-chip{border-radius:999px;font-weight:800}
+.des-card{border-radius:var(--r-xl);padding:22px;background:var(--card);border:1px solid var(--line);box-shadow:none}
+.des-racha{border-radius:var(--r-l);background:linear-gradient(120deg,var(--warm-soft),var(--card) 70%);border:1px solid rgba(255,166,43,.3);box-shadow:none}
+.des-card .opt{min-height:60px}
+/* Bienvenida y avisos */
+.welcome{border-radius:26px 26px 0 0;background:var(--card);border:1px solid var(--line-2);box-shadow:var(--sh-pop)}
+@media (min-width:700px){ .welcome{border-radius:26px} }
+.w-count{border-radius:16px;background:var(--accent-soft);color:var(--ink);border:1px solid rgba(90,211,196,.3)}
+.w-count b{color:var(--accent);font-family:var(--f-display);letter-spacing:-.04em}
+/* Páginas legales y 404 */
+.doc-lead{border-radius:var(--r-l);background:var(--card);border:1px solid var(--line);box-shadow:none;font-size:1.05rem}
+.doc h1{letter-spacing:-.045em}
+.doc h2{font-size:1.4rem;letter-spacing:-.03em;margin-top:30px}
+.doc{max-width:720px}
+.doc p,.doc li{line-height:1.75}
+.doc-box{border-radius:var(--r-l);background:var(--card);border:1px solid var(--line);box-shadow:none}
+.nf{max-width:560px;padding:56px 0;text-align:left}
+.nf h1{font-size:clamp(2.4rem,9vw,3.6rem);letter-spacing:-.05em}
+/* Pantalla de carga */
+#boot{background:var(--paper)}
+/* Pizarra: marco plano y oscuro en vez de madera */
+.drawer{border-radius:18px;background:var(--card-2);background-image:none;border:1px solid var(--line-2);box-shadow:var(--sh-pop)}
+.grip{background:radial-gradient(circle,rgba(159,200,206,.5) 1.4px,transparent 1.8px) 0 50%/8px 8px repeat-x}
+.pz-bar button{color:var(--ink-soft)}
+.pz-bar button:hover{color:var(--ink);background:rgba(255,255,255,.08)}
+/* Un solo acento en los títulos (antes arcoíris) */
+.meta-wrap h1 em,.alc-wrap h1 em,.des-wrap h1 em,.hero h1 em{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--accent);padding:0}
+.meta-big b{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--accent)}
+.boot-bar i{background:var(--accent)}
+.pro-tag{background:var(--warm);color:#2a1700}
+/* Áreas táctiles más cómodas */
+.site-foot a,.foot-links a{display:inline-flex;align-items:center;min-height:40px}
+.site-foot nav,.foot-links{display:flex;flex-wrap:wrap;column-gap:18px}
+#tbNav a{min-height:40px}
+.cr-mini{min-height:40px}
+.pp2-arr{min-width:36px;min-height:36px}
+:where(a,button,summary,select,input,textarea,[tabindex]):focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
 
 /* ===== REWORK END ===== */
 </style>
@@ -3594,7 +3669,8 @@ function desDraw(D,recienRespondida){
   card.querySelectorAll("[data-oi]").forEach(b=>b.onclick=()=>{desResponder(+b.dataset.oi);desDraw(D,true)});
   des.innerHTML=hecho?`<div class="des-fin"><div class="doc-actions"><button class="btn primary" type="button" id="desShare">Compartir mi racha</button><a class="btn" href="${homeHref(p)}">Seguir practicando ${esc(p.short)}</a></div>
     <small>Se comparte solo un texto con tu racha, sin datos personales.</small></div>`:"";
-  if(recienRespondida){racha.classList.remove("sube"); void racha.offsetWidth; racha.classList.add("sube"); const fb=card.querySelector(".feedback"); if(fb) fb.focus()}
+  if(recienRespondida){ if(a===correct) celebra(`¡Correcta! Llevas ${desDias(E.racha)} de racha.`,true); else celebra(`Racha de ${desDias(E.racha)}. Mañana hay otra pregunta.`,false);
+    racha.classList.remove("sube"); void racha.offsetWidth; racha.classList.add("sube"); const fb=card.querySelector(".feedback"); if(fb) fb.focus()}
   const sh=document.getElementById("desShare"); if(sh) sh.onclick=()=>compartir(desTexto(desEstado().racha),sh);
 }
 /* Invitación corta al Desafío al terminar un ensayo o un tema (sin ventanas que tapen nada) */
@@ -3740,6 +3816,8 @@ function erroresDe(p){
 }
 const firstWrong=(p,t)=>{const i=t.qs.findIndex((q,j)=>{const id=qidOf(p,t,j);return answers[id]!==undefined&&!isRight(id)});return i<0?null:i};
 /* "Repasar mis errores": al tocar un enlace con data-err="<prueba>.<tema>" la práctica abre en la primera pregunta fallada */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-meta-dia]"); if(!b) return;
+  store.set(DAILY_K,+b.dataset.metaDia); if(/^inicio/.test(curH())||curH()==="") renderInicio(CUR); celebra(`Listo: tu meta es ${b.dataset.metaDia} preguntas al día.`,false)});
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-err]"); if(!a) return;
   const [pid,tid]=a.dataset.err.split("."), P=PBY[pid], T=P&&P.temas.find(x=>x.id===tid); if(!T) return;
   const i=firstWrong(P,T); if(i!==null) curQ[ckey(P,T)]=i},true);
@@ -3771,7 +3849,8 @@ function planHoy(p){
     <aside class="ph-side" aria-label="Tu ritmo">
       <div class="ph-goal${cumplida?" ok":""}">${metaRing(hoy,goal,76)}<p><b>${Math.min(hoy,goal)}<span>/${goal}</span></b><small>preguntas de hoy</small></p></div>
       <div class="ph-streak${act.racha?"":" off"}"><span aria-hidden="true">🔥</span><p><b>${act.racha} ${act.racha===1?"día":"días"}</b><small>${act.racha?"de racha estudiando":"Responde una pregunta y parte tu racha"}</small></p></div>
-      <small class="ph-note">${d>0?`Faltan ${d} días para la PAES. `:""}Se guarda solo en tu dispositivo.</small>
+      <details class="ph-set"><summary>Cambiar mi meta diaria</summary><div class="ph-chips" role="radiogroup" aria-label="Preguntas por día">${[5,10,15,20].map(n=>`<button type="button" class="ph-chip" role="radio" aria-checked="${n===goal}" data-meta-dia="${n}">${n} al día</button>`).join("")}</div></details>
+      <small class="ph-note">${d>0?`Faltan ${d} días para la PAES. `:""}La meta y la racha se guardan solo en tu dispositivo.</small>
     </aside>
   </section>`;
 }
