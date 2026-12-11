@@ -7,7 +7,7 @@
   const env = { DOMINIO: 'dalepaes.online', SUPABASE_URL: 'x', SUPABASE_KEY: 'x', GEMINI_API_KEY: 'clave-de-prueba', ASSETS };
   const pedir = (u, init, e = env) => worker.fetch(new Request(u, init), e, {});
 
-  ok(['/inicio', '/iniciom1', '/inicio-his', '/login', '/planes', '/meta', '/m1', '/m2-crear', '/m1-t-enteros', '/bio-p-celula', '/ens-m1-3', '/ens-m1x-2-rev', '/privacidad', '/t-semejanza'].every(esRutaApp)
+  ok(['/inicio', '/iniciom1', '/inicio-his', '/login', '/planes', '/meta', '/m1', '/m2-crear', '/m1-t-enteros', '/bio-p-celula', '/ens-m1-3', '/ens-m1x-2-rev', '/privacidad', '/t-semejanza', '/me-alcanza', '/desafio', '/desafio/'].every(esRutaApp)
     && !['/main.js', '/sw.js', '/api/ia/ensayo', '/m1/x', '/../etc', '/hola', '/icon-192.png'].some(esRutaApp), 'el servidor reconoce las direcciones limpias (/m1, /login…)');
 
   let r = await pedir('https://dalepaes.algo.workers.dev/iniciom1?x=1');
@@ -16,6 +16,20 @@
   ok(r.status === 301 && r.headers.get('location') === 'https://dalepaes.online/', 'la dirección con www lleva al dominio oficial');
   r = await pedir('https://dalepaes.online/iniciom1');
   ok(r.status === 200, 'el dominio oficial entrega la página');
+
+  // Las funciones nuevas: la página se entrega y el enlace lleva título y descripción propios (para WhatsApp, Instagram…).
+  const HTML = '<!doctype html><html><head><title>DalePAES</title><meta name="description" content="general"><meta property="og:title" content="DalePAES · preu online gratis"><meta property="og:description" content="general"><link rel="canonical" href="https://dalepaes.online/"><meta property="og:url" content="https://dalepaes.online/"></head><body>app</body></html>';
+  const envHtml = { ...env, ASSETS: { fetch: async () => new Response(HTML, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }) } };
+  for (const [ruta, titulo] of [['/me-alcanza', '¿Me alcanza?'], ['/desafio', 'Desafío diario']]) {
+    r = await pedir('https://dalepaes.online' + ruta, undefined, envHtml);
+    const t = await r.text();
+    ok(r.status === 200 && t.includes('<body>app</body>') && t.includes('<title>' + titulo) && t.includes('og:title" content="' + titulo)
+      && t.includes('canonical" href="https://dalepaes.online' + ruta + '"') && !t.includes('content="general"'), ruta + ' entrega la página con título y descripción propios');
+  }
+  r = await pedir('https://dalepaes.online/meta', undefined, envHtml);
+  ok((await r.text()).includes('<title>DalePAES</title>'), 'las demás rutas siguen con el título general');
+  r = await pedir('https://dalepaes.online/desafio', undefined);
+  ok(r.status === 200 && (await r.text()) === 'pagina', 'si el archivo no es HTML, se entrega tal cual');
 
   // La IA está apagada mientras no exista IA_ACTIVA = "si": nadie puede gastar la clave llamando directo al servidor.
   r = await pedir('https://dalepaes.online/api/ia/ensayo', { method: 'POST', headers: { Origin: 'https://dalepaes.online' }, body: '{}' });

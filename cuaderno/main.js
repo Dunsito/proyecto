@@ -292,7 +292,7 @@ const DOCS=Object.assign(Object.create(null),{
   <p>Las cuentas se guardan en una base de datos de Supabase, nuestro proveedor, cuyos servidores pueden estar fuera de Chile. Se conservan mientras tengas la cuenta: puedes borrarla en cualquier momento desde <b>Mi cuenta</b> y se elimina para siempre, con tu avance. <b>Si no inicias sesión durante un año, la cuenta y su avance se borran solos.</b> En <b>Mi cuenta</b> también puedes borrar solo tu avance o dejar de guardarlo.</p>
   <p>Como cualquier servicio en internet, Supabase y Cloudflare (que aloja el sitio) procesan datos técnicos de cada conexión (como la dirección IP) para entregar la página y protegerse de ataques, y los conservan por un tiempo limitado según sus propias políticas. Nosotros no los guardamos en nuestra base de datos ni los usamos.</p>
   <h2>5. Qué se guarda en tu dispositivo</h2>
-  <p>Tu avance queda en el <b>almacenamiento local</b> de tu navegador: las alternativas que marcaste, lo que dibujaste en la pizarra, la última prueba que abriste y, si iniciaste sesión, tu sesión (que dura 30 días). Si no tienes cuenta, nada de esto sale de tu dispositivo. Si tienes cuenta y aceptaste guardar tu avance, las respuestas, ensayos y puntajes también se copian a tu cuenta (la pizarra no). En computadores compartidos, al cerrar sesión puedes borrar el avance de ese equipo.</p>
+  <p>Tu avance queda en el <b>almacenamiento local</b> de tu navegador: las alternativas que marcaste, lo que dibujaste en la pizarra, la última prueba que abriste y, si iniciaste sesión, tu sesión (que dura 30 días). Los puntajes que escribes en «¿Me alcanza?», la carrera de «Mi meta» y la racha del «Desafío diario» también quedan solo en tu navegador: nunca se envían a ningún servidor. Si no tienes cuenta, nada de esto sale de tu dispositivo. Si tienes cuenta y aceptaste guardar tu avance, las respuestas, ensayos y puntajes también se copian a tu cuenta (la pizarra no). En computadores compartidos, al cerrar sesión puedes borrar el avance de ese equipo.</p>
   <div class="doc-box" id="dataBox"></div>
   <h2>6. Servicios de terceros${ADS_REAL?" y anuncios":""}</h2>
   <ul>${ADS_REAL?`<li><b>Anuncios de Google:</b> en pantallas grandes mostramos anuncios en los costados de la página. Nunca bloquean el contenido y no es obligatorio verlos. Para mostrarlos, medirlos y evitar fraudes, Google recibe tu dirección IP y datos de tu navegador y usa cookies. Pedimos a Google anuncios <b>no personalizados</b>, es decir, que no se basen en tu historial de navegación. Nosotros no recibimos de Google datos que te identifiquen. Más información en <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">cómo usa Google la información de los sitios que usan sus servicios</a>.</li>`:""}${STATS_ON?`<li><b>Estadísticas de visitas:</b> usamos Cloudflare Web Analytics para saber cuántas personas visitan el sitio, desde qué país y qué secciones se usan, siempre en forma agregada. No usa cookies, no guarda nada en tu dispositivo y no te sigue entre sitios. Ver la <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">política de privacidad de Cloudflare</a>.</li>`:""}<li><b>Fuentes tipográficas:</b> las letras vienen incluidas en el propio sitio, así que tu navegador no se conecta a Google Fonts ni a otros servidores para mostrarlas.</li><li><b>Enlaces externos:</b> las guías y pruebas oficiales están en sitios del DEMRE, del Ministerio de Educación y de otras instituciones, con sus propias políticas.</li></ul>
@@ -1072,6 +1072,7 @@ function renderEnsResult(p,E,e,st){
       <div class="res-side"><p><b>${sc.ok}</b> correctas de ${n}</p><p><b>${sc.okP}</b> de ${sc.cuentan} cuentan${sc.puntaje?" para el puntaje":""}<br><small>(5 piloto no cuentan, como en la PAES)</small></p><p>Tiempo: <b>${fmtT(st.el)}</b> de ${fmtT(E.minutos*60)}</p>${sc.blank?`<p>Sin responder: <b>${sc.blank}</b></p>`:""}</div></div>
     <p class="res-msg">${nivel}</p>
     <div class="doc-actions"><a class="btn primary" href="${ensHref(e,true)}">Revisar preguntas</a><a class="btn" href="${e.custom?L(`${p.id}-crear`):ensHomeHref(p)}">${e.custom?"Crear otro ensayo":"Volver a los ensayos"}</a><button class="btn" type="button" id="ensRetry">Repetir ensayo</button></div>
+    ${desInvita()}
   </section>
   <section class="block">
     <p class="eyebrow">Por eje</p>
@@ -1185,20 +1186,23 @@ function estPrueba(p){
   return null;
 }
 /* Qué pruebas pide la carrera y cuánto pesa cada una (si acepta Ciencias o Historia, cuenta la mejor) */
-function metaPruebas(c,m){
+function metaPruebas(c,m,estOf=estPrueba){
   const out=[], cienP=PBY[m.cien], cienL="Ciencias ("+(cienP?cienP.short:"")+")";
-  const add=(id,w,p,lbl)=>{if(w>0) out.push({id,w,p,lbl,est:estPrueba(p)})};
+  const add=(id,w,p,lbl)=>{if(w>0) out.push({id,w,p,lbl,est:estOf(p)})};
   add("cl",c.cl,PBY.cl,"Competencia Lectora"); add("m1",c.m1,PBY.m1,"Matemática 1"); add("m2",c.m2,PBY.m2,"Matemática 2");
   if(c.his&&c.cien){
-    const h={id:"his",w:c.his,p:PBY.his,lbl:"Historia",est:estPrueba(PBY.his)}, s={id:m.cien,w:c.cien,p:cienP,lbl:cienL,est:estPrueba(cienP)};
+    const h={id:"his",w:c.his,p:PBY.his,lbl:"Historia",est:estOf(PBY.his)}, s={id:m.cien,w:c.cien,p:cienP,lbl:cienL,est:estOf(cienP)};
     const best=(h.est&&(!s.est||h.est.pts>=s.est.pts))?h:s; best.lbl+=` <small>o ${best===h?"Ciencias":"Historia"} (cuenta la mejor)</small>`; out.push(best)}
   else{add("his",c.his,PBY.his,"Historia"); add(m.cien,c.cien,cienP,cienL)}
   return out;
 }
-function metaCalc(c,m){
-  const ps=metaPruebas(c,m), falta=ps.filter(x=>!x.est);
+/* Ponderado de una carrera: (NEM·peso + Ranking·peso + suma de peso·puntaje de cada prueba) / (100 − peso de la prueba especial).
+   Lo usan Mi meta (puntajes estimados con tus ensayos) y ¿Me alcanza? (puntajes que escribe la persona). */
+const pondCalc=(c,nem,rk,ps)=>(c.nem*nem+c.rk*rk+ps.reduce((a,x)=>a+x.w*x.est.pts,0))/(100-c.esp);
+function metaCalc(c,m,estOf){
+  const ps=metaPruebas(c,m,estOf), falta=ps.filter(x=>!x.est);
   let pond=null;
-  if(!falta.length&&m.nem&&m.rk&&c.esp<100) pond=(c.nem*m.nem+c.rk*m.rk+ps.reduce((a,x)=>a+x.w*x.est.pts,0))/(100-c.esp);
+  if(!falta.length&&m.nem&&m.rk&&c.esp<100) pond=pondCalc(c,m.nem,m.rk,ps);
   const cl=ps.find(x=>x.id==="cl"), m1=ps.find(x=>x.id==="m1");
   const prom=cl&&cl.est&&m1&&m1.est?Math.round((cl.est.pts+m1.est.pts)/2):null;
   return {ps,falta,pond,prom};
@@ -1289,6 +1293,7 @@ function drawMeta(){
     <p class="hero-kicker">🎯 Mi meta · <span class="meta-beta">En prueba</span> · Pase Pro gratis si te registras antes del 31 de enero</p>
     <h1>¿A qué carrera <em>quieres entrar?</em></h1>
     <p class="sub">Elige tu universidad y carrera. Con las ponderaciones oficiales calculo tu puntaje estimado y te armo un plan para cada día.</p>
+    <p class="meta-note">¿Aún no sabes qué carrera? <a href="${L("me-alcanza")}">Mira a cuáles te alcanza con tus puntajes →</a></p>
     <div class="meta-form">
       <label>Universidad<select id="mU"><option value="-1">Elige la universidad</option>${opsU}</select></label>
       <label>Carrera<select id="mC"${uSel<0?" disabled":""}><option value="">${uSel<0?"Primero elige la universidad":"Elige la carrera"}</option>${opsC}</select></label>
@@ -1313,6 +1318,219 @@ function drawMeta(){
   document.getElementById("mU").onchange=e=>{metaFiltro=Number(e.target.value);save();const n=metaGet();n.cod=null;metaSet(n);drawMeta()};
   document.getElementById("mC").onchange=()=>{save();metaFiltro=null;drawMeta()};
   ["mNem","mRk","mCorte","mCien"].forEach(id=>document.getElementById(id).onchange=()=>{save();drawMeta()});
+}
+/* ======================= Compartir (¿Me alcanza? y Desafío diario) =======================
+   Usa el menú de compartir del celular si existe; si no, copia el texto. Solo se comparte el texto que se le pasa
+   (nunca puntajes ni datos personales) y no se envía nada a ningún servidor. */
+async function compartir(texto,btn){
+  const aviso=m=>{if(!btn) return; if(!btn.dataset.t) btn.dataset.t=btn.textContent; btn.textContent=m; clearTimeout(btn._tm); btn._tm=setTimeout(()=>{btn.textContent=btn.dataset.t},2600)};
+  try{if(navigator.share){await navigator.share({text:texto}); return}}catch(e){if(e&&e.name==="AbortError") return}
+  try{await navigator.clipboard.writeText(texto); aviso("¡Copiado! Pégalo donde quieras"); return}catch(e){}
+  try{const ta=document.createElement("textarea"); ta.value=texto; ta.setAttribute("readonly",""); ta.style.cssText="position:fixed;left:-9999px;top:0";
+    document.body.appendChild(ta); ta.select(); const ok=document.execCommand("copy"); ta.remove(); if(ok){aviso("¡Copiado! Pégalo donde quieras"); return}}catch(e){}
+  aviso("No pude copiar: "+texto);
+}
+/* ======================= ¿Me alcanza? (ruta /me-alcanza) =======================
+   La persona escribe sus puntajes y ve las carreras donde su ponderado estimado supera, o queda cerca, del último corte.
+   Usa el mismo cálculo de Mi meta (metaCalc). Los puntajes se guardan SOLO en este dispositivo ("paes:alcanza"). */
+const ALC_K="paes:alcanza", ALC_CERCA=25, ALC_PASO=40;
+const ALC_F=[["nem","NEM","ej. 750",0],["rk","Ranking","ej. 800",0],["cl","Lectora (CL)","ej. 700",0],["m1","Matemática 1 (M1)","ej. 650",0],
+  ["m2","Matemática 2 (M2)","ej. 600",1],["his","Historia","ej. 650",1],["cien","Ciencias","ej. 600",1]];
+const ALC_PB={cl:"cl",m1:"m1",m2:"m2",his:"his",bio:"cien",fis:"cien",qui:"cien"};
+const ALC_NOM={cl:"Lectora",m1:"M1",m2:"M2",his:"Historia",cien:"Ciencias"};
+const ALC_FILTROS=[["cerca","Alcanzables"],["alcanza","Te alcanza"],["justo","Justo"],["falta","Te falta"],["todas","Todas"]];
+const alcGet=()=>{const m=store.get(ALC_K,null),o={};ALC_F.forEach(f=>o[f[0]]=m&&typeof m==="object"?pInt(m[f[0]],100,1000):null);return o};
+const alcSet=s=>store.set(ALC_K,s);
+const alcListo=s=>!!(s.nem&&s.rk&&s.cl&&s.m1);
+/* Los puntajes que escribió la persona hacen de "estimación" de cada prueba para metaCalc */
+const alcEstOf=s=>p=>{const v=p&&s[ALC_PB[p.id]];return v?{pts:v}:null};
+function alcCalc(c,s){
+  const r=metaCalc(c,{nem:s.nem,rk:s.rk,cien:"bio"},alcEstOf(s)), o={c};
+  if(r.falta.length){
+    o.est="datos"; o.falta=[...new Set(r.falta.map(x=>{const k=ALC_PB[x.id]||x.id; return c.his&&c.cien&&(k==="his"||k==="cien")?"Historia o Ciencias":ALC_NOM[k]||k}))]; return o}
+  if(!r.pond){o.est="nocalc"; return o}
+  o.pond=r.pond;
+  o.bloq=(r.prom!==null&&r.prom<(c.minm||458))||!!(c.minp&&r.pond<c.minp);
+  if(!(c.corte>=100)){o.est="nocorte"; return o}
+  o.margen=r.pond-c.corte; o.est=o.margen>=10?"alcanza":o.margen>=0?"justo":"falta";
+  return o;
+}
+const alcPasa=(x,f)=>f==="todas"?true:f==="cerca"?x.margen!==undefined&&x.margen>=-ALC_CERCA:f==="falta"?x.est==="falta":x.est===f&&!x.bloq;
+const normTxt=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+let alcUi={u:-1,q:"",orden:"menor",f:"cerca",n:ALC_PASO}, alcRes=null, alcResK="";
+function alcResultados(s){
+  const k=JSON.stringify(s); if(alcRes&&alcResK===k) return alcRes;
+  alcRes=CARR.c.map(c=>alcCalc(c,s)); alcRes.forEach(x=>{x.txt=normTxt(x.c.nombre+" "+x.c.sede+" "+CARR.u[x.c.u])}); alcResK=k; return alcRes;
+}
+function alcBadge(x){
+  if(x.est==="alcanza") return `<span class="alc-badge ok">Te alcanza · +${Math.floor(x.margen)}</span>`;
+  if(x.est==="justo") return `<span class="alc-badge justo">Justo · +${Math.floor(x.margen)}</span>`;
+  if(x.est==="falta") return `<span class="alc-badge falta">Te falta ${Math.ceil(-x.margen)}</span>`;
+  if(x.est==="nocorte") return `<span class="alc-badge nd">Sin corte publicado</span>`;
+  if(x.est==="datos") return `<span class="alc-badge nd">Falta tu puntaje de ${esc(x.falta.join(" y "))}</span>`;
+  return `<span class="alc-badge nd">Se decide con prueba especial</span>`;
+}
+function alcFila(x){
+  const c=x.c, num=x.pond?`Tu ponderado <b>${Math.round(x.pond)}</b>${c.corte>=100?` · corte <b>${fmtCorte(c.corte)}</b>`:""}`:(c.corte>=100?`Corte <b>${fmtCorte(c.corte)}</b>`:"");
+  return `<li class="alc-row ${x.est}"><div class="alc-main"><b>${esc(c.nombre)}</b><small>${esc(uniCorta(CARR.u[c.u]))} · ${esc(c.sede)}</small></div>
+    <div class="alc-num">${alcBadge(x)}${x.bloq?`<span class="alc-badge bloq">Bajo el mínimo para postular</span>`:""}<small>${num}</small></div>
+    <button class="btn alc-go" type="button" data-llevar="${esc(c.cod)}">🎯 Llevar a Mi meta</button></li>`;
+}
+function renderAlcanza(){
+  document.body.classList.add("landing"); curTemaId=null;
+  document.getElementById("crumb").textContent="¿Me alcanza?"; document.title=`${SITE.name} · ¿Me alcanza? Descubre a qué carreras quedas`;
+  const s=alcGet(), V=document.getElementById("view");
+  V.innerHTML=`<section class="meta-wrap alc-wrap">
+    <h1>¿A qué carreras <em>me alcanza?</em></h1>
+    <p class="sub">Escribe tus puntajes y mira en qué carreras tu ponderado supera, o queda cerca, del último puntaje de corte. Sin cuenta y sin pagar.</p>
+    <p class="alc-priv"><b>🔒 Tus puntajes se quedan en tu dispositivo.</b> Se guardan solo en este navegador y no se envían a ningún servidor.</p>
+    <form class="meta-form alc-form" id="alcForm" autocomplete="off" novalidate>
+      <div class="alc-campos">${ALC_F.map(f=>`<label>${f[1]}${f[3]?` <small>(opcional)</small>`:""}<input id="a_${f[0]}" data-k="${f[0]}" type="number" inputmode="numeric" min="100" max="1000" placeholder="${f[2]}" value="${s[f[0]]||""}" aria-describedby="e_${f[0]}"><span class="alc-err" id="e_${f[0]}" role="alert"></span></label>`).join("")}</div>
+      <p class="meta-note">Con M2, Historia y Ciencias ves más carreras; sin ellas aparecen solo las que no las piden. Si una carrera acepta Historia o Ciencias, cuenta la mejor.</p>
+      <div class="alc-acts"><button class="btn" type="button" id="alcBorrar">Borrar mis puntajes</button></div>
+    </form>
+    <p class="alc-aviso" role="note"><b>Ojo:</b> es una estimación con las ponderaciones de la Admisión 2027 y los puntajes de corte del año anterior. No es oficial: el puntaje de corte cambia cada año. Revisa siempre la información de cada universidad antes de postular.</p>
+    <div id="alcOut"><p class="meta-load">Cargando carreras…</p></div>
+  </section>`;
+  appbar([{icon:"swap",label:"Pruebas",id:"abPrueba",onclick:()=>openSheet("pruebas")},{icon:"play",label:"Estudiar",href:homeHref(CUR),primary:true}]);
+  const form=document.getElementById("alcForm"); let tm=0;
+  const leer=()=>{const n={};ALC_F.forEach(f=>n[f[0]]=pInt(document.getElementById("a_"+f[0]).value,100,1000));return n};
+  const err=(i,msg)=>{i.setAttribute("aria-invalid",msg?"true":"false"); document.getElementById("e_"+i.dataset.k).textContent=msg};
+  form.addEventListener("focusout",e=>{const i=e.target; if(!i.dataset||!i.dataset.k) return;
+    err(i,i.value!==""&&pInt(i.value,100,1000)===null?"Escribe un número entre 100 y 1.000.":"")});
+  form.addEventListener("input",e=>{if(e.target.dataset&&e.target.dataset.k) err(e.target,""); clearTimeout(tm); tm=setTimeout(()=>{alcSet(leer()); alcUi.n=ALC_PASO; if(CARR) drawAlcLista()},250)});
+  form.addEventListener("change",()=>{clearTimeout(tm); alcSet(leer()); alcUi.n=ALC_PASO; if(CARR) drawAlcLista()});
+  form.addEventListener("submit",e=>e.preventDefault());
+  document.getElementById("alcBorrar").onclick=()=>{try{localStorage.removeItem(ALC_K)}catch(e){} ALC_F.forEach(f=>{const i=document.getElementById("a_"+f[0]);i.value="";err(i,"")}); alcUi.n=ALC_PASO; if(CARR) drawAlcLista()};
+  loadCarreras().then(()=>{if(curH()==="me-alcanza") drawAlcLista()})
+    .catch(()=>{const o=document.getElementById("alcOut"); if(o&&curH()==="me-alcanza") o.innerHTML=`<p>No pude cargar la lista de carreras. Revisa tu conexión y vuelve a intentarlo.</p>`});
+}
+function drawAlcLista(){
+  const out=document.getElementById("alcOut"); if(!out) return;
+  const s=alcGet();
+  if(!alcListo(s)){out.innerHTML=`<div class="alc-vacio"><b>Escribe tus puntajes para ver tus carreras</b><p>Necesito tu NEM, Ranking, Lectora y M1. M2, Historia y Ciencias son opcionales.</p><button class="btn primary" type="button" id="alcIr">Escribir mis puntajes</button></div>`;
+    document.getElementById("alcIr").onclick=()=>{const i=ALC_F.map(f=>document.getElementById("a_"+f[0])).find(x=>x&&!x.value)||document.getElementById("a_nem"); i.focus()}; return}
+  const res=alcResultados(s), q=normTxt(alcUi.q).trim();
+  const base=res.filter(x=>(alcUi.u<0||x.c.u===alcUi.u)&&(!q||x.txt.includes(q)));
+  const cuenta={}; ALC_FILTROS.forEach(f=>cuenta[f[0]]=base.filter(x=>alcPasa(x,f[0])).length);
+  const lista=base.filter(x=>alcPasa(x,alcUi.f));
+  const nom=(a,b)=>a.c.nombre.localeCompare(b.c.nombre,"es")||a.c.sede.localeCompare(b.c.sede,"es");
+  lista.sort(alcUi.orden==="nombre"?nom:(a,b)=>{
+    const x=a.margen,y=b.margen; if(x===undefined||y===undefined) return x===y?nom(a,b):x===undefined?1:-1;
+    return (alcUi.orden==="menor"?x-y:y-x)||nom(a,b)});
+  const opsU=CARR.u.map((u,i)=>[u,i]).sort((a,b)=>a[0].localeCompare(b[0],"es")).map(([u,i])=>`<option value="${i}"${i===alcUi.u?" selected":""}>${esc(u)}</option>`).join("");
+  const prom=Math.round((s.cl+s.m1)/2), tieneFoco=document.activeElement&&document.activeElement.id;
+  out.innerHTML=`${prom<458?`<p class="meta-warn">Ojo: el promedio entre Lectora y M1 (${prom}) está bajo 458, el mínimo que piden casi todas las carreras para postular.</p>`:""}
+    <div class="alc-filtros">
+      <label>Universidad<select id="alcU"><option value="-1">Todas las universidades</option>${opsU}</select></label>
+      <label>Buscar carrera<input id="alcQ" type="search" placeholder="ej. Medicina, Ingeniería…" value="${esc(alcUi.q)}" autocomplete="off"></label>
+      <label>Ordenar por<select id="alcO"><option value="margen"${alcUi.orden==="margen"?" selected":""}>Más margen primero</option><option value="menor"${alcUi.orden==="menor"?" selected":""}>Menos margen primero</option><option value="nombre"${alcUi.orden==="nombre"?" selected":""}>Nombre (A a Z)</option></select></label>
+    </div>
+    <div class="alc-chips" role="group" aria-label="Qué carreras mostrar">${ALC_FILTROS.map(f=>`<button type="button" class="alc-chip${alcUi.f===f[0]?" on":""}" data-f="${f[0]}" aria-pressed="${alcUi.f===f[0]}">${f[1]} <b>${cuenta[f[0]]}</b></button>`).join("")}</div>
+    <p class="alc-leyenda">El <b>margen</b> es tu ponderado menos el corte. <b>Te alcanza</b>: 10 puntos o más sobre el corte. <b>Justo</b>: entre 0 y 10 sobre el corte. <b>Te falta</b>: estás bajo el corte (en «Alcanzables» salen las que te faltan hasta ${ALC_CERCA}).</p>
+    ${lista.length?`<ul class="alc-lista">${lista.slice(0,alcUi.n).map(alcFila).join("")}</ul>
+      <p class="alc-pie" role="status">Mostrando ${Math.min(alcUi.n,lista.length)} de ${lista.length}${lista.length>alcUi.n?` <button class="btn" type="button" id="alcMas">Mostrar más</button>`:""}</p>`
+      :`<div class="alc-vacio"><b>No hay carreras con estos filtros</b><p>Prueba con «Todas» o cambia la universidad o la búsqueda.</p></div>`}
+    <div class="alc-share"><button class="btn primary" type="button" id="alcShare">Compartir ¿Me alcanza?</button><small>Se comparte solo un texto con el enlace, sin tus puntajes.</small></div>
+    <p class="alc-nota">Mi meta guarda tu carrera y te arma un plan diario; pide una cuenta gratis.</p>`;
+  const sel=id=>document.getElementById(id);
+  sel("alcU").onchange=e=>{alcUi.u=Number(e.target.value);alcUi.n=ALC_PASO;drawAlcLista()};
+  sel("alcO").onchange=e=>{alcUi.orden=e.target.value;drawAlcLista()};
+  let t2=0; sel("alcQ").oninput=e=>{alcUi.q=e.target.value;alcUi.n=ALC_PASO;clearTimeout(t2);t2=setTimeout(()=>{drawAlcLista();const i=sel("alcQ");if(i){i.focus();const l=i.value.length;i.setSelectionRange(l,l)}},200)};
+  out.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{alcUi.f=b.dataset.f;alcUi.n=ALC_PASO;drawAlcLista();const n=out.querySelector(`[data-f="${alcUi.f}"]`);if(n) n.focus()});
+  const mas=sel("alcMas"); if(mas) mas.onclick=()=>{alcUi.n+=ALC_PASO;drawAlcLista();const m=sel("alcMas");if(m) m.focus()};
+  out.querySelectorAll("[data-llevar]").forEach(b=>b.onclick=()=>{
+    const m=metaGet(); m.cod=b.dataset.llevar; m.nem=s.nem; m.rk=s.rk; m.corte=null; metaSet(m); metaFiltro=null; nav("meta")});
+  sel("alcShare").onclick=e=>compartir("🎓 Descubre a qué carreras te alcanza con ¿Me alcanza? de DalePAES (gratis y sin cuenta) · dalepaes.online/me-alcanza",e.currentTarget);
+  if(tieneFoco==="alcQ"){const i=sel("alcQ");if(i) i.focus()}
+}
+/* ======================= Desafío diario (ruta /desafio) =======================
+   1 pregunta al día, la misma para todos: se elige con la fecha de Chile desde el banco de preguntas (sin servidor).
+   La racha y el récord se guardan SOLO en este dispositivo ("paes:desafio"). Sin ranking. */
+const DES_K="paes:desafio";
+function hoyCL(){try{return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Santiago",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}catch(e){return dayKey(Date.now())}}
+const diaNum=f=>{const [y,m,d]=String(f).split("-").map(Number);return Math.floor(Date.UTC(y,m-1,d)/864e5)};
+const fechaLarga=f=>{try{return new Intl.DateTimeFormat("es-CL",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"}).format(new Date(diaNum(f)*864e5+432e5))}catch(e){return f}};
+const _desPool={};
+/* Preguntas que sirven para el desafío: de largo razonable y, si llevan texto de lectura, que no sea muy largo */
+function desPool(p){
+  if(_desPool[p.id]) return _desPool[p.id];
+  return _desPool[p.id]=Object.keys(QS).filter(id=>{const x=QS[id];return x.p===p&&(!x.q.tx||(x.t.textos&&x.t.textos[x.q.tx]&&String(x.t.textos[x.q.tx]).length<1800))&&x.q.ex&&x.q.p.length<500&&x.q.o.every(o=>String(o).length<110)}).sort();
+}
+/* La pregunta de una fecha ("2026-12-11"): la prueba rota día a día y la pregunta sale de un número que depende de la fecha */
+function desafioDe(fecha){
+  const ps=PRUEBAS.filter(p=>desPool(p).length), p=ps[((diaNum(fecha)%ps.length)+ps.length)%ps.length], pool=desPool(p);
+  const id=pool[hash(fecha+"|"+p.id)%pool.length], x=QS[id];
+  return {fecha,id,p,t:x.t,q:x.q,correct:x.correct,order:x.order};
+}
+function desGet(){
+  const d=store.get(DES_K,null), o={ult:"",racha:0,rec:0,hoy:null};
+  if(!d||typeof d!=="object") return o;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(d.ult)) o.ult=d.ult;
+  o.racha=pInt(d.racha,0,36500)||0; o.rec=Math.max(o.racha,pInt(d.rec,0,36500)||0);
+  if(d.hoy&&typeof d.hoy==="object"&&/^\d{4}-\d{2}-\d{2}$/.test(d.hoy.f)&&Number.isInteger(d.hoy.a)&&d.hoy.a>=0&&d.hoy.a<6) o.hoy={f:d.hoy.f,a:d.hoy.a};
+  return o;
+}
+/* Estado de hoy: la racha sigue "viva" si respondiste ayer; si pasó más de un día, vuelve a 0 */
+function desEstado(){
+  const f=hoyCL(), d=desGet(), hecho=!!(d.hoy&&d.hoy.f===f&&d.ult===f), ayer=d.ult&&diaNum(f)-diaNum(d.ult)===1;
+  return {f,hecho,racha:hecho||ayer?d.racha:0,viva:!hecho&&ayer&&d.racha>0,rec:d.rec,resp:hecho?d.hoy.a:null};
+}
+function desResponder(oi){
+  const f=hoyCL(), d=desGet(); if(d.ult===f&&d.hoy&&d.hoy.f===f) return;
+  const prev=d.ult&&diaNum(f)-diaNum(d.ult)===1?d.racha:0;
+  d.racha=prev+1; d.rec=Math.max(d.rec,d.racha); d.ult=f; d.hoy={f,a:oi}; store.set(DES_K,d);
+}
+const desTexto=n=>`🔥 Racha de ${n} día${n===1?"":"s"} en el Desafío diario de DalePAES · dalepaes.online/desafio`;
+const desDias=n=>`${n} día${n===1?"":"s"}`;
+function renderDesafio(){
+  document.body.classList.add("landing"); curTemaId=null;
+  document.getElementById("crumb").textContent="Desafío diario"; document.title=`${SITE.name} · Desafío diario: 1 pregunta al día`;
+  const D=desafioDe(hoyCL());
+  document.getElementById("view").innerHTML=`<section class="meta-wrap des-wrap">
+    <h1>Desafío <em>de hoy</em></h1>
+    <p class="sub"><b>${esc(fechaLarga(D.fecha))}</b> · Hoy toca <b>${esc(D.p.name)}</b>. Una pregunta al día, la misma para todos: responde, mira la explicación y mantén tu racha.</p>
+    <div id="desRacha" class="des-racha"></div>
+    <article class="des-card" id="desCard"></article>
+    <div id="desDespues"></div>
+    <p class="alc-priv"><b>🔒 Tu racha se queda en tu dispositivo.</b> No hay ranking ni cuentas: se guarda solo en este navegador y no se envía a ningún servidor.</p>
+  </section>`;
+  appbar([{icon:"swap",label:"Pruebas",id:"abPrueba",onclick:()=>openSheet("pruebas")},{icon:"play",label:"Estudiar",href:homeHref(CUR),primary:true}]);
+  desDraw(D);
+}
+function desDraw(D,recienRespondida){
+  const E=desEstado(), {p,t,q,correct,order}=D, a=E.resp, hecho=E.hecho;
+  const racha=document.getElementById("desRacha"), card=document.getElementById("desCard"), des=document.getElementById("desDespues");
+  if(!card) return;
+  racha.innerHTML=`<span class="des-fuego" aria-hidden="true">🔥</span><span><b>${E.racha?`${desDias(E.racha)} de racha`:"Empieza tu racha hoy"}</b><small>${hecho?`¡Listo por hoy! Mañana hay otra pregunta.`:E.viva?"Responde hoy para no perderla.":"Responde el desafío de hoy."}${E.rec>1?` · Récord: ${desDias(E.rec)}`:""}</small></span>`;
+  card.innerHTML=`<div class="dq">
+    <div class="dq-top"><span class="dq-badge">${P_IC[p.id]||""} ${esc(p.short)} · ${esc(t.name)}</span></div>
+    ${textoBlock(t,q,true)}<div class="dq-p">${wrapTables(q.p)}</div>
+    <div class="dq-opts">${order.map((oi,pos)=>{let c="";if(hecho){c=oi===correct?" right":(oi===a?" wrong":" dim")}
+      return `<button class="opt${c}" type="button" data-oi="${oi}"${hecho?" disabled":""}><span class="L">${LETTERS[pos]}</span><span>${q.o[oi]}</span></button>`}).join("")}</div>
+    ${hecho?`<div class="feedback ${a===correct?"ok":"no"}" role="status" tabindex="-1"><span class="verdict">${a===correct?"¡Correcta!":`Casi. La respuesta es la ${LETTERS[order.indexOf(correct)]}.`}</span><span>${q.ex}</span></div>`
+      :`<p class="dq-hint">Toca una alternativa: te corregimos al tiro y te explicamos por qué.</p>`}
+  </div>`;
+  card.querySelectorAll("[data-oi]").forEach(b=>b.onclick=()=>{desResponder(+b.dataset.oi);desDraw(D,true)});
+  des.innerHTML=hecho?`<div class="des-fin"><div class="doc-actions"><button class="btn primary" type="button" id="desShare">Compartir mi racha</button><a class="btn" href="${homeHref(p)}">Seguir practicando ${esc(p.short)}</a></div>
+    <small>Se comparte solo un texto con tu racha, sin datos personales.</small></div>`:"";
+  if(recienRespondida){racha.classList.remove("sube"); void racha.offsetWidth; racha.classList.add("sube"); const fb=card.querySelector(".feedback"); if(fb) fb.focus()}
+  const sh=document.getElementById("desShare"); if(sh) sh.onclick=()=>compartir(desTexto(desEstado().racha),sh);
+}
+/* Invitación corta al Desafío al terminar un ensayo o un tema (sin ventanas que tapen nada) */
+function desInvita(){
+  const E=desEstado();
+  return E.hecho?`<p class="des-invita">🔥 Ya hiciste el <a href="${L("desafio")}">Desafío de hoy</a>. Racha: ${desDias(E.racha)}.</p>`
+    :`<p class="des-invita">🔥 ¿Ya hiciste el <a href="${L("desafio")}">Desafío de hoy</a>? Una pregunta, un minuto${E.viva?` y no pierdes tu racha de ${desDias(E.racha)}`:""}.</p>`;
+}
+/* Bloque destacado de la portada (debajo del hero): las dos funciones nuevas */
+function promoHTML(){
+  const E=desEstado(), D=desafioDe(E.f);
+  const dtxt=E.hecho?`Hecho por hoy ✓ · racha de ${desDias(E.racha)}`:E.viva?`Llevas ${desDias(E.racha)} de racha: ¡no la pierdas!`:"Empieza tu racha hoy";
+  return `<section class="lp-promo" aria-label="Novedades">
+    <a class="lp-pr lp-pr-alc" href="${L("me-alcanza")}"><span class="lp-pr-tag">Nuevo</span><span class="lp-pr-ic" aria-hidden="true">🎓</span><b>¿Me alcanza?</b><span class="lp-pr-t">Escribe tus puntajes y mira a qué carreras quedas. Gratis y sin cuenta.</span><em>Probar ahora</em></a>
+    <a class="lp-pr lp-pr-des" href="${L("desafio")}"><span class="lp-pr-tag">Nuevo</span><span class="lp-pr-ic" aria-hidden="true">🔥</span><b>Desafío de hoy</b><span class="lp-pr-t">Hoy toca ${esc(D.p.name)}. Una pregunta, un minuto.</span><em>${dtxt}</em></a>
+  </section>`;
 }
 /* El banco grande de "Crea tu ensayo" (d-gen.js, varios MB) se descarga solo cuando hace falta:
    al crear un ensayo, al ver la lista de ensayos o al abrir uno creado. Así la portada carga liviana. */
@@ -1346,6 +1564,8 @@ function route(){
   const pe=h==="ensayos"?PBY.m1:((em=h.match(/^([a-z0-9]+)-ensayos$/))&&PBY[em[1]]?PBY[em[1]]:null);
   if(pe&&ensOf(pe)){ if(gated("p")){renderGate();window.scrollTo(0,0);return}
     setPrueba(pe); renderIntensivo(pe); window.scrollTo(0,0); initAds(); return}
+  if(h==="me-alcanza"){renderAlcanza();window.scrollTo(0,0);return}
+  if(h==="desafio"){renderDesafio();window.scrollTo(0,0);return}
   if(h==="meta"){ if(gated("p")){renderGate();window.scrollTo(0,0);return} renderMeta();window.scrollTo(0,0);return}
   if(h===""||h==="planes"||h==="login"){renderPortada();
     if(h==="planes"){const pl=document.getElementById("planes"); if(pl) requestAnimationFrame(()=>pl.scrollIntoView())} else window.scrollTo(0,0);
@@ -1696,6 +1916,7 @@ function renderPortada(){
       <ul class="lp-checks"><li>100% gratis</li><li>Sin tarjeta ni pagos</li><li>Funciona sin internet</li></ul>
     </div>
   </section>
+  ${promoHTML()}
   <section class="lp-block" id="pruebas">
     <h2><span class="lp-n">01</span> ¿Qué vas a estudiar?</h2>
     <div class="lp-grid">${pruebas}<a class="lp-p lp-new" href="${L(CUR.id+"-crear")}"><span class="lp-p-ic">✨</span><b>Crea tu ensayo</b><small>A tu medida, al tiro</small></a><a class="lp-p lp-new" href="${L("meta")}"><span class="lp-p-ic">🎯</span><b>Mi meta</b><small>Tu carrera y plan diario · en prueba</small></a></div>
@@ -1735,8 +1956,6 @@ function renderPortada(){
   </section>
   <section class="lp-final"><h2>Cada pregunta que haces hoy es un punto más en noviembre.</h2><a class="btn primary lp-big" href="#pruebas">Abrir mi cuaderno ✏️</a></section>`;
   lavaStart();
-  const tm=document.querySelector(".tbn-meta"); if(tm) tm.href=L("meta");
-  const tc=document.querySelector(".tbn-crear"); if(tc) tc.href=L("crear");
   demoBind();
   appbar([
     {icon:"swap",label:"Pruebas",id:"abPrueba",onclick:()=>openSheet("pruebas")},
@@ -2020,6 +2239,7 @@ function showSummary(p,t){
     ${wrong.length?`<p><b>Para repasar:</b></p><div class="jump">${wrong.map(j=>`<button class="btn" type="button" data-go="${j}">Pregunta ${j+1}</button>`).join("")}</div>`:""}
     ${pending.length?`<p><b>Sin responder:</b></p><div class="jump">${pending.map(j=>`<button class="btn" type="button" data-go="${j}">Pregunta ${j+1}</button>`).join("")}</div>`:""}
     <div class="cta" style="margin-top:4px"><a class="btn" href="${temaHref(p,t,"t")}">Repasar la lección</a>${next?`<a class="btn primary" href="${temaHref(p,next,"t")}">Siguiente: ${next.name} →</a>`:`<a class="btn primary" href="${homeHref(p)}">Volver al inicio</a>`}</div>
+    ${desInvita()}
   </div>`;
   el.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>goQ(p,t,+b.dataset.go));
   el.scrollIntoView({block:"start",behavior:"smooth"});
@@ -2028,6 +2248,7 @@ function showSummary(p,t){
 document.getElementById("skipLink").onclick=()=>{const v=document.getElementById("view");v.focus();v.scrollIntoView()};
 if(STATS_ON){const sc=document.createElement("script");sc.defer=true;sc.src="https://static.cloudflareinsights.com/beacon.min.js";
   sc.setAttribute("data-cf-beacon",JSON.stringify({token:CFG.estadisticasCloudflare,spa:true}));document.head.appendChild(sc);}
+[["tbn-meta","meta"],["tbn-crear","crear"],["tbn-alc","me-alcanza"],["tbn-des","desafio"]].forEach(([c,h])=>{const a=document.querySelector("."+c); if(a) a.href=L(h)});
 renderFoot();
 renderAcctBtn();
 setTopbarHeight();

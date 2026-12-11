@@ -136,7 +136,7 @@ https://:version.:project.pages.dev/*
 '''
 open(out+'_headers','w',encoding='utf-8').write(headers)
 open(out+'robots.txt','w',encoding='utf-8').write('User-agent: *\nAllow: /\n'+(f'Sitemap: {SITE}/sitemap.xml\n' if SITE else ''))
-if SITE: open(out+'sitemap.xml','w',encoding='utf-8').write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{SITE}/</loc></url></urlset>\n')
+if SITE: open(out+'sitemap.xml','w',encoding='utf-8').write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{SITE}/</loc></url><url><loc>{SITE}/me-alcanza</loc></url><url><loc>{SITE}/desafio</loc></url></urlset>\n')
 open(out+'ads.txt','w',encoding='utf-8').write('# Cuando AdSense apruebe el sitio, borra el # de la linea de abajo y pon tu numero de editor (pub-...).\n# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0\n')
 open(out+'404.html','w',encoding='utf-8').write('''<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
