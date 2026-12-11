@@ -881,7 +881,7 @@ function renderIntensivo(p){
       <div class="fact"><b>${E.conv?"Puntaje":"% de logro"}</b>${E.conv?"con la tabla oficial":"y temas a repasar"}</div>
     </div>
   </section>
-  <a class="crear-cta" href="${L(p.id+"-crear")}"><span class="cc-i">✨</span><span><small>Pase Pro · gratis hasta el 5 de diciembre</small><b>Crea tu propio ensayo</b><em>Elige temas, dificultad y cantidad de preguntas.</em></span><span class="cc-go">→</span></a>
+  <a class="crear-cta" href="${L(p.id+"-crear")}"><span class="cc-i">✨</span><span><small>Pase Pro gratis si te registras antes del 31 de enero</small><b>Crea tu propio ensayo</b><em>Elige temas, dificultad y cantidad de preguntas.</em></span><span class="cc-go">→</span></a>
   ${customListHTML(p)}
   <section class="block">
     <p class="eyebrow">Tus ensayos</p>
@@ -1287,7 +1287,7 @@ function drawMeta(){
     </div>`;
   }
   V.innerHTML=`<section class="meta-wrap">
-    <p class="hero-kicker">🎯 Mi meta · <span class="meta-beta">En prueba</span> · Pase Pro gratis hasta el 5 de diciembre</p>
+    <p class="hero-kicker">🎯 Mi meta · <span class="meta-beta">En prueba</span> · Pase Pro gratis si te registras antes del 31 de enero</p>
     <h1>¿A qué carrera <em>quieres entrar?</em></h1>
     <p class="sub">Elige tu universidad y carrera. Con las ponderaciones oficiales calculo tu puntaje estimado y te armo un plan para cada día.</p>
     <div class="meta-form">
@@ -1553,7 +1553,7 @@ function renderCrear(p){
     const ia=IA_ON; if(ia&&![5,10,20,30,45,65].includes(S.n)) S.n=10;
     const a=ia?99:avail(), n=ia?S.n:Math.min(S.n,a), min=Math.max(5,Math.round(n*segQ/60/5)*5);
     document.getElementById("view").innerHTML=`
-    <section class="hero crear-hero"><p class="hero-kicker">✨ Pase Pro · gratis hasta el 5 de diciembre</p><h1>Crea tu <em>ensayo</em></h1>
+    <section class="hero crear-hero"><p class="hero-kicker">✨ Pase Pro gratis si te registras antes del 31 de enero</p><h1>Crea tu <em>ensayo</em></h1>
       <p class="hero-lead">Elige la prueba, los temas, la dificultad y cuántas preguntas quieres. Se arma al tiro, con cronómetro y corrección al final. Sin límites: crea todos los que quieras.</p></section>
     <div class="crear">
       <div class="cr-step"><h3><span>1</span> Prueba</h3><div class="cr-pills">${PRUEBAS.filter(x=>crearPool(x.id).length).map(x=>`<a class="cr-pill${x===p?" on":""}" href="${L(x.id+"-crear")}">${P_IC[x.id]||""} ${x.short}</a>`).join("")}</div></div>
@@ -1722,7 +1722,7 @@ function renderPortada(){
   <section class="lp-block" id="dudas">
     <h2><span class="lp-n">05</span> Dudas comunes</h2>
     <div class="lp-faq">
-      <details><summary>¿De verdad es gratis?</summary><p>Sí. Lecciones, preguntas y ensayos son gratis y sin límites. El Pase Pro costará $5.990 (pago único), pero es gratis para todos hasta el 5 de diciembre.</p></details>
+      <details><summary>¿De verdad es gratis?</summary><p>Sí. Lecciones, preguntas y ensayos son gratis y sin límites. El Pase Pro costará $5.990 (pago único), pero si creas tu cuenta antes del 31 de enero lo tienes gratis.</p></details>
       <details><summary>¿Necesito una cuenta?</summary><p>${mustAccount()?"Sí, una cuenta gratis: solo tu nombre, tu correo y una contraseña. Con ella sigues tu avance en el celular y el computador.":"No. Tu avance queda en tu dispositivo. Con tu cuenta gratis (solo nombre, correo y contraseña) lo sigues en el celular y el computador."}</p></details>
       <details><summary>¿Son las preguntas oficiales?</summary><p>No: son preguntas originales al estilo PAES. Las pruebas oficiales están en el sitio del DEMRE.</p></details>
       <details><summary>Me quedan pocos días, ¿me sirve?</summary><p>Sí. Empieza por los temas que más salen (aparecen primero) y haz un ensayo cada 2 o 3 días.</p></details>
@@ -1759,7 +1759,7 @@ function lavaStart(){
   window.addEventListener("pointermove",mv,{passive:true});
   lavaRaf=requestAnimationFrame(tick);
 }
-/* Planes: Gratis = lo que el sitio ya tiene. Pro: $5.990 pago único, gratis para todos hasta el 5 de diciembre. */
+/* Planes: Gratis = lo que el sitio ya tiene. Pro: $5.990 pago único, gratis para quien se registre antes del 31 de enero de 2027. */
 function planesHTML(){
   const S=siteStats();
   const gratis=[`Lecciones de las ${S.pruebas} pruebas`,`${fmtMil(S.total)}+ preguntas con explicación`,`${S.ensayos} ensayos con reloj, ilimitados`,"Puntaje estimado y % de logro","Avance en PC y celular con tu cuenta"];
@@ -1770,7 +1770,7 @@ function planesHTML(){
       <div class="plan"><p class="plan-k">Gratis</p><p class="plan-price"><b>$0</b><span>para siempre</span></p>
         <ul>${gratis.map(x=>`<li>${x}</li>`).join("")}</ul>
         <a class="btn wide" href="#pruebas">Abrir mi cuaderno</a></div>
-      <div class="plan pro"><p class="plan-k">Pase Pro <span class="pro-tag">🎁 gratis hasta el 5 dic</span></p><p class="plan-price"><b><s>$5.990</s> $0</b><span>pago único · sin tarjeta</span></p>
+      <div class="plan pro"><p class="plan-k">Pase Pro <span class="pro-tag">🎁 gratis registrándote hasta el 31 ene</span></p><p class="plan-price"><b><s>$5.990</s> $0</b><span>pago único · sin tarjeta</span></p>
         <ul>${pro.map(x=>`<li>${x}</li>`).join("")}</ul>
         <a class="btn primary wide" href="${L(CUR.id+"-crear")}">✨ Crea tu ensayo</a></div>
     </div>
