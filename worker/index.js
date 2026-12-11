@@ -85,10 +85,10 @@ async function deepseek(env, sistema, usuario, maxTokens) {
           messages: [{ role: "system", content: sistema }, { role: "user", content: usuario }] }) });
       // registro solo del código de error del proveedor (sin datos de personas), para ver en Cloudflare → Observability
       if (!r.ok) console.log("IA error", r.status, (await r.text().catch(() => "")).slice(0, 300));
+      if (r.status === 429) env._cupo = true;   // el proveedor dice "sin cupo"
       if (r.status === 429 || r.status >= 500) { await new Promise(f => setTimeout(f, 1500 * (intento + 1))); continue; }
       if (!r.ok) return null;
       const j = await r.json(), txt = j?.choices?.[0]?.message?.content || "";
-      console.log("IA resp", j?.choices?.[0]?.finish_reason, txt.length, j?.usage ? JSON.stringify(j.usage) : "", txt.slice(0, 200));
       if (!txt.trim()) continue;                  // a veces responde vacío: se reintenta
       const obj = leerJSON(txt); if (obj) return obj;
     } catch { /* tiempo agotado o red: se reintenta */ } finally { clearTimeout(timer) }
@@ -96,7 +96,7 @@ async function deepseek(env, sistema, usuario, maxTokens) {
   return null;
 }
 
-const SISTEMA = `Eres autor de preguntas para la PAES (prueba de acceso a la universidad en Chile, admisión 2027).
+const SISTEMA = `Eres autor de preguntas para la PAES (prueba de acceso a la universidad en Chile, Admisión 2028).
 Escribes preguntas ORIGINALES de selección múltiple, en español de Chile, al estilo de la PAES.
 Reglas: nunca copies ni parafrasees preguntas oficiales del DEMRE; una sola alternativa correcta; 3 distractores plausibles
 basados en errores típicos; datos y hechos verificables y correctos; sin imágenes ni gráficos (si necesitas datos, usa una
@@ -146,7 +146,6 @@ async function verificar(env, P, lista) {
   const r = await deepseek(env, `Eres un profesor experto de ${P.name}. Resuelve cada pregunta con cuidado. Responde SOLO en json.`,
     `Resuelve estas preguntas. Para cada una indica la letra correcta y si estás seguro (true/false).\n${items.join("\n\n")}\nFormato json: {"respuestas":[{"n":1,"letra":"A","seguro":true}]}`, 1500);
   const R = Array.isArray(r?.respuestas) ? r.respuestas : [];
-  console.log("IA revision", JSON.stringify(R).slice(0, 300), lista.map(q => q._letra).join(""));
   return lista.filter((q, i) => { const a = R.find(x => +x.n === i + 1); return a && a.seguro === true && String(a.letra).toUpperCase() === q._letra });
 }
 
@@ -159,6 +158,7 @@ async function supa(env, fn, args) {
 }
 
 async function generar(req, env, url) {
+  env = { ...env, _cupo: false };   // copia por pedido: el aviso de "sin cupo" no se mezcla con otras personas
   if (req.method !== "POST") return json({ ok: false, error: "metodo" }, 405);
   const origin = req.headers.get("Origin");
   if (origin && origin !== url.origin) return json({ ok: false, error: "origen" }, 403);       // solo desde el propio sitio
@@ -183,7 +183,6 @@ async function generar(req, env, url) {
       const sub = temas.filter((_, i) => i % llamadas === k); const usar = sub.length ? sub : [temas[k % temas.length]];
       const r = await deepseek(env, SISTEMA, pedido(P, usar, Math.min(POR_LLAMADA, pedir - k * POR_LLAMADA) || POR_LLAMADA, lvl), 900 * POR_LLAMADA + 600);
       const lista = Array.isArray(r?.preguntas) ? r.preguntas.filter(valida) : [];
-      console.log("IA lote", Array.isArray(r?.preguntas) ? r.preguntas.length : "sin_json", "validas", lista.length);
       return lista.length ? await verificar(env, P, lista).then(ok => ok.map(q => ({ q, temaDef: usar[0][0] }))) : [];
     }));
     for (const { q, temaDef } of lotes.flat()) {
@@ -194,7 +193,7 @@ async function generar(req, env, url) {
         ex: limpiar(q.explicacion, 900), lvl: [1, 2, 3].includes(+q.nivel) ? +q.nivel : 2 });
     }
   }
-  if (out.length < Math.min(5, n)) return json({ ok: false, error: "ia_fallo" });
+  if (out.length < Math.min(5, n)) return json({ ok: false, error: env._cupo ? "ia_cupo" : "ia_fallo" });
   const reg = await supa(env, "ia_registrar", { p_token: b.token, p_preguntas: out.length });
   return json({ ok: true, qs: out, restantes: reg?.restantes ?? null });
 }

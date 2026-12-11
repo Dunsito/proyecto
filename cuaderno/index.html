@@ -2694,7 +2694,9 @@ window.addEventListener("resize",setTopbarHeight);
 
 /* ======================= inicio de cada prueba ======================= */
 function meter(p,mid){const on=Math.max(1,Math.round(Math.min(5,mid/p.maxMid*5)));return `<span class="meter" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i class="${i<on?'on':''}"></i>`).join("")}</span>`}
-function daysLeft(){return Math.ceil((new Date("2026-11-30T08:00:00-03:00")-new Date())/86400000)}
+// PAES Regular 2027 (Admisión 2028): fecha aproximada (fines de noviembre); cambiarla cuando el DEMRE publique el calendario.
+const PAES_FECHA="2027-11-29T08:00:00-03:00";
+function daysLeft(){return Math.ceil((new Date(PAES_FECHA)-new Date())/86400000)}
 function ensayosList(p,title){
   if(!p.ensayos||!p.ensayos.length) return "";
   return `<section class="guias"><p class="eyebrow">Repaso total</p><h3>${title}</h3><ul>${p.ensayos.map(([n,u])=>`<li><a href="${u}" target="_blank" rel="noopener noreferrer">${n}<span>PDF ↓</span></a></li>`).join("")}</ul></section>`;
@@ -2712,7 +2714,7 @@ function renderInicio(p){
     <p class="hero-kicker">${p.kicker}</p>
     <h1>${p.h1}</h1>
     <p class="hero-lead">${p.lead} ${p.temas.length} temas y ${totalQ} preguntas.</p>
-    <div class="countdown">${d>0?`<span class="n">${d}</span><p><b>días</b> para el inicio de la PAES Regular<br>30 de noviembre al 2 de diciembre</p>`:`<p>La PAES Regular se rinde entre el 30 de noviembre y el 2 de diciembre de 2026.</p>`}</div>
+    <div class="countdown">${d>0?`<span class="n">${d}</span><p><b>días</b> para la PAES 2027<br>fines de noviembre (fecha aprox.)</p>`:`<p>La PAES Regular 2027 se rinde a fines de noviembre.</p>`}</div>
     ${nx?`<a class="continue" href="${temaHref(p,nx,temaProgress(p,nx).done?"p":"t")}"><span><small>${temaProgress(p,nx).done?"Sigue practicando":"Empieza por aquí"}</small><b>${nx.n}. ${nx.name}</b></span>${ICON.play}</a>`:""}
     ${metaCardHTML(p)}
     ${intensivaHTML(p,d)}
@@ -2868,7 +2870,7 @@ function renderCrear(p){
 }
 
 /* ---------- Ensayo nuevo con IA: lo pide al servidor del sitio y muestra una pantalla de carga ---------- */
-const IA_ERR={sesion:"Tu sesión venció. Vuelve a iniciar sesión para generar con IA.",limite_dia:"Hoy se alcanzó el máximo de ensayos con IA del sitio. Prueba mañana; mientras, el banco del sitio no tiene límites.",
+const IA_ERR={ia_cupo:"La IA está muy pedida en este momento. Inténtalo en un rato; mientras, puedes armar un ensayo con el banco del sitio.",sesion:"Tu sesión venció. Vuelve a iniciar sesión para generar con IA.",limite_dia:"Hoy se alcanzó el máximo de ensayos con IA del sitio. Prueba mañana; mientras, el banco del sitio no tiene límites.",
   no_configurado:"La generación con IA todavía no está activada en el sitio. Mientras, usa el banco del sitio.",ia_fallo:"La IA no logró armar preguntas que pasaran la revisión. Inténtalo de nuevo.",
   red:"No hay conexión. Revisa tu internet e inténtalo de nuevo.",datos:"No se pudo generar con esa combinación. Prueba con otros temas.",servidor:"No se pudo generar el ensayo. Inténtalo de nuevo en un rato."};
 function iaLoading(on,n){
@@ -2954,10 +2956,10 @@ function renderPortada(){
   document.getElementById("view").innerHTML=`
   <section class="lp-hero">
     <div class="lp-sheet">
-      <p class="lp-note">${d>0?`⏰ Quedan <b>${d} días</b> para la PAES`:"⏰ PAES 2026 · 30 de noviembre"}</p>
-      <p class="lp-q">¿Aún no estudias para la PAES?</p>
+      <p class="lp-note">${d>0?`⏰ Quedan <b>${d} días</b> para la PAES 2027`:"⏰ PAES 2027 · fines de noviembre"}</p>
+      <p class="lp-q">¿Vas a dar la PAES 2027?</p>
       <h1>¿Llevas más racha en TikTok <em>que en el cuaderno?</em> <span class="lp-bird" aria-hidden="true">🔥</span></h1>
-      <p class="lp-lead"><b>Aún estás a tiempo</b> con nuestros ensayos intensivos. Haz varios y vas a ver los resultados<span class="lp-lx">: ${S.ensayos} ensayos con reloj, ${fmtMil(S.total)}+ preguntas explicadas y lecciones de todas las pruebas</span>.</p>
+      <p class="lp-lead"><b>Parte antes que todos</b>: unos minutos al día desde ahora valen más que un mes de pánico en noviembre<span class="lp-lx">: ${S.ensayos} ensayos con reloj, ${fmtMil(S.total)}+ preguntas explicadas y lecciones de todas las pruebas</span>.</p>
       <div class="lp-cta"><a class="btn primary lp-big" href="#pruebas">Abrir mi cuaderno ✏️</a><a class="btn lp-big" href="#demo">Hacer una pregunta de prueba</a></div>
       <ul class="lp-checks"><li>100% gratis</li><li>Sin correo ni tarjeta</li><li>Funciona sin internet</li></ul>
     </div>
