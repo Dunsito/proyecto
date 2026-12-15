@@ -63,13 +63,15 @@ export default {
 
 // Un solo tramo, sin punto (los archivos como main.js o icon.png no entran aquí), y con forma de ruta conocida.
 const PIDS = Object.keys(TEMAS).join("|");
-const RUTA = new RegExp(`^/(inicio|portada|login|planes|meta|me-alcanza|desafio|crear|ensayos|privacidad|terminos|aviso|inicio-?(${PIDS})|(${PIDS})(-crear|-ensayos|-[tp]-[a-z0-9]+)?|[tp]-[a-z0-9]+|ens-[a-z0-9]+-\\d+(-rev)?)/?$`);
+const RUTA = new RegExp(`^/(inicio|portada|login|planes|meta|me-alcanza|desafio|semanal|repaso|crear|ensayos|privacidad|terminos|aviso|inicio-?(${PIDS})|(${PIDS})(-crear|-ensayos|-[tp]-[a-z0-9]+)?|[tp]-[a-z0-9]+|ens-[a-z0-9]+-\\d+(-rev)?)/?$`);
 export const esRutaApp = p => RUTA.test(p);
 
-// Título y descripción propios de las dos funciones nuevas (los rastreadores de WhatsApp o Instagram no ejecutan JavaScript).
+// Título y descripción propios de las funciones nuevas (los rastreadores de WhatsApp o Instagram no ejecutan JavaScript).
 export const META_RUTA = {
   "/me-alcanza": { t: "¿Me alcanza? Descubre a qué carreras quedas · DalePAES", d: "Escribe tus puntajes de la PAES y mira en qué carreras te alcanza. Gratis, sin cuenta y tus puntajes no salen de tu dispositivo.", u: "/me-alcanza" },
-  "/desafio": { t: "Desafío diario de la PAES: 1 pregunta al día · DalePAES", d: "Una pregunta al día, la misma para todos. Responde, aprende la explicación y mantén tu racha. Gratis y sin cuenta.", u: "/desafio" }
+  "/desafio": { t: "Desafío diario de la PAES: 1 pregunta al día · DalePAES", d: "Una pregunta al día, la misma para todos. Responde, aprende la explicación y mantén tu racha. Gratis y sin cuenta.", u: "/desafio" },
+  "/semanal": { t: "Mini-ensayo semanal de la PAES: 10 preguntas · DalePAES", d: "10 preguntas iguales para todos, de varias pruebas, que cambian cada lunes. Con reloj suave, explicaciones y tu resultado. Gratis y sin cuenta.", u: "/semanal" },
+  "/repaso": { t: "Repaso inteligente de la PAES · DalePAES", d: "Las preguntas que fallas vuelven a ti en 1, 3, 7 y 14 días, justo antes de olvidarlas. Se guarda solo en tu dispositivo.", u: "/repaso" }
 };
 export function conMeta(html, m, origen) {
   const url = origen + m.u, t = esc(m.t), d = esc(m.d);
