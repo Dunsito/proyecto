@@ -8,7 +8,7 @@ const BIO_HUELLA=2689711604;  /* huella de los ensayos de Biología publicados (
   await pg.addInitScript(()=>{let c;Object.defineProperty(window,'PAES_CONFIG',{configurable:true,get(){return c},set(v){c=Object.assign({},v,{supabaseUrl:'',exigirCuenta:'no',ensayosIA:'no'})}})});
   pg.on('pageerror',e=>errs.push(e.message));
   await pg.goto('file://'+path.join(__dirname,'..','cuaderno','index.html'));
-  const routes=['#inicio','#ensayos','#cl-ensayos','#m2-ensayos','#bio-ensayos','#his-ensayos','#fis-ensayos','#qui-ensayos','#ens-m1-1','#ens-cl-5','#ens-m2-5','#ens-bio-5','#ens-his-5','#ens-fis-5','#ens-qui-5','#his','#fis','#privacidad','#terminos','#me-alcanza','#desafio'];
+  const routes=['#inicio','#ensayos','#cl-ensayos','#m2-ensayos','#bio-ensayos','#his-ensayos','#fis-ensayos','#qui-ensayos','#ens-m1-1','#ens-cl-5','#ens-m2-5','#ens-bio-5','#ens-his-5','#ens-fis-5','#ens-qui-5','#his','#fis','#privacidad','#terminos','#me-alcanza','#desafio','#semanal','#repaso'];
   for(const h of routes){await pg.evaluate(x=>location.hash=x,h); await pg.waitForTimeout(150);
     const len=await pg.evaluate(()=>(document.querySelector('main')||document.body).innerText.length);
     if(len<100) errs.push('ruta vacía: '+h)}
@@ -69,7 +69,8 @@ const BIO_HUELLA=2689711604;  /* huella de los ensayos de Biología publicados (
     /* portada: bloque destacado y menú */
     await ir('#');
     const por=await pg2.evaluate(()=>({n:document.querySelectorAll('.lp-promo .lp-pr').length,nav:!!document.querySelector('#tbNav .tbn-alc')&&!!document.querySelector('#tbNav .tbn-des')}));
-    if(por.n!==2||!por.nav) errs.push('portada sin las tarjetas o el menú de las funciones nuevas: '+JSON.stringify(por));
+    const sem0=await pg2.evaluate(()=>!!document.querySelector('#tbNav .tbn-sem')&&!!document.querySelector('.lp-promo .lp-pr-sem'));
+    if(por.n!==3||!por.nav||!sem0) errs.push('portada sin las tarjetas o el menú de las funciones nuevas: '+JSON.stringify(por));
     /* Desafío: la misma pregunta para la misma fecha, y la prueba rota día a día */
     await ir('#desafio');
     const ids=await pg2.evaluate(()=>{const f=d=>desafioDe(d);const dias=[...Array(14)].map((_,i)=>new Date(Date.UTC(2026,11,11+i)).toISOString().slice(0,10));
@@ -96,9 +97,18 @@ const BIO_HUELLA=2689711604;  /* huella de los ensayos de Biología publicados (
     await pg2.evaluate(()=>{window.__t=null;navigator.share=async o=>{window.__t=o.text}});
     await pg2.evaluate(()=>localStorage.setItem('paes:desafio',JSON.stringify({ult:hoyCL(),racha:5,rec:5,hoy:{f:hoyCL(),a:0}})));
     await pg2.reload(); await pg2.waitForTimeout(400);
-    await pg2.evaluate(()=>{window.__t=null;navigator.share=async o=>{window.__t=o.text}}); await pg2.click('#desShare'); await pg2.waitForTimeout(100);
-    const txt=await pg2.evaluate(()=>window.__t);
-    if(txt!=='🔥 Racha de 5 días en el Desafío diario de DalePAES · dalepaes.online/desafio') errs.push('texto de compartir inesperado: '+txt);
+    /* "Compartir mi racha" abre la tarjeta (imagen) y se comparte con archivo si el navegador puede */
+    await pg2.click('#desShare'); await pg2.waitForSelector('#tjPrev img',{timeout:8000});
+    await pg2.evaluate(()=>{window.__t=null;window.__f=null;navigator.canShare=()=>true;navigator.share=async o=>{window.__t=o.text;window.__f=o.files&&o.files[0]&&{t:o.files[0].type,n:o.files[0].name,s:o.files[0].size}}});
+    await pg2.click('#tjShare'); await pg2.waitForTimeout(600);
+    const sh=await pg2.evaluate(()=>({t:window.__t,f:window.__f}));
+    if(sh.t!=='🔥 Racha de 5 días en el Desafío diario de DalePAES · dalepaes.online/desafio') errs.push('texto de compartir inesperado: '+sh.t);
+    if(!sh.f||sh.f.t!=='image/png'||sh.f.s<5000||!/^dalepaes-racha-historia\.png$/.test(sh.f.n)) errs.push('no se compartió el PNG de la tarjeta: '+JSON.stringify(sh.f));
+    /* sin permiso para compartir archivos: se descarga el PNG */
+    await pg2.evaluate(()=>{navigator.canShare=()=>false});
+    const [dl]=await Promise.all([pg2.waitForEvent('download',{timeout:8000}),pg2.click('#tjShare')]);
+    if(!/\.png$/.test(dl.suggestedFilename())) errs.push('la descarga de la tarjeta no es PNG: '+dl.suggestedFilename());
+    await pg2.click('#tjPrev').catch(()=>{}); await pg2.click('#sheetClose');
     /* ¿Me alcanza?: calcula con el mismo ponderado de Mi meta y lista carreras */
     await pg2.evaluate(()=>localStorage.setItem('paes:alcanza',JSON.stringify({nem:750,rk:780,cl:700,m1:720,m2:650,cien:640})));
     await ir('#me-alcanza'); await pg2.waitForSelector('.alc-row',{timeout:5000});
@@ -123,6 +133,87 @@ const BIO_HUELLA=2689711604;  /* huella de los ensayos de Biología publicados (
     if(!/^\d{5}$/.test(meta.m.cod)||meta.m.nem!==750||meta.h!=='#meta') errs.push('"Llevar a Mi meta" no funcionó: '+JSON.stringify(meta));
     await pg2.evaluate(()=>localStorage.removeItem('paes:alcanza')); await ir('#me-alcanza');
     if(!await pg2.evaluate(()=>/Escribe tus puntajes/.test(document.getElementById('alcOut').innerText))) errs.push('¿Me alcanza? sin puntajes no avisa');
+    /* ---- Repaso inteligente: fallar → aparece mañana → acertar sube de intervalo → dominada ---- */
+    await ir('#m2'); await pg2.evaluate(()=>{localStorage.removeItem('paes:repaso');localStorage.removeItem('m1v2:answers');localStorage.removeItem('paes:resp-t');location.reload()}); await pg2.waitForTimeout(500);
+    const r0=await pg2.evaluate(()=>{const id=Object.keys(QS).find(i=>QS[i].p.id==='m2'), x=QS[id], mal=x.correct===0?1:0;
+      answers[id]=mal; store.set('m1v2:answers',answers); stampAnswer(id); repResQ(id,false);
+      const R=repGet(), hoy=repHoy(); return {id,v:R.q[id],hoy,pend:repCuenta(),clave:/^[a-z0-9.:#\-_]{1,64}$/.test(id)}});
+    if(!r0.v||r0.v[0]!==0||r0.v[1]!==r0.hoy+1||r0.pend!==0) errs.push('repaso: una pregunta fallada no queda para mañana: '+JSON.stringify(r0));
+    const paso=async()=>{   // adelanta la fecha de esa pregunta a hoy, la responde bien en /repaso y devuelve su estado
+      await pg2.evaluate(id=>{const R=repGet();R.q[id][1]=repHoy();repSet(R)},r0.id);
+      await ir('#repaso'); await pg2.waitForSelector('#repGo'); await pg2.click('#repGo'); await pg2.waitForSelector('#repBody .opt');
+      const bien=await pg2.evaluate(()=>repSes.items[0].c); await pg2.click('#repBody .opt[data-oi="'+bien+'"]'); await pg2.waitForTimeout(150);
+      return pg2.evaluate(id=>({v:repGet().q[id],hoy:repHoy(),fb:!!document.querySelector('#repBody .feedback'),ex:document.querySelector('#repBody .feedback').innerText.length}),r0.id)};
+    const badge=await pg2.evaluate(id=>{const R=repGet();R.q[id][1]=repHoy();repSet(R);updateScore();const b=document.getElementById('tbRep');return b&&!b.hidden&&b.innerText.trim()},r0.id);
+    if(badge!=='1') errs.push('repaso: no aparece "Repasar (N)" en la barra: '+badge);
+    const niv=[]; for(let k=0;k<4;k++){niv.push(await paso())}
+    const dias=niv.map(x=>x.v[0]===4?'dom':x.v[1]-x.hoy);
+    if(dias.join()!=='3,7,14,dom') errs.push('repaso: los intervalos no son 3, 7, 14 y dominada: '+dias.join());
+    if(!niv[0].fb||niv[0].ex<10) errs.push('repaso: no muestra la explicación al responder');
+    /* si falla en un repaso, vuelve a 1 día */
+    const f1=await pg2.evaluate(id=>{const R=repGet();R.q[id]=[2,repHoy(),R.q[id][2],repHoy()-3];repSet(R);return 1},r0.id);
+    await ir('#repaso'); await pg2.click('#repGo'); await pg2.waitForSelector('#repBody .opt');
+    const mal=await pg2.evaluate(()=>{const it=repSes.items[0];return it.c===0?1:0}); await pg2.click('#repBody .opt[data-oi="'+mal+'"]'); await pg2.waitForTimeout(150);
+    const v1=await pg2.evaluate(id=>({v:repGet().q[id],hoy:repHoy()}),r0.id);
+    if(v1.v[0]!==0||v1.v[1]!==v1.hoy+1) errs.push('repaso: al fallar no vuelve a 1 día: '+JSON.stringify(v1));
+    /* resumen al final y sin errores si el banco cambió: se descartan claves que ya no existen o con otro enunciado */
+    await pg2.click('#repNext'); await pg2.waitForTimeout(150);
+    const res=await pg2.evaluate(()=>document.querySelector('.rp-resumen').innerText);
+    if(!/vuelve mañana/.test(res)) errs.push('repaso: el resumen no dice qué vuelve mañana: '+res);
+    const stale=await pg2.evaluate(id=>{const R=repGet(),h=repHoy();R.q['m1.noexiste-99']=[0,h,'abc',h];R.q['ens-fantasma#3']=[0,h,'abc',h];R.q[id][2]='zzzzzz';repSet(R);repLimpiar();return Object.keys(repGet().q)},r0.id);
+    if(stale.length) errs.push('repaso: no se descartaron las claves viejas: '+stale.join());
+    /* los errores que ya estaban guardados (práctica y ensayos terminados) entran repartidos, sin duplicar */
+    const sem2=await pg2.evaluate(()=>{localStorage.removeItem('paes:repaso');_rep=null;
+      const ids=Object.keys(QS).filter(i=>QS[i].p.id==='his').slice(0,20);ids.forEach(id=>{answers[id]=QS[id].correct===0?1:0});store.set('m1v2:answers',answers);
+      const e=ENS.his.ensayos[0];const st={a:{},mk:[],el:10,done:true,cur:0};e.qs.slice(0,5).forEach((q,i)=>{st.a[i]=(q.c||0)===0?1:0});ensSave(e,st);
+      repSembrar();const S=repResumen();repSembrar();return {S,again:repResumen().total}});
+    if(sem2.S.total<20||sem2.S.hoy>8||sem2.S.hoy<1||sem2.again!==sem2.S.total) errs.push('repaso: los errores antiguos no entran repartidos: '+JSON.stringify(sem2));
+    await pg2.evaluate(()=>{localStorage.removeItem('paes:repaso');_rep=null;localStorage.removeItem('m1v2:answers');localStorage.removeItem('m1v2:ens:his-1');location.reload()}); await pg2.waitForTimeout(400);
+    /* ---- Mini-ensayo semanal ---- */
+    const sw=await pg2.evaluate(()=>{const W=semInfo('2026-12-15'), a=semSeleccion(W.w), b=semSeleccion(W.w), c=semSeleccion(W.w+7);
+      const cnt={};a.forEach(id=>{const k=QS[id].p.id;cnt[k]=(cnt[k]||0)+1});const mol=new Set(a.map(id=>moldeOf({tp:QS[id].p.id,p:QS[id].q.p})));
+      const cien=['bio','fis','qui'].reduce((n,k)=>n+(cnt[k]||0),0), cl=a.filter(id=>QS[id].p.id==='cl').map(id=>QS[id].t.id+'|'+QS[id].q.tx);
+      let distintas=0;for(let k=1;k<=8;k++){if(JSON.stringify(semSeleccion(W.w+7*k))!==JSON.stringify(a)) distintas++}
+      return {W,igual:JSON.stringify(a)===JSON.stringify(b),dif:JSON.stringify(a)!==JSON.stringify(c),n:a.length,moldes:mol.size,cnt,cien,mismoTexto:cl.length===2&&cl[0]===cl[1],distintas,
+        lunes:[semInfo('2026-12-14').w===W.w,semInfo('2026-12-20').w===W.w,semInfo('2026-12-21').w===W.w+7,semInfo('2027-01-04').n,semInfo('2026-12-20').n,semInfo('2026-12-21').n]}});
+    if(!sw.igual) errs.push('mini-ensayo: la misma semana da preguntas distintas');
+    if(!sw.dif||sw.distintas<8) errs.push('mini-ensayo: la semana siguiente no cambia las preguntas');
+    if(sw.n!==10||sw.moldes!==10) errs.push('mini-ensayo: no son 10 preguntas con moldes distintos: '+JSON.stringify({n:sw.n,m:sw.moldes}));
+    if(sw.cnt.m1!==3||sw.cnt.cl!==2||sw.cnt.m2!==1||sw.cnt.his!==2||sw.cien!==2||!sw.mismoTexto) errs.push('mini-ensayo: la mezcla de pruebas no es la esperada: '+JSON.stringify(sw.cnt));
+    if(sw.lunes[0]!==true||sw.lunes[1]!==true||sw.lunes[2]!==true||sw.lunes[3]!==1||sw.lunes[4]!==51||sw.lunes[5]!==52) errs.push('mini-ensayo: la semana (lunes a domingo) o su número no calzan: '+JSON.stringify(sw.lunes));
+    await ir('#semanal'); await pg2.click('#semGo'); await pg2.waitForSelector('#semClock');
+    const clk=await pg2.evaluate(()=>document.getElementById('semClock').textContent);
+    if(clk!=='15:00'&&!/^14:5\d$/.test(clk)) errs.push('mini-ensayo: el reloj no parte en 15 minutos: '+clk);
+    await pg2.click('#semPausa'); await pg2.waitForSelector('#semSeguir'); const p1=await pg2.evaluate(()=>semRun.el); await pg2.waitForTimeout(1500); const p2=await pg2.evaluate(()=>semRun.el);
+    if(p2!==p1) errs.push('mini-ensayo: el reloj sigue corriendo en pausa'); await pg2.click('#semSeguir');
+    for(let i=0;i<10;i++){const oi=await pg2.evaluate(i=>{const x=QS[semRun.ids[i]];return i<8?x.correct:(x.correct===0?1:0)},i);
+      await pg2.click('.sm-card .opt[data-oi="'+oi+'"]'); if(i<9) await pg2.click('#semNext')}
+    await pg2.click('#semNext'); await pg2.click('#semSi'); await pg2.waitForSelector('.sm-res');
+    const rs=await pg2.evaluate(()=>{const g=JSON.parse(localStorage.getItem('paes:semanal')),W=semActual(),r=g.h[W.w];
+      return {ok:r&&r.ok,n:r&&r.n,a:r&&r.a.length,txt:document.querySelector('.sm-res').innerText,exp:document.querySelectorAll('.sm-q .feedback').length,
+        rep:Object.keys(repGet().q).length,ancho:document.documentElement.scrollWidth,cur:g.cur}});
+    if(rs.ok!==8||rs.n!==10||rs.a!==10||rs.cur) errs.push('mini-ensayo: no guardó bien el resultado: '+JSON.stringify({ok:rs.ok,n:rs.n,a:rs.a}));
+    if(!/8\/10/.test(rs.txt)||!/80% de logro/.test(rs.txt)||!/Próximo mini-ensayo en/.test(rs.txt)||rs.exp!==10) errs.push('mini-ensayo: el resultado no muestra logro, cuenta regresiva y explicaciones');
+    if(rs.rep!==2) errs.push('mini-ensayo: lo fallado no pasó al repaso ('+rs.rep+')');
+    if(rs.ancho>375) errs.push('mini-ensayo: se sale de la pantalla en celular ('+rs.ancho+' px)');
+    await ir('#semanal'); const otra=await pg2.evaluate(()=>({res:!!document.querySelector('.sm-res'),go:!!document.getElementById('semGo'),hist:/Semana 51/.test(document.querySelector('.sm-hist').innerText)}));
+    if(!otra.res||otra.go||!otra.hist) errs.push('mini-ensayo: si ya lo hizo esta semana debe mostrar el resultado: '+JSON.stringify(otra));
+    /* semana siguiente: el historial guarda ambas y se puede hacer de nuevo */
+    await pg2.evaluate(()=>{const g=JSON.parse(localStorage.getItem('paes:semanal')),W=semActual();g.h[W.w-7]=Object.assign({},g.h[W.w],{ok:7});delete g.h[W.w];localStorage.setItem('paes:semanal',JSON.stringify(g))});
+    await ir('#semanal'); const nueva=await pg2.evaluate(()=>({go:!!document.getElementById('semGo'),hist:document.querySelector('.sm-hist').innerText.replace(/\s+/g,' ')}));
+    if(!nueva.go||!/Semana 50 7\/10/.test(nueva.hist)) errs.push('mini-ensayo: el historial no muestra la semana anterior: '+JSON.stringify(nueva));
+    /* ---- Tarjeta de racha: genera PNG del tamaño correcto ---- */
+    const tj=await pg2.evaluate(async()=>{localStorage.setItem('paes:desafio',JSON.stringify({ult:hoyCL(),racha:6,rec:9,hoy:{f:hoyCL(),a:0}}));
+      const o={};for(const [n,f,d] of [['rh','historia',tjDatos('desafio')],['rc','cuadrada',tjDatos('desafio')],['sh','historia',{tipo:'semanal',ok:8,n:10,num:51,pct:80,des:[['m1',3,3],['cl',1,2]],racha:3}],['sc','cuadrada',{tipo:'semanal',ok:8,n:10,num:51,pct:80,des:[['m1',3,3]],racha:0}]]){
+        const c=await tjCanvas(f,d), b=await tjBlob(c), u=new Uint8Array(await b.arrayBuffer());
+        const px=c.getContext('2d').getImageData(540,c.height/2,1,1).data;
+        o[n]={w:c.width,h:c.height,t:b.type,s:b.size,sig:Array.from(u.slice(1,4)).map(x=>String.fromCharCode(x)).join(''),a:px[3]}}
+      o.txt=tjDatos('barra').texto;o.datos=Object.keys(tjDatos('barra')).join();return o});
+    const exp={rh:[1080,1920],rc:[1080,1080],sh:[1080,1920],sc:[1080,1080]};
+    Object.keys(exp).forEach(k=>{const o=tj[k]; if(o.w!==exp[k][0]||o.h!==exp[k][1]||o.t!=='image/png'||o.sig!=='PNG'||o.s<10000||o.a!==255) errs.push('tarjeta '+k+' no es un PNG del tamaño correcto: '+JSON.stringify(o))});
+    if(/nombre|correo|usuario/i.test(tj.datos)) errs.push('la tarjeta lleva datos personales: '+tj.datos);
+    /* botones de tarjeta en la barra */
+    await ir('#m1'); await pg2.evaluate(()=>{localStorage.setItem('m1v2:answers',JSON.stringify({}))});
     if(ext.length) errs.push('las funciones nuevas pidieron cosas a internet: '+ext.slice(0,3).join(' | '));
     await pg2.close();
   }
