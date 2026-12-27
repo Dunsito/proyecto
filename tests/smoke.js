@@ -1,7 +1,7 @@
 // Prueba rápida: abre el sitio, recorre las rutas principales y los ensayos, y falla si hay errores de JavaScript
 // o preguntas repetidas dentro de una misma prueba. Uso: npm test
 const {chromium}=require('playwright'); const path=require('path');
-const BIO_HUELLA=2689711604;  /* huella de los ensayos de Biología publicados (nov 2026, remodelados al estilo PAES real). Si cambia a propósito, actualízala */
+const BIO_HUELLA=4138964533;  /* huella de los ensayos de Biología publicados (dic 2026: corregida bio:mitosis:1, ahora "En la metafase"). Si cambia a propósito, actualízala */
 (async()=>{
   const b=await chromium.launch(); const pg=await b.newPage(); const errs=[];
   /* La prueba recorre el sitio sin cuentas, sin importar lo que diga config.js */
@@ -196,12 +196,12 @@ const BIO_HUELLA=2689711604;  /* huella de los ensayos de Biología publicados (
     if(!/8\/10/.test(rs.txt)||!/80% de logro/.test(rs.txt)||!/Próximo mini-ensayo en/.test(rs.txt)||rs.exp!==10) errs.push('mini-ensayo: el resultado no muestra logro, cuenta regresiva y explicaciones');
     if(rs.rep!==2) errs.push('mini-ensayo: lo fallado no pasó al repaso ('+rs.rep+')');
     if(rs.ancho>375) errs.push('mini-ensayo: se sale de la pantalla en celular ('+rs.ancho+' px)');
-    await ir('#semanal'); const otra=await pg2.evaluate(()=>({res:!!document.querySelector('.sm-res'),go:!!document.getElementById('semGo'),hist:/Semana 51/.test(document.querySelector('.sm-hist').innerText)}));
+    await ir('#semanal'); const otra=await pg2.evaluate(()=>({res:!!document.querySelector('.sm-res'),go:!!document.getElementById('semGo'),hist:new RegExp('Semana '+semActual().n+'\\b').test(document.querySelector('.sm-hist').innerText)}));
     if(!otra.res||otra.go||!otra.hist) errs.push('mini-ensayo: si ya lo hizo esta semana debe mostrar el resultado: '+JSON.stringify(otra));
     /* semana siguiente: el historial guarda ambas y se puede hacer de nuevo */
     await pg2.evaluate(()=>{const g=JSON.parse(localStorage.getItem('paes:semanal')),W=semActual();g.h[W.w-7]=Object.assign({},g.h[W.w],{ok:7});delete g.h[W.w];localStorage.setItem('paes:semanal',JSON.stringify(g))});
-    await ir('#semanal'); const nueva=await pg2.evaluate(()=>({go:!!document.getElementById('semGo'),hist:document.querySelector('.sm-hist').innerText.replace(/\s+/g,' ')}));
-    if(!nueva.go||!/Semana 50 7\/10/.test(nueva.hist)) errs.push('mini-ensayo: el historial no muestra la semana anterior: '+JSON.stringify(nueva));
+    await ir('#semanal'); const nueva=await pg2.evaluate(()=>({go:!!document.getElementById('semGo'),antes:semInfo(isoDia(semActual().w-7)).n,hist:document.querySelector('.sm-hist').innerText.replace(/\s+/g,' ')}));
+    if(!nueva.go||!new RegExp('Semana '+nueva.antes+' 7/10').test(nueva.hist)) errs.push('mini-ensayo: el historial no muestra la semana anterior: '+JSON.stringify(nueva));
     /* ---- Tarjeta de racha: genera PNG del tamaño correcto ---- */
     const tj=await pg2.evaluate(async()=>{localStorage.setItem('paes:desafio',JSON.stringify({ult:hoyCL(),racha:6,rec:9,hoy:{f:hoyCL(),a:0}}));
       const o={};for(const [n,f,d] of [['rh','historia',tjDatos('desafio')],['rc','cuadrada',tjDatos('desafio')],['sh','historia',{tipo:'semanal',ok:8,n:10,num:51,pct:80,des:[['m1',3,3],['cl',1,2]],racha:3}],['sc','cuadrada',{tipo:'semanal',ok:8,n:10,num:51,pct:80,des:[['m1',3,3]],racha:0}]]){
