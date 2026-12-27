@@ -615,6 +615,7 @@ const gated=kind=>mustAccount()&&(!session||session.completar)&&(ACCOUNT_MODE===
 let gateTabSet=false;
 function renderGate(){
   document.body.classList.add("gated"); curTemaId=null;
+  if(!document.body.dataset.cielo) document.body.dataset.cielo="prueba";
   document.getElementById("crumb").textContent=session?"Completa tu cuenta":"Crea tu cuenta"; document.title="DalePAES · Crea tu cuenta gratis";
   if(!gateTabSet){gateTabSet=true; if(!store.get("paes:visto",false)) acctTab="signup"}
   document.getElementById("view").innerHTML=`<section class="gate">
@@ -803,7 +804,9 @@ function dealUnique(pool,nEns,n){
     if(b){b.qs.push(q);b.m.set(m,(b.m.get(m)||0)+1)}});
   return bins.map((b,k)=>{const qs=b.qs.sort((x,y)=>idx.get(x)-idx.get(y));for(let x=0;qs.length<n;x++) qs.push(pool[(k*n+x)%pool.length]);return qs});
 }
-const qsHash=qs=>{let h=2166136261;qs.forEach(q=>{const s=String(q.p);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}});return (h>>>0).toString(36)};
+/* Erratas: si solo se corrige la redacción de una pregunta publicada, la huella sigue usando el texto anterior
+   para no borrar el avance guardado (bio:mitosis:1 está en los ensayos bio-2, fis-1 y qui-1). */
+const qsHash=qs=>{let h=2166136261;qs.forEach(q=>{const s=String(q.p).replace("sin poder separar sus cromosomas?","sin poder alinear sus cromosomas?");for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}});return (h>>>0).toString(36)};
 /* M1 también lleva huella: los ensayos se remodelaron al estilo PAES y el avance de la versión anterior no se mezcla */
 if(ENS.m1) ENS.m1.ensayos.forEach(e=>{e.h=qsHash(e.qs);e.legacyChanged=true});
 function bankEnsayos(id,spec,nEns,minutos,groups,unique){
@@ -1431,32 +1434,41 @@ function alcFila(x){
     <div class="alc-num">${alcBadge(x)}${x.bloq?`<span class="alc-badge bloq">Bajo el mínimo para postular</span>`:""}<small>${num}</small></div>
     <button class="btn alc-go" type="button" data-llevar="${esc(c.cod)}">${ICON.goal} Llevar a Mi meta</button></li>`;
 }
+function alcResumen(s){
+  const n=ALC_F.filter(f=>s[f[0]]).map(f=>`${f[0]==="rk"?"Ranking":f[0]==="nem"?"NEM":f[0]==="cien"?"Ciencias":f[0]==="his"?"Historia":f[0].toUpperCase()} ${s[f[0]]}`);
+  return alcListo(s)?n.join(" · "):"Tus puntajes";
+}
 function renderAlcanza(){
   document.body.classList.add("landing"); curTemaId=null;
   document.getElementById("crumb").textContent="¿Me alcanza?"; document.title=`${SITE.name} · ¿Me alcanza? Descubre a qué carreras quedas`;
   const s=alcGet(), V=document.getElementById("view");
-  V.innerHTML=`<section class="meta-wrap alc-wrap">
+  V.innerHTML=`<section class="meta-wrap alc-wrap${alcListo(s)?" listo":""}">
     <h1>¿A qué carreras <em>me alcanza?</em></h1>
     <p class="sub">Escribe tus puntajes y mira en qué carreras tu ponderado supera, o queda cerca, del último puntaje de corte. Sin cuenta y sin pagar.</p>
-    <p class="alc-priv"><b>${ICON.lock} Tus puntajes se quedan en tu dispositivo.</b> Se guardan solo en este navegador y no se envían a ningún servidor.</p>
+    <details class="alc-det" id="alcDet"${alcListo(s)?"":" open"}><summary><span id="alcRes">${alcResumen(s)}</span><em>Cambiar</em></summary>
     <form class="meta-form alc-form" id="alcForm" autocomplete="off" novalidate>
       <div class="alc-campos">${ALC_F.map(f=>`<label>${f[1]}${f[3]?` <small>(opcional)</small>`:""}<input id="a_${f[0]}" data-k="${f[0]}" type="number" inputmode="numeric" min="100" max="1000" placeholder="${f[2]}" value="${s[f[0]]||""}" aria-describedby="e_${f[0]}"><span class="alc-err" id="e_${f[0]}" role="alert"></span></label>`).join("")}</div>
       <p class="meta-note">Con M2, Historia y Ciencias ves más carreras; sin ellas aparecen solo las que no las piden. Si una carrera acepta Historia o Ciencias, cuenta la mejor.</p>
       <div class="alc-acts"><button class="btn" type="button" id="alcBorrar">Borrar mis puntajes</button></div>
     </form>
+    </details>
+    <div class="alc-avisos">
+    <p class="alc-priv"><b>${ICON.lock} Tus puntajes se quedan en tu dispositivo.</b> Se guardan solo en este navegador y no se envían a ningún servidor.</p>
     <p class="alc-aviso" role="note"><b>Ojo:</b> es una estimación con las ponderaciones de la Admisión 2027 y los puntajes de corte del año anterior. No es oficial: el puntaje de corte cambia cada año. Revisa siempre la información de cada universidad antes de postular.</p>
+    </div>
     <div id="alcOut"><p class="meta-load">Cargando carreras…</p></div>
   </section>`;
   appbar([{icon:"swap",label:"Pruebas",id:"abPrueba",onclick:()=>openSheet("pruebas")},{icon:"play",label:"Estudiar",href:homeHref(CUR),primary:true}]);
   const form=document.getElementById("alcForm"); let tm=0;
   const leer=()=>{const n={};ALC_F.forEach(f=>n[f[0]]=pInt(document.getElementById("a_"+f[0]).value,100,1000));return n};
+  const resumir=()=>{document.getElementById("alcRes").textContent=alcResumen(alcGet())};
   const err=(i,msg)=>{i.setAttribute("aria-invalid",msg?"true":"false"); document.getElementById("e_"+i.dataset.k).textContent=msg};
   form.addEventListener("focusout",e=>{const i=e.target; if(!i.dataset||!i.dataset.k) return;
     err(i,i.value!==""&&pInt(i.value,100,1000)===null?"Escribe un número entre 100 y 1.000.":"")});
-  form.addEventListener("input",e=>{if(e.target.dataset&&e.target.dataset.k) err(e.target,""); clearTimeout(tm); tm=setTimeout(()=>{alcSet(leer()); alcUi.n=ALC_PASO; if(CARR) drawAlcLista()},250)});
-  form.addEventListener("change",()=>{clearTimeout(tm); alcSet(leer()); alcUi.n=ALC_PASO; if(CARR) drawAlcLista()});
+  form.addEventListener("input",e=>{if(e.target.dataset&&e.target.dataset.k) err(e.target,""); clearTimeout(tm); tm=setTimeout(()=>{alcSet(leer()); resumir(); alcUi.n=ALC_PASO; if(CARR) drawAlcLista()},250)});
+  form.addEventListener("change",()=>{clearTimeout(tm); alcSet(leer()); resumir(); alcUi.n=ALC_PASO; if(CARR) drawAlcLista()});
   form.addEventListener("submit",e=>e.preventDefault());
-  document.getElementById("alcBorrar").onclick=()=>{try{localStorage.removeItem(ALC_K)}catch(e){} ALC_F.forEach(f=>{const i=document.getElementById("a_"+f[0]);i.value="";err(i,"")}); alcUi.n=ALC_PASO; if(CARR) drawAlcLista()};
+  document.getElementById("alcBorrar").onclick=()=>{try{localStorage.removeItem(ALC_K)}catch(e){} ALC_F.forEach(f=>{const i=document.getElementById("a_"+f[0]);i.value="";err(i,"")}); resumir(); alcUi.n=ALC_PASO; if(CARR) drawAlcLista()};
   loadCarreras().then(()=>{if(curH()==="me-alcanza") drawAlcLista()})
     .catch(()=>{const o=document.getElementById("alcOut"); if(o&&curH()==="me-alcanza") o.innerHTML=`<p>No pude cargar la lista de carreras. Revisa tu conexión y vuelve a intentarlo.</p>`});
 }
@@ -1464,7 +1476,7 @@ function drawAlcLista(){
   const out=document.getElementById("alcOut"); if(!out) return;
   const s=alcGet();
   if(!alcListo(s)){out.innerHTML=`<div class="alc-vacio"><b>Escribe tus puntajes para ver tus carreras</b><p>Necesito tu NEM, Ranking, Lectora y M1. M2, Historia y Ciencias son opcionales.</p><button class="btn primary" type="button" id="alcIr">Escribir mis puntajes</button></div>`;
-    document.getElementById("alcIr").onclick=()=>{const i=ALC_F.map(f=>document.getElementById("a_"+f[0])).find(x=>x&&!x.value)||document.getElementById("a_nem"); i.focus()}; return}
+    document.getElementById("alcIr").onclick=()=>{document.getElementById("alcDet").open=true; const i=ALC_F.map(f=>document.getElementById("a_"+f[0])).find(x=>x&&!x.value)||document.getElementById("a_nem"); i.focus()}; return}
   const res=alcResultados(s), q=normTxt(alcUi.q).trim();
   const base=res.filter(x=>(alcUi.u<0||x.c.u===alcUi.u)&&(!q||x.txt.includes(q)));
   const cuenta={}; ALC_FILTROS.forEach(f=>cuenta[f[0]]=base.filter(x=>alcPasa(x,f[0])).length);
@@ -1482,10 +1494,10 @@ function drawAlcLista(){
       <label>Ordenar por<select id="alcO"><option value="margen"${alcUi.orden==="margen"?" selected":""}>Más margen primero</option><option value="menor"${alcUi.orden==="menor"?" selected":""}>Menos margen primero</option><option value="nombre"${alcUi.orden==="nombre"?" selected":""}>Nombre (A a Z)</option></select></label>
     </div>
     <div class="alc-chips" role="group" aria-label="Qué carreras mostrar">${ALC_FILTROS.map(f=>`<button type="button" class="alc-chip${alcUi.f===f[0]?" on":""}" data-f="${f[0]}" aria-pressed="${alcUi.f===f[0]}">${f[1]} <b>${cuenta[f[0]]}</b></button>`).join("")}</div>
-    <p class="alc-leyenda">El <b>margen</b> es tu ponderado menos el corte. <b>Te alcanza</b>: 10 puntos o más sobre el corte. <b>Justo</b>: entre 0 y 10 sobre el corte. <b>Te falta</b>: estás bajo el corte (en «Alcanzables» salen las que te faltan hasta ${ALC_CERCA}).</p>
     ${lista.length?`<ul class="alc-lista">${lista.slice(0,alcUi.n).map(alcFila).join("")}</ul>
       <p class="alc-pie" role="status">Mostrando ${Math.min(alcUi.n,lista.length)} de ${lista.length}${lista.length>alcUi.n?` <button class="btn" type="button" id="alcMas">Mostrar más</button>`:""}</p>`
       :`<div class="alc-vacio"><b>No hay carreras con estos filtros</b><p>Prueba con «Todas» o cambia la universidad o la búsqueda.</p></div>`}
+    <p class="alc-leyenda">El <b>margen</b> es tu ponderado menos el corte. <b>Te alcanza</b>: 10 puntos o más sobre el corte. <b>Justo</b>: entre 0 y 10 sobre el corte. <b>Te falta</b>: estás bajo el corte (en «Alcanzables» salen las que te faltan hasta ${ALC_CERCA}).</p>
     <div class="alc-share"><button class="btn primary" type="button" id="alcShare">Compartir ¿Me alcanza?</button><small>Se comparte solo un texto con el enlace, sin tus puntajes.</small></div>
     <p class="alc-nota">Mi meta guarda tu carrera y te arma un plan diario; pide una cuenta gratis.</p>`;
   const sel=id=>document.getElementById(id);
@@ -2174,6 +2186,9 @@ function route(){
   if(!sheet.hidden) closeSheet();
   document.body.classList.remove("gated","exam","landing","portada","foco","en-tema","en-inicio"); if(window.tbClose) tbClose();
   if(escParar) escParar();
+  /* cielo de cabecera (solo decoración): cada sección con su hora del día; ensayos y crear, con el color de la prueba */
+  const cielo={desafio:"amanecer",semanal:"noche",repaso:"alba","me-alcanza":"dia",meta:"tarde"}[h]||(/(^|-)(ensayos|crear)$/.test(h)?"prueba":"");
+  if(cielo) document.body.dataset.cielo=cielo; else delete document.body.dataset.cielo;
   if(lecScroll){window.removeEventListener("scroll",lecScroll);lecScroll=null}
   ensStop(); ensView=null; semStop();
   if(DOCS[h]){renderDoc(h);window.scrollTo(0,0);return}
@@ -2587,8 +2602,8 @@ function escenaHTML(d){
     <i class="esc-nube n1" aria-hidden="true"></i><i class="esc-nube n2" aria-hidden="true"></i>
     <div class="sol-capa" data-par="0.22"><p class="sol">${d>0?`<b>${d}</b><span>días para la PAES</span>`:`<span>PAES a fines de noviembre</span>`}</p></div>
     <div class="esc-capa" aria-hidden="true" data-par="0.13"><svg viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax slice">
-      <path fill="#7b5282" d="M0 196L90 118 150 158 230 78 300 150 400 204 470 150 560 92 640 140 700 112 780 176 860 204 940 128 1040 72 1120 138 1200 100 1300 170 1440 118V320H0z"/>
-      <path fill="#f6dcd8" opacity=".78" d="M205 104L230 78 257 106 245 100 233 112 221 101zM536 118L560 92 589 118 575 113 563 124 550 114zM1013 98L1040 72 1069 100 1055 95 1043 107 1029 96zM68 137L90 118 112 135 100 132 90 143 80 134zM1180 116L1200 100 1224 118 1212 114 1201 124 1192 114z"/></svg></div>
+      <path fill="#7b5282" d="M0 196L90 118 150 158 230 78 296 152C326 186 360 194 400 194S470 188 505 150L560 92 640 140 700 112 760 170C790 198 826 204 866 204S942 192 975 152L1040 72 1120 138 1200 100 1300 170 1440 118V320H0z"/>
+      <path fill="#f6dcd8" opacity=".78" d="M205 104L230 78 257 106 245 100 233 112 221 101zM536 118L560 92 589 118 575 113 563 124 550 114zM1019 98L1040 72 1069 100 1055 95 1043 107 1031 96zM68 137L90 118 112 135 100 132 90 143 80 134zM1180 116L1200 100 1224 118 1212 114 1201 124 1192 114z"/></svg></div>
     <div class="esc-capa" aria-hidden="true" data-par="0.08"><svg viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax slice">
       <path fill="#553b70" d="M0 244C80 206 140 196 220 226S340 262 420 244C520 206 600 186 690 222S830 250 900 238C1000 196 1080 184 1160 216S1340 214 1440 198V320H0z"/></svg></div>
     <div class="esc-capa" aria-hidden="true" data-par="0.03"><svg viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax slice">
@@ -2663,7 +2678,7 @@ function renderPortada(){
     <h2>Cómo se sube</h2>
     <ol class="lp-flow"><li><b>Lee una lección corta</b><span>Con ejemplos, de lo básico a nivel PAES.</span></li><li><b>Practica y corrige al tiro</b><span>Cada respuesta viene explicada.</span></li><li><b>Mide tu avance con ensayos</b><span>Con reloj, como el día de la prueba.</span></li></ol>
   </section>
-  ${planesHTML()}
+  <div class="lp-dos">${planesHTML()}
   <section class="lp-block" id="dudas">
     <h2>Dudas</h2>
     <div class="lp-faq">
@@ -2673,7 +2688,7 @@ function renderPortada(){
       <details><summary>Falta mucho, ¿me sirve empezar ya?</summary><p>Sí. Parte por los temas que más salen, haz un ensayo cada 1 o 2 semanas y, cerca de la prueba, uno cada 2 o 3 días.</p></details>
       <details id="nosotros"><summary>¿Quiénes somos?</summary><p>${esc(SITE.name)} es un proyecto independiente y gratuito, hecho en Chile. Pedimos solo nombre, correo y contraseña, no guardamos tu IP y no hay anuncios sobre el contenido. <a href="${L("privacidad")}">Ver la política</a>.${validContact()?` ¿Ideas o errores? ${contactHTML()}.`:""}</p></details>
     </div>
-  </section>
+  </section></div>
   </div>`;
   demoBind(); escenaIniciar();
   appbar([
@@ -2880,7 +2895,7 @@ function renderAprende(p,t){
   chips.forEach(b=>b.onclick=()=>document.getElementById(b.dataset.goto).scrollIntoView({behavior:"smooth",block:"start"}));
   body.querySelectorAll("[data-board]").forEach(b=>b.onclick=()=>openDrawer({title:b.dataset.title,key:b.dataset.board,opener:b}));
   body.querySelectorAll(".parte-body .key").forEach(k=>{if(/^\s*Ojo/i.test(k.textContent)) k.classList.add("ojo")});
-  const io=new IntersectionObserver(ents=>{ents.forEach(en=>{if(en.isIntersecting){const id=en.target.id;chips.forEach(c=>{const on=c.dataset.goto===id;c.classList.toggle("on",on);if(on) centerInRow(c)});
+  const io=new IntersectionObserver(ents=>{ents.forEach(en=>{if(en.isIntersecting){const id=en.target.id;chips.forEach(c=>{const on=c.dataset.goto===id;c.classList.toggle("on",on);if(on) centerInRow(c)});document.querySelectorAll(".sn-parts [data-goto]").forEach(c=>c.classList.toggle("on",c.dataset.goto===id));
     const lc=document.getElementById("lecCount"); if(lc) lc.textContent=`Parte ${id.replace("parte-","")} de ${t.partes.length}`}})},{rootMargin:"-30% 0px -60% 0px"});
   body.querySelectorAll(".parte").forEach(s=>io.observe(s));
   /* barra de progreso de la lección: cuánto de las partes ya pasaste al bajar (no se guarda) */

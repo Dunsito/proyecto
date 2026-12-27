@@ -772,8 +772,8 @@ body.landing #pick,body.landing #crumb,body.landing #score,body.landing #tbInten
 .cr-eje{display:flex;align-items:center;gap:7px;margin:10px 0 6px}
 .cr-eje i{width:10px;height:10px;border-radius:3px}
 .cr-temas{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
-.cr-tema{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--line);padding:7px 10px;cursor:pointer;font-size:.88rem}
-.cr-tema.on{border-color:var(--ink);background:var(--accent-soft)}
+.cr-tema{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;min-height:44px;padding:5px 10px;cursor:pointer;font-size:.88rem}
+.cr-tema.on{background:var(--accent-soft)}
 .cr-tema input{width:18px;height:18px;accent-color:var(--accent)}
 .cr-tema small{color:var(--ink-soft)}
 .cr-note{margin:10px 0 0;font-size:.88rem;color:var(--ink-soft)}
@@ -833,10 +833,11 @@ body.landing #pick,body.landing #crumb,body.landing #score,body.landing #tbInten
 .alc-wrap p,.des-wrap p{text-wrap:pretty}
 .alc-num,.alc-chip,.alc-pie,.des-racha b{font-variant-numeric:tabular-nums}
 /* ¿Me alcanza? */
-.alc-priv{margin:0;font-size:.9rem;background:var(--accent-soft);border:1.5px solid var(--accent);border-radius:12px;padding:8px 12px;line-height:1.4}
+.alc-priv{margin:0;font-size:.82rem;line-height:1.4;color:var(--ink-soft)}
+.alc-priv b{color:var(--ink)}
 .alc-campos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}
 .alc-acts{display:flex;justify-content:flex-end}
-.alc-aviso{margin:0;font-size:.86rem;line-height:1.45;padding:2px 0 2px 10px}
+.alc-aviso{margin:0;font-size:.82rem;line-height:1.4;color:var(--ink-soft)}
 .alc-aviso b{color:var(--ink)}
 #alcOut{display:grid;gap:12px}
 .alc-filtros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -852,12 +853,15 @@ body.landing #pick,body.landing #crumb,body.landing #score,body.landing #tbInten
 .alc-err{min-height:0;font-weight:600;font-size:.8rem;color:var(--red)}
 .alc-err:empty{display:none}
 .alc-leyenda{margin:0;font-size:.82rem;color:var(--ink-soft);line-height:1.45}
+.alc-wrap .meta-note{margin:0}
+@media (max-width:760px){
+  .alc-filtros{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .alc-filtros label:nth-child(2){grid-column:1/-1;order:-1}
+  .alc-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-2px;padding:2px}
+  .alc-chip{flex:none}
+}
 .alc-lista{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .alc-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 14px;align-items:center;padding:10px 12px}
-.alc-row.alcanza{border-color:color-mix(in srgb,var(--green) 46%,transparent)}
-.alc-row.justo{border-color:color-mix(in srgb,#ffa62b 46%,transparent)}
-.alc-row.falta{border-color:color-mix(in srgb,var(--red) 46%,transparent)}
-.alc-row.datos,.alc-row.nocorte,.alc-row.nocalc{border-color:color-mix(in srgb,var(--rule) 46%,transparent)}
 .alc-main{display:grid;gap:1px;min-width:0}
 .alc-main b{line-height:1.2;overflow-wrap:anywhere}
 .alc-main small,.alc-num small{color:var(--ink-soft);font-size:.82rem}
@@ -876,7 +880,6 @@ body.landing #pick,body.landing #crumb,body.landing #score,body.landing #tbInten
 .alc-nota{margin:0;font-size:.82rem;color:var(--ink-soft)}
 @media (max-width:640px){
   .alc-campos{grid-template-columns:1fr 1fr}
-  .alc-filtros{grid-template-columns:1fr}
   .alc-row{grid-template-columns:minmax(0,1fr)}
   .alc-num{justify-items:start;text-align:left}
   .alc-go{justify-self:start}
@@ -1138,6 +1141,7 @@ body.foco .parte-body,body.foco .tabs,body.foco .q,body.foco .prac-top{max-width
   .parte{padding-left:0;border-left:0}
 }
 .lec-nav+.parte{border-top:0}
+body.en-tema .lec-nav{background:color-mix(in srgb,var(--pc) 14%,var(--paper));border-radius:var(--r-m);padding:10px 12px}
 .parte+.parte{border-top:1px solid var(--line);margin-top:28px;padding-top:44px}
 .parte h3{font-size:clamp(1.6rem,5.2vw,2.15rem);letter-spacing:-.035em;line-height:1.08;margin:6px 0 18px}
 .parte-body{display:grid;gap:1.15em;max-width:68ch;font-size:1.1875rem;line-height:1.75;color:#dcece9}
@@ -1343,7 +1347,9 @@ body.exam main{max-width:760px;margin:0 auto}
 .res-delta{margin:0;display:inline-flex;align-self:start;justify-self:start;font-size:.88rem;font-weight:700;color:var(--ink-soft);background:rgba(255,255,255,.06);border-radius:999px;padding:5px 12px}
 .res-delta.up{color:var(--green);background:var(--green-soft)}
 .res-delta.down{color:var(--warm);background:var(--warm-soft)}
-.res-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));margin:0}
+.res-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+.res-stats>div:nth-child(3):last-child{grid-column:1/-1}
+@media (min-width:700px){ .res-stats{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)} .res-stats>div:nth-child(3):last-child{grid-column:auto} }
 .res-stats>div{background:rgba(255,255,255,.04);border:1px solid var(--line)}
 .res-stats dt{font-size:.7rem;font-weight:700;color:var(--ink-faint)}
 .res-stats dd{margin:2px 0 0;font-family:var(--f-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
@@ -1385,7 +1391,7 @@ body.exam main{max-width:760px;margin:0 auto}
 .acct-tabs button{border-radius:11px;min-height:44px;color:var(--ink-soft);font-weight:700}
 .acct-tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
 /* Crea tu ensayo */
-.cr-step{border-radius:var(--r-l);padding:18px;background:var(--card);border:1px solid var(--line)}
+.cr-step{padding:4px 0 18px;border-bottom:1px solid var(--line)}
 .cr-step h3{font-size:1.15rem;letter-spacing:-.03em}
 .cr-step h3 span{font-family:var(--f-display);font-weight:800}
 .cr-pill{min-height:42px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--ink);font-weight:700;padding:6px 16px;box-shadow:none;transition:background-color .15s,border-color .15s}
@@ -1397,9 +1403,17 @@ body.exam main{max-width:760px;margin:0 auto}
 .cr-tema{border-radius:14px}
 /* Mi meta, ¿Me alcanza?, Desafío */
 .meta-wrap h1,.alc-wrap h1,.des-wrap h1{letter-spacing:-.045em}
-.meta-form,.alc-form{border-radius:var(--r-xl);padding:20px;background:var(--card);border:1px solid var(--line)}
-.alc-aviso{border-radius:16px;background:var(--accent-soft);border:1px solid rgba(255,180,138,.35);color:var(--ink)}
-.alc-row{border-radius:var(--r-l);background:var(--card);border:1px solid var(--line)}
+.meta-form{border-radius:var(--r-xl);padding:20px;background:var(--card);border:1px solid var(--line)}
+.alc-form{display:grid;gap:10px;padding:4px 0 10px}
+.alc-det{border-bottom:1px solid var(--line)}
+.alc-det summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;cursor:pointer;list-style:none;font-weight:700;font-variant-numeric:tabular-nums}
+.alc-det summary::-webkit-details-marker{display:none}
+.alc-det summary em{flex:none;font-style:normal;font-size:.86rem;color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.alc-det[open] summary em{display:none}
+.alc-avisos{display:grid;gap:4px}
+@media (max-width:600px){ .alc-wrap.listo>.sub{display:none} }
+@media (min-width:760px){ .alc-avisos{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px} }
+.alc-row{border-bottom:1px solid var(--line)}
 .alc-chip{border-radius:999px;font-weight:800}
 .des-card{border-radius:var(--r-xl);padding:22px;background:var(--card);border:1px solid var(--line)}
 .des-racha{border-radius:var(--r-l);background:linear-gradient(120deg,var(--warm-soft),var(--card) 70%);border:1px solid rgba(255,166,43,.3)}
@@ -1476,6 +1490,11 @@ body.exam main{max-width:760px;margin:0 auto}
 .side-now .tl-bar{display:block;height:5px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
 .side-now .tl-bar i{display:block;height:100%}
 .sn-meta{font-size:.84rem;color:var(--ink-soft)}
+@media (min-width:1000px){
+  body.en-tema:not(.foco) main .tabs,body.en-tema:not(.foco) .lec-nav .parts-index{display:none}
+  body.en-tema .sn-tabs a{min-height:44px;font-size:.94rem}
+}
+.sn-parts button.on{background:color-mix(in srgb,var(--pc) 17%,transparent);color:var(--ink)}
 .sn-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--paper-2);border-radius:12px;padding:3px}
 .sn-tabs a{display:grid;place-items:center;min-height:38px;border-radius:9px;font-weight:700;font-size:.88rem;color:var(--ink-soft);text-decoration:none}
 .sn-parts{list-style:none;margin:0;padding:0;display:grid;gap:2px}
@@ -1559,8 +1578,8 @@ body:not(.landing) .crumb{display:none}
   .brand{font-size:1.05rem}
 }
 /* superficies: planas, borde fino y sombra muy difusa */
-.panel,.rs-card,.q,.summary,.gate-form,.cr-step,.ens-card,.alc-row,.des-card,.des-racha,.res-next,.res-det,.meta-card,.meta-form,.alc-form,.side-now,.acct-card,.doc-box,.doc-lead,.hist,.res-main,.welcome{box-shadow:var(--sh-soft)}
-.q,.panel,.rs-card,.cr-step,.ens-card,.alc-row,.des-card,.meta-form,.alc-form,.res-next,.meta-card,.hist{background-image:linear-gradient(160deg,rgba(255,236,220,.035),rgba(255,236,220,0) 55%)}
+.panel,.rs-card,.q,.summary,.gate-form,.ens-card,.des-card,.des-racha,.res-next,.res-det,.meta-card,.meta-form,.side-now,.acct-card,.doc-box,.doc-lead,.hist,.res-main,.welcome{box-shadow:var(--sh-soft)}
+.q,.panel,.rs-card,.ens-card,.alc-row,.des-card,.meta-form,.alc-form,.res-next,.meta-card,.hist{background-image:linear-gradient(160deg,rgba(255,236,220,.035),rgba(255,236,220,0) 55%)}
 .pred td,.pred th{border-color:var(--line)}
 .chip{border-radius:999px;border:0;padding:4px 12px;font-weight:700}
 .lvl{border-radius:999px}
@@ -1588,8 +1607,8 @@ body:not(.landing) .crumb{display:none}
 /* ---------- animaciones: más cortas y con menos desplazamiento ---------- */
 @media (prefers-reduced-motion:no-preference){
   @media (hover:hover){
-    .ens-card,.meta-card,.alc-row{transition:transform .2s var(--ease),box-shadow .2s var(--ease),border-color .2s,background-color .2s}
-    .ens-card:hover,.meta-card:hover,.alc-row:hover{transform:translate3d(0,-2px,0);box-shadow:0 16px 32px -20px color-mix(in srgb,var(--pc,#ffb48a) 55%,rgba(8,4,16,.8))}
+    .ens-card,.meta-card{transition:transform .2s var(--ease),box-shadow .2s var(--ease),border-color .2s,background-color .2s}
+    .ens-card:hover,.meta-card:hover{transform:translate3d(0,-2px,0);box-shadow:0 16px 32px -20px color-mix(in srgb,var(--pc,#ffb48a) 55%,rgba(8,4,16,.8))}
   }
   .btn:active,.opt:active:not(:disabled){transform:scale(.97)}
   .tl-bar i,.re-bar i,.ec-bar i,.side-now .tl-bar i{transform-origin:0 50%;animation:grow .6s var(--ease) both}
@@ -1724,7 +1743,7 @@ body.exam .tb-rep{display:none!important}
    El paisaje vive en la portada; dentro de cada prueba sigue como sendero.
    Animar solo transform y opacity; todo se apaga con "reducir movimiento".
    ===================================================================== */
-body{margin:0;--pc:#ffb48a;background-color:var(--paper);background-image:radial-gradient(90rem 26rem at 50% -10rem,rgba(130,96,180,.22),transparent 70%);background-attachment:scroll;isolation:isolate}
+body{margin:0;--pc:#ffb48a;background-color:var(--paper);background-image:radial-gradient(90rem 26rem at 50% -10rem,rgba(130,96,180,.22),transparent 70%);background-attachment:scroll;background-repeat:no-repeat;isolation:isolate}
 .topbar{background:rgba(26,22,38,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .btn{border-radius:14px}
 .btn.primary,.btn.primary:hover{background:var(--g-btn);color:var(--accent-ink);border-color:transparent;box-shadow:0 12px 24px -16px rgba(255,143,122,.7)}
@@ -1749,8 +1768,8 @@ body.portada .site-foot{max-width:1120px;margin-inline:auto;padding-inline:20px}
 .esc-nube.n2{left:52%;top:40%;width:300px;height:24px;opacity:.75;animation-duration:64s;animation-direction:alternate-reverse}
 .esc-capa,.sol-capa{position:absolute;left:0;right:0;bottom:0;height:210px;pointer-events:none}
 .esc-capa svg{display:block;width:100%;height:100%}
-.sol{position:absolute;left:calc(50% + 32px);bottom:70px;width:126px;height:126px;margin:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:20px;text-align:center;line-height:1.05;color:#3a1c28;background:radial-gradient(circle at 50% 35%,#fff1c4,#ffd98a 46%,#ffb184)}
-.sol::before{content:"";position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,217,138,.34) 76%,transparent);z-index:-1;animation:respira 7s ease-in-out infinite alternate}
+.sol{position:absolute;left:calc(50% + 32px);bottom:62px;width:126px;height:126px;margin:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:20px;text-align:center;line-height:1.05;color:#3a1c28;background:radial-gradient(circle at 50% 35%,#fff1c4,#ffd98a 46%,#ffb184)}
+.sol::before{content:"";position:absolute;inset:-54px -130px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,217,138,.42),rgba(255,190,140,.14) 62%,transparent);z-index:-1;animation:respira 7s ease-in-out infinite alternate}
 .sol b{font-family:var(--f-display);font-size:2.3rem;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
 .sol span{font-size:.74rem;font-weight:700;max-width:9ch}
 .esc-huella{fill:none;stroke:var(--sol);stroke-width:3.4;stroke-linecap:round;stroke-dasharray:1 10}
@@ -1765,6 +1784,8 @@ body.portada .site-foot{max-width:1120px;margin-inline:auto;padding-inline:20px}
 .lp-cta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
 .lp-link{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:700;text-underline-offset:5px;text-decoration-color:rgba(255,236,220,.45)}
 .lp-cielo{grid-column:1/-1;grid-row:2;pointer-events:none}
+@media (min-width:900px){.lp-link{display:none}}
+@media (min-width:640px) and (min-height:900px){.lp-link{display:none}}
 .lp-demo{grid-column:1;grid-row:3;position:relative;z-index:1;margin:-18px 14px 0;padding:18px;background:var(--card);border-radius:var(--r-xl);box-shadow:var(--sh-pop);scroll-margin-top:calc(var(--tb) + 12px)}
 .lp-demo-t{margin:0 0 12px;font-size:1.1rem;letter-spacing:-.01em}
 .dq-n{color:var(--ink-faint)}
@@ -1781,11 +1802,20 @@ body.portada .site-foot{max-width:1120px;margin-inline:auto;padding-inline:20px}
   .lp-lead{font-size:1.2rem}
   .lp-demo{grid-column:3;grid-row:1/3;align-self:center;justify-self:stretch;width:auto;margin:32px 0;padding:22px}
   .esc-capa,.sol-capa{height:320px}
-  .sol{width:164px;height:164px;left:calc(50% - max(320px,22.2vw) - 82px);bottom:calc(max(120px,8.33vw) - 24px);padding-top:28px}
+  .sol{width:164px;height:164px;left:calc(50% - max(320px,22.2vw) - 82px);bottom:calc(max(120px,8.33vw) - 10px);padding-top:28px}
   .sol b{font-size:3.1rem}
   .sol span{font-size:.86rem}
 }
 .lp-wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+body.portada main{overflow-x:clip}
+#pruebas,#como,.lp-dos{position:relative}
+#pruebas::before,#como::before,.lp-dos::before{content:"";position:absolute;left:calc(50% - 50vw);right:calc(50% - 50vw);top:0;height:230px;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 200' preserveAspectRatio='none'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%238a5f9e' stop-opacity='.22'/%3E%3Cstop offset='1' stop-color='%238a5f9e' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpath fill='url%28%23g%29' d='M0 120L130 62 230 96 380 20 520 104 640 72 800 128 960 44 1080 92 1200 58 1320 100 1440 66V200H0z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+#como::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 200' preserveAspectRatio='none'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%238a5f9e' stop-opacity='.2'/%3E%3Cstop offset='1' stop-color='%238a5f9e' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpath fill='url%28%23g%29' d='M0 170C200 150 330 120 480 132S760 60 920 74 1180 20 1440 34V200H0z'/%3E%3C/svg%3E")}
+.lp-dos::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 200' preserveAspectRatio='none'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%238a5f9e' stop-opacity='.18'/%3E%3Cstop offset='1' stop-color='%238a5f9e' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpath fill='url%28%23g%29' d='M0 90C160 40 300 110 460 96S720 30 900 70 1200 130 1440 50V200H0z'/%3E%3C/svg%3E")}
+@media (min-width:1000px){
+  .lp-dos{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:0 44px;align-items:start}
+  .lp-dos .lp-faq{margin-top:18px}
+}
 .lp-promo{display:grid;grid-template-columns:minmax(0,1fr);margin:20px 0 0}
 .lp-pr{display:grid;grid-template-columns:46px minmax(0,1fr);gap:14px;align-items:center;min-height:74px;padding:12px 4px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);transition:background-color .15s}
 .lp-pr:hover{background:rgba(255,236,220,.035)}
@@ -1918,7 +1948,7 @@ body.en-inicio:not(.ads) .pp2-m{display:grid}
 }
 .hero.ini-hero{max-width:none;width:100%;margin-inline:auto;border-bottom:0;padding-bottom:0;gap:14px}
 .ini-head h1{font-size:clamp(1.9rem,6.4vw,2.7rem);letter-spacing:-.04em;line-height:1.02;text-align:center;margin:0}
-.plan-hoy{display:grid;gap:12px;padding:18px;border-radius:24px;background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 17%,var(--card)),var(--card) 68%);box-shadow:var(--sh-soft)}
+.plan-hoy{display:grid;gap:12px;padding:18px;border-radius:24px;background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 27%,var(--card)),var(--card) 72%);box-shadow:var(--sh-soft)}
 @media (min-width:760px){
   .plan-hoy{padding:24px}
 }
@@ -2009,7 +2039,7 @@ body.en-inicio:not(.ads) .pp2-m{display:grid}
   .camp{margin-top:calc((var(--n) - 1 - var(--i)) * 40px)}
 }
 .camp{min-width:0}
-.camp h3{display:flex;align-items:center;gap:9px;margin:0 0 6px;padding:10px 12px;border-radius:var(--r-m);font-size:1rem;line-height:1.2;letter-spacing:-.01em;background:color-mix(in srgb,var(--c) 15%,var(--paper))}
+.camp h3{display:flex;align-items:center;gap:9px;margin:0 0 6px;padding:10px 12px;border-radius:var(--r-m);font-size:1rem;line-height:1.2;letter-spacing:-.01em;background:color-mix(in srgb,var(--c) 23%,var(--paper))}
 .camp h3 .i{color:var(--c)}
 .camp ol{list-style:none;margin:0;padding:0}
 .est{position:relative}
@@ -2092,21 +2122,32 @@ a.int-card:hover{background:rgba(255,236,220,.13)}
 .tramo li.listo i{background:var(--mint);border-color:var(--mint);color:#10261f;animation:pop .5s cubic-bezier(.3,1.5,.5,1) .15s both}
 .tramo li.proximo i{border-color:var(--sol);border-style:dashed}
 /* ---------- avisos y celebración ---------- */
-.toast{position:fixed;left:50%;bottom:calc(var(--ab) + env(safe-area-inset-bottom,0px) + 22px);z-index:80;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 28px);padding:10px 18px 10px 10px;border-radius:99px;background:var(--ink);color:#2a1a22;font-weight:700;line-height:1.35;box-shadow:var(--sh-pop);opacity:0;pointer-events:none;transform:translate(-50%,14px);transition:opacity .2s var(--ease),transform .3s var(--ease)}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:80;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 28px);padding:10px 18px 10px 10px;border-radius:99px;background:var(--ink);color:#2a1a22;font-weight:700;line-height:1.35;box-shadow:var(--sh-pop);opacity:0;pointer-events:none;transform:translate(-50%,-14px);transition:opacity .2s var(--ease),transform .3s var(--ease)}
 .toast.on{opacity:1;pointer-events:auto;transform:translate(-50%,0);cursor:pointer}
 .toast-ic{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:var(--mint)}
 .toast-ic.cima{background:var(--sol)}
 .toast.on .toast-ic .i{animation:pop .45s cubic-bezier(.3,1.5,.5,1) .1s both}
 @media (min-width:1000px){
-  .toast{bottom:28px}
+  .toast{top:auto;bottom:28px}
 }
 .confetti{position:fixed;inset:0;z-index:79;overflow:hidden;pointer-events:none}
 .confetti i{position:absolute;top:-20px;left:var(--x);width:16px;height:12px;clip-path:polygon(0 0,100% 50%,0 100%);animation:caer var(--d) var(--w) cubic-bezier(.3,.55,.6,1) both}
 /* resultado de un ensayo o mini-ensayo: la cumbre de fondo */
 .res-main,.sm-res .res-main{border:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='none'%3E%3Cpath fill='%23ffffff' fill-opacity='.07' d='M0 44 60 18 110 38 190 4 250 40 300 24 400 48V60H0z'/%3E%3Cpath fill='%23ffffff' fill-opacity='.05' d='M0 52C80 34 160 58 240 46S340 36 400 44V60H0z'/%3E%3C/svg%3E") bottom center/100% 44px no-repeat,linear-gradient(180deg,#44305a,#282041 80%);padding-bottom:44px}
 .res-gauge .fg,.sm-res .res-gauge .fg{stroke:var(--sol)}
-/* ---------- cabecera de horizonte en las páginas sueltas ---------- */
-.meta-wrap::before,.intens-hero::before,.crear-hero::before,.gate-intro::before{content:"";display:block;min-width:0;height:64px;border-radius:var(--r-l);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='64' viewBox='0 0 1200 64'%3E%3ClinearGradient id='c' x2='0' y2='1'%3E%3Cstop stop-color='%23282044'/%3E%3Cstop offset='.6' stop-color='%2386507a'/%3E%3Cstop offset='1' stop-color='%23ffb48a'/%3E%3C/linearGradient%3E%3Cpath fill='url%28%23c%29' d='M0 0h1200v64H0z'/%3E%3Ccircle cx='652' cy='44' r='17' fill='%23ffd98a'/%3E%3Cpath fill='%23755083' d='M0 50 40 34 90 46 150 20 196 48 262 30 330 52 390 40 438 26 462 40 504 14 550 48 596 34 632 52 672 36 718 12 752 38 800 24 846 46 910 18 966 50 1030 36 1090 52 1140 30 1200 44V64H0z'/%3E%3Cpath fill='%23f6dcd8' fill-opacity='.75' d='M492 22 504 14 516 23 509 22 504 26 499 22zM707 20 718 12 730 22 723 20 718 24 713 20zM138 28 150 20 162 29 155 28 150 32 145 28zM898 26 910 18 922 27 915 26 910 30 905 26z'/%3E%3Cpath fill='%232c2146' d='M0 58C60 44 120 62 200 56S340 46 420 58 520 42 590 56 700 60 750 54 860 44 920 56 1060 62 1100 56 1170 46 1200 52V64H0z'/%3E%3C/svg%3E") center bottom/auto 100% no-repeat}
+/* ---------- cielo de cabecera: a sangre, detrás del título, sin ocupar espacio ---------- */
+body[data-cielo]{--sx:84%;--sy:168px;--t1:12%;--t2:24%;--ink-soft:#e4d9e1}
+body[data-cielo="amanecer"]{--cielo:#ff9a6a}
+body[data-cielo="noche"]{--cielo:#8f74e0;--sx:76%;--sy:120px}
+body[data-cielo="alba"]{--cielo:#4fbfae;--sx:90%}
+body[data-cielo="dia"]{--cielo:#5b93e6;--sx:80%;--sy:104px}
+body[data-cielo="tarde"]{--cielo:#e86f8a;--sx:88%}
+body[data-cielo="prueba"]{--cielo:var(--pc);--t1:4%;--t2:8%}
+body[data-cielo="prueba"] .hero-kicker{color:color-mix(in srgb,var(--pc) 34%,#fff)}
+body[data-cielo]::after{content:"";position:absolute;left:0;right:0;top:0;height:300px;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80' preserveAspectRatio='none'%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop stop-color='%231a1626' stop-opacity='.42'/%3E%3Cstop offset='1' stop-color='%231a1626' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpath fill='url%28%23a%29' d='M0 46L90 24 170 40 300 6 400 38 520 24 640 50 760 14 880 44 1010 20 1130 42 1260 10 1360 34 1440 22V80H0z'/%3E%3Cpath fill='%23f6dcd8' fill-opacity='.1' d='M281 11 300 6 318 12 309 11 301 15 292 11zM742 20 760 14 777 20 768 19 761 23 752 19zM1242 16 1260 10 1276 16 1268 15 1261 19 1252 15z'/%3E%3Cpath fill='url%28%23a%29' d='M0 64C130 48 250 72 400 62S660 46 820 66 1100 50 1250 62 1380 66 1440 56V80H0z'/%3E%3C/svg%3E") left 0 top 160px/100% 70px no-repeat,radial-gradient(circle at var(--sx) var(--sy),rgba(255,217,138,.2),transparent 90px),linear-gradient(180deg,color-mix(in srgb,var(--cielo) var(--t1),transparent),color-mix(in srgb,var(--cielo) var(--t2),transparent) 42%,transparent 76%)}
+@media (min-width:1100px){ body[data-cielo]::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80' preserveAspectRatio='none'%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop stop-color='%231a1626' stop-opacity='.42'/%3E%3Cstop offset='1' stop-color='%231a1626' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpath fill='url%28%23a%29' d='M0 46L90 24 170 40 300 6 400 38 520 24 640 50 760 14 880 44 1010 20 1130 42 1260 10 1360 34 1440 22V80H0z'/%3E%3Cpath fill='%23f6dcd8' fill-opacity='.1' d='M281 11 300 6 318 12 309 11 301 15 292 11zM742 20 760 14 777 20 768 19 761 23 752 19zM1242 16 1260 10 1276 16 1268 15 1261 19 1252 15z'/%3E%3Cpath fill='url%28%23a%29' d='M0 64C130 48 250 72 400 62S660 46 820 66 1100 50 1250 62 1380 66 1440 56V80H0z'/%3E%3C/svg%3E"),radial-gradient(circle at var(--sx) var(--sy),#ffe6a6 0 26px,rgba(255,217,138,.3) 27px,transparent 120px),linear-gradient(180deg,color-mix(in srgb,var(--cielo) var(--t1),transparent),color-mix(in srgb,var(--cielo) var(--t2),transparent) 42%,transparent 76%)} }
+@media (max-width:999px){ .toast{font-size:.9rem;padding:8px 16px 8px 8px} .toast-ic{width:34px;height:34px} }
+body.landing[data-cielo] .layout{z-index:auto}
 .des-fuego{display:inline-flex;color:var(--accent)}
 .des-fuego .i{width:38px;height:38px}
 .des-fuego.off{color:var(--ink-faint)}
@@ -2117,6 +2158,8 @@ a.int-card:hover{background:rgba(255,236,220,.13)}
 .w-acc h4 .i{width:19px;height:19px;vertical-align:-3px}
 .w-count{background:linear-gradient(180deg,#ffd98a,#ffb48a);color:#2a1a22;border-radius:var(--r-l)}
 .w-count b{color:#2a1a22}
+body.en-inicio,body.en-tema,body[data-cielo="prueba"]{--card:#2a2441;--card-2:#332c4c;--ink-faint:#bcb0c0;background-image:linear-gradient(180deg,color-mix(in srgb,var(--pc) 24%,var(--paper)) 0,color-mix(in srgb,var(--pc) 13%,var(--paper)) 340px,color-mix(in srgb,var(--pc) 4%,var(--paper)) 760px,var(--paper) 1100px)}
+body.en-inicio .topbar,body.en-tema .topbar,body[data-cielo="prueba"] .topbar{background:color-mix(in srgb,color-mix(in srgb,var(--pc) 25%,var(--paper)) 92%,transparent)}
 body.exam{background-image:none}
 /* ---------- movimiento ---------- */
 @keyframes titila{from{opacity:.28}to{opacity:.62}}
@@ -2835,6 +2878,7 @@ const gated=kind=>mustAccount()&&(!session||session.completar)&&(ACCOUNT_MODE===
 let gateTabSet=false;
 function renderGate(){
   document.body.classList.add("gated"); curTemaId=null;
+  if(!document.body.dataset.cielo) document.body.dataset.cielo="prueba";
   document.getElementById("crumb").textContent=session?"Completa tu cuenta":"Crea tu cuenta"; document.title="DalePAES · Crea tu cuenta gratis";
   if(!gateTabSet){gateTabSet=true; if(!store.get("paes:visto",false)) acctTab="signup"}
   document.getElementById("view").innerHTML=`<section class="gate">
@@ -3023,7 +3067,9 @@ function dealUnique(pool,nEns,n){
     if(b){b.qs.push(q);b.m.set(m,(b.m.get(m)||0)+1)}});
   return bins.map((b,k)=>{const qs=b.qs.sort((x,y)=>idx.get(x)-idx.get(y));for(let x=0;qs.length<n;x++) qs.push(pool[(k*n+x)%pool.length]);return qs});
 }
-const qsHash=qs=>{let h=2166136261;qs.forEach(q=>{const s=String(q.p);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}});return (h>>>0).toString(36)};
+/* Erratas: si solo se corrige la redacción de una pregunta publicada, la huella sigue usando el texto anterior
+   para no borrar el avance guardado (bio:mitosis:1 está en los ensayos bio-2, fis-1 y qui-1). */
+const qsHash=qs=>{let h=2166136261;qs.forEach(q=>{const s=String(q.p).replace("sin poder separar sus cromosomas?","sin poder alinear sus cromosomas?");for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}});return (h>>>0).toString(36)};
 /* M1 también lleva huella: los ensayos se remodelaron al estilo PAES y el avance de la versión anterior no se mezcla */
 if(ENS.m1) ENS.m1.ensayos.forEach(e=>{e.h=qsHash(e.qs);e.legacyChanged=true});
 function bankEnsayos(id,spec,nEns,minutos,groups,unique){
@@ -3651,32 +3697,41 @@ function alcFila(x){
     <div class="alc-num">${alcBadge(x)}${x.bloq?`<span class="alc-badge bloq">Bajo el mínimo para postular</span>`:""}<small>${num}</small></div>
     <button class="btn alc-go" type="button" data-llevar="${esc(c.cod)}">${ICON.goal} Llevar a Mi meta</button></li>`;
 }
+function alcResumen(s){
+  const n=ALC_F.filter(f=>s[f[0]]).map(f=>`${f[0]==="rk"?"Ranking":f[0]==="nem"?"NEM":f[0]==="cien"?"Ciencias":f[0]==="his"?"Historia":f[0].toUpperCase()} ${s[f[0]]}`);
+  return alcListo(s)?n.join(" · "):"Tus puntajes";
+}
 function renderAlcanza(){
   document.body.classList.add("landing"); curTemaId=null;
   document.getElementById("crumb").textContent="¿Me alcanza?"; document.title=`${SITE.name} · ¿Me alcanza? Descubre a qué carreras quedas`;
   const s=alcGet(), V=document.getElementById("view");
-  V.innerHTML=`<section class="meta-wrap alc-wrap">
+  V.innerHTML=`<section class="meta-wrap alc-wrap${alcListo(s)?" listo":""}">
     <h1>¿A qué carreras <em>me alcanza?</em></h1>
     <p class="sub">Escribe tus puntajes y mira en qué carreras tu ponderado supera, o queda cerca, del último puntaje de corte. Sin cuenta y sin pagar.</p>
-    <p class="alc-priv"><b>${ICON.lock} Tus puntajes se quedan en tu dispositivo.</b> Se guardan solo en este navegador y no se envían a ningún servidor.</p>
+    <details class="alc-det" id="alcDet"${alcListo(s)?"":" open"}><summary><span id="alcRes">${alcResumen(s)}</span><em>Cambiar</em></summary>
     <form class="meta-form alc-form" id="alcForm" autocomplete="off" novalidate>
       <div class="alc-campos">${ALC_F.map(f=>`<label>${f[1]}${f[3]?` <small>(opcional)</small>`:""}<input id="a_${f[0]}" data-k="${f[0]}" type="number" inputmode="numeric" min="100" max="1000" placeholder="${f[2]}" value="${s[f[0]]||""}" aria-describedby="e_${f[0]}"><span class="alc-err" id="e_${f[0]}" role="alert"></span></label>`).join("")}</div>
       <p class="meta-note">Con M2, Historia y Ciencias ves más carreras; sin ellas aparecen solo las que no las piden. Si una carrera acepta Historia o Ciencias, cuenta la mejor.</p>
       <div class="alc-acts"><button class="btn" type="button" id="alcBorrar">Borrar mis puntajes</button></div>
     </form>
+    </details>
+    <div class="alc-avisos">
+    <p class="alc-priv"><b>${ICON.lock} Tus puntajes se quedan en tu dispositivo.</b> Se guardan solo en este navegador y no se envían a ningún servidor.</p>
     <p class="alc-aviso" role="note"><b>Ojo:</b> es una estimación con las ponderaciones de la Admisión 2027 y los puntajes de corte del año anterior. No es oficial: el puntaje de corte cambia cada año. Revisa siempre la información de cada universidad antes de postular.</p>
+    </div>
     <div id="alcOut"><p class="meta-load">Cargando carreras…</p></div>
   </section>`;
   appbar([{icon:"swap",label:"Pruebas",id:"abPrueba",onclick:()=>openSheet("pruebas")},{icon:"play",label:"Estudiar",href:homeHref(CUR),primary:true}]);
   const form=document.getElementById("alcForm"); let tm=0;
   const leer=()=>{const n={};ALC_F.forEach(f=>n[f[0]]=pInt(document.getElementById("a_"+f[0]).value,100,1000));return n};
+  const resumir=()=>{document.getElementById("alcRes").textContent=alcResumen(alcGet())};
   const err=(i,msg)=>{i.setAttribute("aria-invalid",msg?"true":"false"); document.getElementById("e_"+i.dataset.k).textContent=msg};
   form.addEventListener("focusout",e=>{const i=e.target; if(!i.dataset||!i.dataset.k) return;
     err(i,i.value!==""&&pInt(i.value,100,1000)===null?"Escribe un número entre 100 y 1.000.":"")});
-  form.addEventListener("input",e=>{if(e.target.dataset&&e.target.dataset.k) err(e.target,""); clearTimeout(tm); tm=setTimeout(()=>{alcSet(leer()); alcUi.n=ALC_PASO; if(CARR) drawAlcLista()},250)});
-  form.addEventListener("change",()=>{clearTimeout(tm); alcSet(leer()); alcUi.n=ALC_PASO; if(CARR) drawAlcLista()});
+  form.addEventListener("input",e=>{if(e.target.dataset&&e.target.dataset.k) err(e.target,""); clearTimeout(tm); tm=setTimeout(()=>{alcSet(leer()); resumir(); alcUi.n=ALC_PASO; if(CARR) drawAlcLista()},250)});
+  form.addEventListener("change",()=>{clearTimeout(tm); alcSet(leer()); resumir(); alcUi.n=ALC_PASO; if(CARR) drawAlcLista()});
   form.addEventListener("submit",e=>e.preventDefault());
-  document.getElementById("alcBorrar").onclick=()=>{try{localStorage.removeItem(ALC_K)}catch(e){} ALC_F.forEach(f=>{const i=document.getElementById("a_"+f[0]);i.value="";err(i,"")}); alcUi.n=ALC_PASO; if(CARR) drawAlcLista()};
+  document.getElementById("alcBorrar").onclick=()=>{try{localStorage.removeItem(ALC_K)}catch(e){} ALC_F.forEach(f=>{const i=document.getElementById("a_"+f[0]);i.value="";err(i,"")}); resumir(); alcUi.n=ALC_PASO; if(CARR) drawAlcLista()};
   loadCarreras().then(()=>{if(curH()==="me-alcanza") drawAlcLista()})
     .catch(()=>{const o=document.getElementById("alcOut"); if(o&&curH()==="me-alcanza") o.innerHTML=`<p>No pude cargar la lista de carreras. Revisa tu conexión y vuelve a intentarlo.</p>`});
 }
@@ -3684,7 +3739,7 @@ function drawAlcLista(){
   const out=document.getElementById("alcOut"); if(!out) return;
   const s=alcGet();
   if(!alcListo(s)){out.innerHTML=`<div class="alc-vacio"><b>Escribe tus puntajes para ver tus carreras</b><p>Necesito tu NEM, Ranking, Lectora y M1. M2, Historia y Ciencias son opcionales.</p><button class="btn primary" type="button" id="alcIr">Escribir mis puntajes</button></div>`;
-    document.getElementById("alcIr").onclick=()=>{const i=ALC_F.map(f=>document.getElementById("a_"+f[0])).find(x=>x&&!x.value)||document.getElementById("a_nem"); i.focus()}; return}
+    document.getElementById("alcIr").onclick=()=>{document.getElementById("alcDet").open=true; const i=ALC_F.map(f=>document.getElementById("a_"+f[0])).find(x=>x&&!x.value)||document.getElementById("a_nem"); i.focus()}; return}
   const res=alcResultados(s), q=normTxt(alcUi.q).trim();
   const base=res.filter(x=>(alcUi.u<0||x.c.u===alcUi.u)&&(!q||x.txt.includes(q)));
   const cuenta={}; ALC_FILTROS.forEach(f=>cuenta[f[0]]=base.filter(x=>alcPasa(x,f[0])).length);
@@ -3702,10 +3757,10 @@ function drawAlcLista(){
       <label>Ordenar por<select id="alcO"><option value="margen"${alcUi.orden==="margen"?" selected":""}>Más margen primero</option><option value="menor"${alcUi.orden==="menor"?" selected":""}>Menos margen primero</option><option value="nombre"${alcUi.orden==="nombre"?" selected":""}>Nombre (A a Z)</option></select></label>
     </div>
     <div class="alc-chips" role="group" aria-label="Qué carreras mostrar">${ALC_FILTROS.map(f=>`<button type="button" class="alc-chip${alcUi.f===f[0]?" on":""}" data-f="${f[0]}" aria-pressed="${alcUi.f===f[0]}">${f[1]} <b>${cuenta[f[0]]}</b></button>`).join("")}</div>
-    <p class="alc-leyenda">El <b>margen</b> es tu ponderado menos el corte. <b>Te alcanza</b>: 10 puntos o más sobre el corte. <b>Justo</b>: entre 0 y 10 sobre el corte. <b>Te falta</b>: estás bajo el corte (en «Alcanzables» salen las que te faltan hasta ${ALC_CERCA}).</p>
     ${lista.length?`<ul class="alc-lista">${lista.slice(0,alcUi.n).map(alcFila).join("")}</ul>
       <p class="alc-pie" role="status">Mostrando ${Math.min(alcUi.n,lista.length)} de ${lista.length}${lista.length>alcUi.n?` <button class="btn" type="button" id="alcMas">Mostrar más</button>`:""}</p>`
       :`<div class="alc-vacio"><b>No hay carreras con estos filtros</b><p>Prueba con «Todas» o cambia la universidad o la búsqueda.</p></div>`}
+    <p class="alc-leyenda">El <b>margen</b> es tu ponderado menos el corte. <b>Te alcanza</b>: 10 puntos o más sobre el corte. <b>Justo</b>: entre 0 y 10 sobre el corte. <b>Te falta</b>: estás bajo el corte (en «Alcanzables» salen las que te faltan hasta ${ALC_CERCA}).</p>
     <div class="alc-share"><button class="btn primary" type="button" id="alcShare">Compartir ¿Me alcanza?</button><small>Se comparte solo un texto con el enlace, sin tus puntajes.</small></div>
     <p class="alc-nota">Mi meta guarda tu carrera y te arma un plan diario; pide una cuenta gratis.</p>`;
   const sel=id=>document.getElementById(id);
@@ -4394,6 +4449,9 @@ function route(){
   if(!sheet.hidden) closeSheet();
   document.body.classList.remove("gated","exam","landing","portada","foco","en-tema","en-inicio"); if(window.tbClose) tbClose();
   if(escParar) escParar();
+  /* cielo de cabecera (solo decoración): cada sección con su hora del día; ensayos y crear, con el color de la prueba */
+  const cielo={desafio:"amanecer",semanal:"noche",repaso:"alba","me-alcanza":"dia",meta:"tarde"}[h]||(/(^|-)(ensayos|crear)$/.test(h)?"prueba":"");
+  if(cielo) document.body.dataset.cielo=cielo; else delete document.body.dataset.cielo;
   if(lecScroll){window.removeEventListener("scroll",lecScroll);lecScroll=null}
   ensStop(); ensView=null; semStop();
   if(DOCS[h]){renderDoc(h);window.scrollTo(0,0);return}
@@ -4807,8 +4865,8 @@ function escenaHTML(d){
     <i class="esc-nube n1" aria-hidden="true"></i><i class="esc-nube n2" aria-hidden="true"></i>
     <div class="sol-capa" data-par="0.22"><p class="sol">${d>0?`<b>${d}</b><span>días para la PAES</span>`:`<span>PAES a fines de noviembre</span>`}</p></div>
     <div class="esc-capa" aria-hidden="true" data-par="0.13"><svg viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax slice">
-      <path fill="#7b5282" d="M0 196L90 118 150 158 230 78 300 150 400 204 470 150 560 92 640 140 700 112 780 176 860 204 940 128 1040 72 1120 138 1200 100 1300 170 1440 118V320H0z"/>
-      <path fill="#f6dcd8" opacity=".78" d="M205 104L230 78 257 106 245 100 233 112 221 101zM536 118L560 92 589 118 575 113 563 124 550 114zM1013 98L1040 72 1069 100 1055 95 1043 107 1029 96zM68 137L90 118 112 135 100 132 90 143 80 134zM1180 116L1200 100 1224 118 1212 114 1201 124 1192 114z"/></svg></div>
+      <path fill="#7b5282" d="M0 196L90 118 150 158 230 78 296 152C326 186 360 194 400 194S470 188 505 150L560 92 640 140 700 112 760 170C790 198 826 204 866 204S942 192 975 152L1040 72 1120 138 1200 100 1300 170 1440 118V320H0z"/>
+      <path fill="#f6dcd8" opacity=".78" d="M205 104L230 78 257 106 245 100 233 112 221 101zM536 118L560 92 589 118 575 113 563 124 550 114zM1019 98L1040 72 1069 100 1055 95 1043 107 1031 96zM68 137L90 118 112 135 100 132 90 143 80 134zM1180 116L1200 100 1224 118 1212 114 1201 124 1192 114z"/></svg></div>
     <div class="esc-capa" aria-hidden="true" data-par="0.08"><svg viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax slice">
       <path fill="#553b70" d="M0 244C80 206 140 196 220 226S340 262 420 244C520 206 600 186 690 222S830 250 900 238C1000 196 1080 184 1160 216S1340 214 1440 198V320H0z"/></svg></div>
     <div class="esc-capa" aria-hidden="true" data-par="0.03"><svg viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax slice">
@@ -4883,7 +4941,7 @@ function renderPortada(){
     <h2>Cómo se sube</h2>
     <ol class="lp-flow"><li><b>Lee una lección corta</b><span>Con ejemplos, de lo básico a nivel PAES.</span></li><li><b>Practica y corrige al tiro</b><span>Cada respuesta viene explicada.</span></li><li><b>Mide tu avance con ensayos</b><span>Con reloj, como el día de la prueba.</span></li></ol>
   </section>
-  ${planesHTML()}
+  <div class="lp-dos">${planesHTML()}
   <section class="lp-block" id="dudas">
     <h2>Dudas</h2>
     <div class="lp-faq">
@@ -4893,7 +4951,7 @@ function renderPortada(){
       <details><summary>Falta mucho, ¿me sirve empezar ya?</summary><p>Sí. Parte por los temas que más salen, haz un ensayo cada 1 o 2 semanas y, cerca de la prueba, uno cada 2 o 3 días.</p></details>
       <details id="nosotros"><summary>¿Quiénes somos?</summary><p>${esc(SITE.name)} es un proyecto independiente y gratuito, hecho en Chile. Pedimos solo nombre, correo y contraseña, no guardamos tu IP y no hay anuncios sobre el contenido. <a href="${L("privacidad")}">Ver la política</a>.${validContact()?` ¿Ideas o errores? ${contactHTML()}.`:""}</p></details>
     </div>
-  </section>
+  </section></div>
   </div>`;
   demoBind(); escenaIniciar();
   appbar([
@@ -5100,7 +5158,7 @@ function renderAprende(p,t){
   chips.forEach(b=>b.onclick=()=>document.getElementById(b.dataset.goto).scrollIntoView({behavior:"smooth",block:"start"}));
   body.querySelectorAll("[data-board]").forEach(b=>b.onclick=()=>openDrawer({title:b.dataset.title,key:b.dataset.board,opener:b}));
   body.querySelectorAll(".parte-body .key").forEach(k=>{if(/^\s*Ojo/i.test(k.textContent)) k.classList.add("ojo")});
-  const io=new IntersectionObserver(ents=>{ents.forEach(en=>{if(en.isIntersecting){const id=en.target.id;chips.forEach(c=>{const on=c.dataset.goto===id;c.classList.toggle("on",on);if(on) centerInRow(c)});
+  const io=new IntersectionObserver(ents=>{ents.forEach(en=>{if(en.isIntersecting){const id=en.target.id;chips.forEach(c=>{const on=c.dataset.goto===id;c.classList.toggle("on",on);if(on) centerInRow(c)});document.querySelectorAll(".sn-parts [data-goto]").forEach(c=>c.classList.toggle("on",c.dataset.goto===id));
     const lc=document.getElementById("lecCount"); if(lc) lc.textContent=`Parte ${id.replace("parte-","")} de ${t.partes.length}`}})},{rootMargin:"-30% 0px -60% 0px"});
   body.querySelectorAll(".parte").forEach(s=>io.observe(s));
   /* barra de progreso de la lección: cuánto de las partes ya pasaste al bajar (no se guarda) */
