@@ -58,6 +58,14 @@ export default {
       return new Response(r.body, { status: r.status, headers: h });
     }
     return env.ASSETS.fetch(req);
+  },
+  // Una vez al día (ver "triggers" en wrangler.jsonc): una consulta chica a la base para que Supabase no la pause por falta de uso.
+  // Pregunta por una sesión que no existe: no lee ni guarda datos de nadie.
+  async scheduled(_ev, env) {
+    if (!env.SUPABASE_URL || !env.SUPABASE_KEY) return;
+    const r = await supa(env, "mi_cuenta", { p_token: "visita-diaria" });
+    if (r?.error !== "sesion") throw new Error("la base de cuentas no respondió");   // queda como fallo en los registros de Cloudflare
+    console.log("base de cuentas: ok");
   }
 };
 

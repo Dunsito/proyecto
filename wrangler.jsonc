@@ -19,6 +19,8 @@
     "run_worker_first": ["/", "/api/*", "/inicio*", "/portada*", "/login*", "/planes*", "/meta*", "/me-alcanza*", "/desafio*", "/semanal*", "/repaso*", "/crear*", "/ensayos*", "/privacidad*", "/terminos*", "/aviso*",
       "/cl*", "/m1*", "/m2*", "/bio*", "/fis*", "/qui*", "/his*", "/t-*", "/p-*", "/ens-*"]
   },
+  // Visita diaria a la base de cuentas (9:00 UTC) para que Supabase no la pause: scheduled() en worker/index.js.
+  "triggers": { "crons": ["0 9 * * *"] },
   "vars": {
     // Dominio oficial: quien entra por *.workers.dev o por www. llega aquí (ver worker/index.js).
     "DOMINIO": "dalepaes.online",

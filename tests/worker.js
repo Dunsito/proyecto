@@ -37,6 +37,15 @@
   r = await pedir('https://dalepaes.online/api/ia/ensayo', { method: 'POST', headers: { Origin: 'https://otro-sitio.com' }, body: '{}' }, { ...env, IA_ACTIVA: 'si' });
   ok(r.status === 403, 'aun encendida, otro sitio web no puede usar la IA');
 
+  // Visita diaria: consulta la base una vez, sin datos de nadie, y avisa como fallo si no responde.
+  const fetchReal = globalThis.fetch, pedidos = [];
+  globalThis.fetch = async (u, i) => { pedidos.push([u, i.body]); return new Response('{"ok":false,"error":"sesion"}', { status: 200 }) };
+  await worker.scheduled({}, { ...env, SUPABASE_URL: 'https://base' });
+  ok(pedidos.length === 1 && pedidos[0][0] === 'https://base/rest/v1/rpc/mi_cuenta' && pedidos[0][1] === '{"p_token":"visita-diaria"}', 'la visita diaria consulta la base una vez');
+  globalThis.fetch = async () => new Response('', { status: 503 });
+  ok(await worker.scheduled({}, env).then(() => false, () => true), 'si la base no responde, la visita diaria queda como fallo');
+  globalThis.fetch = fetchReal;
+
   if (errs.length) { console.error('\nFALLÓ:\n' + errs.join('\n')); process.exit(1) }
   console.log('\nOK: el servidor funciona');
 })().catch(e => { console.error(e); process.exit(1) });
