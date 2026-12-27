@@ -113,6 +113,25 @@ const ICON={
   play:'<svg class="i" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>',
   swap:'<svg class="i" viewBox="0 0 24 24"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>'
 };
+/* Íconos propios (mismo trazo, sin emojis). sv() arma cualquiera con la clase .i */
+const sv=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+Object.assign(ICON,{
+  flag:sv('<path d="M6 21V4M6 5h11l-2.5 3.5L17 12H6"/>'),
+  flame:sv('<path d="M12 3c.6 3-1.2 4.4-2.8 6.3C7.8 11 7 12.6 7 14.8a5 5 0 0 0 10 0c0-2.3-1.1-3.8-2.1-5.1-.5.9-1.1 1.500-1.900 1.800.400-3-.100-5.900-1-8.500z"/>'),
+  week:sv('<rect x="4" y="5" width="16" height="15" rx="2.500"/><path d="M4 10h16M8 3v4M16 3v4M8.500 15l2.200 2 4.300-4"/>'),
+  peak:sv('<path d="M2.500 20l7-11 4 6 2.500-3.500L21.500 20zM9.500 9V4h4l-1 1.500 1 1.500h-4"/>'),
+  goal:sv('<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><circle cx="12" cy="12" r=".800"/>'),
+  plus:sv('<rect x="4" y="4" width="16" height="16" rx="5"/><path d="M12 8.500v7M8.500 12h7"/>'),
+  clock:sv('<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>'),
+  lock:sv('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+  check:sv('<path d="M5 12.500l4.500 4.500L19 7"/>'),
+  cloud:sv('<path d="M7 18h10a4 4 0 0 0 .500-7.960A6 6 0 0 0 6 11a3.500 3.500 0 0 0 1 7z"/>'),
+  user:sv('<circle cx="12" cy="8" r="4"/><path d="M4 20c1.500-4 4.500-5 8-5s6.500 1 8 5"/>'),
+  doc:sv('<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>'),
+  key:sv('<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2.500 2.500"/>'),
+  trash:sv('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),
+  tent:sv('<path d="M12 4L3 20h18zM12 12l-4 8M12 12l4 8"/>')
+});
 
 /* ======================= pizarra ======================= */
 /* Pizarra verde simple: lápiz negro, deshacer, borrar y cerrar. Los trazos se guardan en coordenadas de un ancho fijo de 1000,
@@ -243,7 +262,7 @@ function openSheet(mode){
   } else {
     const p=CUR;
     document.getElementById("sheetTitle").textContent=`Temas · ${p.short}`;
-    body.innerHTML=(ensOf(p)?`<a class="trow" href="${ensHomeHref(p)}"><span class="tn tn-p" style="background:var(--marker);color:var(--marker-ink)">⚡</span><span class="tname">Ensayos completos<small>${ensOf(p).ensayos.length} ensayos completos con puntaje</small></span><span></span></a>`:"")+p.ejes.map(e=>{const ts=p.temas.filter(t=>t.eje===e.id);if(!ts.length) return "";
+    body.innerHTML=(ensOf(p)?`<a class="trow" href="${ensHomeHref(p)}"><span class="tn tn-p" style="background:var(--marker);color:var(--marker-ink)">${ICON.flag}</span><span class="tname">Ensayos completos<small>${ensOf(p).ensayos.length} ensayos completos con puntaje</small></span><span></span></a>`:"")+p.ejes.map(e=>{const ts=p.temas.filter(t=>t.eje===e.id);if(!ts.length) return "";
       return `<h4><i style="background:${ejeColor(p,e.id)}"></i>${e.name}</h4>`+ts.map(t=>{const r=temaProgress(p,t);const [,lbl]=LEVEL[t.level];
       return `<a class="trow${t.id===curTemaId?" on":""}" href="${temaHref(p,t,"t")}"><span class="tn" style="background:${ejeColor(p,t.eje)}">${t.n}</span><span class="tname">${t.name}<small>${lbl} · ${rangeTxt(t)}</small></span>${ring(r.ok,r.n)}</a>`}).join("")}).join("")+
       `<a class="trow" href="#" data-switch><span class="tn tn-p">${ICON.swap}</span><span class="tname">Cambiar de prueba<small>Lectora, M1, M2, Ciencias, Historia</small></span><span></span></a>`;
@@ -445,7 +464,7 @@ function renderAccount(body){
   if(session&&session.completar){renderCompletar(body);return}
   if(session){
     const PANE=k=>`class="acct-p" data-p="${k}"${acctPane===k?"":" hidden"}`;
-    body.innerHTML=`<div class="acct-wrap"><nav class="acct-nav" role="tablist" aria-label="Secciones de mi cuenta"><button type="button" role="tab" data-ap="cuenta" aria-selected="${acctPane==="cuenta"}" class="${acctPane==="cuenta"?"on":""}"><span aria-hidden="true">👤</span>Mi cuenta</button><button type="button" role="tab" data-ap="datos" aria-selected="${acctPane==="datos"}" class="${acctPane==="datos"?"on":""}"><span aria-hidden="true">📄</span>Mis datos</button><button type="button" role="tab" data-ap="clave" aria-selected="${acctPane==="clave"}" class="${acctPane==="clave"?"on":""}"><span aria-hidden="true">🔑</span>Contraseña</button><button type="button" role="tab" data-ap="borrar" aria-selected="${acctPane==="borrar"}" class="${acctPane==="borrar"?"on":""} ap-danger"><span aria-hidden="true">🗑️</span>Borrar cuenta</button></nav>
+    body.innerHTML=`<div class="acct-wrap"><nav class="acct-nav" role="tablist" aria-label="Secciones de mi cuenta"><button type="button" role="tab" data-ap="cuenta" aria-selected="${acctPane==="cuenta"}" class="${acctPane==="cuenta"?"on":""}"><span aria-hidden="true">${ICON.user}</span>Mi cuenta</button><button type="button" role="tab" data-ap="datos" aria-selected="${acctPane==="datos"}" class="${acctPane==="datos"?"on":""}"><span aria-hidden="true">${ICON.doc}</span>Mis datos</button><button type="button" role="tab" data-ap="clave" aria-selected="${acctPane==="clave"}" class="${acctPane==="clave"?"on":""}"><span aria-hidden="true">${ICON.key}</span>Contraseña</button><button type="button" role="tab" data-ap="borrar" aria-selected="${acctPane==="borrar"}" class="${acctPane==="borrar"?"on":""} ap-danger"><span aria-hidden="true">${ICON.trash}</span>Borrar cuenta</button></nav>
     <div class="acct-main"><div ${PANE("cuenta")}><div class="acct-card"><span class="avatar">${esc(quien()[0].toUpperCase())}</span><div><b>${esc(session.nombre||session.usuario||"")}</b><small>${esc(session.correo||"")}</small></div></div>
     <div class="sync-box"><p id="syncLine" class="sync-line" role="status"></p>${avOn()?`<button class="btn" type="button" id="syncGo">Guardar ahora</button>`:`<button class="btn primary" type="button" id="avOnBtn">Activar</button>`}</div>
     <label class="chk"><input type="checkbox" id="logoutWipe"><span>Al cerrar sesión, borrar también mi avance de este dispositivo. <small>${avOn()?"Recomendado en computadores compartidos: queda a salvo en tu cuenta.":"Ojo: como el guardado en la cuenta está desactivado, ese avance se perdería."}</small></span></label>
@@ -872,7 +891,7 @@ function renderIntensivo(p){
     his:"65 preguntas como la PAES de Historia y Ciencias Sociales: historia de Chile y del mundo de los siglos XIX y XX, formación ciudadana, economía y habilidades de pensamiento histórico (fuentes, tiempo y multicausalidad)."};
   document.getElementById("view").innerHTML=`
   <section class="hero intens-hero">
-    <p class="hero-kicker">📝 Ensayos · ${p.short}</p>
+    <p class="hero-kicker">Ensayos de ${p.short}</p>
     <h1>Ensayos <em>PAES</em></h1>
     <p class="hero-lead">${E.ensayos.length} ensayo${E.ensayos.length>1?"s":""} completo${E.ensayos.length>1?"s":""}, armado${E.ensayos.length>1?"s":""} como la prueba real: ${N0} preguntas, ${Math.floor(E.minutos/60)} h ${E.minutos%60} min, sin ver la respuesta hasta que termines. Al final te doy ${E.conv?"tu <b>puntaje estimado</b> con la tabla oficial del DEMRE":"tu <b>porcentaje de logro</b>"} y qué temas repasar.</p>
     <div class="facts">
@@ -882,7 +901,7 @@ function renderIntensivo(p){
       <div class="fact"><b>${E.conv?"Puntaje":"% de logro"}</b>${E.conv?"con la tabla oficial":"y temas a repasar"}</div>
     </div>
   </section>
-  <a class="crear-cta" href="${L(p.id+"-crear")}"><span class="cc-i">✨</span><span><small>Pase Pro gratis si te registras antes del 31 de enero</small><b>Crea tu propio ensayo</b><em>Elige temas, dificultad y cantidad de preguntas.</em></span><span class="cc-go">→</span></a>
+  <a class="crear-cta" href="${L(p.id+"-crear")}"><span class="cc-i">${ICON.plus}</span><span><small>Pase Pro gratis si te registras antes del 31 de enero</small><b>Crea tu propio ensayo</b><em>Elige temas, dificultad y cantidad de preguntas.</em></span><span class="cc-go">→</span></a>
   ${customListHTML(p)}
   <section class="block">
     <p class="eyebrow">Tus ensayos</p>
@@ -938,7 +957,7 @@ function ensCardHTML(E,e,cur){
   const st=ensState(e), n=e.qs.length, nA=Object.keys(st.a).length, total=E.minutos*60, left=total-st.el;
   const sc=st.done?ensScore(E,e,st):null;
   const reloj=st.done?`<span class="ec-clock done"><small>Tiempo usado</small>${fmtT(st.el)}</span>`
-    :`<span class="ec-clock${left<0?" over":left<600?" low":""}"><small>${st.started?(left>=0?"Te quedan":"Pasado por"):"Duración"}</small>⏱ ${left>=0?fmtT(left):fmtT(-left)}</span>`;
+    :`<span class="ec-clock${left<0?" over":left<600?" low":""}"><small>${st.started?(left>=0?"Te quedan":"Pasado por"):"Duración"}</small>${ICON.clock} ${left>=0?fmtT(left):fmtT(-left)}</span>`;
   const estado=st.done?`<b class="ec-score">${sc.puntaje?sc.puntaje+" pts":sc.pct+"%"}</b> · ${sc.ok}/${n} correctas`
     :st.started?`En curso · ${nA}/${n} respondidas${st.mk.length?` · ${st.mk.length} ★`:""}`:`${n} preguntas · listo para empezar`;
   return `<div class="ens-card${st.done?" done":st.started?" going":""}${cur?" cur":""}">
@@ -1123,7 +1142,7 @@ function ppSel(p,extra){
   return `<div class="pp2${extra?" "+extra:""}" data-pp style="--pc:${P_COL[p.id]||"#3d7bff"}">
     <div class="pp2-main">
       <a class="pp2-arr" href="${homeHref(prev)}" aria-label="Prueba anterior: ${prev.name}" title="${prev.name}">‹</a>
-      <a class="pp2-cur" href="${homeHref(p)}" aria-current="page" title="${p.name}"><span class="pp2-ic" aria-hidden="true">${P_IC[p.id]||"📘"}</span><span class="pp2-txt"><b>${p.short}</b><small>${esc(p.tipo||p.name)}</small></span></a>
+      <a class="pp2-cur" href="${homeHref(p)}" aria-current="page" title="${p.name}"><span class="pp2-ic" aria-hidden="true">${P_IC[p.id]||ICON.book}</span><span class="pp2-txt"><b>${p.short}</b><small>${esc(p.tipo||p.name)}</small></span></a>
       <a class="pp2-arr" href="${homeHref(next)}" aria-label="Prueba siguiente: ${next.name}" title="${next.name}">›</a>
     </div>
     <nav class="pp2-row" aria-label="Cambiar de prueba">${PRUEBAS.map(x=>`<a class="pp2-dot${x===p?" on":""}" style="--dc:${P_COL[x.id]||"#3d7bff"}" href="${homeHref(x)}" title="${x.name}" aria-label="${x.name}"${x===p?' aria-current="page"':""}></a>`).join("")}</nav>
@@ -1171,7 +1190,7 @@ function renderSide(cur,tab){
 }
 function updateScore(){
   const r=pruebaProgress(CUR), tbs=document.getElementById("tbStreak");
-  if(tbs){const a=actividad().racha; tbs.hidden=false; tbs.className="tb-streak"+(a?"":" off"); tbs.innerHTML=`<i aria-hidden="true">🔥</i>${a}`; tbs.setAttribute("aria-label",a?`Racha: ${a} ${a===1?"día":"días"} estudiando. Toca para compartir tu tarjeta`:"Sin racha todavía: responde una pregunta hoy")}
+  if(tbs){const a=actividad().racha; tbs.hidden=false; tbs.className="tb-streak"+(a?"":" off"); tbs.innerHTML=`<i aria-hidden="true">${ICON.flame}</i>${a}`; tbs.setAttribute("aria-label",a?`Racha: ${a} ${a===1?"día":"días"} estudiando. Toca para compartir tu tarjeta`:"Sin racha todavía: responde una pregunta hoy")}
   repBadge();
   document.getElementById("score").innerHTML=`${ring(r.ok,r.n,26)}<span><b>${r.ok}</b><span class="long"> correctas</span> / ${r.n}</span>`;
   renderRail();
@@ -1256,8 +1275,8 @@ function tareasDe(x,nPreg,conEns,tareas){
   const nx=continueTarget(x.p), E=ensOf(x.p);
   const sinEns=!x.est||x.est.src!=="ensayo"||Date.now()-x.est.ultimo>4*86400000;
   const ens=E&&E.ensayos.find(e=>!ensState(e).done);
-  if(conEns&&sinEns&&ens) tareas.push({ic:"⏱️",t:`Haz un ensayo de ${esc(x.p.short)}`,s:x.est?"Hace más de 4 días que no mides esta prueba.":"Así sé cuánto llevas de verdad en esta prueba.",href:ensHref(ens)});
-  if(nx) tareas.push({ic:P_IC[x.p.id]||"📘",t:`${nPreg} preguntas de ${esc(x.p.short)}: ${esc(nx.name)}`,s:`Pesa ${x.w}% en tu carrera${x.est?` · vas en ~${x.est.pts} pts`:""}.`,href:temaHref(x.p,nx,temaProgress(x.p,nx).done?"p":"t")});
+  if(conEns&&sinEns&&ens) tareas.push({ic:ICON.clock,t:`Haz un ensayo de ${esc(x.p.short)}`,s:x.est?"Hace más de 4 días que no mides esta prueba.":"Así sé cuánto llevas de verdad en esta prueba.",href:ensHref(ens)});
+  if(nx) tareas.push({ic:P_IC[x.p.id]||ICON.book,t:`${nPreg} preguntas de ${esc(x.p.short)}: ${esc(nx.name)}`,s:`Pesa ${x.w}% en tu carrera${x.est?` · vas en ~${x.est.pts} pts`:""}.`,href:temaHref(x.p,nx,temaProgress(x.p,nx).done?"p":"t")});
   return tareas;
 }
 /* Plan de hoy solo para la prueba que estás viendo; null si esa prueba no pondera en tu carrera */
@@ -1277,15 +1296,15 @@ const faltaTxt=r=>r.falta.length?`Te falta medir: ${r.falta.map(x=>esc(x.p?x.p.s
 /* Tarjeta para el inicio de cada prueba */
 function metaCardHTML(p){
   const m=metaGet(), go=`href="${L("meta")}"`;
-  if(!m.cod) return `<a class="meta-card" ${go}><span class="mc-ic">🎯</span><span><small>En prueba · Puntaje para tu carrera</small><b>Elige tu carrera y te armo un plan diario</b></span>${ICON.play}</a>`;
+  if(!m.cod) return `<a class="meta-card" ${go}><span class="mc-ic">${ICON.goal}</span><span><small>En prueba · Puntaje para tu carrera</small><b>Elige tu carrera y te armo un plan diario</b></span>${ICON.play}</a>`;
   const c=metaCarrera(m);
   if(!c){loadCarreras().then(()=>{const el=document.getElementById("metaCard");if(el&&metaCarrera(metaGet())) el.outerHTML=metaCardHTML(p)}).catch(()=>{});
-    return `<a class="meta-card" id="metaCard" ${go}><span class="mc-ic">🎯</span><span><small>Tu meta</small><b>Ver mi plan de hoy</b></span>${ICON.play}</a>`}
+    return `<a class="meta-card" id="metaCard" ${go}><span class="mc-ic">${ICON.goal}</span><span><small>Tu meta</small><b>Ver mi plan de hoy</b></span>${ICON.play}</a>`}
   const r=metaCalc(c,m), ct=corteDe(c,m), gap=r.pond&&ct?Math.round(r.pond-ct):null;
-  const card=`<a class="meta-card" ${go}><span class="mc-ic">🎯</span><span><small>Tu meta · ${esc(uniCorta(CARR.u[c.u]))}</small><b>${esc(c.nombre)}</b><em>${r.pond?`Vas en ~${Math.round(r.pond)} pts${gap!==null?` · ${gap>=0?`${gap} sobre el corte 🔥`:`te faltan ${-gap}`}`:""}`:faltaTxt(r)} · ver mi plan completo</em></span>${ICON.play}</a>`;
+  const card=`<a class="meta-card" ${go}><span class="mc-ic">${ICON.goal}</span><span><small>Tu meta · ${esc(uniCorta(CARR.u[c.u]))}</small><b>${esc(c.nombre)}</b><em>${r.pond?`Vas en ~${Math.round(r.pond)} pts${gap!==null?` · ${gap>=0?`${gap} sobre el corte`:`te faltan ${-gap}`}`:""}`:faltaTxt(r)} · ver mi plan completo</em></span>${ICON.play}</a>`;
   const plan=p?metaPlanDe(c,m,p):null;
   if(!plan||!plan.length) return `<div id="metaCard">${card}</div>`;
-  return `<div id="metaCard" class="meta-hoy">${card}<p class="meta-hoy-h">📅 Hoy en ${esc(p.short)}</p><div class="meta-plan">${plan.map(t=>`<a href="${t.href}"><span class="mp-ic">${t.ic}</span><span><b>${t.t}</b><small>${t.s}</small></span>${ICON.play}</a>`).join("")}</div></div>`;
+  return `<div id="metaCard" class="meta-hoy">${card}<p class="meta-hoy-h">Hoy en ${esc(p.short)}</p><div class="meta-plan">${plan.map(t=>`<a href="${t.href}"><span class="mp-ic">${t.ic}</span><span><b>${t.t}</b><small>${t.s}</small></span>${ICON.play}</a>`).join("")}</div></div>`;
 }
 let metaFiltro=null;
 function renderMeta(){
@@ -1315,18 +1334,18 @@ function drawMeta(){
     const plan=metaPlan(c,m), dl=daysLeft();
     res=`<div class="meta-res">
       <div class="meta-big"><small>Tu puntaje ponderado estimado</small><b>${r.pond?Math.round(r.pond):"—"}</b>
-        <span>${r.pond?(gap!==null?(gap>=0?`🔥 ${gap} pts sobre el corte (${fmtCorte(ct)})`:`Te faltan <b>${-gap} pts</b> para el corte (${fmtCorte(ct)})`):"Escribe el corte del año pasado para comparar"):faltaTxt(r)}</span>
+        <span>${r.pond?(gap!==null?(gap>=0?`${gap} pts sobre el corte (${fmtCorte(ct)})`:`Te faltan <b>${-gap} pts</b> para el corte (${fmtCorte(ct)})`):"Escribe el corte del año pasado para comparar"):faltaTxt(r)}</span>
         ${r.prom!==null&&r.prom<minM?`<p class="meta-warn">Ojo: el promedio entre Lectora y M1 (~${r.prom}) está bajo el mínimo para postular (${minM}).</p>`:""}
         ${c.minp&&r.pond&&r.pond<c.minp?`<p class="meta-warn">Esta carrera pide un ponderado mínimo de ${c.minp} para postular.</p>`:""}
       </div>
       ${tabla}
-      <h2 class="meta-h">📅 Tu plan de hoy ${dl>0?`<small>quedan ${dl} días</small>`:""}</h2>
+      <h2 class="meta-h">Tu plan de hoy ${dl>0?`<small>quedan ${dl} días</small>`:""}</h2>
       ${plan.length?`<div class="meta-plan">${plan.map(t=>`<a href="${t.href}"><span class="mp-ic">${t.ic}</span><span><b>${t.t}</b><small>${t.s}</small></span>${ICON.play}</a>`).join("")}</div>`:`<p class="sub">¡Terminaste todo lo de tus pruebas! Repite ensayos para afirmar el puntaje.</p>`}
       <p class="sub meta-how">El plan cambia solo: se enfoca en las pruebas que más pesan en tu carrera y donde más puntos puedes ganar. Tu puntaje en cada prueba sale de tus últimos 3 ensayos (o de tu práctica si aún no haces ensayos) y es <b>aproximado</b>: el real depende de la tabla de ese año.</p>
     </div>`;
   }
   V.innerHTML=`<section class="meta-wrap">
-    <p class="hero-kicker">🎯 Mi meta · <span class="meta-beta">En prueba</span> · Pase Pro gratis si te registras antes del 31 de enero</p>
+    <p class="hero-kicker"><span class="meta-beta">En prueba</span> Pase Pro gratis si te registras antes del 31 de enero</p>
     <h1>¿A qué carrera <em>quieres entrar?</em></h1>
     <p class="sub">Elige tu universidad y carrera. Con las ponderaciones oficiales calculo tu puntaje estimado y te armo un plan para cada día.</p>
     <p class="meta-note">¿Aún no sabes qué carrera? <a href="${L("me-alcanza")}">Mira a cuáles te alcanza con tus puntajes →</a></p>
@@ -1342,7 +1361,7 @@ function drawMeta(){
       <p class="meta-note">NEM y Ranking salen de tus notas de enseñanza media: los ves en tu certificado del DEMRE o te los da tu colegio. El corte del año pasado ya viene cargado en casi todas las carreras (datos oficiales del Mineduc y de las universidades); si tu carrera es nueva y no lo tiene, búscalo en la página de admisión de la universidad. Tu meta se guarda <b>solo en este dispositivo</b>.</p>
     </div>
     ${c?`<p class="meta-sel"><b>${esc(c.nombre)}</b> · ${esc(CARR.u[c.u])} · ${esc(c.sede)} <small>(código ${esc(c.cod)})</small></p>`:""}
-    ${c?(ci?`<p class="meta-corte">✅ Corte del año pasado: <b>${fmtCorte(ci.v)}</b> <small>${ci.txt}${ci.url?` · <a href="${esc(ci.url)}" target="_blank" rel="noopener">fuente oficial</a>`:""}${m.corte?` · estás usando el que escribiste (${m.corte})`:""}</small></p>`
+    ${c?(ci?`<p class="meta-corte">${ICON.check} Corte del año pasado: <b>${fmtCorte(ci.v)}</b> <small>${ci.txt}${ci.url?` · <a href="${esc(ci.url)}" target="_blank" rel="noopener">fuente oficial</a>`:""}${m.corte?` · estás usando el que escribiste (${m.corte})`:""}</small></p>`
       :`<p class="meta-corte no">Todavía no tengo el corte oficial de esta carrera: escríbelo arriba si lo sabes.</p>`):""}
     ${res}
     <p class="sources">Mi meta está <b>en prueba</b>: puede tener errores. Ponderaciones: ${esc(CARR.fuente)}. Las de tu año se publican a fines de ese año; mientras tanto, estas sirven de guía. Revisa siempre la información oficial antes de postular.</p>
@@ -1410,7 +1429,7 @@ function alcFila(x){
   const c=x.c, num=x.pond?`Tu ponderado <b>${Math.round(x.pond)}</b>${c.corte>=100?` · corte <b>${fmtCorte(c.corte)}</b>`:""}`:(c.corte>=100?`Corte <b>${fmtCorte(c.corte)}</b>`:"");
   return `<li class="alc-row ${x.est}"><div class="alc-main"><b>${esc(c.nombre)}</b><small>${esc(uniCorta(CARR.u[c.u]))} · ${esc(c.sede)}</small></div>
     <div class="alc-num">${alcBadge(x)}${x.bloq?`<span class="alc-badge bloq">Bajo el mínimo para postular</span>`:""}<small>${num}</small></div>
-    <button class="btn alc-go" type="button" data-llevar="${esc(c.cod)}">🎯 Llevar a Mi meta</button></li>`;
+    <button class="btn alc-go" type="button" data-llevar="${esc(c.cod)}">${ICON.goal} Llevar a Mi meta</button></li>`;
 }
 function renderAlcanza(){
   document.body.classList.add("landing"); curTemaId=null;
@@ -1419,7 +1438,7 @@ function renderAlcanza(){
   V.innerHTML=`<section class="meta-wrap alc-wrap">
     <h1>¿A qué carreras <em>me alcanza?</em></h1>
     <p class="sub">Escribe tus puntajes y mira en qué carreras tu ponderado supera, o queda cerca, del último puntaje de corte. Sin cuenta y sin pagar.</p>
-    <p class="alc-priv"><b>🔒 Tus puntajes se quedan en tu dispositivo.</b> Se guardan solo en este navegador y no se envían a ningún servidor.</p>
+    <p class="alc-priv"><b>${ICON.lock} Tus puntajes se quedan en tu dispositivo.</b> Se guardan solo en este navegador y no se envían a ningún servidor.</p>
     <form class="meta-form alc-form" id="alcForm" autocomplete="off" novalidate>
       <div class="alc-campos">${ALC_F.map(f=>`<label>${f[1]}${f[3]?` <small>(opcional)</small>`:""}<input id="a_${f[0]}" data-k="${f[0]}" type="number" inputmode="numeric" min="100" max="1000" placeholder="${f[2]}" value="${s[f[0]]||""}" aria-describedby="e_${f[0]}"><span class="alc-err" id="e_${f[0]}" role="alert"></span></label>`).join("")}</div>
       <p class="meta-note">Con M2, Historia y Ciencias ves más carreras; sin ellas aparecen solo las que no las piden. Si una carrera acepta Historia o Ciencias, cuenta la mejor.</p>
@@ -1529,7 +1548,7 @@ function renderDesafio(){
     <div id="desRacha" class="des-racha"></div>
     <article class="des-card" id="desCard"></article>
     <div id="desDespues"></div>
-    <p class="alc-priv"><b>🔒 Tu racha se queda en tu dispositivo.</b> No hay ranking ni cuentas: se guarda solo en este navegador y no se envía a ningún servidor.</p>
+    <p class="alc-priv"><b>${ICON.lock} Tu racha se queda en tu dispositivo.</b> No hay ranking ni cuentas: se guarda solo en este navegador y no se envía a ningún servidor.</p>
   </section>`;
   appbar([{icon:"swap",label:"Pruebas",id:"abPrueba",onclick:()=>openSheet("pruebas")},{icon:"play",label:"Estudiar",href:homeHref(CUR),primary:true}]);
   desDraw(D);
@@ -1538,7 +1557,7 @@ function desDraw(D,recienRespondida){
   const E=desEstado(), {p,t,q,correct,order}=D, a=E.resp, hecho=E.hecho;
   const racha=document.getElementById("desRacha"), card=document.getElementById("desCard"), des=document.getElementById("desDespues");
   if(!card) return;
-  racha.innerHTML=`<span class="des-fuego" aria-hidden="true">🔥</span><span><b>${E.racha?`${desDias(E.racha)} de racha`:"Empieza tu racha hoy"}</b><small>${hecho?`¡Listo por hoy! Mañana hay otra pregunta.`:E.viva?"Responde hoy para no perderla.":"Responde el desafío de hoy."}${E.rec>1?` · Récord: ${desDias(E.rec)}`:""}</small></span>`;
+  racha.innerHTML=`<span class="des-fuego${E.racha?"":" off"}" aria-hidden="true">${ICON.flame}</span><span><b>${E.racha?`${desDias(E.racha)} de racha`:"Empieza tu racha hoy"}</b><small>${hecho?`¡Listo por hoy! Mañana hay otra pregunta.`:E.viva?"Responde hoy para no perderla.":"Responde el desafío de hoy."}${E.rec>1?` · Récord: ${desDias(E.rec)}`:""}</small></span>`;
   card.innerHTML=`<div class="dq">
     <div class="dq-top"><span class="dq-badge">${P_IC[p.id]||""} ${esc(p.short)} · ${esc(t.name)}</span></div>
     ${textoBlock(t,q,true)}<div class="dq-p">${wrapTables(q.p)}</div>
@@ -1557,8 +1576,8 @@ function desDraw(D,recienRespondida){
 /* Invitación corta al Desafío al terminar un ensayo o un tema (sin ventanas que tapen nada) */
 function desInvita(){
   const E=desEstado();
-  return E.hecho?`<p class="des-invita">🔥 Ya hiciste el <a href="${L("desafio")}">Desafío de hoy</a>. Racha: ${desDias(E.racha)}.</p>`
-    :`<p class="des-invita">🔥 ¿Ya hiciste el <a href="${L("desafio")}">Desafío de hoy</a>? Una pregunta, un minuto${E.viva?` y no pierdes tu racha de ${desDias(E.racha)}`:""}.</p>`;
+  return E.hecho?`<p class="des-invita">${ICON.flame} Ya hiciste el <a href="${L("desafio")}">Desafío de hoy</a>. Racha: ${desDias(E.racha)}.</p>`
+    :`<p class="des-invita">${ICON.flame} ¿Ya hiciste el <a href="${L("desafio")}">Desafío de hoy</a>? Una pregunta, un minuto${E.viva?` y no pierdes tu racha de ${desDias(E.racha)}`:""}.</p>`;
 }
 /* Bloque destacado de la portada (debajo del hero): las dos funciones nuevas */
 function promoHTML(){
@@ -1567,9 +1586,9 @@ function promoHTML(){
   const SE=semEstado(), stxt=SE.res?`Hecho: ${SE.res.ok}/${SE.res.n} esta semana`:SE.cur?"Sigue donde quedaste":`Semana ${SE.W.n}: pruébalo`;
   const arrow='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   return `<section class="lp-promo" aria-label="Herramientas gratis">
-    <a class="lp-pr lp-pr-alc" href="${L("me-alcanza")}"><span class="lp-pr-ic" aria-hidden="true">🎓</span><span class="lp-pr-b"><b>¿Me alcanza?</b><span class="lp-pr-t">Mira a qué carreras quedas.</span><em>Probar ${arrow}</em></span></a>
-    <a class="lp-pr lp-pr-des" href="${L("desafio")}"><span class="lp-pr-ic" aria-hidden="true">🔥</span><span class="lp-pr-b"><b>Desafío de hoy</b><span class="lp-pr-t">${esc(D.p.short)} · una pregunta.</span><em>${dtxt} ${arrow}</em></span></a>
-    <a class="lp-pr lp-pr-sem" href="${L("semanal")}"><span class="lp-pr-ic" aria-hidden="true">📝</span><span class="lp-pr-b"><b>Mini-ensayo</b><span class="lp-pr-t">Semanal: 10 preguntas iguales para todos.</span><em>${stxt} ${arrow}</em></span></a>
+    <a class="lp-pr lp-pr-alc" href="${L("me-alcanza")}"><span class="lp-pr-ic" aria-hidden="true">${ICON.peak}</span><span class="lp-pr-b"><b>¿Me alcanza?</b><span class="lp-pr-t">Mira a qué carreras quedas.</span><em>Probar ${arrow}</em></span></a>
+    <a class="lp-pr lp-pr-des" href="${L("desafio")}"><span class="lp-pr-ic" aria-hidden="true">${ICON.flame}</span><span class="lp-pr-b"><b>Desafío de hoy</b><span class="lp-pr-t">${esc(D.p.short)} · una pregunta.</span><em>${dtxt} ${arrow}</em></span></a>
+    <a class="lp-pr lp-pr-sem" href="${L("semanal")}"><span class="lp-pr-ic" aria-hidden="true">${ICON.week}</span><span class="lp-pr-b"><b>Mini-ensayo</b><span class="lp-pr-t">Semanal: 10 preguntas iguales para todos.</span><em>${stxt} ${arrow}</em></span></a>
   </section>`;
 }
 /* ======================= Repaso inteligente (ruta /repaso) =======================
@@ -1694,7 +1713,7 @@ function renderRepaso(){
   document.getElementById("view").innerHTML=`<section class="meta-wrap rp-wrap">
     <h1>Repaso <em>inteligente</em></h1>
     <div id="repBody"></div>
-    <p class="alc-priv"><b>🔒 Tu repaso se queda en tu dispositivo.</b> Se guarda solo en este navegador y no se envía a ningún servidor.</p>
+    <p class="alc-priv"><b>${ICON.lock} Tu repaso se queda en tu dispositivo.</b> Se guarda solo en este navegador y no se envía a ningún servidor.</p>
   </section>`;
   appbar([{icon:"swap",label:"Pruebas",id:"abPrueba",onclick:()=>openSheet("pruebas")},{icon:"play",label:"Estudiar",href:homeHref(CUR),primary:true}]);
   if(Object.keys(repGet().q).some(k=>/^g:/.test(k))&&!window.GEN_POOL) loadGen();
@@ -2030,7 +2049,7 @@ function renderSemanal(){
   document.getElementById("view").innerHTML=`<section class="meta-wrap sm-wrap">
     <h1>Mini-ensayo <em>semanal</em></h1>
     <div id="semBody"></div>
-    <p class="alc-priv"><b>🔒 Tus resultados se quedan en tu dispositivo.</b> Se guardan solo en este navegador y no se envían a ningún servidor. No hay ranking.</p>
+    <p class="alc-priv"><b>${ICON.lock} Tus resultados se quedan en tu dispositivo.</b> Se guardan solo en este navegador y no se envían a ningún servidor. No hay ranking.</p>
   </section>`;
   appbar([{icon:"swap",label:"Pruebas",id:"abPrueba",onclick:()=>openSheet("pruebas")},{icon:"play",label:"Estudiar",href:homeHref(CUR),primary:true}]);
   semDraw(); updateScore();
@@ -2153,7 +2172,8 @@ function route(){
   if(necesitaGen(h)) loadGen();
   if(!drawer.hidden) closeDrawer();
   if(!sheet.hidden) closeSheet();
-  document.body.classList.remove("gated","exam","landing","foco","en-tema"); if(window.tbClose) tbClose();
+  document.body.classList.remove("gated","exam","landing","portada","foco","en-tema","en-inicio"); if(window.tbClose) tbClose();
+  if(escParar) escParar();
   if(lecScroll){window.removeEventListener("scroll",lecScroll);lecScroll=null}
   ensStop(); ensView=null; semStop();
   if(DOCS[h]){renderDoc(h);window.scrollTo(0,0);return}
@@ -2295,8 +2315,21 @@ function planHoy(p){
     <details class="ph-set"><summary>Meta diaria: ${goal} al día</summary><div class="ph-chips" role="radiogroup" aria-label="Preguntas por día">${[5,10,15,20].map(n=>`<button type="button" class="ph-chip" role="radio" aria-checked="${n===goal}" data-meta-dia="${n}">${n} al día</button>`).join("")}</div><small class="ph-note">La meta y la racha se guardan solo en tu dispositivo.</small></details>
   </section>`;
 }
+/* El sendero: un campamento por eje y una estación por tema. Todo queda abierto; solo muestra por dónde vas. */
+function senderoHTML(p){
+  const nx=continueTarget(p), ejes=p.ejes.filter(e=>p.temas.some(t=>t.eje===e.id)); let listos=0;
+  const camps=ejes.map((e,i)=>`<section class="camp" style="--c:${ejeColor(p,e.id)};--i:${i}"><h3>${ICON.tent}<span>${e.name}</span></h3><ol>${p.temas.filter(t=>t.eje===e.id).map(t=>{
+    const r=temaProgress(p,t), completo=r.done===r.n, dom=r.ok===r.n, sig=nx===t; if(completo) listos++;
+    const est=dom?"dom":completo?"hecho":r.done?"curso":"porhacer";
+    const txt=dom?"Completo":completo?`${r.ok} de ${r.n} correctas, por repasar`:r.done?`${r.done} de ${r.n} respondidas`:sig?"Parte por acá":"Por hacer";
+    return `<li class="est ${est}${sig?" sigue":""}"><a href="${temaHref(p,t,r.done?"p":"t")}"${sig?' aria-current="step"':""}><span class="est-m" style="--f:${r.n?Math.round(r.done/r.n*100):0}" aria-hidden="true">${completo?ICON.check:""}</span><span class="est-t">${sig?`<em>Sigue aquí</em>`:""}<b>${t.n}. ${t.name}</b><small>${txt}</small></span></a></li>`}).join("")}</ol></section>`).join("");
+  return `<section class="sendero" aria-labelledby="sdH">
+    <div class="sd-head"><h2 id="sdH">Tu sendero</h2><p>${listos?`${listos} de ${p.temas.length} temas subidos`:`${p.temas.length} temas, parte por el que quieras`}</p></div>
+    <div class="sd-camps" style="--n:${ejes.length}">${camps}</div>
+  </section>`;
+}
 function renderInicio(p){
-  curTemaId=null; renderSide("inicio");
+  curTemaId=null; document.body.classList.add("en-inicio"); renderSide("inicio");
   document.getElementById("crumb").textContent=p.name;
   const d=daysLeft(), nx=continueTarget(p);
   const legend=p.ejes.map(e=>`<span><i style="background:${ejeColor(p,e.id)}"></i>${e.name}</span>`).join("");
@@ -2306,20 +2339,17 @@ function renderInicio(p){
   ${ppSel(p,"pp2-m")}
   <section class="hero ini-hero">
     <header class="ini-head">
-      <p class="hero-kicker eyebrow">${p.kicker}</p>
       <h1>${p.h1}</h1>
     </header>
     ${planHoy(p)}
     ${metaCardHTML(p)}
-    ${intensivaHTML(p,d)}
-    <button class="btn" type="button" id="heroSwitch">${ICON.swap} Cambiar de prueba</button>
   </section>
+  ${senderoHTML(p)}
+  ${intensivaHTML(p,d)}
   ${resumenStrip(p)}
 
-  <section class="block">
-    <h2>Tus temas, por prioridad</h2>
-    <div class="rank-list">${p.priority.map((t,i)=>{const [cls,lbl]=LEVEL[t.level];const r=temaProgress(p,t);
-      return `<a class="rcard" href="${temaHref(p,t,"t")}"><span class="rk">${i+1}</span><span><span class="nm">${t.n}. ${t.name}</span><span class="meta"><span class="chip ${cls}">${lbl}</span>${meter(p,t.mid)} ${rangeTxt(t)}</span></span>${ring(r.ok,r.n)}</a>`}).join("")}</div>
+  <details class="block radar-d">
+    <summary><span><b>Más datos: qué sale y cuánto</b></span></summary>
     <div class="panel pred-wrap"><table class="pred">
       <thead><tr><th></th><th>Tema</th><th>${p.invCol}</th><th>Estimación</th><th>Prioridad</th><th>Tu avance</th></tr></thead>
       <tbody>${p.priority.map((t,i)=>{const [cls,lbl]=LEVEL[t.level];const r=temaProgress(p,t);return `<tr>
@@ -2328,10 +2358,6 @@ function renderInicio(p){
         <td><span class="chip ${cls}">${lbl}</span></td>
         <td class="prog${r.ok===r.n?" done":""}">${r.ok}/${r.n}</td></tr>`}).join("")}</tbody>
     </table></div>
-  </section>
-
-  <details class="block radar-d">
-    <summary><span><b>Más datos: qué sale y cuánto</b></span></summary>
     <div class="facts">${p.facts.map(([b,s])=>`<div class="fact"><b>${b}</b>${s}</div>`).join("")}</div>
     <p class="sub">"${p.invCol}" es lo que salió en la PAES de Invierno de esa fecha; la estimación para la próxima PAES es mía, basada en las pruebas oficiales.</p>
     <div class="panel">
@@ -2353,7 +2379,6 @@ function renderInicio(p){
     ${ensayosList(p,"Ensayos oficiales DEMRE para descargar")}
     <p class="sources" style="margin-top:14px;max-width:820px">Fuentes: temarios oficiales y pruebas publicadas por el DEMRE. Las preguntas y textos de este cuaderno son originales, al estilo PAES.</p>
   </details>`;
-  document.getElementById("heroSwitch").onclick=()=>openSheet("pruebas");
   if(avAsk){document.getElementById("avYes").onclick=()=>{store.set(AV_OK,true);document.querySelector(".av-banner").remove();syncNow(true)};
     document.getElementById("avNo").onclick=()=>{store.set(AV_OK,"no");document.querySelector(".av-banner").remove()}}
   appbar([
@@ -2418,7 +2443,7 @@ function renderCrear(p){
     const ia=IA_ON; if(ia&&![5,10,20,30,45,65].includes(S.n)) S.n=10;
     const a=ia?99:avail(), n=ia?S.n:Math.min(S.n,a), min=Math.max(5,Math.round(n*segQ/60/5)*5);
     document.getElementById("view").innerHTML=`
-    <section class="hero crear-hero"><p class="hero-kicker">✨ Pase Pro gratis si te registras antes del 31 de enero</p><h1>Crea tu <em>ensayo</em></h1>
+    <section class="hero crear-hero"><p class="hero-kicker">Pase Pro gratis si te registras antes del 31 de enero</p><h1>Crea tu <em>ensayo</em></h1>
       <p class="hero-lead">Elige la prueba, los temas, la dificultad y cuántas preguntas quieres. Se arma al tiro, con cronómetro y corrección al final. Sin límites: crea todos los que quieras.</p></section>
     <div class="crear">
       <div class="cr-step"><h3><span>1</span> Prueba</h3><div class="cr-pills">${PRUEBAS.filter(x=>crearPool(x.id).length).map(x=>`<a class="cr-pill${x===p?" on":""}" href="${L(x.id+"-crear")}">${P_IC[x.id]||""} ${x.short}</a>`).join("")}</div></div>
@@ -2428,8 +2453,8 @@ function renderCrear(p){
             return `<label class="cr-tema${S.temas.has(t.id)?" on":""}"><input type="checkbox" data-t="${t.id}"${S.temas.has(t.id)?" checked":""}><span>${t.n}. ${esc(t.name)}</span></label>`}).join("")}</div>`}).join("")}</div>
       <div class="cr-step"><h3><span>3</span> Cantidad de preguntas</h3><div class="cr-pills">${[5,10,20,30,45,65].map(x=>`<button class="cr-pill${S.n===x?" on":""}" type="button" data-n="${x}"${!ia&&x>a&&x>10?" disabled":""}>${x}</button>`).join("")}</div>
         <p class="cr-note">${ia?"La IA escribe preguntas nuevas de los temas que elegiste y otra IA las revisa antes de dártelas. Tarda unos 20 segundos (hasta 1 minuto con 45 o 65 preguntas). Máximo 10 ensayos con IA al día.":a?(a>=S.n?"Cada ensayo sale distinto: se arma al azar con los temas que marcaste y primero usa las preguntas que aún no has visto.":"Con lo que elegiste alcanzan pocas preguntas: marca más temas u otra dificultad para ensayos más largos."):"No hay preguntas con esa combinación: elige más temas u otra dificultad."}</p></div>
-      <div class="cr-go"><div><b>${n} preguntas</b><span>⏱ ${min} min · como en la PAES, ~${Math.round(segQ/6)/10} min por pregunta</span></div>
-        <button class="btn primary lp-big" type="button" id="crGo"${n&&S.temas.size&&!(ia&&accountsOn()&&!session)?"":" disabled"}>✨ Generar ensayo</button></div>
+      <div class="cr-go"><div><b>${n} preguntas</b><span>${ICON.clock} ${min} min · como en la PAES, ~${Math.round(segQ/6)/10} min por pregunta</span></div>
+        <button class="btn primary lp-big" type="button" id="crGo"${n&&S.temas.size&&!(ia&&accountsOn()&&!session)?"":" disabled"}>Generar ensayo</button></div>
     </div>
     ${customListHTML(p)}`;
     document.querySelectorAll("[data-t]").forEach(c=>c.onchange=()=>{c.checked?S.temas.add(c.dataset.t):S.temas.delete(c.dataset.t);draw()});
@@ -2511,7 +2536,14 @@ async function generarIA(p,S,n,min){
 /* Se muestra a quien entra por primera vez (sin prueba elegida) y en #portada.
    Todo lo que dice es real: las cifras se calculan con el contenido del sitio. */
 const P_COL={cl:"#ff8fa3",m1:"#8fb4ff",m2:"#b9a3ff",bio:"#7fe3a8",fis:"#ffb07a",qui:"#7fdbe8",his:"#ff9ccf"};
-const P_IC={cl:"📖",m1:"🔢",m2:"📐",bio:"🧬",fis:"🧲",qui:"🧪",his:"🌎"};
+const P_IC={
+  cl:sv('<path d="M12 7C10 5.300 7 4.800 4 5.500v12.800c3-.500 6 0 8 1.700 2-1.700 5-2.200 8-1.700V5.500c-3-.700-6-.200-8 1.500zM12 7v13"/>'),
+  m1:sv('<path d="M4 4v16h16M7 16c3 0 3.500-9 6.500-9s2.500 6 6 6"/>'),
+  m2:sv('<path d="M4 4v16h16zM8 16h4.500L8 11.500z"/>'),
+  bio:sv('<path d="M5 19C5 10 10.500 5 20 5c0 9.500-5 14-13 14zM5 19c2.500-4.500 5.500-7 9.500-9"/>'),
+  fis:sv('<circle cx="12" cy="12" r="1.800"/><ellipse cx="12" cy="12" rx="9.500" ry="3.800" transform="rotate(35 12 12)"/><ellipse cx="12" cy="12" rx="9.500" ry="3.800" transform="rotate(-35 12 12)"/>'),
+  qui:sv('<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.800 3h10.400a2 2 0 0 0 1.800-3l-5-9V3M7.500 15h9"/>'),
+  his:sv('<path d="M3 9l9-5 9 5zM6 9v9M10 9v9M14 9v9M18 9v9M3 20h18"/>')};
 let _stats=null;
 function siteStats(){
   if(_stats) return _stats;
@@ -2536,7 +2568,7 @@ function demoHTML(){
     <div class="dq-opts">${order.map((oi,pos)=>{let c="";if(a!==null){c=oi===correct?" right":(oi===a?" wrong":" dim")}
       return `<button class="opt${c}" type="button" data-doi="${oi}"${a!==null?" disabled":""}><span class="L">${LETTERS[pos]}</span><span>${q.o[oi]}</span></button>`}).join("")}</div>
     ${a!==null?`<div class="feedback ${a===correct?"ok":"no"}"><span class="verdict">${a===correct?"¡Correcta!":`Casi. La respuesta es la ${LETTERS[order.indexOf(correct)]}.`}</span><span>${q.ex}</span></div>
-      <div class="dq-act">${demo.k<demo.ids.length-1?`<button class="btn primary" type="button" id="dqNext">Otra pregunta →</button>`:`<a class="btn primary" href="${homeHref(p)}">Seguir practicando ${p.short} →</a>`}<a class="btn" href="${temaHref(p,t,"t")}">Ver la lección</a></div>`
+      <div class="dq-act">${demo.k<demo.ids.length-1?`<button class="btn primary" type="button" id="dqNext">Otra pregunta</button>`:`<a class="btn primary" href="${homeHref(p)}">Seguir practicando ${p.short}</a>`}<a class="btn" href="${temaHref(p,t,"t")}">Ver la lección</a></div>`
     :`<p class="dq-hint">Toca una alternativa: te corregimos al tiro y te explicamos por qué.</p>`}`;
 }
 function demoBind(){
@@ -2545,32 +2577,91 @@ function demoBind(){
   box.querySelectorAll("[data-doi]").forEach(b=>b.onclick=()=>{demo.ans=+b.dataset.doi;demoBind()});
   const nx=document.getElementById("dqNext"); if(nx) nx.onclick=()=>{demo.k++;demo.ans=null;demoBind()};
 }
+/* ======================= PORTADA: la cordillera al atardecer =======================
+   El paisaje es SVG propio (sin imágenes que descargar). Capas con parallax muy leve y nubes lentas: solo se anima transform y opacity,
+   se pausa fuera de pantalla o con la pestaña oculta, y queda quieto con "reducir movimiento". */
+function escenaHTML(d){
+  const est=[[90,40,1.4],[180,110,1],[255,30,1.1],[340,86,1.5],[430,24,1],[505,134,1],[585,58,1.3],[665,16,1],[742,96,1.1],[828,44,1.5],[905,128,1],[975,22,1.1],[1060,80,1.3],[1135,38,1],[1215,116,1.4],[1290,54,1],[1375,100,1.2],[388,160,.9],[790,162,.9],[1170,176,.9]];
+  return `<div class="esc">
+    <svg aria-hidden="true" class="esc-estrellas" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMin slice">${est.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}</svg>
+    <i class="esc-nube n1" aria-hidden="true"></i><i class="esc-nube n2" aria-hidden="true"></i>
+    <div class="sol-capa" data-par="0.22"><p class="sol">${d>0?`<b>${d}</b><span>días para la PAES</span>`:`<span>PAES a fines de noviembre</span>`}</p></div>
+    <div class="esc-capa" aria-hidden="true" data-par="0.13"><svg viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax slice">
+      <path fill="#7b5282" d="M0 196L90 118 150 158 230 78 300 150 400 204 470 150 560 92 640 140 700 112 780 176 860 204 940 128 1040 72 1120 138 1200 100 1300 170 1440 118V320H0z"/>
+      <path fill="#f6dcd8" opacity=".78" d="M205 104L230 78 257 106 245 100 233 112 221 101zM536 118L560 92 589 118 575 113 563 124 550 114zM1013 98L1040 72 1069 100 1055 95 1043 107 1029 96zM68 137L90 118 112 135 100 132 90 143 80 134zM1180 116L1200 100 1224 118 1212 114 1201 124 1192 114z"/></svg></div>
+    <div class="esc-capa" aria-hidden="true" data-par="0.08"><svg viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax slice">
+      <path fill="#553b70" d="M0 244C80 206 140 196 220 226S340 262 420 244C520 206 600 186 690 222S830 250 900 238C1000 196 1080 184 1160 216S1340 214 1440 198V320H0z"/></svg></div>
+    <div class="esc-capa" aria-hidden="true" data-par="0.03"><svg viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax slice">
+      <path fill="#33264f" d="M0 290C140 262 240 258 340 280S470 290 530 272C570 258 600 232 640 232S760 296 880 292 1080 268 1200 290 1380 270 1440 262V320H0z"/>
+      <path class="esc-huella" d="M452 322C530 308 488 290 556 281S566 262 608 252 628 238 640 233"/>
+      <path class="esc-mastil" d="M640 232V199"/><path class="esc-bandera" d="M641 200L666 207 641 215z"/>
+      <g class="esc-araucaria"><path d="M316 283L317 243H319L320 283zM294 254Q306 237 318 238Q330 237 342 254Q330 246 318 248Q306 246 294 254zM303 240Q310 227 318 228Q326 227 333 240Q325 234 318 236Q311 234 303 240zM354.6 289.4L355.3 262.2H356.7L357.4 289.4zM339.7 269.6Q347.8 258.1 356 258.8Q364.2 258.1 372.3 269.6Q364.2 264.2 356 265.6Q347.8 264.2 339.7 269.6zM345.8 260.1Q350.6 251.3 356 252Q361.4 251.3 366.2 260.1Q360.8 256 356 257.4Q351.2 256 345.8 260.1zM1238.3 293.7L1239.1 259.3H1240.9L1241.7 293.7zM1219.4 268.8Q1229.7 254.2 1240 255Q1250.3 254.2 1260.6 268.8Q1250.3 261.9 1240 263.6Q1229.7 261.9 1219.4 268.8zM1227.1 256.7Q1233.1 245.6 1240 246.4Q1246.9 245.6 1252.9 256.7Q1246 251.6 1240 253.3Q1234 251.6 1227.1 256.7z"/></g></svg></div>
+    <div class="esc-suelo"></div>
+  </div>`;
+}
+let escParar=null;
+function escenaIniciar(){
+  if(escParar) escParar();
+  const hero=document.querySelector(".lp-hero"); if(!hero) return;
+  const capas=[...hero.querySelectorAll("[data-par]")];
+  let visto=true, raf=0;
+  const pintar=()=>{raf=0; const y=Math.min(window.scrollY,500); capas.forEach(c=>c.style.transform=y?`translate3d(0,${(y*c.dataset.par).toFixed(1)}px,0)`:"")};
+  const bajar=()=>{if(visto&&!raf) raf=requestAnimationFrame(pintar)};
+  const pausa=()=>hero.classList.toggle("quieta",!visto||document.hidden);
+  const io="IntersectionObserver" in window?new IntersectionObserver(es=>{visto=es[0].isIntersecting;pausa()}):null; if(io) io.observe(hero);
+  document.addEventListener("visibilitychange",pausa);
+  if(!matchMedia("(prefers-reduced-motion:reduce)").matches) window.addEventListener("scroll",bajar,{passive:true});
+  escParar=()=>{if(io) io.disconnect(); document.removeEventListener("visibilitychange",pausa); window.removeEventListener("scroll",bajar); escParar=null};
+}
+/* Siete cerros: cada prueba tiene su silueta y su color. El sendero marcado muestra el avance real de la persona. */
+const CERROS={
+  cl:["M0 96V74C22 64 42 70 60 48S84 24 94 24s24 24 40 36 20 6 26 8V96z",[[18,87],[46,80],[36,70],[64,56],[60,45],[82,34],[94,24]]],
+  m1:["M0 96V80L34 56 46 64 86 18 106 46 120 38 160 76V96z",[[28,87],[60,76],[52,64],[76,50],[70,40],[86,18]]],
+  m2:["M0 96V76L40 36 62 56 102 14 160 82V96z",[[30,87],[66,74],[58,62],[86,48],[82,36],[102,14]]],
+  bio:["M0 96V84C32 82 46 34 82 32S128 76 160 82V96z",[[26,87],[62,80],[46,70],[76,56],[64,44],[82,32]]],
+  fis:["M0 96V84C32 78 54 54 68 26L76 31 84 23 92 31 98 27C110 54 130 78 160 84V96z",[[28,87],[64,78],[52,68],[76,54],[70,42],[84,23]]],
+  qui:["M0 96V78L30 70 54 34H88L100 46 114 40 142 74 160 78V96z",[[30,87],[58,78],[44,66],[68,54],[60,44],[74,34]]],
+  his:["M0 96V68L24 54 40 62 60 44 76 52 112 16 134 42 148 38 160 46V96z",[[36,87],[76,74],[66,62],[96,48],[90,36],[112,16]]]
+};
+function cerroSVG(id,f){
+  const [d,t]=CERROS[id]||CERROS.m1, seg=[]; let tot=0;
+  for(let i=1;i<t.length;i++){const l=Math.hypot(t[i][0]-t[i-1][0],t[i][1]-t[i-1][1]); seg.push(l); tot+=l}
+  let resto=tot*Math.max(0,Math.min(1,f)), hecho=[t[0]], pos=t[0];
+  for(let i=0;i<seg.length&&resto>0;i++){const k=Math.min(1,resto/seg[i]); pos=[t[i][0]+(t[i+1][0]-t[i][0])*k,t[i][1]+(t[i+1][1]-t[i][1])*k]; hecho.push(pos); resto-=seg[i]}
+  const pts=a=>a.map(x=>x.map(n=>n.toFixed(1)).join(",")).join(" "), c=t[t.length-1];
+  return `<svg viewBox="0 0 160 96" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path class="co-cerro" d="${d}"/><polyline class="co-ruta" points="${pts(t)}"/>
+    ${f>0?`<polyline class="co-hecho" points="${pts(hecho)}"/>`:""}<path class="co-mastil" d="M${c[0]} ${c[1]}v-13"/><path class="co-bandera${f>=1?" si":""}" d="M${c[0]} ${c[1]-13}l11 3.500-11 3.500z"/><circle class="co-yo" cx="${pos[0].toFixed(1)}" cy="${pos[1].toFixed(1)}" r="4.500"/></svg>`;
+}
 function renderPortada(){
-  document.body.classList.add("landing"); curTemaId=null;
+  document.body.classList.add("landing","portada"); curTemaId=null;
   document.getElementById("crumb").textContent="Inicio"; document.title=`${SITE.name} · Preu online gratis para la PAES`;
-  const S=siteStats(), d=daysLeft(), arrow='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  const d=daysLeft();
   const SN={cl:"Lectora",m1:"Matemática 1",m2:"Matemática 2",bio:"Biología",fis:"Física",qui:"Química",his:"Historia"};
-  const pruebas=PRUEBAS.map(p=>{const r=pruebaProgress(p),pct=r.n?Math.round(r.done/r.n*100):0;
-    return `<a class="lp-p" style="--pc:${P_COL[p.id]||"var(--accent)"}" href="${homeHref(p)}" title="${esc(p.name)}"><span class="lp-p-ic">${P_IC[p.id]||"📘"}</span><span class="lp-p-t"><b>${esc(p.short)}</b><small>${esc(SN[p.id]||p.name)}</small></span>${pct?`<span class="lp-p-pct" aria-label="${pct}% avanzado">${pct}%</span><i style="--w:${pct}%"></i>`:""}</a>`}).join("");
+  const cerros=PRUEBAS.map(p=>{const r=pruebaProgress(p),f=r.n?r.done/r.n:0,pct=r.done?Math.max(1,Math.round(f*100)):0;
+    return `<a class="cerro" style="--pc:${P_COL[p.id]||"var(--accent)"}" href="${homeHref(p)}" title="${esc(p.name)}"><span class="cerro-t"><span class="cerro-ic">${P_IC[p.id]||ICON.book}</span><span><b>${esc(p.short)}</b><small>${esc(SN[p.id]||p.name)}</small></span></span>${cerroSVG(p.id,f)}<span class="cerro-p">${pct?`Llevas ${pct}%`:"Por subir"}</span></a>`}).join("");
   const nx=continueTarget(CUR), vuelve=pruebaProgress(CUR).done>0&&nx;
-  const cta=vuelve?`<a class="btn primary lp-big" href="${temaHref(CUR,nx,temaProgress(CUR,nx).done?"p":"t")}">Seguir donde quedé ${arrow}</a>`:`<a class="btn primary lp-big" href="#pruebas">Elegir mi prueba y empezar ${arrow}</a>`;
+  const cta=vuelve?`<a class="btn primary lp-big" href="${temaHref(CUR,nx,temaProgress(CUR,nx).done?"p":"t")}">Seguir donde quedé</a>`:`<a class="btn primary lp-big" href="#pruebas">Elegir mi prueba</a>`;
   document.getElementById("view").innerHTML=`
   <section class="lp-hero">
+    ${escenaHTML(d)}
     <div class="lp-copy">
-      <p class="lp-badge"><span aria-hidden="true"></span>${d>0?`PAES 2027 · quedan <b>${d} días</b>`:"PAES 2027 · fines de noviembre"}</p>
-      <h1>Estudia para la PAES 2027 <em>un poco cada día</em></h1>
-      <p class="lp-lead">Lecciones, práctica y ensayos con reloj. Gratis.</p>
+      <h1>Un tramo cada día hasta la PAES</h1>
+      <p class="lp-lead">Lecciones, práctica y ensayos con reloj para la PAES 2027. Gratis.</p>
       <div class="lp-cta">${cta}<a class="lp-link" href="#demo">Probar una pregunta</a></div>
     </div>
-    ${promoHTML()}
+    <div class="lp-cielo" aria-hidden="true"></div>
+    <div class="lp-demo" id="demo"><h2 class="lp-demo-t">Prueba una ahora, sin registrarte</h2><div id="demoQ" class="dq"></div></div>
   </section>
+  <div class="lp-wrap">
+  ${promoHTML()}
   <section class="lp-block" id="pruebas">
     <h2>Elige tu prueba</h2>
-    <div class="lp-grid">${pruebas}<a class="lp-p lp-new" href="${L(CUR.id+"-crear")}"><span class="lp-p-ic">✨</span><span class="lp-p-t"><b>Crea tu ensayo</b></span></a><a class="lp-p lp-new" href="${L("meta")}"><span class="lp-p-ic">🎯</span><span class="lp-p-t"><b>Mi meta</b></span></a></div>
+    <p class="lp-sub">Cada prueba es un cerro. El sendero marca cuánto llevas subido.</p>
+    <div class="cerros">${cerros}<div class="lp-mas"><a href="${L(CUR.id+"-crear")}">${ICON.plus}<span>Crea tu ensayo</span></a><a href="${L("meta")}">${ICON.goal}<span>Mi meta</span></a></div></div>
   </section>
-  <section class="lp-two" id="como">
-    <ol class="lp-flow" aria-label="Cómo se estudia"><li><b>1</b>Lee una lección corta</li><li><b>2</b>Practica y corrige al tiro</li><li><b>3</b>Mide tu avance con ensayos</li></ol>
-    <div class="lp-demo" id="demo"><p class="lp-demo-t">Pregunta de prueba · sin registrarte</p><div id="demoQ" class="dq"></div></div>
+  <section class="lp-block" id="como">
+    <h2>Cómo se sube</h2>
+    <ol class="lp-flow"><li><b>Lee una lección corta</b><span>Con ejemplos, de lo básico a nivel PAES.</span></li><li><b>Practica y corrige al tiro</b><span>Cada respuesta viene explicada.</span></li><li><b>Mide tu avance con ensayos</b><span>Con reloj, como el día de la prueba.</span></li></ol>
   </section>
   ${planesHTML()}
   <section class="lp-block" id="dudas">
@@ -2582,8 +2673,9 @@ function renderPortada(){
       <details><summary>Falta mucho, ¿me sirve empezar ya?</summary><p>Sí. Parte por los temas que más salen, haz un ensayo cada 1 o 2 semanas y, cerca de la prueba, uno cada 2 o 3 días.</p></details>
       <details id="nosotros"><summary>¿Quiénes somos?</summary><p>${esc(SITE.name)} es un proyecto independiente y gratuito, hecho en Chile. Pedimos solo nombre, correo y contraseña, no guardamos tu IP y no hay anuncios sobre el contenido. <a href="${L("privacidad")}">Ver la política</a>.${validContact()?` ¿Ideas o errores? ${contactHTML()}.`:""}</p></details>
     </div>
-  </section>`;
-  demoBind();
+  </section>
+  </div>`;
+  demoBind(); escenaIniciar();
   appbar([
     {icon:"swap",label:"Pruebas",id:"abPrueba",onclick:()=>openSheet("pruebas")},
     {icon:"play",label:"Empezar",href:homeHref(CUR),primary:true}
@@ -2603,27 +2695,11 @@ function planesHTML(){
         <a class="btn wide" href="#pruebas">Abrir mi cuaderno</a></div>
       <div class="plan pro"><p class="plan-k">Pase Pro <span class="pro-tag">Gratis hasta el 31 ene</span></p><p class="plan-price"><b><s>$5.990</s> $0</b><span>pago único</span></p>
         <ul>${pro.map(x=>`<li>${x}</li>`).join("")}</ul>
-        <a class="btn primary wide" href="${L(CUR.id+"-crear")}">✨ Crea tu ensayo</a></div>
+        <a class="btn primary wide" href="${L(CUR.id+"-crear")}">Crea tu ensayo</a></div>
     </div>
   </section>`;
 }
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-lpstart]")) openSheet("pruebas")});
-/* Animaciones suaves de entrada (solo opacidad y transform). Se apagan con "reducir movimiento". Nada se guarda. */
-(function(){
-  const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
-  if(reduce||!("IntersectionObserver" in window)||!("MutationObserver" in window)) return;
-  document.documentElement.classList.add("js-rv");
-  const SEL=".lp-hero .lp-copy>*,.lp-pr,.lp-p,.lp-flow li,.lp-demo,.plan,.lp-faq details,.plan-hoy,.meta-card,.intensiva .int-card,.rcard,.ens-card,.crear-cta,.tema-head,.tabs,.cr-step,.res-main,.res-next,.res-det,.alc-row,.des-card,.des-racha,.meta-form,.alc-form,.q,.summary,.rs-strip .rs-card,.side-now,.hist";
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in"); io.unobserve(e.target)}}),{rootMargin:"0px 0px -6% 0px",threshold:.05});
-  let q=0;
-  const run=()=>{q=0; const v=document.getElementById("view"); if(!v) return;
-    v.querySelectorAll(SEL).forEach(el=>{if(el.classList.contains("rv")) return;
-      const sib=[...el.parentElement.children].filter(x=>x.matches(SEL)), k=Math.min(sib.indexOf(el),9);
-      el.style.setProperty("--d",(k*55)+"ms"); el.classList.add("rv"); io.observe(el)})};
-  const start=()=>{const v=document.getElementById("view"); if(!v) return;
-    new MutationObserver(()=>{if(!q) q=requestAnimationFrame(run)}).observe(v,{childList:true}); run()};
-  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start); else start();
-})();
 /* Menú de arriba: "Más" (escritorio) y hamburguesa (pantallas medianas y páginas de estudio) */
 (function(){
   const nav=()=>document.getElementById("tbNav"), mb=()=>document.getElementById("tbMenu"), mo=()=>document.getElementById("tbMore");
@@ -2668,7 +2744,7 @@ function rsAvance(p,full){
 function rsRitmo(){
   const a=actividad(), mx=Math.max(1,...a.semana.map(x=>x.n));
   return `<div class="rs-card"><h4>Tu ritmo</h4>
-    <p class="rs-num"><b>${a.racha}</b> ${a.racha===1?"día seguido":"días seguidos"} estudiando${a.racha>=3?" 🔥":""}</p>
+    <p class="rs-num"><b>${a.racha}</b> ${a.racha===1?"día seguido":"días seguidos"} estudiando</p>
     <div class="rs-week" role="img" aria-label="Actividad de los últimos 7 días: ${a.semana.map(x=>x.n).join(", ")}">${a.semana.map(x=>`<span class="${x.hoy?"hoy":""}"><i style="height:${Math.max(x.n?12:3,Math.round(x.n/mx*100))}%"></i><small>${x.l}</small></span>`).join("")}</div>
     <small class="rs-note">${a.hoy?`Hoy llevas ${a.hoy} ${a.hoy===1?"respuesta":"respuestas"}. ¡Bien!`:"Hoy aún no practicas: una pregunta basta para seguir la racha."}</small>
   </div>`;
@@ -2717,7 +2793,7 @@ function intensivaHTML(p,d){
       <em>${pend?`Te quedan ${pend} ensayo${pend>1?"s":""}. Los días sin ensayo, corrige errores 30 minutos.`:"Rehaz los temas en rojo de tus ensayos y descansa la víspera."}</em></div>`}
   const otras=PRUEBAS.filter(x=>x!==p&&ensOf(x)).map(x=>{const E2=ensOf(x),dn=E2.ensayos.filter(e=>ensState(e).done).length;return `<a href="${ensHomeHref(x)}">${x.short} <small>${dn}/${E2.ensayos.length}</small></a>`}).join("");
   return `<section class="intensiva" aria-labelledby="intH">
-    <h2 id="intH" class="sr-only">Práctica intensiva</h2>
+    <h2 id="intH">La cumbre: los ensayos</h2>
     <div class="int-grid">${ensCard}</div>
     ${otras?`<nav class="int-otras" aria-label="Ensayos de otras pruebas"><span>Ensayos de otras pruebas:</span>${otras}</nav>`:""}
   </section>`;
@@ -2749,7 +2825,7 @@ function renderTema(p,t,tab){
   const freq=t.freq||(t.inv===0&&t.level==="nuevo"?"Contenido nuevo":`${t.range} preguntas esperadas`);
   document.getElementById("view").innerHTML=`
   <header class="tema-head th-${tab}" style="--band:${ejeColor(p,t.eje)}">
-    <div class="th-top"><p class="eje">${p.short} · ${eje.name} · tema ${t.n} de ${p.temas.length}</p>${FOCO_BTN}</div>
+    <div class="th-top"><p class="eje">${ICON.tent}<span>${eje.name}, tema ${t.n} de ${p.temas.length}</span></p>${FOCO_BTN}</div>
     <h2>${t.name}</h2>
     <div class="chips"><span class="chip ${cls}">${lbl}</span><span class="chip aveces">${freq}</span>${t.book?`<span class="chip libro">${t.book}</span>`:""}</div>
     <p class="tema-intro">${t.intro}</p>
@@ -2825,13 +2901,13 @@ let toastT=0;
 function celebra(msg,confeti){
   let t=document.getElementById("toast");
   if(!t){t=document.createElement("div");t.id="toast";t.className="toast";t.setAttribute("role","status");t.setAttribute("aria-live","polite");document.body.appendChild(t);t.addEventListener("click",()=>{t.classList.remove("on")})}
-  t.innerHTML=`<span class="toast-ic" aria-hidden="true">${confeti?"🎉":"✓"}</span><span>${msg}</span>`; t.classList.remove("on"); void t.offsetWidth; t.classList.add("on");
+  t.innerHTML=`<span class="toast-ic${confeti?" cima":""}" aria-hidden="true">${confeti?ICON.flag:ICON.check}</span><span>${msg}</span>`; t.classList.remove("on"); void t.offsetWidth; t.classList.add("on");
   clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("on"),4200);
-  if(confeti&&!matchMedia("(prefers-reduced-motion:reduce)").matches){
+  if(confeti&&!matchMedia("(prefers-reduced-motion:reduce)").matches){   /* pocos banderines, una sola vez */
     const c=document.createElement("div"); c.className="confetti"; c.setAttribute("aria-hidden","true");
-    const col=["#5ad3c4","#6fd3ff","#ffa62b","#ff8a70","#d9b8ff","#6ad7a0"];
-    c.innerHTML=Array.from({length:28},(_,i)=>`<i style="--x:${(Math.random()*100).toFixed(1)}%;--dx:${(Math.random()*160-80).toFixed(0)}px;--r:${(Math.random()*720-360).toFixed(0)}deg;--d:${(.9+Math.random()*.9).toFixed(2)}s;--w:${(Math.random()*.25).toFixed(2)}s;background:${col[i%col.length]}"></i>`).join("");
-    document.body.appendChild(c); setTimeout(()=>c.remove(),2400);
+    const col=["#ffb48a","#ffd98a","#7fe3c4","#ff8fa3","#b9a3ff"];
+    c.innerHTML=Array.from({length:14},(_,i)=>`<i style="--x:${(8+Math.random()*84).toFixed(1)}%;--dx:${(Math.random()*90-45).toFixed(0)}px;--r:${(Math.random()*260-130).toFixed(0)}deg;--d:${(1.3+Math.random()*.8).toFixed(2)}s;--w:${(Math.random()*.3).toFixed(2)}s;background:${col[i%col.length]}"></i>`).join("");
+    document.body.appendChild(c); setTimeout(()=>c.remove(),2600);
   }
 }
 /* ¿Esta respuesta hizo cumplir la meta de hoy? (cuenta lo que ya se guarda: la hora de cada respuesta) */
@@ -2915,6 +2991,12 @@ function showQ(p,t){
   ]);
 }
 
+/* Mini tramo del sendero: la estación recién hecha y la que viene */
+function tramoHTML(p,t){
+  const k=p.temas.indexOf(t), r=temaProgress(p,t), sig=p.temas[k+1], ant=p.temas[k-1];
+  const punto=(x,cls)=>{if(!x) return ""; const q=temaProgress(p,x), c=cls||(q.ok===q.n?" dom":q.done===q.n?" hecho":""); return `<li class="${c.trim()}"><i>${q.done===q.n?ICON.check:""}</i><span>${x.n}. ${x.name}</span></li>`};
+  return `<ol class="tramo" aria-label="Tu avance en el sendero">${punto(ant)}${punto(t,r.done===r.n?" actual listo":" actual")}${sig?punto(sig," proximo"):""}</ol>`;
+}
 function showSummary(p,t){
   const r=temaProgress(p,t);
   const idxs=t.qs.map((_,j)=>j);
@@ -2925,6 +3007,7 @@ function showSummary(p,t){
   el.innerHTML=`<div class="summary">
     <p class="eyebrow">Resultado del tema ${t.n}</p>
     <p class="big">${r.ok} / ${r.n}</p>
+    ${tramoHTML(p,t)}
     <p>${r.ok===r.n?"Tema dominado. Pasa al siguiente.":r.ok>=r.n*0.7?"Bien. Repasa las que fallaste y vuelve a intentarlas.":"Vuelve a Aprende, revisa las partes de las preguntas que fallaste y vuelve a intentarlo."}</p>
     ${wrong.length?`<p><b>Para repasar:</b></p><div class="jump">${wrong.map(j=>`<button class="btn" type="button" data-go="${j}">Pregunta ${j+1}</button>`).join("")}</div>`:""}
     ${pending.length?`<p><b>Sin responder:</b></p><div class="jump">${pending.map(j=>`<button class="btn" type="button" data-go="${j}">Pregunta ${j+1}</button>`).join("")}</div>`:""}
@@ -2991,7 +3074,7 @@ function showWelcome(){
   w.innerHTML=`<div class="welcome-box">
     <button class="welcome-x" type="button" aria-label="Cerrar">×</button>
     ${d>0?`<div class="w-count"><b>${d}</b><span id="wTitle">día${d>1?"s":""} para la PAES<small>fines de noviembre (fecha aprox.)</small></span></div>`:`<p id="wTitle" class="w-hi">¡Hola!</p>`}
-    ${invitar?`<div class="w-acc"><h4>☁️ PC y celular</h4><p>Crea una cuenta gratis y sigue tu avance en cualquier dispositivo.</p>
+    ${invitar?`<div class="w-acc"><h4>${ICON.cloud} PC y celular</h4><p>Crea una cuenta gratis y sigue tu avance en cualquier dispositivo.</p>
       <button class="btn primary wide" type="button" id="wAcct">Crear cuenta o entrar</button>
       <button class="btn wide" type="button" id="wGo">Ahora no, a estudiar</button></div>`
     :`<button class="btn primary wide" type="button" id="wGo">A estudiar</button>`}

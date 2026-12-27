@@ -144,19 +144,20 @@ open(out+'404.html','w',encoding='utf-8').write('''<!doctype html>
 <title>Página no encontrada · DalePAES</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:"Segoe UI",system-ui,sans-serif;background:#1a1626 radial-gradient(700px 420px at 90% -100px,rgba(185,163,255,.2),transparent 70%),radial-gradient(600px 400px at 0% 100%,rgba(255,180,138,.14),transparent 70%);color:#fbefe6;padding:24px;line-height:1.6}
-main{max-width:480px;width:100%;background:#231d33;border:1px solid rgba(255,236,220,.12);border-radius:28px;padding:32px 28px}
+body{margin:0;min-height:100vh;display:grid;justify-items:center;align-content:start;font-family:"Segoe UI",system-ui,sans-serif;background:#1a1626 linear-gradient(180deg,#1a1626 0,#282044 30%,#47305f 62%,#86507a 100%);color:#fbefe6;padding:8vh 20px 200px;line-height:1.6}
+main{max-width:480px;width:100%;position:relative;z-index:1}
+.cerros{position:fixed;left:0;right:0;bottom:0;width:100%;height:min(46vh,300px)}
 p.logo{display:inline-flex;align-items:center;gap:1px;line-height:1;font-weight:800;font-size:1.3rem;margin:0 0 22px;color:#eaf6f3}
 .logo u{text-decoration:none;font-family:"Caveat","Comic Sans MS",cursive;font-size:1.55em;font-weight:700;background:linear-gradient(90deg,#ef4f6b,#ff7a2f);-webkit-background-clip:text;background-clip:text;color:transparent;transform:rotate(-8deg) translateY(-2px);display:inline-block;padding-right:3px}
 .logo b{color:#fff;background:linear-gradient(120deg,#12b5a5,#1f6fd1);border:2px solid #eaf6f3;border-radius:8px;padding:3px 7px 2px;transform:rotate(3deg);box-shadow:2px 2px 0 #eaf6f3;display:inline-block;letter-spacing:.02em}
 .logo i{font-size:1.3em;color:#ff7a2f;font-style:normal;margin-left:2px}
-.cod{margin:0;color:#ffb48a;font-weight:800;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase}
+.cod{margin:0;color:#ffb48a;font-weight:800;font-size:.95rem}
 h1{font-size:2.3rem;line-height:1.05;letter-spacing:-.045em;margin:6px 0 10px}
-p{margin:0 0 18px;color:#cbbfc9;font-size:1.05rem}
+p{margin:0 0 18px;color:#e6dae4;font-size:1.05rem}
 a{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:14px;background:linear-gradient(120deg,#ffb48a,#ff8f7a);color:#2a1a22;font-weight:800;text-decoration:none}
 a:hover{filter:brightness(1.05)}a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </style></head>
-<body><main><p class="logo" aria-label="DalePAES"><u>dale</u><b>PAES</b><i>!</i></p><p class="cod">Error 404</p><h1>Esta página no existe</h1><p>Puede que el enlace esté mal escrito.</p><a href="/">Volver a DalePAES</a></main></body></html>
+<body><svg class="cerros" viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="820" cy="150" r="70" fill="#ffd98a"/><path fill="#755083" d="M0 196L90 118 150 158 230 78 300 150 400 204 470 150 560 92 640 140 700 112 780 176 860 204 940 128 1040 72 1120 138 1200 100 1300 170 1440 118V320H0z"/><path fill="#f6dcd8" opacity=".75" d="M205 104L230 78 257 106 245 100 233 112 221 101zM536 118L560 92 589 118 575 113 563 124 550 114zM1013 98L1040 72 1069 100 1055 95 1043 107 1029 96z"/><path fill="#553b70" d="M0 244C80 206 140 196 220 226S340 262 420 244C520 206 600 186 690 222S830 250 900 238C1000 196 1080 184 1160 216S1340 214 1440 198V320H0z"/><path fill="#2c2146" d="M0 290C140 262 240 258 340 280S560 300 660 285C760 268 870 228 940 228S1100 286 1200 291 1380 270 1440 262V320H0z"/></svg><main><p class="logo" aria-label="DalePAES"><u>dale</u><b>PAES</b><i>!</i></p><p class="cod">Error 404</p><h1>Esta página no existe</h1><p>Puede que el enlace esté mal escrito.</p><a href="/">Volver a DalePAES</a></main></body></html>
 ''')
 m=json.load(open(out+'manifest.webmanifest',encoding='utf-8')); m['description']=desc
 json.dump(m,open(out+'manifest.webmanifest','w',encoding='utf-8'),ensure_ascii=False,indent=2)
