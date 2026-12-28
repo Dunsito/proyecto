@@ -5,7 +5,8 @@
     "build": "python3 build_index.py && python3 build_offline.py && node worker/build-temas.mjs",
     "ensayos": "python3 ens/gen_m1.py && python3 ens/gen_extra.py",
     "test": "node tests/smoke.js",
-    "test:cuentas": "node tests/cuentas.js",
+    "test:cuentas": "node tests/cuentas.js && node tests/cuentas.js cloudflare",
+    "test:d1": "node tests/d1.js",
     "test:worker": "node tests/worker.js"
   },
   "devDependencies": {

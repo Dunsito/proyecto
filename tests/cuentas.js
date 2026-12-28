@@ -1,20 +1,28 @@
 // Prueba de cuentas y avance guardado, de punta a punta y sin internet:
 // levanta una base PostgreSQL local (PGlite) con db/supabase.sql, la expone como si fuera Supabase
 // y usa el sitio armado (pwa/) en dos "dispositivos" distintos. Uso: npm run build && npm run test:cuentas
+// Con "node tests/cuentas.js cloudflare" hace lo mismo con las cuentas en Cloudflare (worker/index.js y db/d1.sql).
 const http=require('http'), fs=require('fs'), path=require('path');
 const {chromium}=require('playwright');
 const ROOT=path.join(__dirname,'..'), PWA=path.join(ROOT,'pwa');
 const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.woff2':'font/woff2'};
 
 (async()=>{
+  const CF=process.argv[2]==='cloudflare', d1=CF?require('./d1-falso')():null, worker=CF?(await import('../worker/index.js')).default:null;
   const {PGlite}=await import('@electric-sql/pglite'); const {pgcrypto}=await import('@electric-sql/pglite/contrib/pgcrypto');
   const db=new PGlite({extensions:{pgcrypto}});
   await db.exec('create schema extensions;'); await db.exec(fs.readFileSync(path.join(ROOT,'db','supabase.sql'),'utf8'));
+  // la misma consulta en la base que toque: en SQLite los datos vienen como texto y las tablas no llevan "privado."
+  const consulta=async(q,p=[])=>CF?d1.sql.prepare(q.replace(/privado\./g,'')).all(...p).map(x=>({...x,...(x.datos?{datos:JSON.parse(x.datos)}:{})})):(await db.query(q.replace(/\?/,'$1'),p)).rows;
   const ALLOWED=new Set(['registrar','completar_cuenta','iniciar_sesion','mi_cuenta','cambiar_clave','borrar_cuenta','leer_avance','guardar_avance','borrar_avance']);
   let port, modo='no';
   const srv=http.createServer(async(req,res)=>{
     const u=new URL(req.url,'http://x');
-    const m=u.pathname.match(/^\/rest\/v1\/rpc\/([a-z_]+)$/);
+    if(CF&&u.pathname.startsWith('/api/')){
+      const L=[];for await(const c of req) L.push(c);
+      const r=await worker.fetch(new Request(`http://127.0.0.1:${port}${req.url}`,{method:req.method,headers:req.headers,body:L.length?Buffer.concat(L):undefined}),{CUENTAS:'cloudflare',CUENTAS_DB:d1},{});
+      res.writeHead(r.status,Object.fromEntries(r.headers));return res.end(await r.text())}
+    const m=!CF&&u.pathname.match(/^\/rest\/v1\/rpc\/([a-z_]+)$/);
     if(m&&req.method==='POST'){
       let body='';for await(const c of req) body+=c;
       if(!ALLOWED.has(m[1])){res.writeHead(404);return res.end()}
@@ -25,7 +33,7 @@ const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'
       catch(e){console.error(e.message);res.writeHead(500);return res.end('{}')}
     }
     if(u.pathname==='/config.js'){res.writeHead(200,{'Content-Type':'text/javascript'});
-      return res.end(`window.PAES_CONFIG={contacto:"",supabaseUrl:"http://127.0.0.1:${port}",supabaseKey:"sb_publishable_clave_de_prueba_123456",exigirCuenta:"${modo}"};`)}
+      return res.end(`window.PAES_CONFIG={contacto:"",${CF?'cuentas:"cloudflare"':`supabaseUrl:"http://127.0.0.1:${port}",supabaseKey:"sb_publishable_clave_de_prueba_123456"`},exigirCuenta:"${modo}"};`)}
     let f=path.join(PWA,u.pathname==='/'?'index.html':decodeURIComponent(u.pathname));
     if(!fs.existsSync(f)&&!/\.[a-z0-9]+$/i.test(u.pathname)) f=path.join(PWA,'index.html');   // direcciones limpias (/m1, /login…)
     if(!f.startsWith(PWA)||!fs.existsSync(f)){res.writeHead(404);return res.end()}
@@ -37,7 +45,7 @@ const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'
   const dev=async()=>{const ctx=await b.newContext({serviceWorkers:'block'});const pg=await ctx.newPage();await pg.addInitScript(()=>{try{sessionStorage.setItem('paes:bienvenida','1')}catch(e){}});pg.on('pageerror',e=>errs.push('JS: '+e.message));await pg.goto(URL0+'#inicio');return pg};
   const ls=(pg,k)=>pg.evaluate(k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},k);
   const sync=pg=>pg.evaluate(()=>syncNow());
-  const row=async()=>(await db.query(`select a.datos, a.version from privado.avance a join privado.cuentas c on c.id=a.cuenta_id where c.correo='prueba1@gmail.com'`)).rows[0];
+  const row=async()=>(await consulta(`select a.datos, a.version from privado.avance a join privado.cuentas c on c.id=a.cuenta_id where c.correo='prueba1@gmail.com'`))[0];
 
   // ---------- dispositivo A: crea la cuenta y estudia ----------
   const A=await dev();
@@ -109,12 +117,13 @@ const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'
   // borrar la cuenta borra también su avance
   await A.click('#acct'); await A.click('[data-ap="borrar"]'); await A.fill('#delPass','Cuaderno#2026'); await A.click('#delGo');
   await A.waitForFunction(()=>document.body.textContent.includes('Tu cuenta fue eliminada'));
-  const n=(await db.query('select count(*)::int n from privado.avance')).rows[0].n;
+  const n=Number((await consulta('select count(*) n from privado.avance'))[0].n);
   ok(n===0,'al borrar la cuenta se borra su avance de la base');
 
   // ---------- cuenta obligatoria: la portada es libre, lo demás pide cuenta; las cuentas antiguas completan correo y nombre ----------
   modo='todo';
-  await db.query(`insert into privado.cuentas (usuario, clave_hash, region) values ('viejo_1', extensions.crypt('Cuaderno#2026', extensions.gen_salt('bf', 4)), 'Maule')`);
+  const hash=(await db.query(`select extensions.crypt('Cuaderno#2026', extensions.gen_salt('bf', 4)) h`)).rows[0].h;
+  await consulta(`insert into privado.cuentas (id, usuario, clave_hash, region) values ('11111111-2222-4333-8444-555555555555', 'viejo_1', ?, 'Maule')`,[hash]);
   const C=await (await b.newContext({serviceWorkers:'block'})).newPage(); C.on('pageerror',e=>errs.push('JS: '+e.message));
   await C.addInitScript(()=>{try{sessionStorage.setItem('paes:bienvenida','1')}catch(e){}});
   await C.goto(URL0); await C.waitForSelector('.lp-hero');
@@ -132,12 +141,12 @@ const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'
   ok((await C.textContent('#cErr')).includes('correo válido'),'revisa que el correo sea válido');
   await C.fill('#cMail','prueba1@gmail.com'); await C.click('#cGo'); await C.waitForTimeout(500);
   await C.waitForSelector('.hero',{timeout:8000}).catch(()=>{});
-  const fila=(await db.query(`select usuario, region, correo, nombre from privado.cuentas where nombre='Don Viejo'`)).rows[0];
+  const fila=(await consulta(`select usuario, region, correo, nombre from privado.cuentas where nombre='Don Viejo'`))[0];
   ok(fila&&fila.usuario===null&&fila.region===null&&fila.correo==='prueba1@gmail.com','al completar se guardan correo y nombre, y se borran usuario y región');
   ok(!(await C.$('.gate')),'después de completar, puede estudiar');
 
   await b.close(); srv.close();
   if(errs.length){console.error('\nFALLÓ:\n'+errs.join('\n'));process.exit(1)}
-  console.log('\nOK: cuentas y avance guardado funcionan de punta a punta');
+  console.log((CF?'\n[Cloudflare] ':'\n')+'OK: cuentas y avance guardado funcionan de punta a punta');
   process.exit(0);
 })().catch(e=>{console.error(e);process.exit(1)});

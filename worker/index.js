@@ -4,11 +4,12 @@
 //   Usa Google Gemini si existe el secreto GEMINI_API_KEY; si no, DeepSeek (secreto DEEPSEEK_API_KEY).
 //   Las claves viven solo aquí (secretos en Cloudflare): nunca llegan al navegador.
 //
-// Protecciones: pide sesión (cuenta gratis), tope diario por cuenta y total (en Supabase), solo temas reales
+// Protecciones: pide sesión (cuenta gratis), tope diario por cuenta y total (en la base de cuentas), solo temas reales
 // del sitio (la IA no se puede usar para otra cosa), una segunda llamada resuelve cada pregunta sin saber la
 // respuesta (si no coincide, se descarta) y el texto se limpia (solo <b> <i> <sup> <sub> <br>).
 // Nunca se envía a la IA material del DEMRE ni datos de la persona: solo el tema y ejemplos propios del sitio.
 import TEMAS from "./temas.json" with { type: "json" };
+import { atenderCuentas, cuentasInterno, limpiezaDiaria } from "./cuentas.js";
 
 const API = "https://api.deepseek.com/chat/completions", MODELO = "deepseek-flash";
 // Gemini por su entrada compatible con OpenAI. El modelo se puede cambiar con la variable GEMINI_MODELO.
@@ -44,6 +45,11 @@ export default {
     if (url.pathname === "/api/ia/ensayo" && env.IA_ACTIVA === "si") {
       try { return await generar(req, env, url) } catch (e) { console.error("ia:", e && e.message); return json({ ok: false, error: "servidor" }) }
     }
+    // Cuentas en Cloudflare: apagadas mientras CUENTAS sea "supabase" (ver db/MUDANZA.md). "pausa" = mudanza en curso.
+    if (url.pathname.startsWith("/api/cuentas/")) {
+      if (env.CUENTAS === "pausa") return json({ ok: false, error: "mantencion" });
+      if (enCloudflare(env)) return atenderCuentas(req, env, url, json);
+    }
     if (url.pathname.startsWith("/api/")) return json({ ok: false, error: "no_existe" }, 404);
     // Direcciones limpias de la app (/inicio, /login, /m1, /m1-t-funciones, /ens-m1-1…): entregan la misma página.
     if ((req.method === "GET" || req.method === "HEAD") && esRutaApp(url.pathname)) {
@@ -59,9 +65,10 @@ export default {
     }
     return env.ASSETS.fetch(req);
   },
-  // Una vez al día (ver "triggers" en wrangler.jsonc): una consulta chica a la base para que Supabase no la pause por falta de uso.
+  // Una vez al día (ver "triggers" en wrangler.jsonc): limpieza de las cuentas en Cloudflare y una consulta chica a la base para que Supabase no la pause por falta de uso.
   // Pregunta por una sesión que no existe: no lee ni guarda datos de nadie.
   async scheduled(_ev, env) {
+    if (enCloudflare(env)) await limpiezaDiaria(env.CUENTAS_DB);
     if (!env.SUPABASE_URL || !env.SUPABASE_KEY) return;
     const r = await supa(env, "mi_cuenta", { p_token: "visita-diaria" });
     if (r?.error !== "sesion") throw new Error("la base de cuentas no respondió");   // queda como fallo en los registros de Cloudflare
@@ -197,6 +204,8 @@ async function verificar(env, P, lista) {
   return lista.filter((q, i) => { const a = R.find(x => +x.n === i + 1); return a && a.seguro === true && String(a.letra).toUpperCase() === q._letra });
 }
 
+const enCloudflare = env => env.CUENTAS === "cloudflare" && !!env.CUENTAS_DB;
+const base = (env, fn, args) => enCloudflare(env) ? cuentasInterno(env, fn, args) : supa(env, fn, args);
 async function supa(env, fn, args) {
   const r = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: "POST",
     headers: { "Content-Type": "application/json", apikey: env.SUPABASE_KEY, ...(String(env.SUPABASE_KEY).startsWith("eyJ") ? { Authorization: "Bearer " + env.SUPABASE_KEY } : {}) },
@@ -210,7 +219,7 @@ async function generar(req, env, url) {
   if (req.method !== "POST") return json({ ok: false, error: "metodo" }, 405);
   const origin = req.headers.get("Origin");
   if (origin && origin !== url.origin) return json({ ok: false, error: "origen" }, 403);       // solo desde el propio sitio
-  if (!proveedor(env) || !env.SUPABASE_URL || !env.SUPABASE_KEY) return json({ ok: false, error: "no_configurado" });
+  if (!proveedor(env) || !(enCloudflare(env) || env.SUPABASE_URL && env.SUPABASE_KEY)) return json({ ok: false, error: "no_configurado" });
   const raw = await req.text(); if (raw.length > 4000) return json({ ok: false, error: "datos" }, 400);
   let b; try { b = JSON.parse(raw) } catch { return json({ ok: false, error: "datos" }, 400) }
   const P0 = TEMAS[b?.pid], P = P0 && { ...P0, estilo: ESTILO[b.pid] || "" }; const n = +b?.n, lvl = [0, 1, 2, 3].includes(+b?.lvl) ? +b.lvl : 0;
@@ -219,7 +228,7 @@ async function generar(req, env, url) {
   if (!temas.length) return json({ ok: false, error: "datos" }, 400);
 
   // ¿tiene sesión y le queda cupo hoy?
-  const perm = await supa(env, "ia_permiso", { p_token: b.token });
+  const perm = await base(env, "ia_permiso", { p_token: b.token });
   if (!perm || perm.ok !== true) return json({ ok: false, error: perm?.error || "servidor", limite: perm?.limite });
 
   // genera en paralelo, de a POR_LLAMADA preguntas, repartiendo los temas
@@ -242,6 +251,6 @@ async function generar(req, env, url) {
     }
   }
   if (out.length < Math.min(5, n)) return json({ ok: false, error: env._cupo ? "ia_cupo" : "ia_fallo" });
-  const reg = await supa(env, "ia_registrar", { p_token: b.token, p_preguntas: out.length });
+  const reg = await base(env, "ia_registrar", { p_token: b.token, p_preguntas: out.length });
   return json({ ok: true, qs: out, restantes: reg?.restantes ?? null });
 }

@@ -5,7 +5,7 @@ const BIO_HUELLA=4138964533;  /* huella de los ensayos de Biología publicados (
 (async()=>{
   const b=await chromium.launch(); const pg=await b.newPage(); const errs=[];
   /* La prueba recorre el sitio sin cuentas, sin importar lo que diga config.js */
-  await pg.addInitScript(()=>{let c;Object.defineProperty(window,'PAES_CONFIG',{configurable:true,get(){return c},set(v){c=Object.assign({},v,{supabaseUrl:'',exigirCuenta:'no',ensayosIA:'no'})}})});
+  await pg.addInitScript(()=>{let c;Object.defineProperty(window,'PAES_CONFIG',{configurable:true,get(){return c},set(v){c=Object.assign({},v,{cuentas:'',supabaseUrl:'',exigirCuenta:'no',ensayosIA:'no'})}})});
   pg.on('pageerror',e=>errs.push(e.message));
   await pg.goto('file://'+path.join(__dirname,'..','cuaderno','index.html'));
   const routes=['#inicio','#ensayos','#cl-ensayos','#m2-ensayos','#bio-ensayos','#his-ensayos','#fis-ensayos','#qui-ensayos','#ens-m1-1','#ens-cl-5','#ens-m2-5','#ens-bio-5','#ens-his-5','#ens-fis-5','#ens-qui-5','#his','#fis','#privacidad','#terminos','#me-alcanza','#desafio','#semanal','#repaso'];
@@ -59,7 +59,7 @@ const BIO_HUELLA=4138964533;  /* huella de los ensayos de Biología publicados (
   /* ¿Me alcanza? y Desafío diario: sin cuenta, todo en el dispositivo y sin pedir nada a internet */
   {
     const pg2=await b.newPage({viewport:{width:375,height:800}}), url='file://'+path.join(__dirname,'..','cuaderno','index.html'), ext=[];
-    await pg2.addInitScript(()=>{let c;Object.defineProperty(window,'PAES_CONFIG',{configurable:true,get(){return c},set(v){c=Object.assign({},v,{supabaseUrl:'',exigirCuenta:'todo',ensayosIA:'no'})}})});  // 'todo': aun así deben ser libres
+    await pg2.addInitScript(()=>{let c;Object.defineProperty(window,'PAES_CONFIG',{configurable:true,get(){return c},set(v){c=Object.assign({},v,{cuentas:'',supabaseUrl:'',exigirCuenta:'todo',ensayosIA:'no'})}})});  // 'todo': aun así deben ser libres
     const carr=require('fs').readFileSync(path.join(__dirname,'..','static','carreras.json'),'utf8');
     await pg2.addInitScript(j=>{const f=window.fetch;window.fetch=(u,...a)=>/carreras\.json/.test(String(u))?Promise.resolve(new Response(j,{status:200,headers:{'Content-Type':'application/json'}})):f(u,...a)},carr);
     pg2.on('pageerror',e=>errs.push('pág. nueva: '+e.message));

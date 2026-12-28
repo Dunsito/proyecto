@@ -280,6 +280,7 @@ document.addEventListener("keydown",e=>{if(e.key!=="Escape") return; if(!sheet.h
 
 /* ======================= páginas legales y datos ======================= */
 const CFG=Object.assign({contacto:"",supabaseUrl:"",supabaseKey:"",exigirCuenta:"todo",adManagerIzq:"",adManagerDer:"",adsenseCliente:"",adsenseSlotIzq:"",adsenseSlotDer:"",anunciosDemo:false,estadisticasCloudflare:""},window.PAES_CONFIG||{});
+const CUENTAS_CF=CFG.cuentas==="cloudflare";   /* cuentas en el propio sitio (Cloudflare) en vez de Supabase */
 const STATS_ON=/^[a-f0-9]{32}$/.test(String(CFG.estadisticasCloudflare));
 /* Anuncios: Google Ad Manager (rutas como "/1234567/paes_izquierda") o AdSense (ca-pub-… y números de bloque). Si están los dos, se usa Ad Manager. */
 const GAM_RE=/^\/\d{3,15}(\/[A-Za-z0-9_.\-]{1,100}){1,5}$/;
@@ -308,8 +309,9 @@ const DOCS=Object.assign(Object.create(null),{
   <ul><li>Correo y contraseña: para que puedas entrar a tu cuenta.</li><li>Nombre: para saludarte dentro de la página.</li><li>Avance: para que lo recuperes en cualquier dispositivo donde inicies sesión. Nadie más lo ve y no lo usamos para nada más.</li></ul>
   <p>No vendemos, arrendamos ni compartimos tus datos con nadie, ni los usamos para publicidad.</p>
   <h2>4. Dónde se guardan y por cuánto tiempo</h2>
-  <p>Las cuentas se guardan en una base de datos de Supabase, nuestro proveedor, cuyos servidores pueden estar fuera de Chile. Se conservan mientras tengas la cuenta: puedes borrarla en cualquier momento desde <b>Mi cuenta</b> y se elimina para siempre, con tu avance. <b>Si no inicias sesión durante un año, la cuenta y su avance se borran solos.</b> En <b>Mi cuenta</b> también puedes borrar solo tu avance o dejar de guardarlo.</p>
-  <p>Como cualquier servicio en internet, Supabase y Cloudflare (que aloja el sitio) procesan datos técnicos de cada conexión (como la dirección IP) para entregar la página y protegerse de ataques, y los conservan por un tiempo limitado según sus propias políticas. Nosotros no los guardamos en nuestra base de datos ni los usamos.</p>
+  <p>Las cuentas se guardan en una base de datos de ${CUENTAS_CF?"Cloudflare":"Supabase"}, nuestro proveedor, cuyos servidores pueden estar fuera de Chile. Se conservan mientras tengas la cuenta: puedes borrarla en cualquier momento desde <b>Mi cuenta</b> y se elimina para siempre, con tu avance. <b>Si no inicias sesión durante un año, la cuenta y su avance se borran solos.</b> En <b>Mi cuenta</b> también puedes borrar solo tu avance o dejar de guardarlo.</p>${CUENTAS_CF?`
+  <p>Cloudflare conserva copias automáticas de seguridad de la base por hasta 30 días; lo que borras también desaparece de ellas al cumplirse ese plazo. Antes las cuentas estaban en Supabase, donde queda una copia de respaldo que borraremos a más tardar 30 días después del cambio.</p>`:""}
+  <p>Como cualquier servicio en internet, ${CUENTAS_CF?"Cloudflare (que aloja el sitio y las cuentas) procesa":"Supabase y Cloudflare (que aloja el sitio) procesan"} datos técnicos de cada conexión (como la dirección IP) para entregar la página y protegerse de ataques, y ${CUENTAS_CF?"los conserva":"los conservan"} por un tiempo limitado según sus propias políticas. Nosotros no los guardamos en nuestra base de datos ni los usamos.</p>
   <h2>5. Qué se guarda en tu dispositivo</h2>
   <p>Tu avance queda en el <b>almacenamiento local</b> de tu navegador: las alternativas que marcaste, lo que dibujaste en la pizarra, la última prueba que abriste y, si iniciaste sesión, tu sesión (que dura 30 días). Los puntajes que escribes en «¿Me alcanza?», la carrera de «Mi meta» y la racha del «Desafío diario», tu cola del «Repaso inteligente» (qué preguntas repasar y cuándo) y los resultados del «Mini-ensayo semanal» también quedan solo en tu navegador: nunca se envían a ningún servidor. Las tarjetas de racha y de resultado son imágenes que se arman en tu dispositivo, sin nombre ni datos personales, y no se suben a ningún lado. Si no tienes cuenta, nada de esto sale de tu dispositivo. Si tienes cuenta y aceptaste guardar tu avance, las respuestas, ensayos y puntajes también se copian a tu cuenta (la pizarra no). En computadores compartidos, al cerrar sesión puedes borrar el avance de ese equipo.</p>
   <div class="doc-box" id="dataBox"></div>
@@ -357,7 +359,7 @@ ${ADS_REAL?`  <h2>5. Anuncios</h2>
   <ul><li>Temarios oficiales y pruebas publicadas por el DEMRE, usados para elegir los temas y estimar cuántas preguntas salen de cada uno.</li><li>Textos escolares y recursos del Ministerio de Educación (curriculumnacional.cl), enlazados como guías.</li><li>Guías de repaso de otras instituciones educativas, enlazadas en su sitio original.</li></ul>
   <p>Las explicaciones y preguntas son originales y fueron redactadas con ayuda de inteligencia artificial a partir de los temarios públicos; no usan preguntas oficiales. Pueden contener errores: si encuentras uno, avísanos.</p>
   <h2>Servicios usados</h2>
-  <p>Alojamiento del sitio: Cloudflare. Base de datos de cuentas: Supabase.${STATS_ON?" Estadísticas de visitas: Cloudflare Web Analytics.":""}${ADS_REAL?" Anuncios: Google "+(ADS_GAM?"Ad Manager":"AdSense")+".":""} Tipografías: Atkinson Hyperlegible (Braille Institute), Bricolage Grotesque y Caveat, con licencia SIL Open Font License, incluidas en el propio sitio.</p>
+  <p>${CUENTAS_CF?"Alojamiento del sitio y base de datos de cuentas: Cloudflare.":"Alojamiento del sitio: Cloudflare. Base de datos de cuentas: Supabase."}${STATS_ON?" Estadísticas de visitas: Cloudflare Web Analytics.":""}${ADS_REAL?" Anuncios: Google "+(ADS_GAM?"Ad Manager":"AdSense")+".":""} Tipografías: Atkinson Hyperlegible (Braille Institute), Bricolage Grotesque y Caveat, con licencia SIL Open Font License, incluidas en el propio sitio.</p>
   <h2>Accesibilidad</h2>
   <p>El sitio usa una tipografía diseñada para baja visión, buen contraste y modo oscuro automático, y se puede usar con teclado. Si algo no te funciona, escríbenos.</p>`}
 });
@@ -397,18 +399,20 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=
 window.addEventListener("appinstalled",()=>{installEvt=null;const b=document.getElementById("installBox");if(b) b.hidden=true});
 
 /* ======================= cuentas ======================= */
-/* Las cuentas viven en Supabase. La página solo llama a 5 funciones de la base (ver supabase.sql).
+/* Las cuentas viven en Supabase (db/supabase.sql) o, tras la mudanza, en el propio sitio (worker/cuentas.js y db/d1.sql):
+   lo decide CFG.cuentas. En los dos casos la página solo llama a unas pocas funciones, con los mismos nombres y respuestas.
    Aquí no se cifra nada: la contraseña viaja por HTTPS y la base la transforma con bcrypt. */
 const REGIONES=["Arica y Parinacota","Tarapacá","Antofagasta","Atacama","Coquimbo","Valparaíso","Metropolitana","O'Higgins","Maule","Ñuble","Biobío","La Araucanía","Los Ríos","Los Lagos","Aysén","Magallanes","Fuera de Chile"];
-/* Las mismas contraseñas comunes que rechaza la base (privado.clave_comun en supabase.sql). */
+/* Las mismas contraseñas comunes que rechaza la base (clave_comun en supabase.sql, COMUNES en worker/cuentas.js). */
 const COMMON_PW=new Set(["12345678","123456789","1234567890","12345678910","87654321","11111111","00000000","12341234","password","password1","contraseña","contrasena","qwertyui","qwerty123","asdfghjk","abcd1234","iloveyou","teamo123","chile123","chilechile","colocolo","universidad","uchile123","paes2026","paes2027","estudiante","12121212","123123123","abc12345","11223344"]);
 const commonPw=pw=>COMMON_PW.has(pw.toLowerCase());
 const USER_RE=/^[a-z0-9_.]{3,20}$/, TOKEN_RE=/^[0-9a-f-]{36}\.[0-9]{1,9}\.[0-9]{10}\.[0-9a-f]{64}$/;
-function apiBase(){const u=String(CFG.supabaseUrl||"").replace(/\/+$/,"");
+function apiBase(){if(CUENTAS_CF) return /^https?:$/.test(location.protocol)?location.origin:null;
+  const u=String(CFG.supabaseUrl||"").replace(/\/+$/,"");
   if(/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(u)) return u;
   if(/^http:\/\/127\.0\.0\.1:\d+$/.test(u)&&location.hostname==="127.0.0.1") return u;  /* solo para pruebas locales */
   return null}
-const accountsOn=()=>!!apiBase()&&String(CFG.supabaseKey||"").length>20;
+const accountsOn=()=>!!apiBase()&&(CUENTAS_CF||String(CFG.supabaseKey||"").length>20);
 const CORREO_RE=/^[a-z0-9._%+-]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,24}$/;
 const limpCorreo=c=>String(c||"").trim().toLowerCase(), limpNombre=n=>String(n||"").trim().replace(/\s+/g," ");
 const nombreOk=n=>n.length>=2&&n.length<=40&&/\p{L}/u.test(n)&&!/[<>"&\/\\@0-9\p{Cc}]/u.test(n);
@@ -428,12 +432,12 @@ const claveConNombre=(pw,usuario,correo)=>{const l=pw.toLowerCase(), loc=correo?
   return !!(usuario&&usuario.length>=3&&l.includes(usuario))||(loc.length>=4&&l.includes(loc))};
 function setSession(s){const was=!!session; session=s; if(s){store.set("paes:sesion",s);store.set("paes:visto",true)} else {try{localStorage.removeItem("paes:sesion")}catch(e){} try{localStorage.removeItem("paes:sync")}catch(e){}} renderAcctBtn(); if(mustAccount()&&was!==!!s) route(); if(s&&!was) syncNow(true)}
 async function rpc(fn,args){
-  const key=String(CFG.supabaseKey), headers={"Content-Type":"application/json","apikey":key};
-  if(key.startsWith("eyJ")) headers.Authorization="Bearer "+key;
+  const headers={"Content-Type":"application/json"};
+  if(!CUENTAS_CF){const key=String(CFG.supabaseKey); headers.apikey=key; if(key.startsWith("eyJ")) headers.Authorization="Bearer "+key}
   const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),15000), body=JSON.stringify(args);
   try{
     /* keepalive: deja terminar el envío aunque se cierre la pestaña (solo para envíos chicos) */
-    const r=await fetch(`${apiBase()}/rest/v1/rpc/${fn}`,{method:"POST",headers,body,signal:ctl.signal,credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",keepalive:body.length<60000});
+    const r=await fetch(CUENTAS_CF?`/api/cuentas/${fn}`:`${apiBase()}/rest/v1/rpc/${fn}`,{method:"POST",headers,body,signal:ctl.signal,credentials:"omit",cache:"no-store",referrerPolicy:CUENTAS_CF?"same-origin":"no-referrer",keepalive:body.length<60000});
     if(!r.ok) return {ok:false,error:"servidor"};
     const j=await r.json(); return j&&typeof j==="object"?j:{ok:false,error:"servidor"};
   }catch(e){return {ok:false,error:"red"}}
@@ -447,6 +451,7 @@ const ERR={usuario_invalido:"El usuario debe tener entre 3 y 20 caracteres: letr
   correo_invalido:"Escribe un correo válido, como nombre@gmail.com.",correo_ocupado:"Ya hay una cuenta con ese correo. Toca «Iniciar sesión».",
   nombre_invalido:"Escribe tu nombre (2 a 40 letras, sin números ni símbolos).",clave_con_correo:"La contraseña no puede contener tu correo.",
   credenciales:"Correo o contraseña incorrectos.",sesion:"Tu sesión venció. Vuelve a iniciar sesión.",
+  muchos_intentos:"Hay mucha gente entrando en este momento. Espera un minuto e inténtalo de nuevo.",mantencion:"Estamos haciendo una mejora en las cuentas. Vuelve en unos minutos: tu avance sigue guardado en este dispositivo.",
   red:"No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.",servidor:"El servidor no respondió bien. Inténtalo en un rato.",
   clave_comun:"Esa contraseña es de las más usadas y se adivina fácil. Elige otra.",datos_invalidos:"No se pudo guardar tu avance en la cuenta. Sigue guardado en este dispositivo.",
   terminos:"Para crear la cuenta debes aceptar los términos y la política de privacidad.",edad:"Para crear la cuenta debes confirmar tu edad o la autorización de tu madre, padre o tutor."};
