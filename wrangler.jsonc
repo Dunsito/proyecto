@@ -1,7 +1,7 @@
 // Configuración de Cloudflare (Worker + archivos estáticos).
 // Cloudflare corre "npm run build" (arma pwa/ y worker/temas.json) y publica:
 //   - pwa/: el sitio (pwa/_headers trae las reglas de seguridad: CSP, HSTS, etc.)
-//   - worker/index.js: solo para /api/ia/ensayo (ensayos nuevos con IA).
+//   - worker/index.js: direcciones limpias, cuentas (/api/cuentas) y ensayos con IA (/api/ia/ensayo).
 // El secreto GEMINI_API_KEY (o DEEPSEEK_API_KEY) se agrega en Cloudflare → Workers → dalepaes → Settings → Variables and Secrets (tipo Secret).
 // SUPABASE_URL y SUPABASE_KEY son públicos (la misma clave publishable que usa la página).
 {
@@ -23,7 +23,11 @@
   },
   // Visita diaria a la base de cuentas (9:00 UTC) para que Supabase no la pause: scheduled() en worker/index.js.
   "triggers": { "crons": ["0 9 * * *"] },
+  // Base de cuentas en Cloudflare D1 (esquema en db/d1.sql). Solo se usa cuando CUENTAS = "cloudflare".
+  "d1_databases": [{ "binding": "CUENTAS_DB", "database_name": "dalepaes-cuentas", "database_id": "5f0cbe7c-fe1b-4a5e-bad7-540aa889ab2b" }],
   "vars": {
+    // Dónde viven las cuentas: "supabase", "pausa" (durante la mudanza) o "cloudflare". Va junto con "cuentas" de cuaderno/config.js.
+    "CUENTAS": "supabase",
     // Dominio oficial: quien entra por *.workers.dev o por www. llega aquí (ver worker/index.js).
     "DOMINIO": "dalepaes.online",
     // Ensayos con IA APAGADOS (pedido del dueño; el sitio usa el banco). Para encenderlos: "si" (y el secreto GEMINI_API_KEY).

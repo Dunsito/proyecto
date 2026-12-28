@@ -22,10 +22,13 @@ srcs=re.findall(r'<script src="((?:d-[^"]+|config)\.js)"></script>',src)
 j=src.index('<button class="skip"') if '<button class="skip"' in src else src.index('<header class="topbar"')
 head_part,body_part=src[:j],src[j:]
 body_noscript=body_part[:body_part.index('<script>')]   # html del cuerpo, sin scripts
+# Mientras las cuentas estén en Supabase, la página necesita poder conectarse ahí; en Cloudflare ya no.
+CUENTAS_CF=bool(re.search(r'^\s*cuentas:\s*"cloudflare"',open(d+'config.js',encoding='utf-8').read(),flags=re.M))
+SUPA="" if CUENTAS_CF else " https://*.supabase.co"
 def csp(script_src,meta):
     ADS="https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.gstatic.com https://*.adtrafficquality.google https://fundingchoicesmessages.google.com"
     parts=["default-src 'self'",f"script-src {script_src} https://static.cloudflareinsights.com {ADS}","style-src 'self' 'unsafe-inline'","font-src 'self'",
-      "img-src 'self' data: https:",f"connect-src 'self' https://*.supabase.co https://cloudflareinsights.com {ADS}",f"frame-src {ADS}",
+      "img-src 'self' data: https:",f"connect-src 'self'{SUPA} https://cloudflareinsights.com {ADS}",f"frame-src {ADS}",
       "manifest-src 'self'","worker-src 'self'","object-src 'none'","base-uri 'none'","form-action 'none'"]
     if not meta: parts+=["frame-ancestors 'none'","upgrade-insecure-requests"]
     return "; ".join(parts)
