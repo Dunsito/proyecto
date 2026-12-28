@@ -7,7 +7,9 @@
 {
   "name": "dalepaes",
   "compatibility_date": "2025-09-01",
-  "observability": { "enabled": true },
+  // Sin "invocation_logs": Cloudflare anotaba IP, navegador y ciudad de cada visita, y el sitio promete no guardarlos.
+  // Los avisos propios (console.log / console.error) se siguen guardando.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
   "main": "worker/index.js",
   "assets": {
     "directory": "./pwa",
