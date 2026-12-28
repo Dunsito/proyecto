@@ -1,20 +1,21 @@
 # Mudanza de las cuentas: de Supabase a Cloudflare
 
-Estado: **preparado y apagado**. Las cuentas reales siguen en Supabase. No activar sin el visto bueno del dueño.
+Estado: **activo desde el 27 de diciembre de 2026**, con el visto bueno del dueño. Se copiaron 86 cuentas y 71 avances, idénticos.
+En Supabase queda la copia de ese día, en pausa (nadie la puede cambiar). **Hay que borrarla antes del 26 de enero de 2027**, confirmando antes con el dueño.
 
 ## Qué cambia para la gente
 Nada: mismo correo, misma contraseña, mismo avance y no hay que volver a entrar. Durante la mudanza (unos 5 a 10 minutos)
 no se puede crear cuenta ni entrar; quien esté estudiando sigue, y su avance se sube solo después.
 
 ## Piezas
-- `db/d1.sql`: las tablas. Base `dalepaes-cuentas`, ya creada y vacía.
+- `db/d1.sql`: las tablas. Base `dalepaes-cuentas`, en uso.
 - `worker/cuentas.js` y `worker/bcrypt.js`: las mismas funciones que `db/supabase.sql`, en `POST /api/cuentas/<función>`.
 - `db/mudanza.mjs`: copia los datos en los dos sentidos y compara dato por dato. En pantalla solo salen cantidades.
 - El interruptor son dos valores que van juntos: `cuentas` en `cuaderno/config.js` y `CUENTAS` en `wrangler.jsonc`.
   `npm run test:d1` falla si no coinciden. `CUENTAS: "pausa"` muestra "estamos haciendo una mejora" si hay que frenar todo.
 - Pruebas: `npm run test:d1` y `npm run test:cuentas`.
 
-## Pasos del día
+## Pasos del día (ya hechos)
 1. Dejar listo un PR con el interruptor en `"cloudflare"` (los dos valores) y la fecha nueva de la política de privacidad
    (`main.js`; los textos cambian solos con el interruptor). Correr todas las pruebas.
 2. `node db/mudanza.mjs preparar`
