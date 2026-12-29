@@ -253,28 +253,71 @@ function inkDots(){document.querySelectorAll("[data-board]").forEach(b=>b.classL
 /* hojas: temas y pruebas */
 const sheet=document.getElementById("sheet"), backdrop=document.getElementById("backdrop");
 let CUR=PBY[String(store.get("paes:prueba","m1"))]||PBY.m1, curTemaId=null;
-function openSheet(mode){
+function openSheet(mode,pid){
   hojaSuelta();
-  document.getElementById("sheet").classList.toggle("sheet-acct",mode==="cuenta");
+  sheet.classList.toggle("sheet-acct",mode==="cuenta"); sheet.classList.toggle("mn-alta",mode==="temas");
   /* Con la pantalla de registro a la vista, el formulario ya está en la página: no se abre otro igual. */
   if(mode==="cuenta"&&document.body.classList.contains("gated")){const f=document.querySelector("#gateForm input"); if(f) f.focus(); return}
-  const body=document.getElementById("sheetBody");
+  const body=document.getElementById("sheetBody"), titulo=document.getElementById("sheetTitle");
   if(mode==="cuenta"){renderAccount(body)}
+  else if(mode==="mas"){titulo.textContent="Más"; hojaMas(body)}
   else if(mode==="pruebas"){
-    document.getElementById("sheetTitle").textContent="Elige la prueba";
-    body.innerHTML=`<p class="sheet-note">Tu avance se guarda por separado en cada prueba.</p>`+PRUEBAS.map(p=>{const r=pruebaProgress(p);
-      return `<a class="trow${p===CUR?" on":""}" href="${homeHref(p)}"><span class="tn tn-p">${p.short}</span><span class="tname">${p.name}<small>${p.tipo} · ${p.temas.length} temas</small></span>${ring(r.ok,r.n)}</a>`}).join("");
+    titulo.textContent="Elige la prueba";
+    body.innerHTML=`<p class="sheet-note">Tu avance se guarda por separado en cada prueba.</p>`+PRUEBAS.map(p=>{const r=pruebaProgress(p), pct=r.n?Math.round(r.ok/r.n*100):0;
+      return `<a class="trow${p===CUR?" on":""}" href="${homeHref(p)}"${p===CUR?' aria-current="true"':""}><span class="tn" style="background:${P_COL[p.id]}">${P_IC[p.id]||ICON.book}</span><span class="tname">${p.name}<small>${p.tipo} · ${p.temas.length} temas</small></span><span class="mn-pct">${pct}%</span></a>`}).join("");
   } else {
-    const p=CUR;
-    document.getElementById("sheetTitle").textContent=`Temas · ${p.short}`;
-    body.innerHTML=(ensOf(p)?`<a class="trow" href="${ensHomeHref(p)}"><span class="tn tn-p" style="background:var(--marker);color:var(--marker-ink)">${ICON.flag}</span><span class="tname">Ensayos completos<small>${ensOf(p).ensayos.length} ensayos completos con puntaje</small></span><span></span></a>`:"")+p.ejes.map(e=>{const ts=p.temas.filter(t=>t.eje===e.id);if(!ts.length) return "";
-      return `<h4><i style="background:${ejeColor(p,e.id)}"></i>${e.name}</h4>`+ts.map(t=>{const r=temaProgress(p,t);const [,lbl]=LEVEL[t.level];
-      return `<a class="trow${t.id===curTemaId?" on":""}" href="${temaHref(p,t,"t")}"><span class="tn" style="background:${ejeColor(p,t.eje)}">${t.n}</span><span class="tname">${t.name}<small>${lbl} · ${rangeTxt(t)}</small></span>${ring(r.ok,r.n)}</a>`}).join("")}).join("")+
-      `<a class="trow" href="#" data-switch><span class="tn tn-p">${ICON.swap}</span><span class="tname">Cambiar de prueba<small>Lectora, M1, M2, Ciencias, Historia</small></span><span></span></a>`;
-    const sw=body.querySelector("[data-switch]"); if(sw) sw.onclick=e=>{e.preventDefault();openSheet("pruebas")};
+    body.innerHTML=`<div class="mn-pruebas" role="group" aria-label="Prueba">${PRUEBAS.map(x=>`<button type="button" class="mn-pr" data-pr="${x.id}" style="--dc:${P_COL[x.id]}" aria-pressed="false" aria-label="${x.name}">${x.short}</button>`).join("")}</div><div class="mn-mapa" id="mnMapa"></div>`;
+    body.querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>{mapaTemas(PBY[b.dataset.pr]); centraAqui()});
+    mapaTemas(PBY[pid]||CUR);
   }
   sheet.hidden=false; backdrop.hidden=false; document.body.classList.add("locked");
-  document.getElementById("sheetClose").focus();
+  body.scrollTop=0; if(mode==="temas") centraAqui();   // con la hoja ya visible: antes no se puede mover
+  document.getElementById("sheetClose").focus({preventScroll:true});
+}
+/* El tema en que estás: el que tienes abierto o el último que usaste en esa prueba */
+function temaAqui(p){
+  if(p===CUR&&curTemaId&&document.body.classList.contains("en-tema")) return {tid:curTemaId,tab:/(^|-)p-/.test(curH())?"p":"t"};
+  const a=aquiGet(); return a&&a.pid===p.id?{tid:a.tid,tab:a.tab}:null;
+}
+/* Temas como la cordillera: un campamento por eje, el sendero y las mismas marcas del inicio */
+function mapaTemas(p){
+  const box=document.getElementById("mnMapa"), aq=temaAqui(p), E=ensOf(p); let k=0;
+  const EST={hecho:"hecho",curso:"en curso",porhacer:"por hacer"};
+  document.getElementById("sheetTitle").textContent=`Temas · ${p.short}`;
+  document.querySelectorAll("#sheetBody [data-pr]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.pr===p.id));
+  box.style.setProperty("--pc",P_COL[p.id]);
+  box.innerHTML=`<div class="mn-atajos"><a class="mn-atajo" href="${homeHref(p)}">${P_IC[p.id]||ICON.home}<span>Inicio de ${p.short}</span></a>${E?`<a class="mn-atajo" href="${ensHomeHref(p)}">${ICON.flag}<span>Ensayos completos</span></a>`:""}</div>`+
+    p.ejes.map(e=>{const ts=p.temas.filter(t=>t.eje===e.id); if(!ts.length) return "";
+      return `<section class="camp" style="--c:${ejeColor(p,e.id)}"><h3>${ICON.tent}<span>${e.name}</span></h3><ol>${ts.map(t=>{
+        const r=temaProgress(p,t), est=r.done===r.n?"hecho":r.done?"curso":"porhacer", yo=!!aq&&aq.tid===t.id;
+        return `<li class="est ${r.ok===r.n?"dom":est}${yo?" sigue":""}" style="--d:${Math.min(k++,12)}"><a href="${temaHref(p,t,yo?aq.tab:"t")}" aria-label="Tema ${t.n}, ${t.name}, ${EST[est]}${yo?", estás aquí":""}"${yo?' aria-current="step"':""}><span class="est-m" style="--f:${r.n?Math.round(r.done/r.n*100):0}" aria-hidden="true">${est==="hecho"?ICON.check:""}</span><span class="est-t">${yo?"<em>Estás aquí</em>":""}<b>${t.n}. ${t.name}</b></span></a></li>`}).join("")}</ol></section>`}).join("");
+  box.classList.remove("mn-nuevo"); void box.offsetWidth; box.classList.add("mn-nuevo");   // fundido corto y el sendero se dibuja
+}
+/* deja el tema actual al medio de la hoja (mueve la hoja, no la página) */
+function centraAqui(){
+  const body=document.getElementById("sheetBody"), el=body.querySelector(".est.sigue");
+  if(!el){body.scrollTop=0;return}
+  body.scrollTop+=el.getBoundingClientRect().top-body.getBoundingClientRect().top-(body.clientHeight-el.offsetHeight)/2;
+}
+/* "Más": todo lo que no es la lección, en dos grupos */
+function hojaMas(body){
+  const p=CUR, h=curH(), n=repCuenta();
+  const aqui=/(^|-)ensayos$|^ens-/.test(h)?"ensayos":/(^|-)crear$/.test(h)?"crear":h;
+  let k=0;
+  const it=(id,ic,txt,col,href,extra)=>`<a class="mn-it" href="${href}" style="--c:${col};--d:${k++}"${aqui===id?' aria-current="page"':""}><span class="mn-ic" aria-hidden="true">${ic}</span><span class="mn-tx">${txt}</span>${extra||""}</a>`;
+  body.innerHTML=`<h4 class="mn-g">Entrenar</h4><div class="mn-gr">
+    <button type="button" class="mn-it" id="mnTemas" style="--c:${P_COL[p.id]};--d:${k++}"><span class="mn-ic" aria-hidden="true">${ICON.tent}</span><span class="mn-tx">Temas de ${p.short}</span></button>
+    ${ensOf(p)?it("ensayos",ICON.flag,"Ensayos","var(--sol)",ensHomeHref(p)):""}
+    ${it("repaso",ICON.rep,"Repaso","var(--accent)",L("repaso"),n?`<b class="mn-n">${n}<span class="sr-only"> por repasar</span></b>`:"")}
+    ${it("desafio",ICON.flame,"Desafío de hoy","#ffb07a",L("desafio"))}
+    ${it("semanal",ICON.week,"Mini-ensayo semanal","#b9a3ff",L("semanal"))}
+    ${it("crear",ICON.plus,"Crea tu ensayo","#7fdbe8",L(p.id+"-crear"))}
+  </div><h4 class="mn-g">Tu meta</h4><div class="mn-gr">
+    ${it("me-alcanza",ICON.goal,"¿Me alcanza?","var(--mint)",L("me-alcanza"))}
+    ${it("meta",ICON.peak,"Mi meta","#ff9ccf",L("meta"))}
+  </div>
+  <nav class="mn-pie" aria-label="Otras páginas"><a href="${L("")}"${aqui===""?' aria-current="page"':""}>Portada</a><a href="${L("planes")}"${aqui==="planes"?' aria-current="page"':""}>Planes</a></nav>`;
+  document.getElementById("mnTemas").onclick=()=>openSheet("temas");
 }
 function closeSheet(){if(PATHS&&curH()==="login"){history.replaceState(null,"",L("")); routedPath=location.pathname} hojaSuelta(); sheet.hidden=true;backdrop.hidden=true;document.body.classList.remove("locked")}
 document.getElementById("sheetClose").onclick=hojaBajar;
@@ -1197,20 +1240,18 @@ function renderEnsResult(p,E,e,st){
 }
 
 /* ======================= navegación ======================= */
-/* Selector de prueba: píldora grande (ícono + nombre), flechas ‹ › (en PC) y una fila de óvalos, uno por prueba.
-   En celular se desliza con el dedo sobre la píldora (bindPP). */
+/* Selector de prueba: píldora (abre el mapa de temas) y flechas ‹ › en PC. En celular se desliza sobre la píldora. */
 function ppSel(p,extra){
   const k=PRUEBAS.indexOf(p), n=PRUEBAS.length, prev=PRUEBAS[(k-1+n)%n], next=PRUEBAS[(k+1)%n];
   return `<div class="pp2${extra?" "+extra:""}" data-pp style="--pc:${P_COL[p.id]||"#3d7bff"}">
     <div class="pp2-main">
       <a class="pp2-arr" href="${homeHref(prev)}" aria-label="Prueba anterior: ${prev.name}" title="${prev.name}">‹</a>
-      <a class="pp2-cur" href="${homeHref(p)}" aria-current="page" title="${p.name}"><span class="pp2-ic" aria-hidden="true">${P_IC[p.id]||ICON.book}</span><span class="pp2-txt"><b>${p.short}</b><small>${esc(p.tipo||p.name)}</small></span></a>
+      <button type="button" class="pp2-cur" data-temas="${p.id}" aria-haspopup="dialog" aria-label="${p.name}: ver temas y cambiar de prueba" title="Temas y pruebas"><span class="pp2-ic" aria-hidden="true">${P_IC[p.id]||ICON.book}</span><span class="pp2-txt"><b>${p.short}</b><small>${esc(p.tipo||p.name)}</small></span><svg class="pp2-v" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
       <a class="pp2-arr" href="${homeHref(next)}" aria-label="Prueba siguiente: ${next.name}" title="${next.name}">›</a>
     </div>
-    <nav class="pp2-row" aria-label="Cambiar de prueba">${PRUEBAS.map(x=>`<a class="pp2-dot${x===p?" on":""}" style="--dc:${P_COL[x.id]||"#3d7bff"}" href="${homeHref(x)}" title="${x.name}" aria-label="${x.name}"${x===p?' aria-current="page"':""}></a>`).join("")}</nav>
-    <small class="pp2-hint">Desliza para cambiar de prueba</small>
   </div>`;
 }
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-temas]"); if(b) openSheet("temas",b.dataset.temas)});
 /* Deslizar con el dedo: a la izquierda = siguiente prueba, a la derecha = anterior */
 document.addEventListener("touchstart",e=>{const pp=e.target.closest&&e.target.closest("[data-pp]"); if(!pp||e.touches.length!==1) return;
   pp._t={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
@@ -1271,6 +1312,10 @@ function aquiGet(){
     q:Number.isInteger(a.q)&&a.q>=0&&a.q<t.qs.length?a.q:null,t:Number.isFinite(a.t)&&a.t>0?a.t:0};
 }
 function appbar(items){
+  /* "Más" reemplaza a "Prueba(s)" en todas las pantallas; la práctica y el examen quedan igual */
+  items=items.filter(it=>it.id!=="abPrueba").map(it=>it.id==="abTemas"?{...it,icon:"tent"}:it);
+  if(!items.some(it=>it.id==="abBoard"||it.id==="abGrid")){const k=items.findIndex(it=>it.primary);
+    items.splice(k<0?items.length:k,0,{icon:"list",label:"Más",id:"abMas",onclick:()=>openSheet("mas")})}
   document.getElementById("appbar").innerHTML=items.map(it=>{
     const cls=`ab${it.on?" on":""}${it.primary?" primary":""}${it.chalk?" chalk":""}`;
     return it.href?`<a class="${cls}" href="${it.href}">${ICON[it.icon]}<span>${it.label}</span></a>`
