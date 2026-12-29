@@ -14,7 +14,7 @@ window.TEMAS.push(
    <ul class="steps"><li>Para la hipotenusa: c = ${R('a² + b²')}</li><li>Para un cateto: a = ${R('c² − b²')} (se resta)</li><li><b>Tríos pitagóricos</b> que conviene memorizar: 3-4-5, 5-12-13, 8-15-17 y sus múltiplos (6-8-10, 9-12-15)</li><li>Diagonal de un cuadrado de lado l: l${R('2')} · Altura de un triángulo equilátero de lado l: ${F(`l${R('3')}`,'2')}</li></ul>`,
    ej:[
     {e:"Una escalera de 5 m está apoyada en un muro y su base está a 3 m del muro. ¿A qué altura llega?",s:["La escalera es la hipotenusa: 3² + h² = 5²","9 + h² = 25 → h² = 16"],r:"h = 4 m (trío 3-4-5)"},
-    {e:"La hipotenusa mide 13 y un cateto 5. ¿Cuánto mide el otro cateto?",s:["b² = 13² − 5² = 169 − 25 = 144"],r:"b = 12"},
+    {e:"La hipotenusa mide 17 y un cateto 8. ¿Cuánto mide el otro cateto?",s:["b² = 17² − 8² = 289 − 64 = 225"],r:"b = 15"},
     {e:"¿Cuánto mide la diagonal de un cuadrado de lado 4?",s:["d² = 4² + 4² = 32",`d = ${R('32')} = ${R('16 · 2')}`],r:`4${R('2')}`}
    ]},
   {t:"Perímetros",
@@ -27,15 +27,15 @@ window.TEMAS.push(
    body:`<ul class="steps"><li><b>Triángulo:</b> ${F('base · altura','2')}. La altura es perpendicular a la base; en un triángulo rectángulo, los catetos son base y altura</li><li><b>Rectángulo:</b> base · altura · <b>Cuadrado:</b> lado²</li><li><b>Paralelogramo:</b> base · altura (no el lado inclinado)</li><li><b>Rombo:</b> ${F('D · d','2')}, con D y d las diagonales</li><li><b>Trapecio:</b> ${F('(B + b) · h','2')}, con B y b las bases paralelas</li></ul>
    <p>En el rombo, las diagonales se cortan en su punto medio formando 4 triángulos rectángulos. Con Pitágoras obtienes el lado.</p>`,
    ej:[
-    {e:"Un rombo tiene diagonales de 6 cm y 8 cm. Calcula su área y su perímetro",s:["Área: 6 · 8 ÷ 2 = 24 cm²","Mitades de las diagonales: 3 y 4 → lado = 5 (trío 3-4-5)","Perímetro: 4 · 5 = 20 cm"],r:"24 cm² y 20 cm"},
-    {e:"Trapecio de bases 8 y 14 cm y altura 5 cm",s:["(8 + 14) · 5 ÷ 2 = 22 · 5 ÷ 2"],r:"55 cm²"}
+    {e:"Un rombo tiene diagonales de 10 cm y 24 cm. Calcula su área y su perímetro",s:["Área: 10 · 24 ÷ 2 = 120 cm²","Mitades de las diagonales: 5 y 12 → lado = 13 (trío 5-12-13)","Perímetro: 4 · 13 = 52 cm"],r:"120 cm² y 52 cm"},
+    {e:"Trapecio de bases 6 y 10 cm y altura 7 cm",s:["(6 + 10) · 7 ÷ 2 = 16 · 7 ÷ 2"],r:"56 cm²"}
    ]},
   {t:"Círculo y áreas sombreadas",
    body:`<p><b>Área del círculo: πr².</b> Si te dan el diámetro, divídelo por 2 primero.</p>
    <p>Para un <b>área sombreada</b>: área de la figura grande menos el área de lo que se recorta. A veces es al revés: suma de partes.</p>
    <p><b>Corona circular</b> (anillo): πR² − πr².</p>`,
    ej:[
-    {e:"Área de un anillo con radio exterior 5 y radio interior 3",s:["π·5² − π·3² = 25π − 9π"],r:"16π"},
+    {e:"Área de un anillo con radio exterior 7 y radio interior 4",s:["π·7² − π·4² = 49π − 16π"],r:"33π"},
     {e:"Cuadrado de lado 10 al que se le quita un semicírculo de diámetro 10",s:["Cuadrado: 100","Semicírculo de radio 5: π·25 ÷ 2 = 12,5π"],r:"100 − 12,5π"}
    ]}
  ],
@@ -80,27 +80,27 @@ window.TEMAS.push(
    body:`<p>El <b>paralelepípedo</b> es una caja: 6 caras rectangulares, 12 aristas y 8 vértices. El <b>cubo</b> es el caso con todas sus aristas iguales.</p>
    <ul class="steps"><li><b>Volumen</b> (cuánto cabe): largo · ancho · alto = a · b · c. Cubo: a³</li><li><b>Área total</b> (cuánto material para forrarlo): suma de las 6 caras = 2(ab + bc + ac). Cubo: 6a²</li></ul>`,
    ej:[
-    {e:"Caja de 2 × 3 × 4 cm",s:["V = 2 · 3 · 4 = 24 cm³","A = 2(6 + 12 + 8) = 52 cm²"],r:"24 cm³ y 52 cm²"}
+    {e:"Caja de 3 × 4 × 5 cm",s:["V = 3 · 4 · 5 = 60 cm³","A = 2(12 + 15 + 20) = 94 cm²"],r:"60 cm³ y 94 cm²"}
    ]},
   {t:"Cilindro (nuevo 2026)",
    body:`<p>Un cilindro tiene dos bases circulares iguales de radio r y una altura h. Si lo abres (su red), ves <b>dos círculos y un rectángulo</b>: el rectángulo mide 2πr de largo (lo que da la vuelta al círculo) y h de alto.</p>
    <ul class="steps"><li><b>Volumen:</b> V = πr²h (área de la base por la altura)</li><li><b>Área lateral:</b> 2πrh (el rectángulo)</li><li><b>Área total:</b> 2πr² + 2πrh (las dos tapas más el rectángulo)</li></ul>
    <p class="key">Sin calculadora: deja el resultado con π o usa el valor que te indiquen (π ≈ 3 o 3,14).</p>`,
    ej:[
-    {e:"Cilindro de radio 3 cm y altura 10 cm",s:["V = π · 9 · 10 = 90π cm³","A lateral = 2π · 3 · 10 = 60π cm²","A total = 2π · 9 + 60π = 18π + 60π"],r:"V = 90π cm³ · A total = 78π cm²"}
+    {e:"Cilindro de radio 4 cm y altura 5 cm",s:["V = π · 16 · 5 = 80π cm³","A lateral = 2π · 4 · 5 = 40π cm²","A total = 2π · 16 + 40π = 32π + 40π"],r:"V = 80π cm³ · A total = 72π cm²"}
    ]},
   {t:"Unidades: área, volumen y litros",
    body:`<p>El área se mide en unidades cuadradas (cm², m²) y el volumen en cúbicas (cm³, m³). Equivalencias que más salen:</p>
    <ul class="steps"><li>1 litro = 1 dm³ = 1.000 cm³</li><li>1 m³ = 1.000 litros</li><li>1 m = 100 cm, pero 1 m² = 10.000 cm² y 1 m³ = 1.000.000 cm³</li></ul>`,
    ej:[
-    {e:"¿Cuántos litros caben en una pecera de 50 × 30 × 40 cm?",s:["V = 60.000 cm³","60.000 ÷ 1.000"],r:"60 litros"}
+    {e:"¿Cuántos litros caben en un acuario de 80 × 30 × 50 cm?",s:["V = 120.000 cm³","120.000 ÷ 1.000"],r:"120 litros"}
    ]},
   {t:"Escalas en cuerpos y cuerpos de revolución",
    body:`<p>Si todas las medidas de un cuerpo se multiplican por k: las longitudes se multiplican por k, <b>las áreas por k²</b> y <b>los volúmenes por k³</b>.</p>
    <p>Si solo cambia una medida, revisa la fórmula: en el cilindro, duplicar el radio multiplica el volumen por 4 (porque r está al cuadrado), pero duplicar la altura solo lo duplica.</p>
    <p><b>Cuerpo de revolución:</b> un rectángulo que gira en torno a uno de sus lados genera un cilindro. El lado del eje es la altura y el otro lado es el radio.</p>`,
    ej:[
-    {e:"Un rectángulo de 4 × 6 cm gira en torno al lado de 6 cm. ¿Volumen del cilindro?",s:["Eje = 6 → altura 6; radio = 4","V = π · 16 · 6"],r:"96π cm³"}
+    {e:"Un rectángulo de 3 × 8 cm gira en torno al lado de 8 cm. ¿Volumen del cilindro?",s:["Eje = 8 → altura 8; radio = 3","V = π · 9 · 8"],r:"72π cm³"}
    ]}
  ],
  formulas:[
@@ -144,7 +144,7 @@ window.TEMAS.push(
    <p>Si k = 1, las figuras son congruentes (iguales).</p>
    <p class="key">Arma siempre la proporción en el mismo orden: chico/grande = chico/grande.</p>`,
    ej:[
-    {e:"Un triángulo tiene lados 3, 4 y 5. Otro semejante tiene su lado mayor de 10. ¿Cuánto miden sus otros lados?",s:["k = 10 ÷ 5 = 2","3 · 2 = 6 y 4 · 2 = 8"],r:"6, 8 y 10"}
+    {e:"Un triángulo tiene lados 5, 6 y 8. Otro semejante tiene su lado mayor de 24. ¿Cuánto miden sus otros lados?",s:["k = 24 ÷ 8 = 3","5 · 3 = 15 y 6 · 3 = 18"],r:"15, 18 y 24"}
    ]},
   {t:"Triángulos semejantes y paralelas",
    body:`<p>Para saber si dos triángulos son semejantes basta con uno de estos <b>criterios</b>:</p>
@@ -152,14 +152,14 @@ window.TEMAS.push(
    <p><b>Caso típico:</b> en un triángulo ABC, si trazas un segmento DE paralelo a BC, el triángulo chico ADE es semejante al grande ABC (comparten el ángulo A y los otros son iguales por las paralelas). Entonces ${F('AD','AB')} = ${F('DE','BC')}.</p>
    <p class="key">Ojo: AB es el lado completo (AD + DB), no solo DB.</p>`,
    ej:[
-    {e:"En el triángulo ABC, DE ∥ BC, AD = 4, DB = 6 y DE = 5. ¿Cuánto mide BC?",s:["AB = 4 + 6 = 10",`${F('4','10')} = ${F('5','BC')}`,"4 · BC = 50"],r:"BC = 12,5"}
+    {e:"En el triángulo ABC, DE ∥ BC, AD = 6, DB = 3 y DE = 8. ¿Cuánto mide BC?",s:["AB = 6 + 3 = 9","<span class=\"fr\"><span>6</span><span>9</span></span> = <span class=\"fr\"><span>8</span><span>BC</span></span>","6 · BC = 72"],r:"BC = 12"}
    ]},
   {t:"Escalas: planos, mapas y maquetas",
    body:`<p>Una escala <b>1 : n</b> significa que 1 unidad en el dibujo equivale a n unidades reales (en la misma unidad).</p>
    <ul class="steps"><li>Medida real = medida en el plano · n</li><li>Medida en el plano = medida real ÷ n</li><li>Convierte al final: 100 cm = 1 m · 100.000 cm = 1 km</li></ul>`,
    ej:[
-    {e:"En un mapa a escala 1 : 200.000, dos ciudades están a 3 cm. ¿Distancia real?",s:["3 · 200.000 = 600.000 cm","600.000 cm = 6.000 m"],r:"6 km"},
-    {e:"Una maqueta a escala 1 : 100 representa un edificio de 30 m. ¿Cuánto mide la maqueta?",s:["30 m = 3.000 cm","3.000 ÷ 100"],r:"30 cm"}
+    {e:"En un mapa a escala 1 : 500.000, dos ciudades están a 7 cm. ¿Distancia real?",s:["7 · 500.000 = 3.500.000 cm","3.500.000 cm = 35.000 m"],r:"35 km"},
+    {e:"Una maqueta a escala 1 : 50 representa una casa de 12 m de largo. ¿Cuánto mide la maqueta?",s:["12 m = 1.200 cm","1.200 ÷ 50"],r:"24 cm"}
    ]},
   {t:"Perímetros, áreas y volúmenes en figuras semejantes",
    body:`<p>Si la razón de semejanza entre los lados es k:</p>
@@ -167,8 +167,8 @@ window.TEMAS.push(
    <p>En un plano 1 : 100, una superficie real es 100² = 10.000 veces mayor que en el dibujo.</p>
    <p><b>Sombras:</b> a la misma hora, los rayos de sol llegan con el mismo ángulo, así que altura y sombra forman triángulos semejantes: ${F('altura 1','sombra 1')} = ${F('altura 2','sombra 2')}.</p>`,
    ej:[
-    {e:"Un poste proyecta una sombra de 6 m. A la misma hora, una persona de 1,8 m proyecta una sombra de 1,2 m. ¿Cuánto mide el poste?",s:[`${F('h','6')} = ${F('1,8','1,2')}`,"h = 6 · 1,5"],r:"9 m"},
-    {e:"En un plano 1 : 100 una pieza mide 4 cm × 3 cm. ¿Área real?",s:["Medidas reales: 400 cm × 300 cm = 4 m × 3 m"],r:"12 m²"}
+    {e:"Un árbol proyecta una sombra de 10 m. A la misma hora, una persona de 1,6 m proyecta una sombra de 2 m. ¿Cuánto mide el árbol?",s:["<span class=\"fr\"><span>h</span><span>10</span></span> = <span class=\"fr\"><span>1,6</span><span>2</span></span>","h = 10 · 0,8"],r:"8 m"},
+    {e:"En un plano 1 : 50 una pieza mide 10 cm × 6 cm. ¿Área real?",s:["Medidas reales: 500 cm × 300 cm = 5 m × 3 m"],r:"15 m²"}
    ]}
  ],
  formulas:[
@@ -210,20 +210,20 @@ window.TEMAS.push(
    body:`<p>Un punto (x, y) se ubica avanzando x en horizontal e y en vertical. Los cuadrantes se numeran en sentido antihorario: I (+, +), II (−, +), III (−, −), IV (+, −).</p>
    <ul class="steps"><li><b>Vector de A a B:</b> B − A (final menos inicial)</li><li><b>Suma de vectores:</b> componente con componente. (1, 2) + (3, −5) = (4, −3)</li><li><b>Multiplicar por un número:</b> 3 · (2, −1) = (6, −3)</li><li><b>Módulo (largo):</b> |(a, b)| = ${R('a² + b²')}</li><li><b>Distancia entre puntos:</b> ${R('(x₂ − x₁)² + (y₂ − y₁)²')}</li><li><b>Punto medio:</b> (${F('x₁ + x₂','2')}, ${F('y₁ + y₂','2')})</li></ul>`,
    ej:[
-    {e:"A(1, 2) y B(4, 6): vector AB, distancia y punto medio",s:["AB = (4 − 1, 6 − 2) = (3, 4)",`Distancia: ${R('9 + 16')} = 5`,"Punto medio: (2,5; 4)"],r:"(3, 4), 5 y (2,5; 4)"}
+    {e:"A(2, 1) y B(8, 9): vector AB, distancia y punto medio",s:["AB = (8 − 2, 9 − 1) = (6, 8)","Distancia: √<span class=\"rad\">36 + 64</span> = 10","Punto medio: (5, 5)"],r:"(6, 8), 10 y (5, 5)"}
    ]},
   {t:"Traslación",
    body:`<p>Mover una figura sin girarla, según un vector (a, b): <b>(x, y) → (x + a, y + b)</b>. Todos los puntos se mueven igual.</p>
    <p>Para encontrar el vector que lleva P a P', calcula P' − P.</p>`,
    ej:[
-    {e:"Traslada A(1, 1) según el vector (2, −3)",s:["(1 + 2, 1 + (−3))"],r:"(3, −2)"},
-    {e:"¿Qué vector traslada P(2, 5) a P'(−1, 7)?",s:["P' − P = (−1 − 2, 7 − 5)"],r:"(−3, 2)"}
+    {e:"Traslada A(−2, 4) según el vector (5, −1)",s:["(−2 + 5, 4 + (−1))"],r:"(3, 3)"},
+    {e:"¿Qué vector traslada P(4, −1) a P'(1, 3)?",s:["P' − P = (1 − 4, 3 − (−1))"],r:"(−3, 4)"}
    ]},
   {t:"Reflexión (simetría axial y central)",
    body:`<p>La figura se refleja como en un espejo respecto a una recta (eje de simetría). Cada punto y su imagen quedan a la misma distancia del eje.</p>
    <ul class="steps"><li><b>Eje X:</b> (x, y) → (x, −y). Cambia el signo de la y</li><li><b>Eje Y:</b> (x, y) → (−x, y). Cambia el signo de la x</li><li><b>Recta y = x:</b> (x, y) → (y, x). Se intercambian</li><li><b>Respecto al origen (simetría central):</b> (x, y) → (−x, −y)</li></ul>`,
    ej:[
-    {e:"Refleja (3, −2) respecto al eje X, al eje Y y al origen",s:["Eje X: (3, 2)","Eje Y: (−3, −2)","Origen: (−3, 2)"],r:"(3, 2), (−3, −2) y (−3, 2)"}
+    {e:"Refleja (−4, 5) respecto al eje X, al eje Y y al origen",s:["Eje X: (−4, −5)","Eje Y: (4, 5)","Origen: (4, −5)"],r:"(−4, −5), (4, 5) y (4, −5)"}
    ]},
   {t:"Rotación",
    body:`<p>Girar la figura en torno a un punto. <b>El sentido positivo es antihorario</b> (contrario al reloj). Si no te dicen el sentido, es antihorario.</p>
@@ -231,15 +231,15 @@ window.TEMAS.push(
    <ul class="steps"><li>90° antihorario: (x, y) → (−y, x)</li><li>180°: (x, y) → (−x, −y), igual a la simetría central</li><li>270° antihorario = 90° horario: (x, y) → (y, −x)</li></ul>
    <p><b>En torno a otro punto C:</b> resta C al punto, rota con la regla y vuelve a sumar C.</p>`,
    ej:[
-    {e:"Rota P(2, 3) en 90° antihorario respecto al origen",s:["(x, y) → (−y, x)","(2, 3) → (−3, 2)"],r:"(−3, 2)"},
-    {e:"Rota P(5, 1) en 90° antihorario en torno a C(2, 1)",s:["P − C = (3, 0)","Rotar: (3, 0) → (0, 3)","Sumar C: (0 + 2, 3 + 1)"],r:"(2, 4)"}
+    {e:"Rota P(4, 1) en 90° antihorario respecto al origen",s:["(x, y) → (−y, x)","(4, 1) → (−1, 4)"],r:"(−1, 4)"},
+    {e:"Rota P(6, 3) en 90° antihorario en torno a C(2, 3)",s:["P − C = (4, 0)","Rotar: (4, 0) → (0, 4)","Sumar C: (0 + 2, 4 + 3)"],r:"(2, 7)"}
    ]},
   {t:"Composición y propiedades",
    body:`<p>Las isometrías conservan forma, tamaño, ángulos y distancias: la figura no se deforma.</p>
    <p><b>Composición:</b> aplicar una transformación tras otra. Hazlas en orden, una a la vez. Dos resultados útiles:</p>
    <ul class="steps"><li>Reflejar en el eje X y luego en el eje Y equivale a una rotación de 180° en torno al origen</li><li>Dos reflexiones en ejes paralelos equivalen a una traslación</li></ul>`,
    ej:[
-    {e:"Refleja (4, 1) en el eje X y luego en el eje Y",s:["Eje X: (4, −1)","Eje Y: (−4, −1)"],r:"(−4, −1), igual que rotar 180°"}
+    {e:"Refleja (−2, 5) en el eje X y luego en el eje Y",s:["Eje X: (−2, −5)","Eje Y: (2, −5)"],r:"(2, −5), igual que rotar 180°"}
    ]}
  ],
  formulas:[

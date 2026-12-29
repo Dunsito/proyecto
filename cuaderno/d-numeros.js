@@ -89,16 +89,16 @@ window.TEMAS.push(
    <ol class="steps"><li><b>Calcular el x% de N:</b> ${F('x','100')} · N</li><li><b>¿Qué porcentaje es A de B?:</b> ${F('A','B')} · 100</li><li><b>Encontrar el total si sé que el x% vale A:</b> total = ${F('A · 100','x')}</li></ol>
    <p class="key"><b>Atajos sin calculadora:</b> 10% = dividir por 10; 5% = la mitad del 10%; 1% = dividir por 100; 25% = un cuarto; 50% = la mitad; 20% = un quinto.</p>`,
    ej:[
-    {e:"Calcula el 35% de 80",s:["10% de 80 = 8, entonces 30% = 24","5% = la mitad del 10% = 4","35% = 24 + 4"],r:"28"},
-    {e:"¿Qué porcentaje es 18 de 72?",s:[`${F('18','72')} = ${F('1','4')}`,`${F('1','4')} = 25%`],r:"25%"},
-    {e:"El 15% de un número es 45. ¿Cuál es el número?",s:[`Total = ${F('45 · 100','15')}`,"= 4.500 ÷ 15"],r:"300"}
+    {e:"Calcula el 45% de 120",s:["10% de 120 = 12, entonces 40% = 48","5% = la mitad del 10% = 6","45% = 48 + 6"],r:"54"},
+    {e:"¿Qué porcentaje es 27 de 90?",s:["<span class=\"fr\"><span>27</span><span>90</span></span> = <span class=\"fr\"><span>3</span><span>10</span></span>","<span class=\"fr\"><span>3</span><span>10</span></span> = 30%"],r:"30%"},
+    {e:"El 12% de un número es 30. ¿Cuál es el número?",s:["Total = <span class=\"fr\"><span>30 · 100</span><span>12</span></span>","= 3.000 ÷ 12"],r:"250"}
    ]},
   {t:"Aumentos y descuentos: el factor multiplicador",
    body:`<p>En vez de calcular el porcentaje y después sumarlo o restarlo, multiplica directo por un <b>factor</b>:</p>
    <ul class="steps"><li>Aumentar p%: multiplica por (1 + ${F('p','100')}). Subir 20% → × 1,2. IVA 19% → × 1,19</li><li>Disminuir p%: multiplica por (1 − ${F('p','100')}). Bajar 15% → × 0,85</li></ul>
    <p><b>Precio original:</b> si conoces el precio final, divide por el factor. Si un precio con IVA es P, sin IVA es P ÷ 1,19. No sirve restar el 19% del precio final.</p>`,
    ej:[
-    {e:"Una chaqueta de $40.000 tiene 15% de descuento. ¿Precio final?",s:["Factor: 1 − 0,15 = 0,85","40.000 · 0,85"],r:"$34.000"},
+    {e:"Unas zapatillas de $60.000 tienen 35% de descuento. ¿Precio final?",s:["Factor: 1 − 0,35 = 0,65","60.000 · 0,65"],r:"$39.000"},
     {e:"Un producto cuesta $59.500 con IVA (19%). ¿Cuánto cuesta sin IVA?",s:["Precio sin IVA · 1,19 = 59.500","59.500 ÷ 1,19","Comprobación: 50.000 · 1,19 = 59.500"],r:"$50.000"}
    ]},
   {t:"Cambios sucesivos y variación porcentual",
@@ -107,13 +107,13 @@ window.TEMAS.push(
    <p><b>Porcentaje de un porcentaje:</b> el 20% del 50% es 0,2 · 0,5 = 0,1 = 10%.</p>`,
    ej:[
     {e:"Un precio sube 25% y luego baja 20%. ¿Qué pasó con el precio?",s:["Factores: 1,25 · 0,8","= 1,00"],r:"Volvió exactamente al precio original"},
-    {e:"Una población pasó de 2.000 a 2.300 habitantes. ¿En qué porcentaje creció?",s:["Aumento: 300",`${F('300','2.000')} = 0,15`],r:"15%"}
+    {e:"Una población bajó de 2.500 a 2.200 habitantes. ¿En qué porcentaje disminuyó?",s:["Disminución: 300","<span class=\"fr\"><span>300</span><span>2.500</span></span> = 0,12"],r:"12%"}
    ]},
   {t:"Comparar con porcentajes (preguntas trampa)",
    body:`<p><b>"A es 25% mayor que B" no significa que "B es 25% menor que A".</b> Si A = 1,25 · B, entonces B = A ÷ 1,25 = 0,8 · A, o sea, B es 20% menor que A. Cambia la base sobre la que calculas.</p>
    <p><b>Puntos porcentuales:</b> si algo pasa de 20% a 25%, subió <b>5 puntos porcentuales</b>, pero el aumento relativo fue ${F('5','20')} = 25%. La PAES usa esta diferencia en preguntas de "afirmación verdadera".</p>`,
    ej:[
-    {e:"Una polera cuesta $10.000 en la tienda B y es 25% más cara en la tienda A. ¿En qué porcentaje es más barata B que A?",s:["A = 10.000 · 1,25 = 12.500","Diferencia: 2.500, ahora sobre la base A",`${F('2.500','12.500')} = 0,2`],r:"B es 20% más barata que A"}
+    {e:"Un cuaderno cuesta $4.000 en la tienda B y es 60% más caro en la tienda A. ¿En qué porcentaje es más barato en B que en A?",s:["A = 4.000 · 1,6 = 6.400","Diferencia: 2.400, ahora sobre la base A","<span class=\"fr\"><span>2.400</span><span>6.400</span></span> = 0,375"],r:"En B es 37,5% más barato que en A"}
    ]}
  ],
  formulas:[
@@ -165,8 +165,8 @@ window.TEMAS.push(
    <p>Si las bases son distintas, intenta escribirlas con la misma base usando primos: 4 = 2², 8 = 2³, 9 = 3², 27 = 3³, 25 = 5², 125 = 5³.</p>
    <p><b>Notación científica:</b> a · 10ⁿ con 1 ≤ a &lt; 10. 45.000 = 4,5 · 10⁴ y 0,00045 = 4,5 · 10⁻⁴. Para multiplicar, multiplicas los números y sumas los exponentes de 10.</p>`,
    ej:[
-    {e:"Calcula 4³ · 2⁵ ÷ 8²",s:["Todo en base 2: (2²)³ · 2⁵ ÷ (2³)²","= 2⁶ · 2⁵ ÷ 2⁶","= 2⁶⁺⁵⁻⁶ = 2⁵"],r:"32"},
-    {e:"Calcula 5³ · 2³",s:["Igual exponente: (5 · 2)³","= 10³"],r:"1.000"},
+    {e:"Calcula 9² · 3⁵ ÷ 27²",s:["Todo en base 3: (3²)² · 3⁵ ÷ (3³)²","= 3⁴ · 3⁵ ÷ 3⁶","= 3⁴⁺⁵⁻⁶ = 3³"],r:"27"},
+    {e:"Calcula 6³ ÷ 3³",s:["Igual exponente: (6 ÷ 3)³","= 2³"],r:"8"},
     {e:"Calcula (3 · 10⁵) · (2 · 10⁻²)",s:["3 · 2 = 6","10⁵ · 10⁻² = 10³"],r:"6 · 10³"}
    ]},
   {t:"Raíces",
@@ -180,8 +180,8 @@ window.TEMAS.push(
    body:`<p>Cuando algo se multiplica por el mismo número cada cierto tiempo, se modela con <b>C · rᵗ</b>:</p>
    <ul class="steps"><li>C = valor inicial</li><li>r = factor: se duplica → 2; se triplica → 3; crece 10% → 1,1; pierde 20% → 0,8; se reduce a la mitad → ${F('1','2')}</li><li>t = cuántas veces ocurre el cambio (no siempre es el tiempo: si se duplica cada 3 horas, en 12 horas t = 4)</li></ul>`,
    ej:[
-    {e:"1.000 bacterias se triplican cada hora. ¿Cuántas hay después de 4 horas?",s:["C = 1.000, r = 3, t = 4","1.000 · 3⁴ = 1.000 · 81"],r:"81.000 bacterias"},
-    {e:"Un auto vale $10.000.000 y pierde 20% de su valor cada año. ¿Cuánto vale en 2 años?",s:["Factor: 0,8","10.000.000 · 0,8² = 10.000.000 · 0,64"],r:"$6.400.000"}
+    {e:"500 bacterias se duplican cada hora. ¿Cuántas hay después de 6 horas?",s:["C = 500, r = 2, t = 6","500 · 2⁶ = 500 · 64"],r:"32.000 bacterias"},
+    {e:"Un auto vale $8.000.000 y pierde 10% de su valor cada año. ¿Cuánto vale en 3 años?",s:["Factor: 0,9","8.000.000 · 0,9³ = 8.000.000 · 0,729"],r:"$5.832.000"}
    ]}
  ],
  formulas:[

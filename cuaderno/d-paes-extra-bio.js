@@ -1,5 +1,6 @@
 /* Preguntas extra de ensayos (Biología) al estilo PAES: se cambia el enunciado por una situación o experimento;
-   las opciones y la explicación se mantienen. Clave "x:<prueba>:<posición>". Lo aplica d-paes-banco.js. */
+   las opciones y la explicación se mantienen. Clave "x:<prueba>:<posición>". Lo aplica d-paes-banco.js.
+   Si se corrige un enunciado ya publicado: ["texto nuevo","texto publicado antes"] (el segundo queda en p0, para no borrar avance). */
 window.PAES_EXTRA = Object.assign(window.PAES_EXTRA || {}, {
 "x:bio:0":"Al observar una bacteria al microscopio electrónico, un estudiante busca estructuras que también tengan sus propias células. ¿Cuál de estas encontrará en la bacteria?",
 "x:bio:1":"Al comparar células del páncreas que fabrican enzimas digestivas con células de la piel, se observa que las del páncreas tienen mucho más desarrollado un organelo. ¿Cuál es el más probable?",
@@ -9,7 +10,7 @@ window.PAES_EXTRA = Object.assign(window.PAES_EXTRA || {}, {
 "x:bio:7":"Un deportista consume una bebida antes de correr para tener energía disponible de inmediato. ¿Qué biomolécula debería contener principalmente?",
 "x:bio:8":"Al hervir un extracto de piña, este pierde su capacidad de ablandar la carne. Esto se explica porque las enzimas de la piña son, en su mayoría:",
 "x:bio:10":"Para fabricar papel se usan fibras vegetales resistentes, provenientes de la pared de las células de las plantas. ¿Qué molécula forma esa pared?",
-"x:bio:11":"Un antibiótico se une a una estructura de las bacterias y detiene la fabricación de sus proteínas. ¿Qué función cumplen las estructuras afectadas?",
+"x:bio:11":["Un antibiótico bloquea los ribosomas de las bacterias. ¿Qué dejan de hacer esas bacterias?","Un antibiótico se une a una estructura de las bacterias y detiene la fabricación de sus proteínas. ¿Qué función cumplen las estructuras afectadas?"],
 "x:bio:12":"Una sonda espacial encuentra una muestra y los científicos deben decidir si es un ser vivo. ¿Qué característica, común a TODOS los seres vivos, deberían buscar?",
 "x:bio:13":"Después de una comida rica en carbohidratos, el exceso de glucosa se guarda como glucógeno para usarlo después. ¿Dónde se almacena principalmente?",
 "x:bio:14":"En un laboratorio se coloca un glóbulo rojo en agua destilada y, al rato, se hincha y revienta. ¿Cómo se clasifica el medio respecto de la célula?",
@@ -101,7 +102,7 @@ window.PAES_EXTRA = Object.assign(window.PAES_EXTRA || {}, {
 "x:bio:131":"Al separar los pigmentos de una hoja en un papel, se obtiene uno verde que absorbe luz azul y roja. ¿Qué pigmento captura la luz en la fotosíntesis?",
 "x:bio:132":"Al iluminar un extracto de hojas con distintos colores, casi no se absorbe la luz verde. ¿Por qué las hojas se ven verdes?",
 "x:bio:133":"En un bosque se eliminan todos los hongos y bacterias del suelo, y las hojas caídas empiezan a acumularse sin desaparecer. ¿Qué función cumplían?",
-"x:bio:136":"En el experimento anterior, se riegan plantas con distintas cantidades de agua y se mide cuánto crecen. ¿Cuál es la variable dependiente?",
+"x:bio:136":["Se riegan plantas iguales con distintas cantidades de agua y se mide cuánto crecen. ¿Cuál es la variable dependiente?","En el experimento anterior, se riegan plantas con distintas cantidades de agua y se mide cuánto crecen. ¿Cuál es la variable dependiente?"],
 "x:bio:138":"Antes de hacer un experimento con una enzima, un estudiante escribe: «Si aumenta la temperatura, aumentará la actividad de la enzima hasta 37 °C». ¿Qué es este enunciado?",
 "x:bio:140":"Un grupo de estudiantes midió el efecto de la luz en una planta, pero sus resultados podrían deberse al azar. ¿Qué deberían hacer para que su experimento sea más confiable?",
 });

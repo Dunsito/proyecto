@@ -53,6 +53,10 @@ def pick_events(r, n, gap=4):
             return ev
     raise ValueError("sin combinación")
 
+def es_lado(hecho, antes):
+    plural = hecho.lower().startswith(("las ", "los "))
+    return ("son " if plural else "es ") + ("anterior" if antes else "posterior") + ("es" if plural else "")
+
 def h_relativo(r, antes):
     """¿Qué hecho ocurrió antes (o después) de un hecho ancla? Una sola alternativa cumple; las otras quedan al otro lado."""
     ay, ae = r.choice(EVENTOS)
@@ -61,7 +65,7 @@ def h_relativo(r, antes):
     if not lado_ok or len(lado_no) < 3: raise ValueError
     ok = r.choice(lado_ok); ds = r.sample(lado_no, 3)
     p = f"¿Cuál de los siguientes hechos ocurrió <b>{'antes' if antes else 'después'}</b> de {ae} ({ay})?"
-    ex = (f"Solo {ok[1]} ({ok[0]}) es {'anterior' if antes else 'posterior'} a {ay}. Las otras: "
+    ex = (f"Solo {ok[1]} ({ok[0]}) {es_lado(ok[1], antes)} a {ay}. Las otras: "
           + ", ".join(f"{e} ({y})" for y, e in sorted(ds)) + ".")
     return Q("habilidades", "Tiempo histórico", p, [cap(ok[1])] + [cap(e) for y, e in ds], ex)
 
@@ -330,7 +334,7 @@ def cambiar_hechos(qs):
             if lado not in q["p"] or f"({ay})?" not in q["p"] or q["o"][0] != ok: continue
             q["o"] = [ok] + [t for _, t in otros]
             oky = next(y for y, e in EVENTOS if cap(e) == ok)
-            q["ex"] = (f"Solo {ok[0].lower() + ok[1:]} ({oky}) es {'anterior' if antes else 'posterior'} a {ay}. Las otras: "
+            q["ex"] = (f"Solo {ok[0].lower() + ok[1:]} ({oky}) {es_lado(ok, antes)} a {ay}. Las otras: "
                        + ", ".join(f"{t[0].lower() + t[1:]} ({y})" for y, t in sorted(otros)) + ".")
 
 def build():

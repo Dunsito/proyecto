@@ -32,7 +32,7 @@ P.temas.push(
  ],
  formulas:[["Procariota: sin núcleo · Eucariota: con núcleo",""],["Proteínas: ribosomas, RER y Golgi",""],["Energía: mitocondria · Fotosíntesis: cloroplasto",""]],
  truco:"Piensa en la célula como una fábrica: el núcleo es la gerencia, los ribosomas los obreros, el Golgi el despacho y la mitocondria la central eléctrica.",
- errores:[{bad:"Las plantas no tienen mitocondrias",good:"sí tienen",why:"Hacen fotosíntesis y también respiración celular."},{bad:"Las bacterias no tienen ribosomas",good:"sí tienen",why:"Los ribosomas están en todas las células; lo que no tienen es núcleo."}],
+ errores:[{bad:"Las plantas no tienen mitocondrias",good:"sí tienen",why:"Hacen fotosíntesis y también respiración celular."},{bad:"Las bacterias no tienen ribosomas",good:"sí tienen",why:"Las bacterias sí tienen ribosomas; lo que no tienen es núcleo."}],
  qs:[
   {lvl:1,st:"Organelos",p:`¿En qué organelo ocurre la respiración celular?`,o:["Mitocondria","Cloroplasto","Aparato de Golgi","Lisosoma"],ex:`La <b>mitocondria</b> produce la energía (ATP) de la célula.`},
   {lvl:1,st:"Procariotas",p:`¿Qué estructura está presente tanto en células procariotas como eucariotas?`,o:["Ribosomas","Núcleo","Mitocondrias","Retículo endoplasmático"],ex:`Los procariotas no tienen organelos con membrana, pero sí <b>ribosomas</b>.`},

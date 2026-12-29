@@ -878,10 +878,10 @@ if(ENS.m1){ENS.m1.groups=GRUPOS_M1;ENS.m1.desc="m1";ENS.m1.ensayos.forEach(e=>e.
 /* mix: baraja también las preguntas extra (ensayos nuevos). Sin mix el orden es el antiguo, para no cambiar ensayos ya publicados. */
 function bankPool(pid,g,mix){const P=PBY[pid];if(!P) return [];const out=[];
   P.temas.forEach(t=>{if((pid==="fis"||pid==="qui")&&t.id==="habilidades") return; t.qs.forEach((q,i)=>{const o=q.o.slice();let c=q.keep?q.a:0;
-    out.push({t:t.id,tp:pid,g,p:(t.textos&&q.tx&&t.textos[q.tx]?`<details class="texto" open><summary>Texto de lectura</summary><div class="tx">${t.textos[q.tx]}</div></details>`:"")+q.p,o,c,fixed:!!q.keep,ex:q.ex,key:pid+"."+t.id+"-"+i,tx:q.tx?t.id+q.tx:null,lvl:q.lvl||2})})});
+    out.push({t:t.id,tp:pid,g,p:(t.textos&&q.tx&&t.textos[q.tx]?`<details class="texto" open><summary>Texto de lectura</summary><div class="tx">${t.textos[q.tx]}</div></details>`:"")+q.p,p0:q.p0,o,c,fixed:!!q.keep,ex:q.ex,key:pid+"."+t.id+"-"+i,tx:q.tx?t.id+q.tx:null,lvl:q.lvl||2})})});
   const r=rng(hash("pool"+pid)); for(let j=out.length-1;j>0;j--){const k=Math.floor(r()*(j+1));[out[j],out[k]]=[out[k],out[j]]}
   const X=(window.ENS_EXTRA||{})[pid];
-  if(Array.isArray(X)) X.forEach((q,i)=>out.push({t:q.t,tp:pid,g,p:q.p,o:q.o,c:q.c||0,fixed:!!q.fixed,ex:q.ex,key:pid+".x"+i,tx:null,st:q.st||""}));
+  if(Array.isArray(X)) X.forEach((q,i)=>out.push({t:q.t,tp:pid,g,p:q.p,p0:q.p0,o:q.o,c:q.c||0,fixed:!!q.fixed,ex:q.ex,key:pid+".x"+i,tx:null,st:q.st||""}));
   if(mix){const r2=rng(hash("mix"+pid)); for(let j=out.length-1;j>0;j--){const k=Math.floor(r2()*(j+1));[out[j],out[k]]=[out[k],out[j]]}}
   if(pid==="cl"){const byTx={};out.forEach(q=>{(byTx[q.tx||q.key]=byTx[q.tx||q.key]||[]).push(q)});return Object.values(byTx).flat()}
   return out}
@@ -889,7 +889,7 @@ function mkEns(id,k,qs){const pil=[];const r=rng(hash("pil"+id+k));while(pil.len
   return {id:`${id}-${k+1}`,n:k+1,qs,piloto:pil.sort((a,b)=>a-b)}}
 /* "Molde" de una pregunta: dos preguntas del mismo molde son la misma pregunta con otros números o nombres
    (por ejemplo, dos de "¿cuántos moles hay en…?"). En un ensayo va como máximo una de cada molde. */
-const moldeOf=q=>(q.tp||"")+"|"+String(q.p).replace(/<[^>]+>/g," ").replace(/[0-9₀-₉.,$%−-]+/g,"#").replace(/\s+/g," ").trim().toLowerCase();
+const moldeOf=q=>(q.tp||"")+"|"+textoViejo(q).replace(/<[^>]+>/g," ").replace(/[0-9₀-₉.,$%−-]+/g,"#").replace(/\s+/g," ").trim().toLowerCase();
 /* Reparte la lista entre los ensayos sin repetir molde dentro de un mismo ensayo (si alcanza el banco). */
 function dealUnique(pool,nEns,n){
   /* 1) agrupa por molde; 2) reparte cada grupo entre ensayos distintos (el que tenga más espacio libre);
@@ -943,7 +943,7 @@ if(PBY.his){
   const ejeDe={}; PBY.his.temas.forEach(t=>ejeDe[t.id]=t.eje);
   /* redacción: "antes de el golpe" y "Constitución de 1833 (1833)"; p0 guarda el texto anterior para las huellas */
   const erratas=x=>String(x||"").replace(/(<\/b>) de el (?=[a-zñ])/g,"$1 del ").replace(/ de (\d{4}) \(\1\)/g," de $1");
-  ENS.his.ensayos.forEach(e=>{e.qs=e.qs.map(q=>Object.assign({},q,{p:erratas(q.p),p0:q.p,ex:erratas(q.ex),g:ejeDe[q.t]||"K"}));
+  ENS.his.ensayos.forEach(e=>{e.qs=e.qs.map(q=>Object.assign({},q,{p:erratas(q.p),p0:q.p0||q.p,ex:erratas(q.ex),g:ejeDe[q.t]||"K"}));
     const ord=PBY.his.ejes.map(x=>x.id); e.qs.sort((a,b)=>ord.indexOf(a.g)-ord.indexOf(b.g))});
 }
 const corIdx=q=>q.c||0;
@@ -974,7 +974,7 @@ function ensScore(E,e,st){
   e.qs.forEach((q,i)=>{const good=st.a[i]===corIdx(q), pil=e.piloto.includes(i+1);
     if(st.a[i]===undefined) blank++; if(good){ok++;if(!pil) okP++}
     (byEje[q.g]=byEje[q.g]||{ok:0,n:0}).n++; if(good) byEje[q.g].ok++;
-    const tk=(q.tp||"")+"|"+q.t;(byTema[tk]=byTema[tk]||{ok:0,n:0}).n++; if(good) byTema[tk].ok++});
+    const tk=(q.tp||"")+"|"+q.t;(byTema[tk]=byTema[tk]||{ok:0,n:0,bl:0}).n++; if(good) byTema[tk].ok++; else if(st.a[i]===undefined) byTema[tk].bl++});   // bl: en blanco
   const cuentan=e.qs.length-e.piloto.length;
   return {ok,okP,blank,cuentan,pct:Math.round(okP/cuentan*100),puntaje:E.conv?E.conv[Math.min(okP,E.conv.length-1)]:null,byEje,byTema};
 }
@@ -1054,7 +1054,7 @@ function histHTML(E){
   const first=val(h[0]), last=val(h[h.length-1]), diff=last-first;
   return `<div class="panel hist">
     <h3>Tu historial</h3>
-    <p class="note">${h.length} ensayo${h.length>1?"s":""} terminado${h.length>1?"s":""}.${h.length>1?` Desde el primero ${diff>0?`subiste <b>${diff} ${pts?"puntos":"puntos de logro"}</b>. ¡Sigue así!`:diff<0?`bajaste ${-diff} ${pts?"puntos":"puntos de logro"}: repasa los temas en rojo del último resultado.`:"te mantienes igual."}`:""}</p>
+    <p class="note">${h.length} ensayo${h.length>1?"s":""} terminado${h.length>1?"s":""}.${h.length>1?` Desde el primero ${diff>0?`subiste <b>${diff} ${pts?"puntos":"puntos de logro"}</b>. ¡Sigue así!`:diff<0?`bajaste ${-diff} ${pts?"puntos":"puntos de logro"}: repasa los temas flojos del último resultado.`:"te mantienes igual."}`:""}</p>
     ${chart}
     <table class="qtable hist-t"><tr><th>Fecha</th><th>Ensayo</th><th>Correctas</th><th>${pts?"Puntaje":"Logro"}</th><th>Tiempo</th></tr>
     ${h.slice().reverse().slice(0,20).map(x=>`<tr><td>${fecha(x.f)}</td><td>${nOf(x.e)||"—"}</td><td>${x.ok}/${x.n}</td><td><b>${pts&&x.pts!==null?x.pts:x.pct+"%"}</b></td><td>${fmtT(x.el)}</td></tr>`).join("")}</table>
@@ -1217,8 +1217,11 @@ function renderEnsResult(p,E,e,st){
   const sc=ensScore(E,e,st), n=e.qs.length;
   document.getElementById("crumb").textContent=`Ensayo ${e.n} · resultado`;
   const temaRows=Object.keys(sc.byTema).map(id=>({id,...sc.byTema[id],pc:sc.byTema[id].ok/sc.byTema[id].n})).sort((a,b)=>a.pc-b.pc||b.n-a.n);
-  const weak=temaRows.filter(r=>r.pc<0.6).slice(0,4);
-  const lv=sc.puntaje||(sc.pct>=85?800:sc.pct>=65?650:sc.pct>=45?500:0);const nivel=lv>=800?"Excelente: estás en el nivel de las carreras más exigentes.":lv>=650?"Muy bien. Afinando tus temas débiles puedes subir harto.":lv>=500?"Vas bien encaminado. Repasa los temas en rojo y haz otro ensayo en 2 o 3 días.":"Hay que reforzar la base. Repasa los temas en rojo antes del próximo ensayo.";
+  /* qué estudiar: primero donde respondiste y fallaste; las en blanco no dicen qué sabes, así que van al final */
+  const resp=r=>r.n-r.bl, malas=r=>resp(r)-r.ok, pr=r=>r.ok/resp(r);
+  const weak=temaRows.filter(r=>malas(r)&&pr(r)<0.6).sort((a,b)=>(resp(b)>1)-(resp(a)>1)||pr(a)-pr(b)||malas(b)-malas(a)).slice(0,4);
+  if(weak.length<4) weak.push(...temaRows.filter(r=>r.bl&&r.pc<0.6&&!weak.includes(r)).sort((a,b)=>b.bl-a.bl).slice(0,4-weak.length));
+  const lv=sc.puntaje||(sc.pct>=85?800:sc.pct>=65?650:sc.pct>=45?500:0);const nivel=lv>=800?"Excelente: estás en el nivel de las carreras más exigentes.":lv>=650?"Muy bien. Afinando tus temas débiles puedes subir harto.":lv>=500?"Vas bien encaminado. Repasa los temas de abajo y haz otro ensayo en 2 o 3 días.":"Hay que reforzar la base. Repasa los temas de abajo antes del próximo ensayo.";
   const ids=new Set(E.ensayos.map(x=>x.id)), hh=getHist().filter(x=>ids.has(x.e)), val=x=>E.conv&&x.pts!==null?x.pts:x.pct;
   let ix=-1; hh.forEach((x,k)=>{if(x.e===e.id) ix=k}); const prevH=ix>0?hh[ix-1]:null, curH_=ix>=0?hh[ix]:null, delta=prevH&&curH_?val(curH_)-val(prevH):null;
   const frac=sc.puntaje?Math.max(0,Math.min(1,sc.puntaje/1000)):sc.pct/100, R=54, C=2*Math.PI*R;
@@ -1229,7 +1232,7 @@ function renderEnsResult(p,E,e,st){
   /* "Practicar": va a la práctica del tema y rehace lo que tengas malo ahí */
   const practicar=(id,cls)=>{const [P,t0]=splitT(p,id), t=P.temas.find(x=>x.id===t0); return t?`<a class="btn${cls}" href="${temaHref(P,t,"p")}" data-rehacer="${P.id}.${t.id}">Practicar</a>`:""};
   const proximo=weak.length?`<div class="res-next"><h3>Qué estudiar ahora</h3>
-      <ul class="res-weak">${weak.map(r=>`<li><span><b>${temaName(p,r.id)}</b><small>${r.ok} de ${r.n} correctas</small></span>${practicar(r.id," primary")}</li>`).join("")}</ul>
+      <ul class="res-weak">${weak.map(r=>`<li><span><b>${temaName(p,r.id)}</b><small>${resp(r)?`${r.ok} de ${resp(r)} correctas`:"Sin responder"}${resp(r)&&r.bl?` · ${r.bl} en blanco`:""}</small></span>${practicar(r.id," primary")}</li>`).join("")}</ul>
       </div>`
     :`<div class="res-next"><h3>Sin temas flojos</h3><p class="res-tip">Sigue con tu rutina: un ensayo cada 1 o 2 semanas.</p></div>`;
   document.getElementById("view").innerHTML=`
@@ -2478,7 +2481,8 @@ function temaFlojo(p,ult){
   const peor=(a,b)=>a.pc-b.pc||b.n-a.n;
   if(ult){const rt=getRT(), by=ensScore(ult.E,ult.e,ult.st).byTema, l=[];
     Object.keys(by).forEach(k=>{const [P,tid]=splitT(p,k), t=P===p&&p.temas.find(x=>x.id===tid), x=by[k];
-      if(t&&x.n>=3&&x.ok/x.n<.6&&!t.qs.some((q,i)=>rt[qidOf(p,t,i)]>ult.st.u)) l.push({t,pc:x.ok/x.n,n:x.n,sub:`${x.ok} de ${x.n} en tu último ensayo`})});
+      const n=x.n-x.bl;   // solo lo respondido: las en blanco no dicen qué sabes
+      if(t&&n>=2&&x.ok/n<.6&&!t.qs.some((q,i)=>rt[qidOf(p,t,i)]>ult.st.u)) l.push({t,pc:x.ok/n,n,sub:`${x.ok} de ${n} en tu último ensayo`})});
     if(l.length) return l.sort(peor)[0];
   }
   return p.temas.map(t=>{const r=temaProgress(p,t); return {t,pc:r.done?r.ok/r.done:1,n:r.done,sub:"Te quedan malas por rehacer"}}).filter(x=>x.n>=4&&x.pc<.6).sort(peor)[0]||null;
@@ -3004,7 +3008,7 @@ function intensivaHTML(p,d){
   let plan="";
   if(d>0){const pend=E?E.ensayos.filter(e=>!ensState(e).done).length:0, cada=pend?Math.max(1,Math.floor((d-1)/pend)):0;
     plan=`<div class="int-card plan"><small>Tu plan de ${d} día${d>1?"s":""}</small><b>${pend?(cada>14?"1 ensayo cada 2 semanas":`1 ensayo cada ${cada===1?"día":cada+" días"}`):"Repaso de errores"}</b>
-      <em>${pend?`Te quedan ${pend} ensayo${pend>1?"s":""}. Los días sin ensayo, corrige errores 30 minutos.`:"Rehaz los temas en rojo de tus ensayos y descansa la víspera."}</em></div>`}
+      <em>${pend?`Te quedan ${pend} ensayo${pend>1?"s":""}. Los días sin ensayo, corrige errores 30 minutos.`:"Rehaz los temas flojos de tus ensayos y descansa la víspera."}</em></div>`}
   const otras=PRUEBAS.filter(x=>x!==p&&ensOf(x)).map(x=>{const E2=ensOf(x),dn=E2.ensayos.filter(e=>ensState(e).done).length;return `<a href="${ensHomeHref(x)}">${x.short} <small>${dn}/${E2.ensayos.length}</small></a>`}).join("");
   return `<section class="intensiva" aria-labelledby="intH">
     <h2 id="intH">La cumbre: los ensayos</h2>
@@ -3218,7 +3222,11 @@ function renderAprende(p,t){
   /* se abre el tramo guardado; si es de "Profundizar" y aún no carga, el 1 (sin pisar lo guardado) */
   const guardado=tramoLeer()[ckey(p,t)]||1, existe=guardado<=t.partes.length;
   if(!existe&&guardado>N&&lt.falta) lt.pendiente=guardado;
-  ltAbrir(document.getElementById("parte-"+(existe?guardado:1)),{alEntrar:true,sinGuardar:!!lt.pendiente});
+  const ej=ltIrEjemplo&&(body.querySelector(`#parte-${existe?guardado:1} .lt-ej`)||body.querySelector(".lt-ej, .parte-body .ex")); ltIrEjemplo=false;
+  if(ej){lt.pendiente=0; lt.tocado=1; ltAbrir(ej.closest(".parte"),{alEntrar:true});
+    setTimeout(()=>{if(!ej.isConnected) return; const alto=document.getElementById("topbar").offsetHeight+document.getElementById("lecNav").offsetHeight;
+      window.scrollTo({top:ej.getBoundingClientRect().top+window.scrollY-alto-12}); const b=ej.querySelector(".lt-pb"); if(b) b.focus({preventScroll:true})},0)}
+  else ltAbrir(document.getElementById("parte-"+(existe?guardado:1)),{alEntrar:true,sinGuardar:!!lt.pendiente});
   inkDots();
   appbar([
     {icon:"list",label:"Temas",id:"abTemas",onclick:()=>openSheet("temas")},
@@ -3251,6 +3259,8 @@ const ckey=(p,t)=>p.id+"."+t.id;
 /* ---------- practicar: rehacer a ciegas, qué pasó al fallar y volver donde quedaste ---------- */
 let rehacer=null;            // {key:"pid.tid",ids:Set,ord:{id:orden}}: solo en memoria, las respuestas guardadas no se tocan
 const pfMal=Object.create(null);   // malas seguidas por tema
+let ltIrEjemplo=false;             // "Ver ejemplo": la lección se abre en su primer ejemplo
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-ejemplo]"); if(a&&!e.button&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey) ltIrEjemplo=true},true);
 let pfAviso=null, pfNueva=null;    // pregunta con el aviso de "tres seguidas" y la recién respondida (para animar)
 const CAUSA_K="paes:causa", PF_CAUSAS=["No lo sabía","Calculé mal","Leí mal","Me apuré"];
 const pfConfusion=p=>["cl","his","bio"].includes(p.id);   // acá no se calcula: "me confundí"
@@ -3261,6 +3271,14 @@ function causaGet(){const r=store.get(CAUSA_K,null), o={};
   return o}
 function causaSet(id,v){const o=causaGet(); if(!v&&!o[id]) return; delete o[id]; if(v) o[id]=v;
   const k=Object.keys(o); while(k.length>500) delete o[k.shift()]; store.set(CAUSA_K,o)}
+/* Lectora: el texto se abre la primera vez que sale; en las preguntas que siguen del mismo texto queda plegado, a un toque */
+let pfTexto=null;            // {k:"pid.tid|texto",i:pregunta,abierto}
+function pfTextoAbierto(p,t,i){
+  const k=ckey(p,t)+"|"+t.qs[i].tx;
+  if(!pfTexto||pfTexto.k!==k) pfTexto={k,i,abierto:true}; else if(pfTexto.i!==i) pfTexto={k,i,abierto:false};
+  return pfTexto.abierto;
+}
+document.addEventListener("toggle",e=>{const d=e.target; if(pfTexto&&d.isConnected&&d.matches&&d.matches("#qbox .texto")) pfTexto.abierto=d.open},true);
 const pfRojo=(p,t)=>rehacer&&rehacer.key===ckey(p,t)?rehacer:null;
 /* Rehacer: las malas (o todas, si el tema está completo y sin malas) vuelven a verse sin responder y con las alternativas en otro orden */
 function pfRehacer(p,t){
@@ -3320,7 +3338,7 @@ function pfBarra(p,t){
 /* "¿Qué pasó?": un toque, se puede ignorar. La línea de abajo dice qué hacer. */
 function pfLinea(p,t,v,aviso){
   const ver=`<a class="btn pf-acc" href="${temaHref(p,t,"t")}">Ver lección</a>`;
-  if(aviso) return `<p>Vas probando, está bien. Mira un ejemplo y sigue.</p>${ver}`;
+  if(aviso) return `<p>Van tres seguidas, pasa. Mira un ejemplo resuelto y vuelve.</p><a class="btn pf-acc" href="${temaHref(p,t,"t")}" data-ejemplo>Ver ejemplo</a>`;
   if(v===1) return `<p>Mira cómo se hace en la lección.</p>${ver}`;
   if(v===2) return pfConfusion(p)?`<p>Compara tu alternativa con la correcta antes de seguir.</p>`:`<p>Rehazla en la pizarra, paso a paso.</p><button class="btn pf-acc" type="button" id="pfPizarra">Abrir pizarra</button>`;
   return v===3?`<p>Antes de marcar, fíjate qué te piden.</p>`:v===4?`<p>Date unos segundos más y relee antes de marcar.</p>`:"";
@@ -3354,7 +3372,7 @@ function showQ(p,t){
   document.getElementById("qbox").innerHTML=`<div class="q${pfNueva===id?" pf-nueva":""}">
     <div class="q-top"><span class="q-num">Pregunta ${i+1} de ${t.qs.length}</span><span class="lvl lvl-${q.lvl}">${LVL[q.lvl]}</span></div>
     ${q.st?`<p class="q-style">${q.st}</p>`:""}
-    ${textoBlock(t,q,true)}
+    ${textoBlock(t,q,pfTextoAbierto(p,t,i))}
     <div class="q-prompt">${wrapTables(q.p)}</div>
     <button class="btn board-btn wide" type="button" id="qBoard" data-board="q-${id}">${ICON.board} Abrir pizarra<span class="dot"></span></button>
     <div class="opts" role="group" aria-label="Alternativas">${order.map((oi,pos)=>{

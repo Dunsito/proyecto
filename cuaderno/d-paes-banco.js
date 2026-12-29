@@ -135,6 +135,6 @@ window.PAES_BANCO = Object.assign(window.PAES_BANCO || {}, {
   for (const k in P) {
     const [, pid, i] = k.split(":"), q = Array.isArray(X[pid]) && X[pid][+i];
     if (!q) { console.warn("PAES_EXTRA: no existe", k); continue; }
-    q.p = P[k];
+    if (Array.isArray(P[k])) [q.p, q.p0] = P[k]; else q.p = P[k];   // [nuevo, publicado antes]
   }
 })();
