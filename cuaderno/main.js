@@ -76,9 +76,13 @@ function legacyH(h){
   let m=h.match(/^inicio-([a-z0-9]+)$/); if(m&&PBY[m[1]]) return "inicio"+m[1];
   m=h.match(/^([tp])-([a-z0-9]+)$/); return m?`m1-${m[1]}-${m[2]}`:h;
 }
+const conHoja=()=>!!(history.state&&history.state.hoja);   // la entrada del historial que agrega una hoja abierta
 function nav(h,replace){
   if(!PATHS){location.hash=h;return}
-  if(curH()!==h||location.hash) history[replace?"replaceState":"pushState"](null,"",L(h));
+  if(conHoja()){   // enlace dentro de una hoja: ocupa la entrada de la hoja, así Atrás vuelve de una a la página anterior
+    if(curH()===h&&!location.hash){closeSheet();return}
+    history.replaceState(null,"",L(h)); history.scrollRestoration="auto"}
+  else if(curH()!==h||location.hash) history[replace?"replaceState":"pushState"](null,"",L(h));
   route();
 }
 const navTo=href=>nav(String(href).replace(/^[#/]/,""));
@@ -250,6 +254,7 @@ function inkDots(){document.querySelectorAll("[data-board]").forEach(b=>b.classL
 const sheet=document.getElementById("sheet"), backdrop=document.getElementById("backdrop");
 let CUR=PBY[String(store.get("paes:prueba","m1"))]||PBY.m1, curTemaId=null;
 function openSheet(mode){
+  hojaSuelta();
   document.getElementById("sheet").classList.toggle("sheet-acct",mode==="cuenta");
   /* Con la pantalla de registro a la vista, el formulario ya está en la página: no se abre otro igual. */
   if(mode==="cuenta"&&document.body.classList.contains("gated")){const f=document.querySelector("#gateForm input"); if(f) f.focus(); return}
@@ -271,12 +276,61 @@ function openSheet(mode){
   sheet.hidden=false; backdrop.hidden=false; document.body.classList.add("locked");
   document.getElementById("sheetClose").focus();
 }
-function closeSheet(){if(PATHS&&curH()==="login") history.replaceState(null,"",L("")); sheet.hidden=true;backdrop.hidden=true;document.body.classList.remove("locked")}
-document.getElementById("sheetClose").onclick=closeSheet;
-backdrop.onclick=closeSheet;
+function closeSheet(){if(PATHS&&curH()==="login"){history.replaceState(null,"",L("")); routedPath=location.pathname} hojaSuelta(); sheet.hidden=true;backdrop.hidden=true;document.body.classList.remove("locked")}
+document.getElementById("sheetClose").onclick=hojaBajar;
+backdrop.onclick=hojaBajar;
 document.getElementById("pick").onclick=()=>openSheet("pruebas");
 document.getElementById("acct").onclick=()=>openSheet("cuenta");
-document.addEventListener("keydown",e=>{if(e.key!=="Escape") return; if(!sheet.hidden) closeSheet(); else if(!drawer.hidden) closeDrawer()});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape") return; if(!sheet.hidden) hojaBajar(); else if(!drawer.hidden) closeDrawer()});
+
+/* ---------- hojas: Atrás las cierra, se arrastran hacia abajo y devuelven el foco ----------
+   Se resuelve aquí mirando el atributo "hidden" de la hoja, porque varias pantallas la abren por su cuenta. */
+let hojaAbierta=false, hojaPend=0, hojaVolviendo=false, hojaFoco=null, hojaRuta="", hojaBaja=0;
+const quieto=()=>window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+const aquiRuta=()=>location.pathname+location.hash;
+if(PATHS&&conHoja()){history.replaceState(null,"",location.href); history.scrollRestoration="auto"}   // se recargó con una hoja abierta
+const anotaFoco=e=>{const el=e.target.closest&&e.target.closest("a[href],button,input,select,textarea,summary,[tabindex]"); if(el&&!sheet.contains(el)) hojaFoco=el};
+document.addEventListener("focusin",anotaFoco); document.addEventListener("click",anotaFoco,true);
+function hojaEstado(){
+  const abierta=!sheet.hidden;
+  if(abierta){
+    if(PATHS&&curH()!=="login"&&!conHoja()){
+      history.scrollRestoration="manual"; history.replaceState({y:Math.round(window.scrollY)},"",location.href); history.pushState({hoja:1},"",location.href)}
+    if(!hojaAbierta){hojaRuta=aquiRuta(); sheet.setAttribute("aria-modal","true")}
+  } else if(PATHS&&conHoja()){hojaVolviendo=true; history.back()}
+  [".topbar",".layout",".appbar",".skip","#drawer","#focoFab"].forEach(q=>{const el=document.querySelector(q); if(el) el.inert=abierta});
+  if(!abierta&&hojaAbierta&&hojaRuta===aquiRuta()){
+    const a=document.activeElement, f=hojaFoco&&(hojaFoco.isConnected?hojaFoco:hojaFoco.id&&document.getElementById(hojaFoco.id));
+    if(f&&(!a||a===document.body||sheet.contains(a))) f.focus({preventScroll:true})}
+  hojaAbierta=abierta;
+}
+new MutationObserver(()=>{clearTimeout(hojaPend); hojaPend=setTimeout(hojaEstado,0)}).observe(sheet,{attributes:true,attributeFilter:["hidden"]});
+/* quita lo que dejó un arrastre o una bajada */
+function hojaSuelta(){clearTimeout(hojaBaja); sheet.style.cssText=""; backdrop.style.cssText=""}
+/* cerrar con la mano (Cerrar, fondo, Escape o arrastre): baja y recién ahí se cierra */
+function hojaBajar(){
+  if(sheet.hidden) return; clearTimeout(hojaBaja);
+  if(quieto()){closeSheet();return}
+  sheet.style.animation="none"; sheet.style.transition="transform .18s ease-in,opacity .18s ease-in"; backdrop.style.transition="opacity .18s ease-in";
+  void sheet.offsetHeight;
+  sheet.style.transform="translateY(100%)"; sheet.style.opacity="0"; backdrop.style.opacity="0";
+  hojaBaja=setTimeout(closeSheet,180);
+}
+/* arrastrar desde la manija o el título: la hoja sigue al dedo; pasados 80 px se va, si no vuelve */
+[sheet.querySelector(".grab"),sheet.querySelector(".sheet-head")].forEach(z=>{
+  let y0=null, dy=0, id=null;
+  z.addEventListener("pointerdown",e=>{if(e.button>0||y0!==null||e.target.closest("button")) return;
+    y0=e.clientY; dy=0; id=e.pointerId; z.setPointerCapture(id); clearTimeout(hojaBaja);
+    sheet.style.animation="none"; sheet.style.transition=backdrop.style.transition="none"});
+  z.addEventListener("pointermove",e=>{if(y0===null||e.pointerId!==id) return;
+    const d=e.clientY-y0; dy=d>0?d:Math.max(-24,d/4);
+    sheet.style.transform=`translateY(${dy}px)`; backdrop.style.opacity=1-Math.max(0,dy)/(sheet.offsetHeight||1)*.8});
+  const fin=e=>{if(y0===null||e.pointerId!==id) return; y0=null;
+    if(e.type==="pointerup"&&dy>80){hojaBajar();return}
+    if(!quieto()){sheet.style.transition="transform .2s var(--ease)"; backdrop.style.transition="opacity .2s"}
+    sheet.style.transform=""; backdrop.style.opacity=""};
+  ["pointerup","pointercancel","lostpointercapture"].forEach(t=>z.addEventListener(t,fin));
+});
 
 /* ======================= páginas legales y datos ======================= */
 const CFG=Object.assign({contacto:"",supabaseUrl:"",supabaseKey:"",exigirCuenta:"todo",adManagerIzq:"",adManagerDer:"",adsenseCliente:"",adsenseSlotIzq:"",adsenseSlotDer:"",anunciosDemo:false,estadisticasCloudflare:""},window.PAES_CONFIG||{});
@@ -2298,7 +2352,16 @@ window.addEventListener("hashchange",()=>{
   nav(legacyH(h),true);
 });
 document.getElementById("brand").href=L("");   // el logo lleva a la portada
-window.addEventListener("popstate",()=>{if(PATHS&&location.pathname!==routedPath) route()});   // si solo cambió el #, es un salto dentro de la página
+window.addEventListener("popstate",()=>{
+  if(!PATHS) return;
+  setTimeout(()=>{if(!conHoja()) history.scrollRestoration="auto"},0);
+  if(hojaVolviendo){hojaVolviendo=false; setTimeout(()=>{if(!sheet.hidden) hojaEstado()},0)}   // volvió sola al cerrar la hoja
+  else if(!sheet.hidden) closeSheet();   // botón Atrás con una hoja abierta: solo la cierra
+  else if(conHoja()) history.replaceState(null,"",location.href);   // "adelante" hacia una hoja ya cerrada
+  if(location.pathname===routedPath) return;   // si solo cambió el #, es un salto dentro de la página
+  route();
+  const y=history.state&&history.state.y; if(y) window.scrollTo(0,y);
+});
 document.addEventListener("click",e=>{
   if(!PATHS||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
   const a=e.target.closest&&e.target.closest("a[href]"); if(!a||a.target||a.hasAttribute("download")) return;
