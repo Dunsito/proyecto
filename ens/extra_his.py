@@ -164,6 +164,38 @@ CONCEPTOS = {
 }
 REVERSE = {"historia", "instituciones", "acciones", "laboral"}   # grupos que también se preguntan al revés
 
+# Distractores escritos a mano donde los sorteados dejaban la correcta mucho más larga que el resto.
+# Reemplazan a las alternativas 1 a 3 (la pregunta, la correcta y su posición no cambian).
+OTROS_TERMINOS = {
+    "Costo de oportunidad": ["Precio de equilibrio", "Bien sustituto", "Externalidad negativa"],
+    "Índice de Precios al Consumidor (IPC)": ["Producto Interno Bruto (PIB)", "Índice Mensual de Actividad Económica (Imacec)", "Tasa de interés"],
+    "Producto Interno Bruto (PIB)": ["Índice de Precios al Consumidor (IPC)", "Deflación", "Oligopolio"],
+    "Desarrollo sustentable": ["Tratado de libre comercio", "IVA", "Oligopolio"],
+    "Negociación colectiva": ["Contrato individual de trabajo", "Finiquito", "Sindicato"],
+    "Cotización previsional": ["Ingreso mínimo mensual", "Negociación colectiva", "Huelga"],
+    "Separación de poderes": ["Sufragio universal", "Estado de derecho", "Soberanía"],
+    "Instituto Nacional de Derechos Humanos (INDH)": ["Contraloría General de la República", "Servicio Nacional del Consumidor (Sernac)", "Corporación de Asistencia Judicial (CAJ)"],
+    "Requerimiento de inaplicabilidad": ["Acción de nulidad de derecho público", "Recurso de protección", "Acusación constitucional"],
+    "Libertad de expresión": ["Pluralismo informativo", "Brecha digital", "Ciberacoso"],
+}
+OTRAS_DEFINICIONES = {
+    "Negociación colectiva": ["La paralización del trabajo acordada por los trabajadores dentro de una negociación colectiva",
+        "La organización que forman los trabajadores para defender sus intereses ante el empleador",
+        "El monto más bajo que la ley permite pagar por una jornada completa de trabajo"],
+    "Contraloría General de la República": ["Dirige la investigación de los delitos y ejerce la acción penal pública en nombre de la sociedad",
+        "Controla que los proyectos de ley y las leyes respeten lo que dispone la Constitución",
+        "Es el máximo tribunal del Poder Judicial y el que revisa en última instancia las sentencias"],
+    "Cuestión social": ["La ideología que exalta la identidad de una nación y busca su unidad política o su autonomía frente a otras potencias",
+        "El modelo económico que busca producir dentro del país lo que antes se importaba, con apoyo y protección del Estado",
+        "La doctrina que propone la propiedad colectiva de los medios de producción para terminar con las clases sociales"],
+    "Guerra Fría": ["La creciente interconexión económica, cultural y tecnológica entre los países",
+        "El proceso por el que las colonias de Asia y África obtuvieron su independencia",
+        "El liderazgo que apela directamente al pueblo con un discurso contrario a las élites y a los partidos"],
+    "Doctrina de Seguridad Nacional": ["El modelo que busca producir en el país lo que antes se importaba, con apoyo y protección del Estado",
+        "El Estado que garantiza a toda la población servicios sociales como salud, educación y previsión",
+        "La creciente interconexión económica, cultural y tecnológica entre los países del mundo actual"],
+}
+
 def concept_qs(seed_tag):
     out = []
     for grupo, items in CONCEPTOS.items():
@@ -175,7 +207,7 @@ def concept_qs(seed_tag):
             p = (f"Una persona necesita acudir a la institución que {d}. ¿A cuál debe dirigirse?" if inst
                  else f"Al leer una noticia, un estudiante encuentra un fenómeno descrito así: «{d[0].upper() + d[1:]}». ¿Qué concepto corresponde a esa descripción?")
             ex = f"<b>{term}</b>: {d}." if not inst else f"{'La' if term.startswith(('Contraloría', 'Defensoría', 'Corte')) else 'El'} <b>{term}</b> {d}."
-            out.append(Q(tema, "Concepto", p, [term] + [x[1] for x in ds], ex))
+            out.append(Q(tema, "Concepto", p, [term] + OTROS_TERMINOS.get(term, [x[1] for x in ds]), ex))
             if grupo in REVERSE:
                 ds2 = r.sample(others, 3)
                 cap1 = lambda s: s[0].upper() + s[1:]
@@ -185,6 +217,8 @@ def concept_qs(seed_tag):
                 else:
                     p2 = f"¿Qué describe mejor el concepto: <b>{term}</b>?"
                     o2 = [cap1(d)] + [cap1(x[2]) for x in ds2]
+                if term in OTRAS_DEFINICIONES:
+                    o2 = o2[:1] + OTRAS_DEFINICIONES[term]
                 out.append(Q(tema, "Concepto", p2, o2, ex))
     return out
 
@@ -279,11 +313,32 @@ def gen(f, n, tag):
     assert len(out) == n, (tag, len(out))
     return out
 
+# Mismo arreglo para preguntas de "¿qué hecho ocurrió antes/después de…?": otros tres hechos del lado equivocado.
+# Clave: (True si pregunta "antes", año del hecho ancla, hecho correcto).
+OTROS_HECHOS = {
+    (True, 1925, "La declaración de independencia de Estados Unidos"): [(2004, "La publicación del Informe Valech sobre prisión política y tortura"), (1988, "El plebiscito del Sí y el No"), (1980, "El plebiscito que aprobó la Constitución de 1980")],
+    (True, 1920, "La declaración de independencia de Estados Unidos"): [(1949, "La aprobación del voto femenino en elecciones presidenciales y parlamentarias en Chile"), (1973, "El golpe de Estado en Chile"), (1948, "La Declaración Universal de los Derechos Humanos")],
+    (False, 1959, "La Ley de Reforma Agraria del gobierno de Eduardo Frei Montalva"): [(1949, "La aprobación del voto femenino en elecciones presidenciales y parlamentarias en Chile"), (1929, "La caída de la bolsa de Nueva York"), (1810, "La formación de la Primera Junta Nacional de Gobierno en Chile")],
+    (False, 1925, "La aprobación del voto femenino en elecciones presidenciales y parlamentarias en Chile"): [(1891, "La guerra civil chilena que enfrentó al presidente Balmaceda con el Congreso"), (1810, "La formación de la Primera Junta Nacional de Gobierno en Santiago de Chile"), (1920, "La promulgación de la Ley de Instrucción Primaria Obligatoria en Chile")],
+    (False, 1991, "La reforma constitucional que eliminó los senadores designados"): [(1949, "La aprobación del voto femenino en elecciones presidenciales y parlamentarias en Chile"), (1823, "La abdicación de Bernardo O'Higgins"), (1907, "La matanza de la Escuela Santa María de Iquique")],
+}
+
+def cambiar_hechos(qs):
+    for q in qs:
+        for (antes, ay, ok), otros in OTROS_HECHOS.items():
+            lado = "<b>antes</b>" if antes else "<b>después</b>"
+            if lado not in q["p"] or f"({ay})?" not in q["p"] or q["o"][0] != ok: continue
+            q["o"] = [ok] + [t for _, t in otros]
+            oky = next(y for y, e in EVENTOS if cap(e) == ok)
+            q["ex"] = (f"Solo {ok[0].lower() + ok[1:]} ({oky}) es {'anterior' if antes else 'posterior'} a {ay}. Las otras: "
+                       + ", ".join(f"{t[0].lower() + t[1:]} ({y})" for y, t in sorted(otros)) + ".")
+
 def build():
     qs = hand_list() + concept_qs("his-conc")
     qs += gen(h_primero, 16, "his-pri") + gen(h_ultimo, 12, "his-ult") + gen(h_orden, 22, "his-ord")
     qs += gen(h_mercado, 12, "his-mer") + gen(h_ipc, 6, "his-ipc") + gen(h_poder, 6, "his-pod")
     qs += gen(h_precio, 4, "his-pre") + gen(h_desempleo, 5, "his-des") + gen(h_interes, 5, "his-int")
+    cambiar_hechos(qs)
     seen = set()
     for q in qs:
         assert q["p"] not in seen, q["p"]; seen.add(q["p"])
