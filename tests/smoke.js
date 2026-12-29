@@ -27,8 +27,9 @@ const BIO_HUELLA=4223886754;  /* huella de los ensayos de Biología publicados (
   const cr=await pg.evaluate(()=>({h:location.hash,n:ensView&&ensView.e.qs.length}));
   if(cr.h!=='#ens-hisx-1'||cr.n!==20) errs.push('Crea tu ensayo no funcionó: '+JSON.stringify(cr));
   /* El aviso de bienvenida aparece al entrar y solo una vez por visita */
-  await pg.evaluate(()=>{sessionStorage.removeItem('paes:bienvenida');location.hash='#m1';location.reload()}); await pg.waitForTimeout(700);
-  const av1=await pg.evaluate(()=>!!document.querySelector('.welcome .w-count'));
+  /* Se espera a que aparezca, no un tiempo fijo: con el computador ocupado 0,7 s no alcanzaban y la ventana tapaba las pruebas que siguen */
+  await pg.evaluate(()=>{sessionStorage.removeItem('paes:bienvenida');location.hash='#m1'}); await pg.reload();
+  const av1=await pg.waitForSelector('.welcome .w-count',{timeout:10000}).then(()=>true,()=>false);
   if(!av1) errs.push('no aparece el aviso de bienvenida');
   await pg.evaluate(()=>{const x=document.querySelector('.welcome-x');if(x) x.click()});
   await pg.reload(); await pg.waitForTimeout(700);
