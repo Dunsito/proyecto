@@ -1410,7 +1410,7 @@ async function compartir(texto,btn){
    Usa el mismo cálculo de Mi meta (metaCalc). Los puntajes se guardan SOLO en este dispositivo ("paes:alcanza"). */
 const ALC_K="paes:alcanza", ALC_CERCA=25, ALC_PASO=40;
 const ALC_F=[["nem","NEM","ej. 750",0],["rk","Ranking","ej. 800",0],["cl","Lectora (CL)","ej. 700",0],["m1","Matemática 1 (M1)","ej. 650",0],
-  ["m2","Matemática 2 (M2)","ej. 600",1],["his","Historia","ej. 650",1],["cien","Ciencias","ej. 600",1]];
+  ["m2","Matemática 2 (M2)","ej. 600","opcional"],["his","Historia","ej. 650","una de las dos"],["cien","Ciencias","ej. 600","una de las dos"]];
 const ALC_PB={cl:"cl",m1:"m1",m2:"m2",his:"his",bio:"cien",fis:"cien",qui:"cien"};
 const ALC_NOM={cl:"Lectora",m1:"M1",m2:"M2",his:"Historia",cien:"Ciencias"};
 const ALC_FILTROS=[["cerca","Alcanzables"],["alcanza","Te alcanza"],["justo","Justo"],["falta","Te falta"],["todas","Todas"]];
@@ -1464,8 +1464,8 @@ function renderAlcanza(){
     <p class="sub">Escribe tus puntajes y mira en qué carreras tu ponderado supera, o queda cerca, del último puntaje de corte. Sin cuenta y sin pagar.</p>
     <details class="alc-det" id="alcDet"${alcListo(s)?"":" open"}><summary><span id="alcRes">${alcResumen(s)}</span><em>Cambiar</em></summary>
     <form class="meta-form alc-form" id="alcForm" autocomplete="off" novalidate>
-      <div class="alc-campos">${ALC_F.map(f=>`<label>${f[1]}${f[3]?` <small>(opcional)</small>`:""}<input id="a_${f[0]}" data-k="${f[0]}" type="number" inputmode="numeric" min="100" max="1000" placeholder="${f[2]}" value="${s[f[0]]||""}" aria-describedby="e_${f[0]}"><span class="alc-err" id="e_${f[0]}" role="alert"></span></label>`).join("")}</div>
-      <p class="meta-note">Con M2, Historia y Ciencias ves más carreras; sin ellas aparecen solo las que no las piden. Si una carrera acepta Historia o Ciencias, cuenta la mejor.</p>
+      <div class="alc-campos">${ALC_F.map(f=>`<label>${f[1]}${f[3]?` <small>(${f[3]})</small>`:""}<input id="a_${f[0]}" data-k="${f[0]}" type="number" inputmode="numeric" min="100" max="1000" placeholder="${f[2]}" value="${s[f[0]]||""}" aria-describedby="e_${f[0]}"><span class="alc-err" id="e_${f[0]}" role="alert"></span></label>`).join("")}</div>
+      <p class="meta-note">Las carreras piden además Historia o Ciencias (si aceptan las dos, cuenta la mejor). Con M2 ves más.</p>
       <div class="alc-acts"><button class="btn" type="button" id="alcBorrar">Borrar mis puntajes</button></div>
     </form>
     </details>
@@ -1489,44 +1489,61 @@ function renderAlcanza(){
   loadCarreras().then(()=>{if(curH()==="me-alcanza") drawAlcLista()})
     .catch(()=>{const o=document.getElementById("alcOut"); if(o&&curH()==="me-alcanza") o.innerHTML=`<p>No pude cargar la lista de carreras. Revisa tu conexión y vuelve a intentarlo.</p>`});
 }
+/* Los controles (buscador, selectores, chips) se arman una sola vez. Al cambiar un puntaje solo se actualizan
+   los números y la lista: así el primer toque después de escribir no se pierde. */
+let alcPintado="";
 function drawAlcLista(){
   const out=document.getElementById("alcOut"); if(!out) return;
   const s=alcGet();
-  if(!alcListo(s)){out.innerHTML=`<div class="alc-vacio"><b>Escribe tus puntajes para ver tus carreras</b><p>Necesito tu NEM, Ranking, Lectora y M1. M2, Historia y Ciencias son opcionales.</p><button class="btn primary" type="button" id="alcIr">Escribir mis puntajes</button></div>`;
+  if(!alcListo(s)){
+    if(out.querySelector("#alcIr")) return;
+    out.innerHTML=`<div class="alc-vacio"><b>Escribe tus puntajes para ver tus carreras</b><p>Necesito tu NEM, Ranking, Lectora y M1. Después, Historia o Ciencias.</p><button class="btn primary" type="button" id="alcIr">Escribir mis puntajes</button></div>`;
     document.getElementById("alcIr").onclick=()=>{document.getElementById("alcDet").open=true; const i=ALC_F.map(f=>document.getElementById("a_"+f[0])).find(x=>x&&!x.value)||document.getElementById("a_nem"); i.focus()}; return}
-  const res=alcResultados(s), q=normTxt(alcUi.q).trim();
-  const base=res.filter(x=>(alcUi.u<0||x.c.u===alcUi.u)&&(!q||x.txt.includes(q)));
+  if(!out.querySelector("#alcLista")) alcArmar(out);
+  alcPintar(out,s);
+}
+function alcArmar(out){
+  alcPintado="";
+  const opsU=CARR.u.map((u,i)=>[u,i]).sort((a,b)=>a[0].localeCompare(b[0],"es")).map(([u,i])=>`<option value="${i}"${i===alcUi.u?" selected":""}>${esc(u)}</option>`).join("");
+  out.innerHTML=`<div class="alc-filtros">
+      <label>Universidad<select id="alcU"><option value="-1">Todas las universidades</option>${opsU}</select></label>
+      <label>Buscar carrera<input id="alcQ" type="search" placeholder="ej. Medicina, Ingeniería…" value="${esc(alcUi.q)}" autocomplete="off"></label>
+      <label>Ordenar por<select id="alcO"><option value="margen"${alcUi.orden==="margen"?" selected":""}>Más margen primero</option><option value="menor"${alcUi.orden==="menor"?" selected":""}>Menos margen primero</option><option value="nombre"${alcUi.orden==="nombre"?" selected":""}>Nombre (A a Z)</option></select></label>
+    </div>
+    <div class="alc-chips" role="group" aria-label="Qué carreras mostrar">${ALC_FILTROS.map(f=>`<button type="button" class="alc-chip" data-f="${f[0]}" aria-pressed="false">${f[1]} <b>0</b></button>`).join("")}</div>
+    <div id="alcLista"></div>
+    <p class="alc-leyenda">El <b>margen</b> es tu ponderado menos el corte. <b>Te alcanza</b>: 10 puntos o más sobre el corte. <b>Justo</b>: entre 0 y 10 sobre el corte. <b>Te falta</b>: estás bajo el corte (en «Alcanzables» salen las que te faltan hasta ${ALC_CERCA}).</p>
+    <div class="alc-share"><button class="btn primary" type="button" id="alcShare">Compartir ¿Me alcanza?</button><small>Se comparte solo un texto con el enlace, sin tus puntajes.</small></div>
+    <p class="alc-nota">Mi meta guarda tu carrera y te arma un plan diario; pide una cuenta gratis.</p>`;
+  const sel=id=>document.getElementById(id), desdeArriba=()=>{alcUi.n=ALC_PASO;drawAlcLista()};
+  sel("alcU").onchange=e=>{alcUi.u=Number(e.target.value);desdeArriba()};
+  sel("alcO").onchange=e=>{alcUi.orden=e.target.value;drawAlcLista()};
+  let t2=0; sel("alcQ").oninput=e=>{alcUi.q=e.target.value;clearTimeout(t2);t2=setTimeout(desdeArriba,200)};
+  out.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{alcUi.f=b.dataset.f;desdeArriba()});
+  sel("alcLista").onclick=e=>{
+    if(e.target.closest("#alcMas")){alcUi.n+=ALC_PASO;drawAlcLista();const m=sel("alcMas");if(m) m.focus();return}
+    if(e.target.closest("#alcPuntaje")){sel("alcDet").open=true;sel("a_cien").focus();return}
+    const b=e.target.closest("[data-llevar]"); if(!b) return;
+    const s=alcGet(), m=metaGet(); m.cod=b.dataset.llevar; m.nem=s.nem; m.rk=s.rk; m.corte=null; metaSet(m); metaFiltro=null; nav("meta")};
+  sel("alcShare").onclick=e=>compartir("🎓 Descubre a qué carreras te alcanza con ¿Me alcanza? de DalePAES (gratis y sin cuenta) · dalepaes.online/me-alcanza",e.currentTarget);
+}
+function alcPintar(out,s){
+  const q=normTxt(alcUi.q).trim(), firma=JSON.stringify([s,alcUi.u,q,alcUi.orden,alcUi.f,alcUi.n]);
+  if(firma===alcPintado) return; alcPintado=firma;
+  const res=alcResultados(s), base=res.filter(x=>(alcUi.u<0||x.c.u===alcUi.u)&&(!q||x.txt.includes(q)));
   const cuenta={}; ALC_FILTROS.forEach(f=>cuenta[f[0]]=base.filter(x=>alcPasa(x,f[0])).length);
+  out.querySelectorAll("[data-f]").forEach(b=>{const on=b.dataset.f===alcUi.f; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); b.querySelector("b").textContent=cuenta[b.dataset.f]});
   const lista=base.filter(x=>alcPasa(x,alcUi.f));
   const nom=(a,b)=>a.c.nombre.localeCompare(b.c.nombre,"es")||a.c.sede.localeCompare(b.c.sede,"es");
   lista.sort(alcUi.orden==="nombre"?nom:(a,b)=>{
     const x=a.margen,y=b.margen; if(x===undefined||y===undefined) return x===y?nom(a,b):x===undefined?1:-1;
     return (alcUi.orden==="menor"?x-y:y-x)||nom(a,b)});
-  const opsU=CARR.u.map((u,i)=>[u,i]).sort((a,b)=>a[0].localeCompare(b[0],"es")).map(([u,i])=>`<option value="${i}"${i===alcUi.u?" selected":""}>${esc(u)}</option>`).join("");
-  const prom=Math.round((s.cl+s.m1)/2), tieneFoco=document.activeElement&&document.activeElement.id;
-  out.innerHTML=`${prom<458?`<p class="meta-warn">Ojo: el promedio entre Lectora y M1 (${prom}) está bajo 458, el mínimo que piden casi todas las carreras para postular.</p>`:""}
-    <div class="alc-filtros">
-      <label>Universidad<select id="alcU"><option value="-1">Todas las universidades</option>${opsU}</select></label>
-      <label>Buscar carrera<input id="alcQ" type="search" placeholder="ej. Medicina, Ingeniería…" value="${esc(alcUi.q)}" autocomplete="off"></label>
-      <label>Ordenar por<select id="alcO"><option value="margen"${alcUi.orden==="margen"?" selected":""}>Más margen primero</option><option value="menor"${alcUi.orden==="menor"?" selected":""}>Menos margen primero</option><option value="nombre"${alcUi.orden==="nombre"?" selected":""}>Nombre (A a Z)</option></select></label>
-    </div>
-    <div class="alc-chips" role="group" aria-label="Qué carreras mostrar">${ALC_FILTROS.map(f=>`<button type="button" class="alc-chip${alcUi.f===f[0]?" on":""}" data-f="${f[0]}" aria-pressed="${alcUi.f===f[0]}">${f[1]} <b>${cuenta[f[0]]}</b></button>`).join("")}</div>
+  const prom=Math.round((s.cl+s.m1)/2), sinElec=!s.his&&!s.cien&&!cuenta.cerca;
+  document.getElementById("alcLista").innerHTML=`${prom<458?`<p class="meta-warn">Ojo: el promedio entre Lectora y M1 (${prom}) está bajo 458, el mínimo que piden casi todas las carreras para postular.</p>`:""}
+    ${sinElec?`<div class="alc-vacio mn-falta" role="status"><p>Las carreras piden además Historia o Ciencias. Agrega al menos una para ver tus resultados.</p><button class="btn primary" type="button" id="alcPuntaje">Agregar puntaje</button></div>`:""}
     ${lista.length?`<ul class="alc-lista">${lista.slice(0,alcUi.n).map(alcFila).join("")}</ul>
       <p class="alc-pie" role="status">Mostrando ${Math.min(alcUi.n,lista.length)} de ${lista.length}${lista.length>alcUi.n?` <button class="btn" type="button" id="alcMas">Mostrar más</button>`:""}</p>`
-      :`<div class="alc-vacio"><b>No hay carreras con estos filtros</b><p>Prueba con «Todas» o cambia la universidad o la búsqueda.</p></div>`}
-    <p class="alc-leyenda">El <b>margen</b> es tu ponderado menos el corte. <b>Te alcanza</b>: 10 puntos o más sobre el corte. <b>Justo</b>: entre 0 y 10 sobre el corte. <b>Te falta</b>: estás bajo el corte (en «Alcanzables» salen las que te faltan hasta ${ALC_CERCA}).</p>
-    <div class="alc-share"><button class="btn primary" type="button" id="alcShare">Compartir ¿Me alcanza?</button><small>Se comparte solo un texto con el enlace, sin tus puntajes.</small></div>
-    <p class="alc-nota">Mi meta guarda tu carrera y te arma un plan diario; pide una cuenta gratis.</p>`;
-  const sel=id=>document.getElementById(id);
-  sel("alcU").onchange=e=>{alcUi.u=Number(e.target.value);alcUi.n=ALC_PASO;drawAlcLista()};
-  sel("alcO").onchange=e=>{alcUi.orden=e.target.value;drawAlcLista()};
-  let t2=0; sel("alcQ").oninput=e=>{alcUi.q=e.target.value;alcUi.n=ALC_PASO;clearTimeout(t2);t2=setTimeout(()=>{drawAlcLista();const i=sel("alcQ");if(i){i.focus();const l=i.value.length;i.setSelectionRange(l,l)}},200)};
-  out.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{alcUi.f=b.dataset.f;alcUi.n=ALC_PASO;drawAlcLista();const n=out.querySelector(`[data-f="${alcUi.f}"]`);if(n) n.focus()});
-  const mas=sel("alcMas"); if(mas) mas.onclick=()=>{alcUi.n+=ALC_PASO;drawAlcLista();const m=sel("alcMas");if(m) m.focus()};
-  out.querySelectorAll("[data-llevar]").forEach(b=>b.onclick=()=>{
-    const m=metaGet(); m.cod=b.dataset.llevar; m.nem=s.nem; m.rk=s.rk; m.corte=null; metaSet(m); metaFiltro=null; nav("meta")});
-  sel("alcShare").onclick=e=>compartir("🎓 Descubre a qué carreras te alcanza con ¿Me alcanza? de DalePAES (gratis y sin cuenta) · dalepaes.online/me-alcanza",e.currentTarget);
-  if(tieneFoco==="alcQ"){const i=sel("alcQ");if(i) i.focus()}
+      :sinElec?"":`<div class="alc-vacio"><b>No hay carreras con estos filtros</b><p>Prueba con «Todas» o cambia la universidad o la búsqueda.</p></div>`}`;
 }
 /* ======================= Desafío diario (ruta /desafio) =======================
    1 pregunta al día, la misma para todos: se elige con la fecha de Chile desde el banco de preguntas (sin servidor).
@@ -3098,9 +3115,9 @@ window.addEventListener("resize",()=>requestAnimationFrame(fitSticky));
 function showWelcome(){
   let seen=false; try{seen=sessionStorage.getItem("paes:bienvenida")==="1"}catch(e){}
   const h=curH();
-  if(seen||document.body.classList.contains("gated")||document.body.classList.contains("landing")||DOCS[h]||/^ens-/.test(h)) return;
+  if(seen||session||document.body.classList.contains("gated")||document.body.classList.contains("landing")||DOCS[h]||/^ens-/.test(h)) return;
   try{sessionStorage.setItem("paes:bienvenida","1")}catch(e){}
-  const d=daysLeft(), invitar=accountsOn()&&!session;
+  const d=daysLeft(), invitar=accountsOn();
   if(d<=0&&!invitar) return;
   const w=document.createElement("div"); w.className="welcome"; w.setAttribute("role","dialog"); w.setAttribute("aria-modal","true"); w.setAttribute("aria-labelledby","wTitle");
   w.innerHTML=`<div class="welcome-box">
