@@ -1204,6 +1204,18 @@ function updateScore(){
   renderRail();
 }
 function continueTarget(p){return p.priority.find(t=>temaProgress(p,t).done<t.qs.length)||p.priority.find(t=>temaProgress(p,t).ok<t.qs.length)||null}
+/* Dónde vas: un solo lugar, guardado solo en este dispositivo ("paes:aqui"). Lo anotan la lección (tab "t") y la práctica (tab "p"). */
+function aquiSet({pid,tid,tab,parte,q}){
+  const P=typeof pid==="string"&&PBY[pid], t=P&&P.temas.find(x=>x.id===tid); if(!t||(tab!=="t"&&tab!=="p")) return;
+  const a=aquiGet(), igual=a&&a.pid===pid&&a.tid===tid;
+  store.set("paes:aqui",{v:1,pid,tid,tab,parte:parte==null&&igual?a.parte:parte,q:q==null&&igual?a.q:q,t:Date.now()});
+}
+function aquiGet(){
+  const a=store.get("paes:aqui",null); if(!a||typeof a!=="object"||a.v!==1||typeof a.pid!=="string") return null;
+  const P=PBY[a.pid], t=P&&P.temas.find(x=>x.id===a.tid); if(!t||(a.tab!=="t"&&a.tab!=="p")) return null;
+  return {pid:a.pid,tid:a.tid,tab:a.tab,parte:Number.isInteger(a.parte)&&a.parte>=1&&a.parte<=30?a.parte:null,
+    q:Number.isInteger(a.q)&&a.q>=0&&a.q<t.qs.length?a.q:null,t:Number.isFinite(a.t)&&a.t>0?a.t:0};
+}
 function appbar(items){
   document.getElementById("appbar").innerHTML=items.map(it=>{
     const cls=`ab${it.on?" on":""}${it.primary?" primary":""}${it.chalk?" chalk":""}`;
