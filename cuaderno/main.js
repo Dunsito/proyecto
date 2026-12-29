@@ -811,7 +811,9 @@ function dealUnique(pool,nEns,n){
 }
 /* Erratas: si solo se corrige la redacción de una pregunta publicada, la huella sigue usando el texto anterior
    para no borrar el avance guardado (bio:mitosis:1 está en los ensayos bio-2, fis-1 y qui-1). */
-const qsHash=qs=>{let h=2166136261;qs.forEach(q=>{const s=String(q.p).replace("sin poder separar sus cromosomas?","sin poder alinear sus cromosomas?");for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}});return (h>>>0).toString(36)};
+const qsHash=qs=>{let h=2166136261;qs.forEach(q=>{const s=String(q.p).replace("sin poder separar sus cromosomas?","sin poder alinear sus cromosomas?")
+  /* antes los coeficientes de las ecuaciones salían como subíndices ("₂ Na"): la huella sigue usando ese texto */
+  .replace(/(Según la ecuación balanceada )([^,]+)/,(m,a,eq)=>a+eq.replace(/(^| )(\d+)(?= )/g,(n,sp,d)=>sp+[...d].map(x=>"₀₁₂₃₄₅₆₇₈₉"[x]).join("")));for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}});return (h>>>0).toString(36)};
 /* M1 también lleva huella: los ensayos se remodelaron al estilo PAES y el avance de la versión anterior no se mezcla */
 if(ENS.m1) ENS.m1.ensayos.forEach(e=>{e.h=qsHash(e.qs);e.legacyChanged=true});
 function bankEnsayos(id,spec,nEns,minutos,groups,unique){

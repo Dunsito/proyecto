@@ -174,7 +174,7 @@ def concept_qs(seed_tag):
             inst = grupo in ("instituciones",)
             p = (f"Una persona necesita acudir a la institución que {d}. ¿A cuál debe dirigirse?" if inst
                  else f"Al leer una noticia, un estudiante encuentra un fenómeno descrito así: «{d[0].upper() + d[1:]}». ¿Qué concepto corresponde a esa descripción?")
-            ex = f"<b>{term}</b>: {d}." if not inst else f"La <b>{term}</b> {d}."
+            ex = f"<b>{term}</b>: {d}." if not inst else f"{'La' if term.startswith(('Contraloría', 'Defensoría', 'Corte')) else 'El'} <b>{term}</b> {d}."
             out.append(Q(tema, "Concepto", p, [term] + [x[1] for x in ds], ex))
             if grupo in REVERSE:
                 ds2 = r.sample(others, 3)
