@@ -444,13 +444,11 @@ details.ej summary::-webkit-details-marker{display:none}
 .danger-zone p{font-size:.88rem;margin:8px 0}
 /* acceso con cuenta */
 body.gated .side,body.gated .appbar,body.gated .score,body.gated .ad-rail{display:none!important}
-.gate{display:grid;gap:22px;max-width:1000px;padding-top:6px}
-@media (min-width:860px){
-  .gate{grid-template-columns:1fr 400px;align-items:start;gap:40px}
-}
-.gate h1{font-weight:800;line-height:.95;margin:6px 0 10px}
-.gate h1 em{border-radius:4px}
-.gate-list{padding-left:1.1em;display:grid;gap:6px;margin:14px 0 0}
+body.gated .layout{grid-template-columns:minmax(0,1fr)!important}   /* sin barra lateral: el registro va al centro */
+.gate{display:grid;gap:16px;width:min(440px,100%);margin:0 auto;padding-top:6px}
+.gate-intro{text-align:center}
+.gate h1{font-weight:800;line-height:1.05;margin:6px 0 8px}
+.gate-intro p{margin:0;color:var(--ink-soft);line-height:1.5}
 /* anuncios a los costados: solo en pantallas anchas, nunca encima del contenido */
 .ad-rail{display:none}
 @media (min-width:1280px){
@@ -1391,7 +1389,7 @@ body.exam main{max-width:760px;margin:0 auto}
   .pred td .btn{min-height:38px;padding:4px 12px}
 }
 /* lo que antes era celeste usa el mismo acento que los botones */
-.gate h1{font-size:clamp(2.6rem,11vw,4.4rem);letter-spacing:-.045em}
+.gate h1{font-size:clamp(1.7rem,7vw,2.2rem);letter-spacing:-.03em}
 .gate-form{border-radius:var(--r-xl);padding:20px}
 .acct-tabs{background:var(--paper-2);border:1px solid var(--line);border-radius:14px;padding:4px}
 .acct-tabs button{border-radius:11px;min-height:44px;color:var(--ink-soft);font-weight:700}
@@ -2726,7 +2724,7 @@ const DOCS=Object.assign(Object.create(null),{
   <p>Cloudflare conserva copias automáticas de seguridad de la base por hasta 30 días; lo que borras también desaparece de ellas al cumplirse ese plazo. Antes las cuentas estaban en Supabase, donde queda una copia de respaldo que borraremos a más tardar 30 días después del cambio.</p>`:""}
   <p>Como cualquier servicio en internet, ${CUENTAS_CF?"Cloudflare (que aloja el sitio y las cuentas) procesa":"Supabase y Cloudflare (que aloja el sitio) procesan"} datos técnicos de cada conexión (como la dirección IP) para entregar la página y protegerse de ataques, y ${CUENTAS_CF?"los conserva":"los conservan"} por un tiempo limitado según sus propias políticas. Nosotros no los guardamos en nuestra base de datos ni los usamos.</p>
   <h2>5. Qué se guarda en tu dispositivo</h2>
-  <p>Tu avance queda en el <b>almacenamiento local</b> de tu navegador: las alternativas que marcaste, lo que dibujaste en la pizarra, la última prueba que abriste y, si iniciaste sesión, tu sesión (que dura 30 días). Los puntajes que escribes en «¿Me alcanza?», la carrera de «Mi meta» y la racha del «Desafío diario», tu cola del «Repaso inteligente» (qué preguntas repasar y cuándo) y los resultados del «Mini-ensayo semanal» también quedan solo en tu navegador: nunca se envían a ningún servidor. Las tarjetas de racha y de resultado son imágenes que se arman en tu dispositivo, sin nombre ni datos personales, y no se suben a ningún lado. Si no tienes cuenta, nada de esto sale de tu dispositivo. Si tienes cuenta y aceptaste guardar tu avance, las respuestas, ensayos y puntajes también se copian a tu cuenta (la pizarra no). En computadores compartidos, al cerrar sesión puedes borrar el avance de ese equipo.</p>
+  <p>Tu avance queda en el <b>almacenamiento local</b> de tu navegador: las alternativas que marcaste, lo que dibujaste en la pizarra, la última prueba que abriste y, si iniciaste sesión, tu sesión (que dura 30 días). Los puntajes que escribes en «¿Me alcanza?», la carrera de «Mi meta» y la racha del «Desafío diario», tu cola del «Repaso inteligente» (qué preguntas repasar y cuándo) y los resultados del «Mini-ensayo semanal» también quedan solo en tu navegador: nunca se envían a ningún servidor. Las tarjetas de racha y de resultado son imágenes que se arman en tu dispositivo, sin nombre ni datos personales, y no se suben a ningún lado. Si no tienes cuenta, nada de esto sale de tu dispositivo. Si tienes cuenta y aceptaste guardar tu avance, las respuestas, ensayos y puntajes también se copian a tu cuenta (la pizarra no). En computadores compartidos, al cerrar sesión puedes borrar el avance de ese equipo. También recordamos en tu dispositivo dónde vas (el último tema, tramo y pregunta) y, si lo marcas, por qué fallaste una pregunta. No se envía a ningún servidor.</p>
   <div class="doc-box" id="dataBox"></div>
   <h2>6. Servicios de terceros${ADS_REAL?" y anuncios":""}</h2>
   <ul>${ADS_REAL?`<li><b>Anuncios de Google:</b> en pantallas grandes mostramos anuncios en los costados de la página. Nunca bloquean el contenido y no es obligatorio verlos. Para mostrarlos, medirlos y evitar fraudes, Google recibe tu dirección IP y datos de tu navegador y usa cookies. Pedimos a Google anuncios <b>no personalizados</b>, es decir, que no se basen en tu historial de navegación. Nosotros no recibimos de Google datos que te identifiquen. Más información en <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">cómo usa Google la información de los sitios que usan sus servicios</a>.</li>`:""}${STATS_ON?`<li><b>Estadísticas de visitas:</b> usamos Cloudflare Web Analytics para saber cuántas personas visitan el sitio, desde qué país y qué secciones se usan, siempre en forma agregada. No usa cookies, no guarda nada en tu dispositivo y no te sigue entre sitios. Ver la <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">política de privacidad de Cloudflare</a>.</li>`:""}<li><b>Fuentes tipográficas:</b> las letras vienen incluidas en el propio sitio, así que tu navegador no se conecta a Google Fonts ni a otros servidores para mostrarlas.</li><li><b>Enlaces externos:</b> las guías y pruebas oficiales están en sitios del DEMRE, del Ministerio de Educación y de otras instituciones, con sus propias políticas.</li></ul>
@@ -3038,10 +3036,8 @@ function renderGate(){
   if(!gateTabSet){gateTabSet=true; if(!store.get("paes:visto",false)) acctTab="signup"}
   document.getElementById("view").innerHTML=`<section class="gate">
     <div class="gate-intro">
-      <p class="hero-kicker">Gratis · PAES 2027</p>
-      <h1>Dale<em>PAES</em></h1>
-      <p class="hero-lead">${ACCOUNT_MODE==="todo"?"Crea tu cuenta gratis para empezar.":"Para practicar necesitas una cuenta gratis."} Solo te pedimos tu nombre, tu correo y una contraseña.</p>
-      <ul class="gate-list"><li><b>${PRUEBAS.length} pruebas:</b> Lectora, M1, M2, Biología, Física, Química e Historia</li><li><b>Preguntas</b> estilo PAES que se corrigen solas</li><li>Explicaciones con ejemplos, guías y pizarra para cada pregunta</li></ul>
+      <h1>${session?"Completa tu cuenta":"Crea tu cuenta gratis"}</h1>
+      <p>Así guardas tu avance. Solo nombre, correo y contraseña.</p>
     </div>
     <div class="gate-form" id="gateForm"></div>
   </section>`;
@@ -3171,7 +3167,7 @@ function refreshAfterSync(first){
   updateScore(); renderSide(curTemaId||"inicio");
 }
 /* Borra de este dispositivo solo el avance de estudio (no la sesión ni la pizarra). */
-function wipeStudyLocal(){localKeys().filter(k=>k==="m1v2:answers"||k.startsWith("m1v2:ens:")||k===HIST_KEY||k===TOMB_KEY||k===SYNC_KEY||k===RT_KEY||k===REP_K||k===SEM_K).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}}); _rep=null}
+function wipeStudyLocal(){localKeys().filter(k=>k==="m1v2:answers"||k.startsWith("m1v2:ens:")||k===HIST_KEY||k===TOMB_KEY||k===SYNC_KEY||k===RT_KEY||k===REP_K||k===SEM_K||k==="paes:aqui"||k==="paes:tramo"||k==="paes:causa").forEach(k=>{try{localStorage.removeItem(k)}catch(e){}}); _rep=null}
 function downloadMyData(){
   const data={sitio:SITE.name,descargado:new Date().toISOString().slice(0,10),
     cuenta:session?{correo:session.correo,nombre:session.nombre,usuario:session.usuario}:null,avance:collectLocal(),
@@ -3604,14 +3600,14 @@ function renderSide(cur,tab){
     const col=ejeColor(p,e.id);
     lista+=`<h4 class="tl-h"><i style="background:${col}"></i>${e.name}</h4>`;
     ts.forEach(t=>{const r=temaProgress(p,t), pc=r.n?Math.round(r.ok/r.n*100):0, done=r.ok===r.n;
-      lista+=`<a href="${temaHref(p,t,"t")}" class="tl${cur===t.id?" on":""}${done?" done":""}" style="--c:${col}" aria-label="${t.n}. ${t.name}: ${r.ok} de ${r.n} correctas">
-        <span class="tl-n">${done?"✓":t.n}</span><span class="tl-name">${t.name}<span class="tl-bar"><i style="width:${pc}%"></i></span></span><small>${r.ok}/${r.n}</small></a>`});
+      lista+=`<a href="${temaHref(p,t,"t")}" class="tl${cur===t.id?" on":""}${done?" done":""}" style="--c:${col}" aria-label="${t.n}. ${t.name}: ${pc}% logrado">
+        <span class="tl-n">${done?"✓":t.n}</span><span class="tl-name">${t.name}<span class="tl-bar"><i style="width:${pc}%"></i></span></span>${done?"":`<small>${pc}%</small>`}</a>`});
   });
   if(tNow){
     const r=temaProgress(p,tNow), pc=r.n?Math.round(r.ok/r.n*100):0, col=ejeColor(p,tNow.eje), k=p.temas.indexOf(tNow), ant=p.temas[k-1], sig=p.temas[k+1];
     h=`<a class="side-back" href="${homeHref(p)}">${ICON.left||"‹"}<span>Volver a ${p.short}</span></a>
     <div class="side-now" style="--c:${col}"><small>Tema ${tNow.n} de ${p.temas.length}</small><b>${tNow.name}</b>
-      <span class="tl-bar"><i style="width:${pc}%"></i></span><span class="sn-meta">${r.ok} de ${r.n} correctas</span>
+      <span class="tl-bar"><i style="width:${pc}%"></i></span><span class="sn-meta">Llevas ${pc}%</span>
       <nav class="sn-tabs" aria-label="Partes del tema"><a href="${temaHref(p,tNow,"t")}"${tab==="aprende"?' class="on" aria-current="page"':""}>Aprende</a><a href="${temaHref(p,tNow,"p")}"${tab==="practica"?' class="on" aria-current="page"':""}>Practica</a></nav>
       ${tab==="aprende"?`<ol class="sn-parts">${tNow.partes.map((x,i)=>`<li><button type="button" data-goto="parte-${i+1}"><span>${i+1}</span>${x.t}</button></li>`).join("")}</ol>`:""}
       <div class="sn-step">${ant?`<a href="${temaHref(p,ant,"t")}" title="${ant.name}">‹ Anterior</a>`:"<span></span>"}${sig?`<a href="${temaHref(p,sig,"t")}" title="${sig.name}">Siguiente ›</a>`:""}</div></div>
@@ -3630,7 +3626,7 @@ function updateScore(){
   const r=pruebaProgress(CUR), tbs=document.getElementById("tbStreak");
   if(tbs){const a=actividad().racha; tbs.hidden=false; tbs.className="tb-streak"+(a?"":" off"); tbs.innerHTML=`<i aria-hidden="true">${ICON.flame}</i>${a}`; tbs.setAttribute("aria-label",a?`Racha: ${a} ${a===1?"día":"días"} estudiando. Toca para compartir tu tarjeta`:"Sin racha todavía: responde una pregunta hoy")}
   repBadge();
-  document.getElementById("score").innerHTML=`${ring(r.ok,r.n,26)}<span><b>${r.ok}</b><span class="long"> correctas</span> / ${r.n}</span>`;
+  document.getElementById("score").innerHTML=`${ring(r.ok,r.n,26)}<span><b>${r.n?Math.round(r.ok/r.n*100):0}%</b><span class="long"> logrado</span></span>`;
   renderRail();
 }
 function continueTarget(p){return p.priority.find(t=>temaProgress(p,t).done<t.qs.length)||p.priority.find(t=>temaProgress(p,t).ok<t.qs.length)||null}
@@ -5229,8 +5225,8 @@ function rsAvance(p,full){
   const r=pruebaProgress(p), pct=r.n?Math.round(r.ok/r.n*100):0;
   const ejes=full?p.ejes.map(e=>{let ok=0,n=0;p.temas.filter(t=>t.eje===e.id).forEach(t=>{const x=temaProgress(p,t);ok+=x.ok;n+=x.n});return {e,ok,n}}).filter(x=>x.n):[];
   return `<div class="rs-card"><h4>Tu avance en ${p.short}</h4>
-    <div class="rs-big">${ring(r.ok,r.n,52)}<p><b>${pct}%</b><small>${r.ok} de ${r.n} correctas<br>${r.done} respondidas</small></p></div>
-    ${ejes.length?`<div class="rs-ejes">${ejes.map(x=>`<div class="rs-eje"><span>${x.e.name}</span><i><b style="width:${(x.ok/x.n*100).toFixed(0)}%;background:${ejeColor(p,x.e.id)}"></b></i><em>${x.ok}/${x.n}</em></div>`).join("")}</div>`:""}
+    <div class="rs-big">${ring(r.ok,r.n,52)}<p><b>${pct}%</b><small>logrado<br>${r.done} respondidas</small></p></div>
+    ${ejes.length?`<div class="rs-ejes">${ejes.map(x=>`<div class="rs-eje"><span>${x.e.name}</span><i><b style="width:${(x.ok/x.n*100).toFixed(0)}%;background:${ejeColor(p,x.e.id)}"></b></i><em>${Math.round(x.ok/x.n*100)}%</em></div>`).join("")}</div>`:""}
   </div>`;
 }
 function rsRitmo(){
