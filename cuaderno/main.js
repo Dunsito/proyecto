@@ -262,7 +262,7 @@ function openSheet(mode,pid){
   if(mode==="cuenta"){renderAccount(body)}
   else if(mode==="mas"){titulo.textContent="Más"; hojaMas(body)}
   else if(mode==="pruebas"){
-    titulo.textContent="Elige la prueba";
+    titulo.textContent="Elige tu prueba";
     body.innerHTML=`<p class="sheet-note">Tu avance se guarda por separado en cada prueba.</p>`+PRUEBAS.map(p=>{const r=pruebaProgress(p), pct=r.n?Math.round(r.ok/r.n*100):0;
       return `<a class="trow${p===CUR?" on":""}" href="${homeHref(p)}"${p===CUR?' aria-current="true"':""}><span class="tn" style="background:${P_COL[p.id]}">${P_IC[p.id]||ICON.book}</span><span class="tname">${p.name}<small>${p.tipo} · ${p.temas.length} temas</small></span><span class="mn-pct">${pct}%</span></a>`}).join("");
   } else {
@@ -385,7 +385,7 @@ const ADS_GAM=GAM_RE.test(String(CFG.adManagerIzq))&&GAM_RE.test(String(CFG.adMa
 const ADS_ADSENSE=!ADS_GAM&&/^ca-pub-\d{10,20}$/.test(String(CFG.adsenseCliente))&&/^\d{6,12}$/.test(String(CFG.adsenseSlotIzq))&&/^\d{6,12}$/.test(String(CFG.adsenseSlotDer));
 const ADS_REAL=ADS_GAM||ADS_ADSENSE;
 const ACCOUNT_MODE=["todo","practica","no"].includes(CFG.exigirCuenta)?CFG.exigirCuenta:"todo";
-const SITE={name:"DalePAES",contact:String(CFG.contacto||"").trim(),updated:"27 de diciembre de 2026"};
+const SITE={name:"DalePAES",contact:String(CFG.contacto||"").trim(),updated:"29 de diciembre de 2026"};
 const contactHTML=()=>/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(SITE.contact)?`<a href="mailto:${esc(SITE.contact)}">${esc(SITE.contact)}</a>`:`<b>(correo de contacto pendiente)</b>`;
 const validContact=()=>/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(SITE.contact);
 const reportHref=(p,t,i,id)=>"mailto:"+SITE.contact+"?subject="+encodeURIComponent(`Error en ${p.short} · ${t.name} · pregunta ${i+1}`)+"&body="+encodeURIComponent(`Código: ${id}\n\nQué está mal:\n`);
@@ -1309,7 +1309,7 @@ function renderSide(cur,tab){
     <div class="side-now" style="--c:${col}"><small>Tema ${tNow.n} de ${p.temas.length}</small><b>${tNow.name}</b>
       <span class="tl-bar"><i style="width:${pc}%"></i></span><span class="sn-meta">Llevas ${pc}%</span>
       <nav class="sn-tabs" aria-label="Partes del tema"><a href="${temaHref(p,tNow,"t")}"${tab==="aprende"?' class="on" aria-current="page"':""}>Aprende</a><a href="${temaHref(p,tNow,"p")}"${tab==="practica"?' class="on" aria-current="page"':""}>Practica</a></nav>
-      ${tab==="aprende"?`<ol class="sn-parts">${tNow.partes.map((x,i)=>`<li><button type="button" data-goto="parte-${i+1}"><span>${i+1}</span>${x.t}</button></li>`).join("")}</ol>`:""}
+      ${tab==="aprende"?`<ol class="sn-parts">${tNow.partes.map((x,i)=>`<li><button type="button" data-goto="parte-${i+1}"><span>${x.extra?"+":i+1}</span>${tituloParte(x)}</button></li>`).join("")}</ol>`:""}
       <div class="sn-step">${ant?`<a href="${temaHref(p,ant,"t")}" title="${ant.name}">‹ Anterior</a>`:"<span></span>"}${sig?`<a href="${temaHref(p,sig,"t")}" title="${sig.name}">Siguiente ›</a>`:""}</div></div>
     <details class="side-all"><summary>Ver todos los temas</summary>${lista}</details>`;
   } else h+=lista;
@@ -1905,7 +1905,7 @@ function repHome(){
     const prox=Object.values(repGet().q).filter(v=>v[0]<4).map(v=>v[1]).sort((a,b)=>a-b)[0];
     const falta=prox?prox-hoy:null;
     el.innerHTML=`${stats}<div class="rp-hero ok"><p class="sub"><b>¡Estás al día!</b> ${falta!==null?(falta<=1?`Lo próximo vuelve mañana (${S.man} ${pl(S.man,"pregunta","preguntas")}).`:`Lo próximo vuelve en ${falta} días.`):"Dominaste todo lo que habías fallado. Sigue practicando: lo que falles vuelve aquí."}</p>
-      <div class="doc-actions"><a class="btn primary" href="${homeHref(CUR)}">Seguir practicando</a><a class="btn" href="${L("semanal")}">Mini-ensayo de la semana</a></div></div>${como}`;
+      <div class="doc-actions"><a class="btn primary" href="${homeHref(CUR)}">Seguir practicando</a><a class="btn" href="${L("semanal")}">Mini-ensayo semanal</a></div></div>${como}`;
     return;
   }
   el.innerHTML=`${stats}<div class="rp-hero"><p class="sub"><b>${n} ${pl(n,"pregunta toca","preguntas tocan")} hoy.</b> ${n>lote?`Vamos de a ${lote}: las más atrasadas primero. `:""}Responde, lee la explicación y listo.</p>
@@ -2515,7 +2515,7 @@ function planHoy(p){
   const items=[]; const chk='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
   const nRep=repCuenta(), SE=semEstado();
   items.push({ic:"play",t:"Desafío de hoy",s:de.hecho?"Hecho":"1 pregunta",href:L("desafio"),done:de.hecho});
-  if(!SE.res) items.push({ic:"list",t:"Mini-ensayo de la semana",s:SE.cur?"Sigue donde quedaste":`10 preguntas · ${SEM_MIN} min`,href:L("semanal")});
+  if(!SE.res) items.push({ic:"list",t:"Mini-ensayo semanal",s:SE.cur?"Sigue donde quedaste":`10 preguntas · ${SEM_MIN} min`,href:L("semanal")});
   if(E){const nE=E.ensayos.find(e=>!ensState(e).done), dias=ult?Math.floor((Date.now()-ult)/864e5):null;
     if(nE&&(ult===0||dias>=7)) items.push({ic:"list",t:ult===0?"Mide tu nivel":`Mide tu nivel (hace ${dias} días)`,s:`Ensayo ${nE.n}`,href:ensHref(nE)}) }
   return `<section class="plan-hoy" aria-labelledby="phH">
@@ -3086,13 +3086,14 @@ function ltTrampa(er){
     <button type="button" class="btn lt-destapar">Destapar</button>
     <div class="lt-good" tabindex="-1" hidden><div><b>Lo correcto:</b> ${wrapTables(er.good)}</div><div class="lt-why">${wrapTables(er.why)}</div></div></div>`;
 }
+/* las partes que llegan con la materia completa se nombran igual en la lección y en el menú del costado */
+function tituloParte(x){return x.t.replace(/^Materia completa:\s*(.)/,(m,c)=>c.toUpperCase())}
 function ltParte(p,t,x,i,N,trampas){
   const ejs=x.ej&&x.ej.length?`<div class="ejs"><p class="ejs-title">Ejemplos · intenta antes de ver los pasos</p>
     ${x.ej.map((e,j)=>`<div class="ej lt-ej"><p class="ej-top"><span>ejemplo ${i+1}.${j+1}</span></p><div class="enun">${wrapTables(e.e)}</div><ol class="steps">${e.s.map(s=>`<li>${wrapTables(s)}</li>`).join("")}</ol><p class="res">Resultado: <b>${wrapTables(e.r)}</b></p></div>`).join("")}
   </div>`:"";
   const sigue=x.extra?"":i<N-1?`<button type="button" class="btn primary lt-next" data-next="${i+2}">Siguiente tramo</button>`:`<a class="btn primary lt-next" href="${temaHref(p,t,"p")}">Practicar este tema</a>`;
-  const titulo=x.t.replace(/^Materia completa:\s*(.)/,(m,c)=>c.toUpperCase());
-  return ltFila(`parte-${i+1}`,x.extra?"+":i+1,titulo,`<div class="parte-body">${wrapTables(x.body)}</div>${ejs}${(trampas||[]).map(ltTrampa).join("")}
+  return ltFila(`parte-${i+1}`,x.extra?"+":i+1,tituloParte(x),`<div class="parte-body">${wrapTables(x.body)}</div>${ejs}${(trampas||[]).map(ltTrampa).join("")}
     <div class="parte-foot"><button class="btn board-btn" type="button" data-board="${parteKey(p,t,i)}" data-title="${p.short} · ${esc(x.t)}">${ICON.board} Pizarra de esta parte<span class="dot"></span></button>${sigue}</div>`,x.extra?"lt-extra":"");
 }
 const ltExtras=(p,t,N)=>t.partes.map((x,i)=>x.extra?ltParte(p,t,x,i,N):"").join("");
