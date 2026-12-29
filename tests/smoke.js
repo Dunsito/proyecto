@@ -53,8 +53,9 @@ const BIO_HUELLA=4223886754;  /* huella de los ensayos de Biología publicados (
       if(y<1500) errs.push(`la rueda se traba sobre ${sel} en ${w}x${h} (bajó solo ${Math.round(y)} px)`);
     }
   }
-  /* Los ensayos de Biología ya publicados no deben cambiar (la gente puede tenerlos a medias). */
-  const huella=await pg.evaluate(()=>{let h=2166136261;for(const e of ENS.bio.ensayos)for(const q of e.qs){const s=q.p+'|'+q.o[q.c||0];for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}}return h>>>0});
+  /* Los ensayos de Biología ya publicados no deben cambiar (la gente puede tenerlos a medias).
+     Si se corrige un enunciado, p0 guarda el texto publicado: por eso se mira p0 primero, igual que textoViejo() en main.js. */
+  const huella=await pg.evaluate(()=>{let h=2166136261;for(const e of ENS.bio.ensayos)for(const q of e.qs){const s=(q.p0||q.p)+'|'+q.o[q.c||0];for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}}return h>>>0});
   if(huella!==BIO_HUELLA) errs.push('cambiaron los ensayos de Biología (huella '+huella+')');
   /* ¿Me alcanza? y Desafío diario: sin cuenta, todo en el dispositivo y sin pedir nada a internet */
   {
