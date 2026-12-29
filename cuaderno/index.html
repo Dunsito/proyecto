@@ -34,7 +34,7 @@
   --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
   --f-hand:var(--f-body);
   --tb:64px;
-  --ab:84px;
+  --ab:max(84px,5.25rem);   /* crece junto con la letra */
   --coral:#ef4f6b;
   --naranja:#ff7a2f;
   --turq:#12b5a5;
@@ -892,6 +892,9 @@ body.landing #pick,body.landing #crumb,body.landing #score,body.landing #tbInten
    DISEÑO "La cordillera al atardecer".
    ========================================================================== */
 html{scroll-padding-top:calc(var(--tb) + 16px)}
+/* lo que recibe el foco no queda debajo de la barra de abajo ni de la franja de la lección */
+@media (max-width:999px){html{scroll-padding-bottom:calc(var(--ab) + 8px)}}
+html:has(#lecNav){scroll-padding-top:calc(var(--tb) + 84px)}
 body{background-size:auto;font-size:1.0625rem;line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 h1,h2,h3,h4{letter-spacing:-.025em;text-wrap:balance}
 h1,h2{font-weight:800}
@@ -2170,9 +2173,9 @@ body.foco .lt-guias{display:none}
 .ej.lt-ej{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
 .lt-ej p{margin:0}
 .lt-ej .res b{color:var(--green)}
-.lt-pbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;scroll-margin:150px 0 100px}
+.lt-pbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;scroll-margin:0 0 16px}
 .lt-pb{min-height:44px}
-.lt-fin,.lt-paso,.lt-good{scroll-margin:150px 0 100px}
+.lt-fin,.lt-paso,.lt-good{scroll-margin:0 0 16px}
 .lt-trampa{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;justify-items:start;max-width:68ch;margin-top:26px;padding:16px 18px;border-radius:var(--r-l);background:var(--warm-soft)}
 .lt-trampa p{margin:0}
 .lt-tr-h{font:800 1.15rem var(--f-display);color:var(--warm)}
@@ -2189,7 +2192,7 @@ body.foco .lt-guias{display:none}
   @keyframes ltIn{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
 }
 /* == B: practicar == */
-.prac .dots,.prac .summary,.prac .pf-fb,.prac .pf-linea{scroll-margin-top:calc(var(--tb) + 8px);scroll-margin-bottom:calc(var(--ab) + 16px)}
+.prac .dots,.prac .summary,.prac .pf-fb,.prac .pf-linea{scroll-margin-block:0 16px}
 .pf-redo{font-size:.92rem;font-weight:700}
 .pf-salir{min-height:44px;min-width:52px;padding:0 8px;border:0;background:transparent;color:var(--accent);font:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .qdot.redo{border:2px solid var(--ink-soft)}
@@ -2265,6 +2268,9 @@ body.foco .lt-guias{display:none}
 
 /* == C: menús == */
 #score:empty{display:none}
+/* con la letra muy grande la barra de abajo pasa a dos filas en vez de cortar las palabras */
+.appbar{flex-wrap:wrap}
+.ab{flex:1 1 5em}
 .ec-here{white-space:nowrap}
 /* ficha antes del reloj */
 .mn-ficha{display:grid;justify-items:center;gap:10px;width:min(440px,100%);margin:12px auto 0;padding:22px 20px 20px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--sh-soft)}
