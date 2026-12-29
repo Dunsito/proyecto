@@ -1095,6 +1095,7 @@ function renderEnsayo(p,E,e,rev){
   const st=ensState(e);
   if(rev&&!st.done){navTo(ensHref(e));return}
   if(st.done&&!rev){renderEnsResult(p,E,e,st);return}
+  if(!rev&&!st.started&&!e.custom){ensFicha(p,E,e,st);return}   // sin empezar: primero la ficha, el reloj todavía no corre
   ensView={p,E,e,st,rev}; if(rev) st.cur=0; document.body.classList.toggle("exam",!rev);
   document.getElementById("crumb").textContent=`Ensayo ${e.n}${rev?" · revisión":""}`; document.title=`Ensayo ${e.n} · ${p.short}`;
   document.getElementById("view").innerHTML=`<div class="ens-top" id="ensTop"></div><div id="ensQ"></div>`;
@@ -1103,6 +1104,24 @@ function renderEnsayo(p,E,e,rev){
     let last=Date.now();
     ensTimer=setInterval(()=>{const now=Date.now();if(document.visibilityState==="visible") st.el+=(now-last)/1000; last=now; ensClock(); if(Math.round(st.el)%5===0) ensSave(e,st)},1000);
   }
+}
+function ensFicha(p,E,e,st){
+  ensView=null; const h=Math.floor(E.minutos/60), m=E.minutos%60;
+  document.getElementById("crumb").textContent=`Ensayo ${e.n}`; document.title=`Ensayo ${e.n} · ${p.short}`;
+  document.getElementById("view").innerHTML=`<section class="mn-ficha" aria-labelledby="fichaH">
+    <span class="mn-ficha-i" aria-hidden="true">${ICON.flag}</span>
+    <h1 id="fichaH" tabindex="-1">Ensayo ${e.n} · ${p.short}</h1>
+    <p class="mn-dato">${e.qs.length} preguntas · ${[h?`${h} h`:"",m?`${m} min`:""].filter(Boolean).join(" ")}</p>
+    <p>El reloj parte cuando toques Partir. Si sales del ensayo, se detiene y tus respuestas quedan guardadas.</p>
+    <a class="mn-corto" href="${L("semanal")}">¿Tienes poco rato? Haz el mini-ensayo de 10 preguntas</a>
+    <button class="btn primary wide" type="button" id="ensPartir">Partir</button>
+    <button class="btn wide" type="button" id="ensLuego">Ahora no</button>
+  </section>`;
+  document.getElementById("ensPartir").onclick=()=>{ensSave(e,st); renderEnsayo(p,E,e,false); window.scrollTo(0,0)};
+  document.getElementById("ensLuego").onclick=()=>nav(`${p.id}-ensayos`,true);
+  appbar([{icon:"home",label:"Inicio",href:homeHref(p)}]);
+  updateScore();
+  document.getElementById("fichaH").focus({preventScroll:true});
 }
 function ensClock(){
   const v=ensView; if(!v) return; const el=document.getElementById("ensClock"); if(!el) return;

@@ -2167,6 +2167,16 @@ body.exam{background-image:none}
 }
 
 /* == C: menús == */
+/* ficha antes del reloj */
+.mn-ficha{display:grid;justify-items:center;gap:10px;width:min(440px,100%);margin:12px auto 0;padding:22px 20px 20px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--sh-soft)}
+.mn-ficha h1{font-size:1.7rem;letter-spacing:-.03em;margin:0;outline:none}
+.mn-ficha p{margin:0;max-width:34ch;color:var(--ink-soft);line-height:1.5}
+.mn-ficha p.mn-dato{color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
+.mn-ficha-i{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:color-mix(in srgb,var(--pc) 22%,transparent);color:var(--pc)}
+.mn-ficha-i .i{width:28px;height:28px}
+.mn-corto{display:inline-flex;align-items:center;justify-content:center;min-height:44px;color:var(--accent);font-weight:700;font-size:.9rem;line-height:1.35;text-underline-offset:4px}
+.mn-ficha .btn{min-height:50px}
+@media (prefers-reduced-motion:no-preference){#view>.mn-ficha{animation:dp-in .2s var(--ease) both}}
 .pp2-v{flex:none;width:16px;height:16px;fill:none;stroke:var(--ink-soft);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .side .pp2-v{display:none}
 .mn-pct{justify-self:end;font-weight:800;font-size:.86rem;color:var(--ink-soft);font-variant-numeric:tabular-nums}
@@ -3401,6 +3411,7 @@ function renderEnsayo(p,E,e,rev){
   const st=ensState(e);
   if(rev&&!st.done){navTo(ensHref(e));return}
   if(st.done&&!rev){renderEnsResult(p,E,e,st);return}
+  if(!rev&&!st.started&&!e.custom){ensFicha(p,E,e,st);return}   // sin empezar: primero la ficha, el reloj todavía no corre
   ensView={p,E,e,st,rev}; if(rev) st.cur=0; document.body.classList.toggle("exam",!rev);
   document.getElementById("crumb").textContent=`Ensayo ${e.n}${rev?" · revisión":""}`; document.title=`Ensayo ${e.n} · ${p.short}`;
   document.getElementById("view").innerHTML=`<div class="ens-top" id="ensTop"></div><div id="ensQ"></div>`;
@@ -3409,6 +3420,24 @@ function renderEnsayo(p,E,e,rev){
     let last=Date.now();
     ensTimer=setInterval(()=>{const now=Date.now();if(document.visibilityState==="visible") st.el+=(now-last)/1000; last=now; ensClock(); if(Math.round(st.el)%5===0) ensSave(e,st)},1000);
   }
+}
+function ensFicha(p,E,e,st){
+  ensView=null; const h=Math.floor(E.minutos/60), m=E.minutos%60;
+  document.getElementById("crumb").textContent=`Ensayo ${e.n}`; document.title=`Ensayo ${e.n} · ${p.short}`;
+  document.getElementById("view").innerHTML=`<section class="mn-ficha" aria-labelledby="fichaH">
+    <span class="mn-ficha-i" aria-hidden="true">${ICON.flag}</span>
+    <h1 id="fichaH" tabindex="-1">Ensayo ${e.n} · ${p.short}</h1>
+    <p class="mn-dato">${e.qs.length} preguntas · ${[h?`${h} h`:"",m?`${m} min`:""].filter(Boolean).join(" ")}</p>
+    <p>El reloj parte cuando toques Partir. Si sales del ensayo, se detiene y tus respuestas quedan guardadas.</p>
+    <a class="mn-corto" href="${L("semanal")}">¿Tienes poco rato? Haz el mini-ensayo de 10 preguntas</a>
+    <button class="btn primary wide" type="button" id="ensPartir">Partir</button>
+    <button class="btn wide" type="button" id="ensLuego">Ahora no</button>
+  </section>`;
+  document.getElementById("ensPartir").onclick=()=>{ensSave(e,st); renderEnsayo(p,E,e,false); window.scrollTo(0,0)};
+  document.getElementById("ensLuego").onclick=()=>nav(`${p.id}-ensayos`,true);
+  appbar([{icon:"home",label:"Inicio",href:homeHref(p)}]);
+  updateScore();
+  document.getElementById("fichaH").focus({preventScroll:true});
 }
 function ensClock(){
   const v=ensView; if(!v) return; const el=document.getElementById("ensClock"); if(!el) return;
