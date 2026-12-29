@@ -35,13 +35,13 @@ PRUEBAS.forEach(p=>{if(p.id==="m1") return; p.temas.forEach(t=>{const ex=(window
 const matEstado={};
 function aplicarMateria(p){p.temas.forEach(t=>{const m=(window.MATERIA||{})[p.id+":"+t.id]; if(!m||t._mat) return; t._mat=1;
   (m.add||[]).forEach((h,i)=>{if(h&&t.partes[i]) t.partes[i].body+=h});
-  (m.nuevas||[]).forEach(x=>{if(x&&x.t&&x.body) t.partes.push({t:x.t,body:x.body})})})}
+  (m.nuevas||[]).forEach(x=>{if(x&&x.t&&x.body) t.partes.push({t:x.t,body:x.body,extra:1})})})}   // extra: va en "Profundizar"
 function loadMateria(p){
-  if(matEstado[p.id]) return; matEstado[p.id]=1;
+  if(matEstado[p.id]>0) return; matEstado[p.id]=1;   // 1 cargando, 2 lista, -1 falló (se puede reintentar)
   const me=[...document.scripts].find(x=>/main\.js/.test(x.src)), v=me&&me.src.includes("?")?me.src.slice(me.src.indexOf("?")):"";
   const sc=document.createElement("script"); sc.src=(PATHS?"/":"")+"d-materia-"+p.id+".js"+v; sc.async=true;
-  sc.onload=()=>{matEstado[p.id]=2; aplicarMateria(p); const h=curH(); if(h.includes("-t-")||/^t-/.test(h)) route()};
-  sc.onerror=()=>{matEstado[p.id]=0};
+  sc.onload=()=>{matEstado[p.id]=2; aplicarMateria(p); ltMateria(p)};   // sin route(): no sube la página ni cierra hojas
+  sc.onerror=()=>{matEstado[p.id]=-1; sc.remove(); ltMateria(p)};
   document.head.appendChild(sc);
 }
 PRUEBAS.forEach(p=>{p.temas.sort((a,b)=>a.n-b.n);p.priority=[...p.temas].sort((a,b)=>b.mid-a.mid||a.n-b.n);p.maxMid=Math.max(...p.temas.map(t=>t.mid));p.invCol=p.invCol||"Junio 2026"});
@@ -2823,7 +2823,7 @@ function intensivaHTML(p,d){
 const FOCO_K="paes:foco";
 /* Menú de la izquierda dentro de un tema: ir a una parte de la lección */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".sn-parts [data-goto]"); if(!b) return;
-  const el=document.getElementById(b.dataset.goto); if(el) el.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})});
+  const el=document.getElementById(b.dataset.goto); if(el&&lt){lt.tocado=1; ltAbrir(el)}});
 let lecScroll=null;
 function focoOn(){return store.get(FOCO_K,false)===true}
 function focoApply(){
@@ -2836,7 +2836,7 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[da
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("foco")&&drawer.hidden&&sheet.hidden&&!document.querySelector(".welcome")){store.set(FOCO_K,false);focoApply()}});
 const FOCO_BTN=`<button class="btn foco-btn" type="button" data-foco aria-pressed="false" title="Oculta el menú y el panel para concentrarte (Esc para salir)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/></svg><span class="fc-l">Modo concentración</span></button>`;
 function renderTema(p,t,tab){
-  if(!matEstado[p.id]) loadMateria(p);
+  loadMateria(p);
   curTemaId=t.id; document.body.classList.add("en-tema"); renderSide(t.id,tab);
   document.getElementById("crumb").textContent=`${t.n}. ${t.name}`;
   const [cls,lbl]=LEVEL[t.level];
@@ -2851,8 +2851,8 @@ function renderTema(p,t,tab){
     <p class="tema-intro">${t.intro}</p>
   </header>
   <div class="tabs" role="tablist">
-    <a class="tab${tab==="aprende"?" on":""}" role="tab" aria-selected="${tab==="aprende"}" href="${temaHref(p,t,"t")}">Aprende<small>${t.partes.length} partes</small></a>
-    <a class="tab${tab==="practica"?" on":""}" role="tab" aria-selected="${tab==="practica"}" href="${temaHref(p,t,"p")}">Practica<small>${t.qs.length} preguntas</small></a>
+    <a class="tab${tab==="aprende"?" on":""}" role="tab" aria-selected="${tab==="aprende"}" href="${temaHref(p,t,"t")}">Aprende<small>${t.partes.filter(x=>!x.extra).length} tramos</small></a>
+    <a class="tab${tab==="practica"?" on":""}" role="tab" aria-selected="${tab==="practica"}" href="${temaHref(p,t,"p")}">Practica</a>
   </div>
   <div id="tabBody"></div>
   <nav class="temanav" aria-label="Cambiar de tema">
@@ -2865,54 +2865,171 @@ function renderTema(p,t,tab){
   updateScore();
 }
 
+/* ---- La lección por tramos ----
+   Un tramo = una parte del tema, y solo uno queda abierto. Lo que agrega la materia completa va en "Profundizar".
+   En qué tramo vas se guarda solo en el dispositivo ("paes:tramo"). */
+const TRAMO_K="paes:tramo";
+function tramoLeer(){
+  const m=store.get(TRAMO_K,null), o={};
+  if(m&&typeof m==="object"&&!Array.isArray(m)) Object.keys(m).slice(-120).forEach(k=>{const v=m[k]; if(/^[a-z0-9.\-]{1,60}$/.test(k)&&Number.isInteger(v)&&v>=1&&v<=20) o[k]=v});
+  return o;
+}
+function tramoGuardar(k,n){const m=tramoLeer(); delete m[k]; m[k]=n; const ks=Object.keys(m); ks.slice(0,Math.max(0,ks.length-120)).forEach(x=>delete m[x]); store.set(TRAMO_K,m)}
+let lt=null;   // la lección que está en pantalla
+function ltFila(id,marca,titulo,html,cls){
+  return `<section class="parte${cls?" "+cls:""}" id="${id}">
+    <h3 class="lt-h"><button type="button" class="lt-row" aria-expanded="false" aria-controls="${id}-c"><span class="lt-n"${marca==="+"?' aria-hidden="true"':""}>${marca}</span><span class="lt-t">${titulo}</span><span class="lt-chev" aria-hidden="true"></span></button></h3>
+    <div class="lt-c" id="${id}-c" hidden>${html}</div>
+  </section>`;
+}
+function ltTrampa(er){
+  return `<div class="lt-trampa"><p class="lt-tr-h">Encuentra la trampa</p><p class="lt-tr-q">Esto está mal. ¿Cómo sería lo correcto?</p>
+    <div class="lt-bad">${wrapTables(er.bad)}</div>
+    <button type="button" class="btn lt-destapar">Destapar</button>
+    <div class="lt-good" tabindex="-1" hidden><div><b>Lo correcto:</b> ${wrapTables(er.good)}</div><div class="lt-why">${wrapTables(er.why)}</div></div></div>`;
+}
+function ltParte(p,t,x,i,N,trampas){
+  const ejs=x.ej&&x.ej.length?`<div class="ejs"><p class="ejs-title">Ejemplos · intenta antes de ver los pasos</p>
+    ${x.ej.map((e,j)=>`<div class="ej lt-ej"><p class="ej-top"><span>ejemplo ${i+1}.${j+1}</span></p><div class="enun">${wrapTables(e.e)}</div><ol class="steps">${e.s.map(s=>`<li>${wrapTables(s)}</li>`).join("")}</ol><p class="res">Resultado: <b>${wrapTables(e.r)}</b></p></div>`).join("")}
+  </div>`:"";
+  const sigue=x.extra?"":i<N-1?`<button type="button" class="btn primary lt-next" data-next="${i+2}">Siguiente tramo</button>`:`<a class="btn primary lt-next" href="${temaHref(p,t,"p")}">Practicar este tema</a>`;
+  const titulo=x.t.replace(/^Materia completa:\s*(.)/,(m,c)=>c.toUpperCase());
+  return ltFila(`parte-${i+1}`,x.extra?"+":i+1,titulo,`<div class="parte-body">${wrapTables(x.body)}</div>${ejs}${(trampas||[]).map(ltTrampa).join("")}
+    <div class="parte-foot"><button class="btn board-btn" type="button" data-board="${parteKey(p,t,i)}" data-title="${p.short} · ${esc(x.t)}">${ICON.board} Pizarra de esta parte<span class="dot"></span></button>${sigue}</div>`,x.extra?"lt-extra":"");
+}
+const ltExtras=(p,t,N)=>t.partes.map((x,i)=>x.extra?ltParte(p,t,x,i,N):"").join("");
+/* Paso a paso: los pasos y la respuesta parten ocultos y salen de a uno (en las guías con "Ver solución" no se toca nada) */
+function ltPreparar(raiz){
+  raiz.querySelectorAll(".parte-body .key").forEach(k=>{if(/^\s*Ojo/i.test(k.textContent)) k.classList.add("ojo")});
+  raiz.querySelectorAll(".parte-body .ex, .lt-ej").forEach(caja=>{
+    const ol=caja.querySelector(".steps"); if(!ol||!ol.children.length||caja.querySelector(".lt-pbar")||caja.classList.contains("lt-listo")||caja.closest("details")) return;
+    const fin=[]; for(let n=ol.nextElementSibling;n;n=n.nextElementSibling) fin.push(n);
+    ol.hidden=true; [...ol.children].forEach(li=>{li.hidden=true;li.classList.add("lt-paso")}); fin.forEach(x=>{x.hidden=true;x.classList.add("lt-fin")});
+    caja.insertAdjacentHTML("beforeend",`<div class="lt-pbar"><button type="button" class="btn lt-pb">Primer paso</button><button type="button" class="lt-link lt-ver">Ver todo</button></div>`);
+  });
+}
+function ltPaso(caja,todo){
+  const ol=caja.querySelector(".steps"), bar=caja.querySelector(".lt-pbar"), pasos=[...ol.querySelectorAll(".lt-paso[hidden]")], fin=[...caja.querySelectorAll(".lt-fin")];
+  const ver=x=>{x.hidden=false;x.classList.add("lt-in")};
+  let listo=todo;
+  if(todo){ver(ol); pasos.forEach(ver)}
+  else if(pasos.length){ver(ol); ver(pasos.shift()); bar.querySelector(".lt-pb").textContent=pasos.length?"Siguiente paso":"Ver respuesta"; listo=!pasos.length&&!fin.length}
+  else listo=true;
+  if(listo){fin.forEach(ver); bar.remove(); caja.classList.add("lt-listo"); const u=fin[fin.length-1]||ol; u.tabIndex=-1; u.focus({preventScroll:true}); u.scrollIntoView({block:"nearest",behavior:ltMov()})}
+  else bar.scrollIntoView({block:"nearest",behavior:ltMov()});
+}
+const ltMov=()=>window.matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth";
+function ltVer(sec,abre){sec.querySelector(".lt-c").hidden=!abre; sec.querySelector(".lt-row").setAttribute("aria-expanded",abre)}
+/* Franja: "Tramo 2 de 4" y un segmento por tramo (llenos los anteriores y el actual) */
+function ltFranja(n){
+  const N=lt.N, base=n>=1&&n<=N; if(base) lt.cur=n;
+  document.getElementById("lecCount").textContent=lt.todo?`${N} tramos seguidos`:base?`Tramo ${n} de ${N}`:"Profundizar";
+  const lleno=lt.todo?0:lt.cur||N, bar=document.getElementById("lecProg");
+  [...bar.children].forEach((s,i)=>s.classList.toggle("on",i<lleno));
+  bar.setAttribute("aria-valuenow",lt.cur||N); bar.setAttribute("aria-valuetext",`Tramo ${lt.cur||N} de ${N}`);
+}
+function ltMarcaLado(id){document.querySelectorAll(".sn-parts [data-goto]").forEach(c=>c.classList.toggle("on",c.dataset.goto===id))}
+/* Abre una fila (y cierra las demás) dejando su título arriba, bajo la franja */
+function ltAbrir(sec,o){
+  o=o||{};
+  const row=sec.querySelector(".lt-row"), y0=row.getBoundingClientRect().top;
+  if(lt.todo) ltVer(sec,true); else lt.body.querySelectorAll(".parte").forEach(s=>ltVer(s,s===sec));
+  const m=sec.id.match(/^parte-(\d+)$/), n=m?+m[1]:0;
+  ltFranja(n); ltMarcaLado(sec.id);
+  if(!o.alEntrar){
+    window.scrollBy(0,row.getBoundingClientRect().top-y0);   // lo que se cerró arriba no mueve la fila que se tocó
+    const alto=document.getElementById("topbar").offsetHeight+document.getElementById("lecNav").offsetHeight;
+    window.scrollTo({top:sec.getBoundingClientRect().top+window.scrollY-alto-8,behavior:ltMov()});
+    if(!o.sinFoco) row.focus({preventScroll:true});
+  }
+  if(n&&!o.sinGuardar){tramoGuardar(ckey(lt.p,lt.t),n); if(typeof aquiSet==="function") aquiSet({pid:lt.p.id,tid:lt.t.id,tab:"t",parte:n})}
+}
+/* "Ver todo seguido" (no se guarda) y vuelta a tramos en el que se estaba leyendo */
+function ltTodo(btn){
+  const filas=[...lt.body.querySelectorAll(".parte")], base=filas.slice(0,lt.N);
+  if(!lt.todo){
+    const ref=(base.find(s=>!s.querySelector(".lt-c").hidden)||base[0]).querySelector(".lt-row"), y0=ref.getBoundingClientRect().top;
+    lt.todo=true; base.forEach(s=>ltVer(s,true)); ltFranja(0); window.scrollBy(0,ref.getBoundingClientRect().top-y0);
+  }else{
+    const linea=document.getElementById("lecNav").getBoundingClientRect().bottom+40;
+    const s=base.filter(s=>s.getBoundingClientRect().top<=linea).pop()||base[0];
+    lt.todo=false; ltAbrir(s);
+  }
+  lt.body.classList.toggle("lt-all",lt.todo); btn.textContent=lt.todo?"Ver por tramos":"Ver todo seguido"; btn.setAttribute("aria-pressed",lt.todo);
+}
+function ltAviso(){
+  const el=document.getElementById("ltEstado"), e=matEstado[lt.p.id];
+  el.innerHTML=e===1?'<p class="lt-estado">Cargando más material…</p>':e===-1?'<p class="lt-estado">No pudimos cargar el resto de la materia.</p><button type="button" class="btn lt-retry">Reintentar</button>':"";
+}
+/* Llegó (o falló) la materia con la lección en pantalla: se suma sin volver a dibujar, así no salta nada ni se cierra lo abierto */
+function ltMateria(p){
+  if(!lt||lt.p!==p||!lt.body.isConnected) return;
+  /* lo primero que se ve queda en su lugar aunque entre texto arriba (a mano: Safari no lo hace solo) */
+  const linea=document.getElementById("lecNav").getBoundingClientRect().bottom, raiz=document.documentElement;
+  const ref=[...document.querySelectorAll("#tabBody :is(.lt-row,.parte-body>*,.lt-ej,.lt-trampa,.parte-foot,.lt-sub,.cta),#view .temanav")].find(x=>{const r=x.getBoundingClientRect(); return r.height&&r.bottom>linea});
+  const antes=ref?ref.getBoundingClientRect().top:0; raiz.style.overflowAnchor="none";
+  ltSumar(p);
+  if(ref) window.scrollBy(0,ref.getBoundingClientRect().top-antes);
+  requestAnimationFrame(()=>raiz.style.overflowAnchor="");
+  const s=lt.pendiente&&matEstado[p.id]===2&&document.getElementById("parte-"+lt.pendiente);   // ibas en una parte que recién llegó: se abre solo si no has tocado nada
+  if(s&&!lt.tocado&&window.scrollY<80&&sheet.hidden&&drawer.hidden) ltAbrir(s,{sinFoco:true});
+}
+function ltSumar(p){
+  ltAviso();
+  if(matEstado[p.id]!==2||!lt.falta) return; lt.falta=false;
+  const t=lt.t, add=((window.MATERIA||{})[p.id+":"+t.id]||{}).add||[];
+  add.forEach((h,i)=>{const caja=h&&lt.body.querySelector(`#parte-${i+1} .parte-body`); if(caja) caja.insertAdjacentHTML("beforeend",wrapTables(h))});
+  document.getElementById("ltMas").innerHTML=ltExtras(p,t,lt.N);
+  ltPreparar(lt.body); inkDots(); renderSide(t.id,"aprende");
+  const abierta=[...lt.body.querySelectorAll(".parte")].find(s=>!s.querySelector(".lt-c").hidden); if(abierta) ltMarcaLado(abierta.id);
+}
+
 function renderAprende(p,t){
   const body=document.getElementById("tabBody");
-  const guias=t.guias||[];
+  const guias=t.guias||[], N=t.partes.filter(x=>!x.extra).length;
+  const trampas={}; (t.errores||[]).slice(0,2).forEach((er,k)=>{const n=k?N:Math.ceil(N/2); (trampas[n]=trampas[n]||[]).push(er)});
   body.innerHTML=`
   <div class="lec-nav" id="lecNav">
-    <div class="lec-meta"><span class="lec-count" id="lecCount" aria-live="polite">Parte 1 de ${t.partes.length}</span><span class="lec-pct" id="lecPct">0%</span></div>
-    <div class="lec-prog" id="lecProg" role="progressbar" aria-label="Avance de la lección" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="lecBar"></i></div>
-    <div class="parts-index" id="partsIndex">${t.partes.map((x,i)=>`<button type="button" data-goto="parte-${i+1}">${i+1}. ${x.t}</button>`).join("")}</div>
+    <div class="lt-top"><p class="lt-count" id="lecCount" aria-live="polite"></p><button type="button" class="lt-link lt-todo" aria-pressed="false">Ver todo seguido</button></div>
+    <div class="lt-segs" id="lecProg" role="progressbar" aria-label="Avance de la lección" aria-valuemin="1" aria-valuemax="${N}">${"<i></i>".repeat(N)}</div>
   </div>
-  ${t.partes.map((x,i)=>`
-  <section class="parte" id="parte-${i+1}">
-    <p class="parte-num">Parte ${i+1} de ${t.partes.length}</p>
-    <h3>${x.t}</h3>
-    <div class="parte-body">${x.body}</div>
-    ${x.ej&&x.ej.length?`<div class="ejs"><p class="ejs-title">Ejemplos · intenta antes de abrir la solución</p>
-      ${x.ej.map((e,j)=>`<details class="ej"><summary><span class="ej-top"><span>ejemplo ${i+1}.${j+1}</span><em>Ver solución</em></span><span class="enun">${e.e}</span></summary><div class="ej-sol"><ol>${e.s.map(s=>`<li>${s}</li>`).join("")}</ol><p class="res">Resultado: <b>${e.r}</b></p></div></details>`).join("")}
-    </div>`:""}
-    <div class="parte-foot"><button class="btn board-btn" type="button" data-board="${parteKey(p,t,i)}" data-title="${p.short} · ${esc(x.t)}">${ICON.board} Pizarra de esta parte<span class="dot"></span></button></div>
-  </section>`).join("")}
-  <section class="resumen">
-    <p class="eyebrow">Para repasar antes de la prueba</p>
-    <h3>Resumen del tema</h3>
-    <div class="formulas"><h4>${p.id==="cl"||p.id==="his"?"Claves":"Fórmulas y claves"}</h4><ul>${t.formulas.map(([f,s])=>`<li>${f}${s?`<small>${s}</small>`:""}</li>`).join("")}</ul></div>
-    <div class="notes">
+  <div class="lt-list">${t.partes.slice(0,N).map((x,i)=>ltParte(p,t,x,i,N,trampas[i+1])).join("")}</div>
+  <p class="lt-nota">Recordamos en este dispositivo en qué tramo vas.</p>
+  <h3 class="lt-sub">Profundizar <small>(opcional)</small></h3>
+  <div class="lt-list">
+    <div class="lt-list" id="ltMas">${ltExtras(p,t,N)}</div>
+    <div id="ltEstado" aria-live="polite" tabindex="-1"></div>
+    ${ltFila("lt-res","+","Resumen del tema",`<div class="resumen">
+      <div class="formulas"><h4>${p.id==="cl"||p.id==="his"?"Claves":"Fórmulas y claves"}</h4><ul>${t.formulas.map(([f,s])=>`<li>${wrapTables(f)}${s?`<small>${wrapTables(s)}</small>`:""}</li>`).join("")}</ul></div>
       <div class="truco"><span class="lbl">Truco PAES</span><p>${t.truco}</p></div>
-      <div class="error"><span class="lbl">Errores clásicos</span>${t.errores.map(er=>`<div><p><span class="bad">${er.bad}</span><span class="good">${er.good}</span></p><p class="why">${er.why}</p></div>`).join("")}</div>
-    </div>
-  </section>
-  ${guias.length?`<section class="guias"><p class="eyebrow">Repaso total del tema</p><h3>Guías para descargar</h3><ul>${guias.map(([n,u])=>`<li><a href="${u}" target="_blank" rel="noopener noreferrer">${n}<span>PDF ↓</span></a></li>`).join("")}</ul></section>`:""}
+    </div>`)}
+    ${guias.length?ltFila("lt-gui","+","Guías para descargar",`<div class="guias"><ul>${guias.map(([n,u])=>`<li><a href="${u}" target="_blank" rel="noopener noreferrer">${n}<span>PDF ↓</span></a></li>`).join("")}</ul></div>`,"lt-guias"):""}
+  </div>
   ${ensayosList(p,guias.length?"Ensayos oficiales para repasar todo":"Repasa con ensayos oficiales DEMRE")}
-  <div class="cta"><a class="btn primary wide" href="${temaHref(p,t,"p")}">Practicar: ${t.qs.length} preguntas →</a></div>`;
-  const chips=[...body.querySelectorAll("[data-goto]")];
-  chips.forEach(b=>b.onclick=()=>document.getElementById(b.dataset.goto).scrollIntoView({behavior:"smooth",block:"start"}));
-  body.querySelectorAll("[data-board]").forEach(b=>b.onclick=()=>openDrawer({title:b.dataset.title,key:b.dataset.board,opener:b}));
-  body.querySelectorAll(".parte-body .key").forEach(k=>{if(/^\s*Ojo/i.test(k.textContent)) k.classList.add("ojo")});
-  const io=new IntersectionObserver(ents=>{ents.forEach(en=>{if(en.isIntersecting){const id=en.target.id;chips.forEach(c=>{const on=c.dataset.goto===id;c.classList.toggle("on",on);if(on) centerInRow(c)});document.querySelectorAll(".sn-parts [data-goto]").forEach(c=>c.classList.toggle("on",c.dataset.goto===id));
-    const lc=document.getElementById("lecCount"); if(lc) lc.textContent=`Parte ${id.replace("parte-","")} de ${t.partes.length}`}})},{rootMargin:"-30% 0px -60% 0px"});
-  body.querySelectorAll(".parte").forEach(s=>io.observe(s));
-  /* barra de progreso de la lección: cuánto de las partes ya pasaste al bajar (no se guarda) */
-  const partes=[...body.querySelectorAll(".parte")], bar=document.getElementById("lecBar"), pct=document.getElementById("lecPct"), pg=document.getElementById("lecProg");
-  let tick=0; const upd=()=>{tick=0; if(!partes.length||!bar) return; const a=partes[0].getBoundingClientRect().top+window.scrollY, z=partes[partes.length-1].getBoundingClientRect().bottom+window.scrollY-window.innerHeight*.6;
-    const v=Math.max(0,Math.min(1,(window.scrollY+window.innerHeight*.35-a)/Math.max(1,z-a))), n=Math.round(v*100); bar.style.transform=`scaleX(${v.toFixed(3)})`; pct.textContent=n+"%"; pg.setAttribute("aria-valuenow",n)};
-  lecScroll=()=>{if(!tick) tick=requestAnimationFrame(upd)}; window.addEventListener("scroll",lecScroll,{passive:true}); upd();
+  <div class="cta"><a class="btn primary wide" href="${temaHref(p,t,"p")}">Practicar este tema →</a></div>`;
+  lt={p,t,N,body,todo:false,cur:0,tocado:0,falta:matEstado[p.id]!==2,pendiente:0};
+  ltPreparar(body); ltAviso();
+  body.onclick=e=>{
+    const q=s=>e.target.closest(s); let b;
+    if(!lt||lt.body!==body) return;
+    lt.tocado=1;
+    if((b=q(".lt-row"))){const s=b.closest(".parte"); if(!s.querySelector(".lt-c").hidden&&!(lt.todo&&/^parte-/.test(s.id)&&!s.classList.contains("lt-extra"))) ltVer(s,false); else ltAbrir(s)}
+    else if((b=q("[data-next]"))) ltAbrir(document.getElementById("parte-"+b.dataset.next));
+    else if((b=q(".lt-todo"))) ltTodo(b);
+    else if((b=q("[data-board]"))) openDrawer({title:b.dataset.title,key:b.dataset.board,opener:b});
+    else if((b=q(".lt-destapar"))){const c=b.parentElement, g=c.querySelector(".lt-good"); c.classList.add("lt-vista"); g.hidden=false; g.classList.add("lt-in"); b.remove(); g.focus({preventScroll:true}); g.scrollIntoView({block:"nearest",behavior:ltMov()})}
+    else if((b=q(".lt-pb, .lt-ver"))) ltPaso(b.closest(".lt-ej, .ex"),b.classList.contains("lt-ver"));
+    else if(q(".lt-retry")){loadMateria(p); ltAviso(); document.getElementById("ltEstado").focus({preventScroll:true})}
+  };
+  /* se abre el tramo guardado; si es de "Profundizar" y aún no carga, el 1 (sin pisar lo guardado) */
+  const guardado=tramoLeer()[ckey(p,t)]||1, existe=guardado<=t.partes.length;
+  if(!existe&&guardado>N&&lt.falta) lt.pendiente=guardado;
+  ltAbrir(document.getElementById("parte-"+(existe?guardado:1)),{alEntrar:true,sinGuardar:!!lt.pendiente});
   inkDots();
   appbar([
     {icon:"list",label:"Temas",id:"abTemas",onclick:()=>openSheet("temas")},
-    {icon:"book",label:"Aprende",href:temaHref(p,t,"t"),on:true},
-    {icon:"pencil",label:"Practica",href:temaHref(p,t,"p"),primary:true}
+    {icon:"home",label:p.short,href:homeHref(p)},
+    {icon:"pencil",label:"Practicar",href:temaHref(p,t,"p"),primary:true}
   ]);
 }
 
