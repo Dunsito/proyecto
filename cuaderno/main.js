@@ -3036,7 +3036,7 @@ function goQ(p,t,i){pfAviso=null; curQ[ckey(p,t)]=i; showQ(p,t); document.getEle
 function pfBarra(p,t){
   const red=pfRojo(p,t), r=temaProgress(p,t), nErr=r.done-r.ok;
   document.getElementById("pracCount").innerHTML=`<span class="pf-cuenta"><b>${r.ok}</b> correctas de <b>${r.n}</b></span><span class="prac-bar" aria-hidden="true"><i style="width:${r.n?(r.done/r.n*100).toFixed(0):0}%"></i></span>`;
-  document.getElementById("pracErrBox").innerHTML=red?`<span class="pf-redo" role="status">${red.ids.size?`Te quedan <b>${red.ids.size}</b> por rehacer`:"Ya rehiciste todas"}</span> · <button class="pf-salir" type="button" id="pfSalir">Salir</button>`
+  document.getElementById("pracErrBox").innerHTML=red?`<span class="pf-redo" role="status">${red.ids.size?`${pl(red.ids.size,"Te queda","Te quedan")} <b>${red.ids.size}</b> por rehacer`:"Ya rehiciste todas"}</span> · <button class="pf-salir" type="button" id="pfSalir">Salir</button>`
     :nErr?`<button class="btn err-btn" type="button" id="pracErr">${ICON.pencil}Rehacer las que fallé (${nErr})</button>`:"";
   const pe=document.getElementById("pracErr"); if(pe) pe.onclick=()=>{if(pfRehacer(p,t)) showQ(p,t)};
   const sa=document.getElementById("pfSalir"); if(sa) sa.onclick=()=>{rehacer=null; showQ(p,t)};

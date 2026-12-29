@@ -2193,7 +2193,11 @@ body.exam{background-image:none}
 .pf-resmas>summary::after{content:"+";margin-left:8px}
 .pf-resmas[open]>summary::after{content:"–"}
 .pf-resmas>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.pf-como>summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-weight:700;font-size:.92rem;color:var(--ink-soft)}
+.pf-como>summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:700;font-size:.92rem;color:var(--ink-soft);list-style:none}
+.pf-como>summary::-webkit-details-marker{display:none}
+.pf-como>summary::after{content:"›";font-size:1.2rem}
+.pf-como[open]>summary::after{transform:rotate(90deg)}
+.meta-big span b{font-size:inherit}
 .pf-msg{margin:0;font-weight:700}
 .pf-causas{margin:-6px 0 0;color:var(--ink-soft);font-size:.95rem}
 .pf-cta{display:flex;flex-wrap:wrap;gap:8px}
@@ -5354,7 +5358,7 @@ function goQ(p,t,i){pfAviso=null; curQ[ckey(p,t)]=i; showQ(p,t); document.getEle
 function pfBarra(p,t){
   const red=pfRojo(p,t), r=temaProgress(p,t), nErr=r.done-r.ok;
   document.getElementById("pracCount").innerHTML=`<span class="pf-cuenta"><b>${r.ok}</b> correctas de <b>${r.n}</b></span><span class="prac-bar" aria-hidden="true"><i style="width:${r.n?(r.done/r.n*100).toFixed(0):0}%"></i></span>`;
-  document.getElementById("pracErrBox").innerHTML=red?`<span class="pf-redo" role="status">${red.ids.size?`Te quedan <b>${red.ids.size}</b> por rehacer`:"Ya rehiciste todas"}</span> · <button class="pf-salir" type="button" id="pfSalir">Salir</button>`
+  document.getElementById("pracErrBox").innerHTML=red?`<span class="pf-redo" role="status">${red.ids.size?`${pl(red.ids.size,"Te queda","Te quedan")} <b>${red.ids.size}</b> por rehacer`:"Ya rehiciste todas"}</span> · <button class="pf-salir" type="button" id="pfSalir">Salir</button>`
     :nErr?`<button class="btn err-btn" type="button" id="pracErr">${ICON.pencil}Rehacer las que fallé (${nErr})</button>`:"";
   const pe=document.getElementById("pracErr"); if(pe) pe.onclick=()=>{if(pfRehacer(p,t)) showQ(p,t)};
   const sa=document.getElementById("pfSalir"); if(sa) sa.onclick=()=>{rehacer=null; showQ(p,t)};
