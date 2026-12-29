@@ -20,20 +20,20 @@ window.TEMAS.push(
    body:`<ul class="steps"><li><b>Barras:</b> comparan categorías. Lee la altura en el eje</li><li><b>Circular:</b> partes de un total. Ángulo = porcentaje · 3,6°. 10% = 36°, 25% = 90°, 50% = 180°</li><li><b>Histograma:</b> barras pegadas para datos en intervalos</li><li><b>Líneas:</b> cómo cambia algo en el tiempo</li></ul>
    <p class="key">Gráficos engañosos: si el eje vertical no parte en 0, las diferencias se ven más grandes de lo que son. Mira los números, no el tamaño de las barras.</p>`,
    ej:[
-    {e:"En un gráfico circular de 200 encuestados, un sector mide 72°. ¿Cuántas personas son?",s:[`${F('72','360')} = ${F('1','5')} = 20%`,"20% de 200"],r:"40 personas"}
+    {e:"En un gráfico circular de 150 encuestados, un sector mide 120°. ¿Cuántas personas son?",s:["<span class=\"fr\"><span>120</span><span>360</span></span> = <span class=\"fr\"><span>1</span><span>3</span></span>","<span class=\"fr\"><span>1</span><span>3</span></span> de 150"],r:"50 personas"}
    ]},
   {t:"Promedio (media aritmética)",
    body:`<ul class="steps"><li><b>Datos sueltos:</b> suma de los datos ÷ cantidad de datos</li><li><b>En tabla:</b> multiplica cada valor por su frecuencia, suma todo y divide por n: ${F('Σ (x · f)','n')}</li><li><b>Datos agrupados:</b> usa las marcas de clase como x</li><li><b>Promedio ponderado:</b> cada nota por su porcentaje, y se suman</li></ul>
    <p><b>Promedio inverso</b> (¿qué nota necesito?): la suma necesaria es promedio deseado · cantidad de notas. Réstale lo que ya tienes.</p>`,
    ej:[
-    {e:"Notas: 5,0 (3 veces), 6,0 (5 veces) y 7,0 (2 veces). Promedio",s:["Σ x·f = 15 + 30 + 14 = 59","n = 10"],r:"5,9"},
-    {e:"Control 30% con un 5,0 y prueba 70% con un 6,0. Nota final",s:["0,3 · 5,0 + 0,7 · 6,0 = 1,5 + 4,2"],r:"5,7"}
+    {e:"Notas: 4,0 (2 veces), 5,0 (3 veces) y 6,0 (5 veces). Promedio",s:["Σ x·f = 8 + 15 + 30 = 53","n = 10"],r:"5,3"},
+    {e:"Control 40% con un 4,5 y prueba 60% con un 6,0. Nota final",s:["0,4 · 4,5 + 0,6 · 6,0 = 1,8 + 3,6"],r:"5,4"}
    ]},
   {t:"Mediana y moda",
    body:`<ul class="steps"><li><b>Moda:</b> el dato que más se repite (puede haber más de una o ninguna)</li><li><b>Mediana:</b> ordena los datos de menor a mayor y toma el del centro. Si la cantidad es par, promedia los dos centrales</li></ul>
    <p class="key">Un valor muy extremo cambia mucho el promedio, pero casi nada la mediana.</p>`,
    ej:[
-    {e:"Datos: 2, 3, 3, 5, 7, 40. Promedio, mediana y moda",s:["Promedio: 60 ÷ 6 = 10","Mediana: (3 + 5) ÷ 2 = 4","Moda: 3"],r:"El 40 sube el promedio a 10, pero la mediana es 4"}
+    {e:"Datos: 4, 5, 5, 6, 8, 50. Promedio, mediana y moda",s:["Promedio: 78 ÷ 6 = 13","Mediana: (5 + 6) ÷ 2 = 5,5","Moda: 5"],r:"El 50 sube el promedio a 13, pero la mediana es 5,5"}
    ]}
  ],
  formulas:[
@@ -78,15 +78,15 @@ window.TEMAS.push(
    <ul class="steps"><li><b>Q₁:</b> deja el 25% de los datos bajo él</li><li><b>Q₂ = mediana:</b> deja el 50%</li><li><b>Q₃:</b> deja el 75%</li></ul>
    <p><b>Método de las mitades:</b> calcula la mediana; Q₁ es la mediana de la mitad inferior y Q₃ la de la mitad superior. Si la cantidad de datos es impar, la mediana no entra en ninguna mitad.</p>`,
    ej:[
-    {e:"Datos: 2, 4, 5, 7, 8, 9, 10, 12",s:["Mediana: (7 + 8) ÷ 2 = 7,5","Q₁: mediana de 2, 4, 5, 7 → (4 + 5) ÷ 2 = 4,5","Q₃: mediana de 8, 9, 10, 12 → (9 + 10) ÷ 2 = 9,5"],r:"Q₁ = 4,5 · Me = 7,5 · Q₃ = 9,5"},
-    {e:"Datos: 3, 5, 6, 8, 9, 11, 14 (cantidad impar)",s:["Mediana: el 4° dato, 8","Mitad inferior 3, 5, 6 → Q₁ = 5","Mitad superior 9, 11, 14 → Q₃ = 11"],r:"Q₁ = 5 · Me = 8 · Q₃ = 11"}
+    {e:"Datos: 1, 3, 4, 8, 11, 12, 15, 18",s:["Mediana: (8 + 11) ÷ 2 = 9,5","Q₁: mediana de 1, 3, 4, 8 → (3 + 4) ÷ 2 = 3,5","Q₃: mediana de 11, 12, 15, 18 → (12 + 15) ÷ 2 = 13,5"],r:"Q₁ = 3,5 · Me = 9,5 · Q₃ = 13,5"},
+    {e:"Datos: 4, 7, 9, 10, 13, 16, 20 (cantidad impar)",s:["Mediana: el 4° dato, 10","Mitad inferior 4, 7, 9 → Q₁ = 7","Mitad superior 13, 16, 20 → Q₃ = 16"],r:"Q₁ = 7 · Me = 10 · Q₃ = 16"}
    ]},
   {t:"Percentiles",
    body:`<p>El percentil P<sub>k</sub> deja aproximadamente el k% de los datos bajo él (o igual). Por eso Q₁ = P₂₅, la mediana = P₅₀ y Q₃ = P₇₅.</p>
    <p class="key">Estar en el percentil 80 no significa sacar 80 puntos ni responder el 80% bien: significa que alrededor del 80% obtuvo un puntaje menor o igual al tuyo.</p>
    <p><b>En una tabla con frecuencias:</b> calcula la posición (k% de n) y busca en la frecuencia acumulada el primer valor que llega a esa posición.</p>`,
    ej:[
-    {e:"Valores 1, 2, 3, 4, 5 con frecuencias 3, 5, 6, 4, 2 (n = 20). ¿Mediana?",s:["Posiciones centrales: 10° y 11°","Acumuladas: 3, 8, 14, 18, 20","Los datos 9° al 14° valen 3"],r:"Mediana = 3"}
+    {e:"Valores 1, 2, 3, 4, 5 con frecuencias 2, 4, 3, 7, 4 (n = 20). ¿Mediana?",s:["Posiciones centrales: 10° y 11°","Acumuladas: 2, 6, 9, 16, 20","Los datos 10° al 16° valen 4"],r:"Mediana = 4"}
    ]},
   {t:"Diagrama de cajón",
    body:`<p>Resume los datos con cinco números: <b>mínimo, Q₁, mediana, Q₃ y máximo</b>.</p>
@@ -153,13 +153,13 @@ window.TEMAS.push(
    <p><b>Sin reposición:</b> lo que sacas no vuelve, así que para la segunda extracción el total baja en 1 (y los favorables también, si sacaste uno de ese tipo).</p>`,
    ej:[
     {e:"Se lanzan dos dados. ¿P(ambos 6)?",s:[`${F('1','6')} · ${F('1','6')}`],r:F('1','36')},
-    {e:"Bolsa con 3 rojas y 5 azules; se sacan 2 sin reposición. ¿P(ambas rojas)?",s:[`Primera roja: ${F('3','8')}`,`Segunda roja: quedan 2 rojas de 7 → ${F('2','7')}`,`${F('3','8')} · ${F('2','7')} = ${F('6','56')}`],r:F('3','28')}
+    {e:"Bolsa con 4 rojas y 6 azules; se sacan 2 sin reposición. ¿P(ambas rojas)?",s:[`Primera roja: ${F('4','10')}`,`Segunda roja: quedan 3 rojas de 9 → ${F('3','9')}`,`${F('4','10')} · ${F('3','9')} = ${F('12','90')}`],r:F('2','15')}
    ]},
   {t:"Tablas de doble entrada",
    body:`<p>Organizan a un grupo según dos características. Lee con cuidado <b>sobre qué total</b> se pregunta:</p>
    <ul class="steps"><li>"Se elige una persona del grupo" → el total es todo el grupo</li><li>"Se elige una mujer" o "si es mujer" → el total son solo las mujeres</li></ul>`,
    ej:[
-    {e:"De 50 personas, 30 son mujeres y 12 de ellas no hacen deporte. Se elige una mujer al azar: ¿P(no hace deporte)?",s:["El total son solo las mujeres: 30",`${F('12','30')}`],r:F('2','5')}
+    {e:"De 40 personas, 16 son hombres y 10 de ellos usan lentes. Se elige un hombre al azar: ¿P(usa lentes)?",s:["El total son solo los hombres: 16",`${F('10','16')}`],r:F('5','8')}
    ]}
  ],
  formulas:[

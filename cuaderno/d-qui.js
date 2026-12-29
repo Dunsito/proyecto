@@ -40,7 +40,7 @@ P.temas.push(
   {lvl:2,st:"Densidad",p:`Un líquido tiene una masa de 200 g y ocupa 250 mL. ¿Cuál es su densidad?`,o:["0,8 g/mL","1,25 g/mL","50 g/mL","450 g/mL"],ex:`${F('200','250')} = <b>0,8 g/mL</b>.`},
   {lvl:2,st:"Clasificar",p:`¿Cuál de las siguientes es un compuesto?`,o:["Cloruro de sodio (NaCl)","Oxígeno (O₂)","Aire","Bronce"],ex:`NaCl tiene dos elementos en proporción fija: <b>compuesto</b>. O₂ es elemento; aire y bronce son mezclas.`},
   {lvl:3,st:"Propiedades",p:`¿Qué propiedad sirve para identificar una sustancia desconocida?`,o:["Su punto de ebullición","Su masa","Su volumen","La forma del recipiente"],ex:`Es una propiedad <b>característica</b>; la masa y el volumen dependen de la cantidad.`},
-  {lvl:3,st:"Separar",p:`Se tiene una mezcla de arena, sal y agua. ¿Qué secuencia de métodos permite recuperar la arena y la sal?`,o:["Filtrar y luego evaporar el agua","Evaporar y luego filtrar","Decantar y luego tamizar","Tamizar y luego destilar"],ex:`La filtración retiene la arena; al evaporar el líquido queda la <b>sal</b>.`}
+  {lvl:3,st:"Separar",p:`Se tiene una mezcla de arena, sal y agua. ¿Qué secuencia de métodos permite recuperar la arena y la sal?`,o:["Filtrar la mezcla y luego evaporar el agua","Evaporar el agua y luego filtrar el residuo seco","Decantar la sal y luego tamizar el agua","Tamizar la mezcla y luego destilar la arena"],ex:`La filtración retiene la arena; al evaporar el líquido queda la <b>sal</b>.`}
  ],
  guias:[]},
 
@@ -63,9 +63,9 @@ P.temas.push(
  qs:[
   {lvl:1,st:"Partículas",p:`Un átomo neutro tiene Z = 11 y A = 23. ¿Cuántos neutrones tiene?`,o:["12","11","23","34"],ex:`A − Z = 23 − 11 = <b>12</b>.`},
   {lvl:1,st:"Modelos",p:`¿Qué científico descubrió el electrón y propuso el modelo del "budín de pasas"?`,o:["Thomson","Dalton","Rutherford","Bohr"],ex:`<b>Thomson</b>, con los rayos catódicos.`},
-  {lvl:2,st:"Rutherford",p:`En el experimento de Rutherford, la mayoría de las partículas atravesó la lámina de oro sin desviarse. ¿Qué concluyó?`,o:["Que el átomo es en su mayor parte espacio vacío","Que el átomo es una esfera maciza","Que los electrones están en el núcleo","Que el átomo es indivisible"],ex:`Si casi todo pasa, el átomo es mayormente <b>vacío</b>.`},
+  {lvl:2,st:"Rutherford",p:`En el experimento de Rutherford, la mayoría de las partículas atravesó la lámina de oro sin desviarse. ¿Qué concluyó?`,o:["Que el átomo es en su mayor parte espacio vacío","Que el átomo es una esfera maciza con carga repartida","Que los electrones se concentran dentro del núcleo","Que el átomo no puede dividirse en partes menores"],ex:`Si casi todo pasa, el átomo es mayormente <b>vacío</b>.`},
   {lvl:2,st:"Iones",p:`¿Cuántos electrones tiene el ion Cl⁻ (Z = 17)?`,o:["18","17","16","35"],ex:`Anión: ganó un electrón. 17 + 1 = <b>18</b>.`},
-  {lvl:2,st:"Bohr",p:`Según el modelo de Bohr, ¿qué ocurre cuando un electrón pasa de un nivel de mayor energía a uno de menor energía?`,o:["Emite energía en forma de luz","Absorbe energía","Se transforma en protón","Sale del átomo"],ex:`Al bajar de nivel <b>emite</b> energía.`},
+  {lvl:2,st:"Bohr",p:`Según el modelo de Bohr, ¿qué ocurre cuando un electrón pasa de un nivel de mayor energía a uno de menor energía?`,o:["Emite energía en forma de luz","Absorbe energía desde el entorno","Se transforma en un protón del núcleo","Abandona el átomo y lo ioniza"],ex:`Al bajar de nivel <b>emite</b> energía.`},
   {lvl:3,st:"Isótopos",p:`¿Qué tienen en común el carbono-12 y el carbono-14?`,o:["El mismo número de protones","El mismo número de neutrones","El mismo número másico","La misma masa"],ex:`Son isótopos: mismo Z (<b>6 protones</b>), distinto número de neutrones.`},
   {lvl:3,st:"Iones",p:`Un ion tiene 12 protones y 10 electrones. ¿Qué carga tiene?`,o:["+2","−2","+12","0"],ex:`Hay 2 cargas positivas más que negativas: <b>+2</b> (catión).`}
  ],
@@ -91,7 +91,7 @@ P.temas.push(
   {lvl:2,st:"Geometría",p:`¿Qué ángulo de enlace tiene un carbono con hibridación sp³?`,o:["109,5°","120°","180°","90°"],ex:`Tetraédrica: <b>109,5°</b>.`},
   {lvl:2,st:"Enlaces",p:`¿Cuál de los siguientes enlaces carbono-carbono es el más corto?`,o:["Triple","Doble","Simple","Todos miden lo mismo"],ex:`El <b>triple</b> es el más corto y el de mayor energía.`},
   {lvl:3,st:"Fórmulas",p:`¿Cuál es la fórmula empírica de la glucosa, C₆H₁₂O₆?`,o:["CH₂O","C₆H₁₂O₆","C₃H₆O₃","CHO"],ex:`Se divide todo por 6: <b>CH₂O</b>.`},
-  {lvl:3,st:"Representación",p:`¿Qué tienen en común el etanol (CH₃–CH₂–OH) y el dimetiléter (CH₃–O–CH₃)?`,o:["La misma fórmula molecular, C₂H₆O","La misma fórmula estructural","El mismo grupo funcional","Las mismas propiedades"],ex:`Ambos tienen 2 C, 6 H y 1 O, pero distinta estructura.`}
+  {lvl:3,st:"Representación",p:`¿Qué tienen en común el etanol (CH₃–CH₂–OH) y el dimetiléter (CH₃–O–CH₃)?`,o:["La misma fórmula molecular, C₂H₆O","La misma fórmula estructural","El mismo grupo funcional","El mismo punto de ebullición"],ex:`Ambos tienen 2 C, 6 H y 1 O, pero distinta estructura.`}
  ],
  guias:[]},
 
@@ -166,7 +166,7 @@ P.temas.push(
   {lvl:2,st:"Balance",p:`¿Cuál es la ecuación balanceada para la formación del amoníaco?`,o:["N₂ + 3 H₂ → 2 NH₃","N₂ + H₂ → NH₃","N₂ + 2 H₂ → 2 NH₃","2 N₂ + 3 H₂ → 2 NH₃"],ex:`2 N y 6 H a cada lado: <b>N₂ + 3 H₂ → 2 NH₃</b>.`},
   {lvl:2,st:"Proust",p:`El agua siempre tiene 1 g de H por cada 8 g de O. ¿Cuánto oxígeno se necesita para formar agua con 5 g de hidrógeno?`,o:["40 g","8 g","13 g","45 g"],ex:`Proporción 1 : 8 → 5 · 8 = <b>40 g</b>.`},
   {lvl:3,st:"Dalton",p:`Con 14 g de nitrógeno, en un óxido se combinan 16 g de oxígeno y en otro 32 g. ¿Qué ley ilustra esto?`,o:["Proporciones múltiples","Conservación de la masa","Proporciones definidas","Ley de Boyle"],ex:`Razón 16 : 32 = 1 : 2 entre dos compuestos distintos: <b>proporciones múltiples</b>.`},
-  {lvl:3,st:"Balance",p:`¿Por qué no se puede balancear H₂ + O₂ → H₂O cambiándola por H₂ + O₂ → H₂O₂?`,o:["Porque cambiar el subíndice cambia la sustancia formada","Porque el oxígeno no reacciona","Porque la masa no se conserva","Porque el H₂O₂ no existe"],ex:`H₂O₂ es otra sustancia (agua oxigenada). Se balancea con coeficientes: 2 H₂ + O₂ → 2 H₂O.`}
+  {lvl:3,st:"Balance",p:`¿Por qué no se puede balancear H₂ + O₂ → H₂O cambiándola por H₂ + O₂ → H₂O₂?`,o:["Porque cambiar el subíndice cambia la sustancia formada","Porque el oxígeno del aire no reacciona con el hidrógeno","Porque en una reacción química la masa no se conserva","Porque el H₂O₂ es una fórmula que no puede existir"],ex:`H₂O₂ es otra sustancia (agua oxigenada). Se balancea con coeficientes: 2 H₂ + O₂ → 2 H₂O.`}
  ],
  guias:[]},
 
@@ -247,8 +247,8 @@ P.temas.push(
   {lvl:1,st:"Gases",p:`¿Qué ocurre con la solubilidad de un gas en agua cuando aumenta la temperatura?`,o:["Disminuye","Aumenta","No cambia","Se duplica siempre"],ex:`Los gases son <b>menos solubles</b> en caliente.`},
   {lvl:2,st:"Saturación",p:`A 40 °C se pueden disolver como máximo 60 g de una sal en 100 g de agua. Si se disuelven 45 g, la disolución es:`,o:["Insaturada","Saturada","Sobresaturada","Heterogénea"],ex:`Está bajo el máximo: <b>insaturada</b>.`},
   {lvl:2,st:"Factores",p:`¿Cuál de las siguientes acciones aumenta la solubilidad de la mayoría de los sólidos en agua?`,o:["Aumentar la temperatura","Agitar la mezcla","Moler el sólido","Usar un recipiente más grande"],ex:`Agitar y moler solo aceleran; <b>aumentar la temperatura</b> aumenta la solubilidad.`},
-  {lvl:3,st:"Presión",p:`¿Por qué una bebida gaseosa pierde gas al abrirla?`,o:["Porque disminuye la presión y el gas se vuelve menos soluble","Porque aumenta la presión","Porque el azúcar reacciona con el gas","Porque el agua se evapora"],ex:`Al abrir baja la <b>presión</b> y el CO₂ escapa.`},
-  {lvl:3,st:"Semejante",p:`¿Por qué el aceite no se disuelve en agua?`,o:["Porque el aceite es apolar y el agua es polar","Porque el aceite es más denso","Porque el agua es apolar","Porque el aceite es un sólido"],ex:`"Lo semejante disuelve a lo semejante": <b>apolar no se disuelve en polar</b>.`}
+  {lvl:3,st:"Presión",p:`¿Por qué una bebida gaseosa pierde gas al abrirla?`,o:["Porque baja la presión y el gas se vuelve menos soluble","Porque aumenta la presión sobre el líquido del envase","Porque el azúcar de la bebida reacciona con el gas","Porque el agua se evapora y arrastra consigo el azúcar"],ex:`Al abrir baja la <b>presión</b> y el CO₂ escapa.`},
+  {lvl:3,st:"Semejante",p:`¿Por qué el aceite no se disuelve en agua?`,o:["Porque el aceite es apolar y el agua es polar","Porque el aceite es más denso que el agua","Porque el agua es apolar y el aceite, polar","Porque el aceite es un sólido a esa temperatura"],ex:`"Lo semejante disuelve a lo semejante": <b>apolar no se disuelve en polar</b>.`}
  ],
  guias:[]},
 
@@ -307,7 +307,7 @@ P.temas.push(
   {lvl:2,st:"Preparar",p:`¿Qué volumen de una disolución 1 M se necesita para preparar 500 mL de disolución 0,2 M?`,o:["100 mL","250 mL","50 mL","400 mL"],ex:`1 · V₁ = 0,2 · 500 → V₁ = <b>100 mL</b>.`},
   {lvl:2,st:"Mezcla",p:`Se mezclan 100 mL de una disolución 1 M con 300 mL de otra 3 M del mismo soluto. ¿Cuál es la concentración final?`,o:["2,5 M","4 M","2 M","1,5 M"],ex:`${F('1 · 100 + 3 · 300','400')} = ${F('1.000','400')} = <b>2,5 M</b>.`},
   {lvl:3,st:"Evaporar",p:`Se tienen 200 mL de una disolución al 5% m/v y se evapora agua hasta quedar 100 mL. ¿Cuál es la nueva concentración?`,o:["10% m/v","2,5% m/v","5% m/v","20% m/v"],ex:`5 · 200 = C₂ · 100 → <b>10% m/v</b>.`},
-  {lvl:3,st:"Razonar",p:`Si una disolución se diluye hasta 4 veces su volumen inicial, ¿qué ocurre con su concentración?`,o:["Queda a la cuarta parte","Se cuadruplica","Queda a la mitad","No cambia"],ex:`C₂ = C₁ · ${F('V₁','4V₁')} = ${F('C₁','4')}: <b>la cuarta parte</b>.`}
+  {lvl:3,st:"Razonar",p:`Si una disolución se diluye hasta 4 veces su volumen inicial, ¿qué ocurre con su concentración?`,o:["Queda a la cuarta parte","Se cuadruplica su valor","Queda reducida a la mitad","Se mantiene sin cambios"],ex:`C₂ = C₁ · ${F('V₁','4V₁')} = ${F('C₁','4')}: <b>la cuarta parte</b>.`}
  ],
  guias:[]},
 

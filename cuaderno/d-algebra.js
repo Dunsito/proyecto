@@ -18,7 +18,7 @@ window.TEMAS.push(
    <p><b>Valorizar</b> es reemplazar la letra por un número. Pon siempre el número entre paréntesis para no equivocarte con los signos.</p>`,
    ej:[
     {e:"Reduce 2a − 3(a − 4b) + b",s:["Distribuye el −3: 2a − 3a + 12b + b","Junta semejantes: (2a − 3a) + (12b + b)"],r:"−a + 13b"},
-    {e:"Valoriza x² − 3x + 1 para x = −2",s:["(−2)² − 3·(−2) + 1","4 + 6 + 1"],r:"11"}
+    {e:"Valoriza 2x² − x + 3 para x = −3",s:["2 · (−3)² − (−3) + 3","18 + 3 + 3"],r:"24"}
    ]},
   {t:"Multiplicar y productos notables",
    body:`<p>Para multiplicar polinomios, cada término del primero multiplica a cada término del segundo. Los <b>productos notables</b> son atajos que conviene saber de memoria:</p>
@@ -81,14 +81,14 @@ window.TEMAS.push(
    <p>Una <b>proporción</b> es una igualdad de razones: ${F('a','b')} = ${F('c','d')}. Se resuelve con el <b>producto cruzado</b>: a · d = b · c.</p>
    <p><b>Repartir según una razón:</b> si hombres : mujeres = 2 : 3 en un curso de 30, hay 2 + 3 = 5 partes; cada parte vale 30 ÷ 5 = 6. Hombres: 12, mujeres: 18.</p>`,
    ej:[
-    {e:`Resuelve ${F('x','12')} = ${F('5','4')}`,s:["Producto cruzado: 4x = 60"],r:"x = 15"},
-    {e:"En un curso de 40 estudiantes la razón hombres : mujeres es 3 : 5. ¿Cuántos hombres hay?",s:["Partes: 3 + 5 = 8","Cada parte: 40 ÷ 8 = 5","Hombres: 3 · 5"],r:"15 hombres"}
+    {e:`Resuelve ${F('x','14')} = ${F('3','7')}`,s:["Producto cruzado: 7x = 42"],r:"x = 6"},
+    {e:"Una bolsa tiene 56 dulces y la razón menta : frutilla es 2 : 5. ¿Cuántos son de frutilla?",s:["Partes: 2 + 5 = 7","Cada parte: 56 ÷ 7 = 8","Frutilla: 5 · 8"],r:"40 dulces de frutilla"}
    ]},
   {t:"Proporcionalidad directa",
    body:`<p>Dos variables son <b>directamente proporcionales</b> si al multiplicar una por un número, la otra se multiplica por el mismo número. Ejemplos: kilos y precio, horas trabajadas y sueldo.</p>
    <ul class="steps"><li>El cociente es constante: ${F('y','x')} = k</li><li>Se escribe y = k · x</li><li>Su gráfico es una recta que <b>pasa por el origen</b></li><li>En una tabla, al dividir y por x siempre da lo mismo</li></ul>`,
    ej:[
-    {e:"3 kg de pan cuestan $4.500. ¿Cuánto cuestan 7 kg?",s:["Precio por kg: k = 4.500 ÷ 3 = 1.500","7 · 1.500"],r:"$10.500"},
+    {e:"5 entradas al cine cuestan $21.000. ¿Cuánto cuestan 8?",s:["Precio por entrada: k = 21.000 ÷ 5 = 4.200","8 · 4.200"],r:"$33.600"},
     {e:"¿Es directa la tabla x: 2, 5, 8 → y: 6, 15, 24?",s:["6 ÷ 2 = 3; 15 ÷ 5 = 3; 24 ÷ 8 = 3","El cociente es constante"],r:"Sí, con k = 3 (y = 3x)"}
    ]},
   {t:"Proporcionalidad inversa",
@@ -96,7 +96,7 @@ window.TEMAS.push(
    <ul class="steps"><li>El producto es constante: x · y = k</li><li>Se escribe y = ${F('k','x')}</li><li>Su gráfico es una curva (hipérbola) que nunca toca los ejes</li></ul>
    <p class="key">Pregúntate: si una aumenta, ¿la otra aumenta o disminuye? Más obreros → menos días: inversa.</p>`,
    ej:[
-    {e:"6 obreros hacen una obra en 10 días. ¿Cuánto demoran 4 obreros?",s:["Inversa: 6 · 10 = 60","4 · d = 60"],r:"15 días"},
+    {e:"8 máquinas iguales hacen un pedido en 9 horas. ¿Cuánto demoran 6 máquinas?",s:["Inversa: 8 · 9 = 72","6 · t = 72"],r:"12 horas"},
     {e:"4 llaves iguales llenan un estanque en 6 horas. ¿Cuánto demoran 3 llaves?",s:["4 · 6 = 24","3 · h = 24"],r:"8 horas"}
    ]},
   {t:"Reparto proporcional y unidades",
@@ -104,7 +104,7 @@ window.TEMAS.push(
    <p><b>Conversión de unidades</b> (también es proporcionalidad directa):</p>
    <ul class="steps"><li>1 km = 1.000 m · 1 m = 100 cm · 1 h = 60 min = 3.600 s</li><li>km/h a m/s: divide por 3,6 · m/s a km/h: multiplica por 3,6</li><li>Rapidez = distancia ÷ tiempo</li></ul>`,
    ej:[
-    {e:"Reparte $900.000 en la razón 2 : 3 : 4",s:["Partes: 2 + 3 + 4 = 9","Cada parte: 900.000 ÷ 9 = 100.000","2, 3 y 4 partes"],r:"$200.000, $300.000 y $400.000"},
+    {e:"Reparte $720.000 en la razón 1 : 3 : 4",s:["Partes: 1 + 3 + 4 = 8","Cada parte: 720.000 ÷ 8 = 90.000","1, 3 y 4 partes"],r:"$90.000, $270.000 y $360.000"},
     {e:"Pasa 72 km/h a m/s",s:["72 km = 72.000 m y 1 h = 3.600 s","72.000 ÷ 3.600 (o 72 ÷ 3,6)"],r:"20 m/s"}
    ]}
  ],
@@ -150,9 +150,9 @@ window.TEMAS.push(
    <ol class="steps"><li>Elimina paréntesis (distribuye)</li><li>Si hay fracciones, multiplica todo por el mcm de los denominadores</li><li>Junta las x a un lado y los números al otro</li><li>Divide por el número que acompaña a la x</li></ol>
    <p><b>Tipos de solución:</b> única (lo normal); ninguna si llegas a algo falso como 0 = 5; infinitas si llegas a algo siempre verdadero como 0 = 0.</p>`,
    ej:[
-    {e:"Resuelve 3(x − 2) = x + 8",s:["Distribuye: 3x − 6 = x + 8","Junta: 3x − x = 8 + 6 → 2x = 14"],r:"x = 7"},
-    {e:`Resuelve ${F('x','2')} + ${F('x','3')} = 10`,s:["Multiplica todo por 6: 3x + 2x = 60","5x = 60"],r:"x = 12"},
-    {e:"¿Cuántas soluciones tiene 2(x + 1) = 2x + 5?",s:["2x + 2 = 2x + 5","2 = 5, que es falso"],r:"Ninguna solución"}
+    {e:"Resuelve 5(x − 1) = 2x + 10",s:["Distribuye: 5x − 5 = 2x + 10","Junta: 5x − 2x = 10 + 5 → 3x = 15"],r:"x = 5"},
+    {e:`Resuelve ${F('x','3')} − ${F('x','5')} = 4`,s:["Multiplica todo por 15: 5x − 3x = 60","2x = 60"],r:"x = 30"},
+    {e:"¿Cuántas soluciones tiene 3(x − 2) = 3x − 6?",s:["3x − 6 = 3x − 6","0 = 0, que siempre es cierto"],r:"Infinitas soluciones"}
    ]},
   {t:"Problemas de planteamiento",
    body:`<p>Pasos para cualquier problema:</p>
@@ -167,7 +167,7 @@ window.TEMAS.push(
    <ul class="steps"><li><b>[a, b]</b> cerrado: incluye a y b (a ≤ x ≤ b). En la recta: puntos rellenos</li><li><b>]a, b[</b> abierto: no los incluye (a &lt; x &lt; b). En la recta: puntos vacíos</li><li><b>]a, b]</b> mixto: incluye solo b</li><li>Con infinito el corchete siempre va abierto: x ≥ 3 → [3, +∞[</li></ul>
    <p class="key">Regla para recordar: el corchete "abraza" al número cuando lo incluye.</p>`,
    ej:[
-    {e:"Escribe −1 &lt; x ≤ 4 como intervalo",s:["−1 no se incluye: ]−1","4 sí se incluye: 4]"],r:"]−1, 4]"},
+    {e:"Escribe 2 ≤ x &lt; 7 como intervalo",s:["2 sí se incluye: [2","7 no se incluye: 7["],r:"[2, 7["},
     {e:"Escribe x &lt; 2 como intervalo",s:["Va desde −∞ hasta 2, sin incluir el 2"],r:"]−∞, 2["}
    ]},
   {t:"Inecuaciones",
@@ -176,8 +176,8 @@ window.TEMAS.push(
    <p>Ejemplo: −2x > 6 → x &lt; −3. Compruébalo con x = −4: −2·(−4) = 8 > 6, correcto.</p>
    <p><b>En contexto:</b> "a lo más", "como máximo", "no más de" → ≤ · "al menos", "como mínimo", "no menos de" → ≥.</p>`,
    ej:[
-    {e:"Resuelve 2x − 5 &lt; 3x + 1",s:["2x − 3x &lt; 1 + 5 → −x &lt; 6","Divido por −1 y doy vuelta el signo"],r:"x > −6"},
-    {e:"Un taxi cobra $500 fijos y $750 por km. Con $5.000, ¿cuántos km como máximo?",s:["500 + 750k ≤ 5.000","750k ≤ 4.500 → k ≤ 6"],r:"6 km"}
+    {e:"Resuelve x − 7 &lt; 4x + 2",s:["x − 4x &lt; 2 + 7 → −3x &lt; 9","Divido por −3 y doy vuelta el signo"],r:"x > −3"},
+    {e:"Un local cobra $1.200 fijos y $80 por página impresa. Con $6.000, ¿cuántas páginas como máximo?",s:["1.200 + 80p ≤ 6.000","80p ≤ 4.800 → p ≤ 60"],r:"60 páginas"}
    ]}
  ],
  formulas:[
@@ -222,26 +222,26 @@ window.TEMAS.push(
    <p>Cada ecuación es una recta, y la solución es el punto donde se cortan:</p>
    <ul class="steps"><li>Rectas que se cortan → <b>una</b> solución</li><li>Rectas paralelas (misma pendiente, distinto corte) → <b>ninguna</b> solución</li><li>La misma recta → <b>infinitas</b> soluciones</li></ul>`,
    ej:[
-    {e:"¿Es (2, 1) solución de x + y = 3 y x − y = 1?",s:["2 + 1 = 3 ✓","2 − 1 = 1 ✓"],r:"Sí, cumple ambas"}
+    {e:"¿Es (3, 1) solución de x + y = 4 y x − y = 1?",s:["3 + 1 = 4 ✓","3 − 1 = 2, no 1 ✗"],r:"No: cumple solo la primera"}
    ]},
   {t:"Método de reducción",
    body:`<p>Es el más rápido en la mayoría de los casos. Multiplicas una o ambas ecuaciones para que una letra tenga coeficientes opuestos, y luego <b>sumas</b> las ecuaciones para eliminarla.</p>`,
    ej:[
-    {e:"Resuelve x + y = 10 y x − y = 4",s:["Sumo: 2x = 14 → x = 7","Reemplazo: 7 + y = 10 → y = 3"],r:"(7, 3)"},
-    {e:"Resuelve 2x + 3y = 13 y 4x − y = 5",s:["Multiplico la segunda por 3: 12x − 3y = 15","Sumo con la primera: 14x = 28 → x = 2","Reemplazo: 4·2 − y = 5 → y = 3"],r:"(2, 3)"}
+    {e:"Resuelve x + y = 15 y x − y = 3",s:["Sumo: 2x = 18 → x = 9","Reemplazo: 9 + y = 15 → y = 6"],r:"(9, 6)"},
+    {e:"Resuelve 3x + 2y = 16 y 5x − y = 5",s:["Multiplico la segunda por 2: 10x − 2y = 10","Sumo con la primera: 13x = 26 → x = 2","Reemplazo: 5·2 − y = 5 → y = 5"],r:"(2, 5)"}
    ]},
   {t:"Sustitución e igualación",
    body:`<p><b>Sustitución:</b> despeja una letra en una ecuación y reemplázala en la otra. Conviene cuando una letra ya está sola o tiene coeficiente 1.</p>
    <p><b>Igualación:</b> despeja la misma letra en ambas e iguala. Conviene cuando las dos ecuaciones vienen como "y = …".</p>`,
    ej:[
-    {e:"Resuelve y = 2x − 1 y 3x + y = 9",s:["Sustituyo y: 3x + 2x − 1 = 9","5x = 10 → x = 2; y = 2·2 − 1 = 3"],r:"(2, 3)"},
-    {e:"Resuelve y = x + 4 e y = −2x + 1",s:["Igualo: x + 4 = −2x + 1","3x = −3 → x = −1; y = −1 + 4 = 3"],r:"(−1, 3)"}
+    {e:"Resuelve y = 3x − 4 y 2x + y = 11",s:["Sustituyo y: 2x + 3x − 4 = 11","5x = 15 → x = 3; y = 3·3 − 4 = 5"],r:"(3, 5)"},
+    {e:"Resuelve y = 2x + 1 e y = −x + 7",s:["Igualo: 2x + 1 = −x + 7","3x = 6 → x = 2; y = 2·2 + 1 = 5"],r:"(2, 5)"}
    ]},
   {t:"Problemas con sistemas",
    body:`<p>Busca <b>dos condiciones</b> en el enunciado. Casi siempre una cuenta "cuántos hay" y la otra cuenta "cuánto valen" (o cuántas ruedas, patas, etc.).</p>
    <p class="key">Si no quieres resolver, prueba las alternativas en las dos condiciones. La que cumple ambas es la correcta.</p>`,
    ej:[
-    {e:"En un estacionamiento hay 20 vehículos entre autos y motos, con 64 ruedas en total. ¿Cuántos autos hay?",s:["a + m = 20 · 4a + 2m = 64","Multiplico la primera por 2: 2a + 2m = 40","Resto: 2a = 24 → a = 12; m = 8"],r:"12 autos"}
+    {e:"Un local tiene 25 mesas, unas para 2 personas y otras para 4, con 70 puestos en total. ¿Cuántas mesas son para 4?",s:["d + c = 25 · 2d + 4c = 70","Multiplico la primera por 2: 2d + 2c = 50","Resto: 2c = 20 → c = 10; d = 15"],r:"10 mesas para 4"}
    ]}
  ],
  formulas:[
@@ -293,15 +293,15 @@ window.TEMAS.push(
    <ol class="steps"><li>Pendiente: m = ${F('y₂ − y₁','x₂ − x₁')} (la y va arriba)</li><li>Reemplaza un punto en y = mx + n para encontrar n</li></ol>
    <p><b>Desde una tabla:</b> si x aumenta de 1 en 1, m es cuánto aumenta y cada vez; n es el valor de y cuando x = 0.</p>`,
    ej:[
-    {e:"Encuentra la recta que pasa por (1, 5) y (3, 9)",s:["m = (9 − 5) ÷ (3 − 1) = 2","5 = 2·1 + n → n = 3"],r:"f(x) = 2x + 3"},
+    {e:"Encuentra la recta que pasa por (2, 1) y (5, 10)",s:["m = (10 − 1) ÷ (5 − 2) = 3","1 = 3·2 + n → n = −5"],r:"f(x) = 3x − 5"},
     {e:"Encuentra f si x: 0, 1, 2 → y: 3, 5, 7",s:["Cuando x = 0, y = 3 → n = 3","Por cada 1 en x, y sube 2 → m = 2"],r:"f(x) = 2x + 3"}
    ]},
   {t:"Modelar situaciones",
    body:`<p>Muchas preguntas son de cobros, planes o estanques que se llenan o vacían. Identifica lo fijo (n) y lo que cambia por unidad (m), con signo negativo si disminuye.</p>
    <p>Para <b>comparar dos planes</b>, iguala las dos funciones: el punto de corte te dice desde cuándo conviene uno u otro.</p>`,
    ej:[
-    {e:"Plan A: $10.000 + $20 por minuto. Plan B: $16.000 fijo. ¿Desde cuántos minutos conviene B?",s:["A(t) = 10.000 + 20t · B = 16.000","Conviene B si 10.000 + 20t > 16.000","20t > 6.000 → t > 300"],r:"Desde más de 300 minutos"},
-    {e:"Un estanque tiene 500 L y se vacía a 25 L por minuto. ¿Función y cuándo se vacía?",s:["V(t) = 500 − 25t","500 − 25t = 0 → t = 20"],r:"Se vacía a los 20 minutos"}
+    {e:"Plan A: $8.000 + $30 por minuto. Plan B: $14.000 fijo. ¿Desde cuántos minutos conviene B?",s:["A(t) = 8.000 + 30t · B = 14.000","Conviene B si 8.000 + 30t > 14.000","30t > 6.000 → t > 200"],r:"Desde más de 200 minutos"},
+    {e:"Una vela mide 24 cm y se consume 3 cm por hora. ¿Función y cuándo se acaba?",s:["L(t) = 24 − 3t","24 − 3t = 0 → t = 8"],r:"Se acaba a las 8 horas"}
    ]}
  ],
  formulas:[
@@ -341,21 +341,21 @@ window.TEMAS.push(
    <ul class="steps"><li><b>Sin término bx:</b> despeja. x² = 9 → x = 3 o x = −3</li><li><b>Sin término c:</b> factor común. x² − 5x = 0 → x(x − 5) = 0 → x = 0 o x = 5</li><li><b>Completa y fácil:</b> factoriza. x² − x − 12 = (x − 4)(x + 3) = 0 → x = 4 o x = −3</li><li><b>Cualquier caso:</b> fórmula general x = ${F(`−b ± ${R('b² − 4ac')}`,'2a')}</li></ul>
    <p><b>Discriminante Δ = b² − 4ac:</b> si es positivo hay dos soluciones; si es cero, una; si es negativo, ninguna real.</p>`,
    ej:[
-    {e:"Resuelve x² − 5x = 0",s:["Factor común: x(x − 5) = 0","x = 0 o x − 5 = 0"],r:"x = 0 y x = 5"},
-    {e:"Resuelve 2x² − 3x − 2 = 0",s:["a = 2, b = −3, c = −2","Δ = 9 + 16 = 25 → √Δ = 5",`x = ${F('3 ± 5','4')}`],r:`x = 2 y x = ${F('−1','2')}`}
+    {e:"Resuelve x² + 7x = 0",s:["Factor común: x(x + 7) = 0","x = 0 o x + 7 = 0"],r:"x = 0 y x = −7"},
+    {e:"Resuelve 3x² − 5x + 2 = 0",s:["a = 3, b = −5, c = 2","Δ = 25 − 24 = 1 → √Δ = 1","x = <span class=\"fr\"><span>5 ± 1</span><span>6</span></span>"],r:"x = 1 y x = <span class=\"fr\"><span>2</span><span>3</span></span>"}
    ]},
   {t:"El gráfico: la parábola",
    body:`<p>f(x) = ax² + bx + c dibuja una parábola. Lee estos datos:</p>
    <ul class="steps"><li><b>a > 0:</b> abre hacia arriba (∪) y tiene un <b>mínimo</b> · <b>a &lt; 0:</b> abre hacia abajo (∩) y tiene un <b>máximo</b></li><li><b>Corte con el eje Y:</b> (0, c)</li><li><b>Cortes con el eje X (ceros):</b> las soluciones de ax² + bx + c = 0</li><li><b>Eje de simetría:</b> x = ${F('−b','2a')}, justo al medio de los dos ceros</li><li><b>Vértice:</b> (${F('−b','2a')}, f(${F('−b','2a')})), el punto más alto o más bajo</li></ul>`,
    ej:[
-    {e:"Analiza f(x) = x² − 6x + 5",s:["a = 1 > 0: abre hacia arriba, tiene mínimo","Corte eje Y: (0, 5)","Ceros: (x − 1)(x − 5) = 0 → x = 1 y x = 5","Vértice: x = 6 ÷ 2 = 3; f(3) = 9 − 18 + 5 = −4"],r:"V(3, −4), mínimo −4"}
+    {e:"Analiza f(x) = x² − 2x − 8",s:["a = 1 > 0: abre hacia arriba, tiene mínimo","Corte eje Y: (0, −8)","Ceros: (x + 2)(x − 4) = 0 → x = −2 y x = 4","Vértice: x = 2 ÷ 2 = 1; f(1) = 1 − 2 − 8 = −9"],r:"V(1, −9), mínimo −9"}
    ]},
   {t:"Desplazamientos: la forma a(x − h)² + k",
    body:`<p>Si la función viene escrita como f(x) = a(x − h)² + k, el vértice se lee directo: <b>(h, k)</b>.</p>
    <ul class="steps"><li>k mueve la parábola arriba (k > 0) o abajo (k &lt; 0)</li><li>h la mueve a la derecha si es (x − h) y a la izquierda si es (x + h). Ojo con el signo: (x + 2)² tiene h = −2</li><li>Si |a| es mayor que 1, la parábola es más angosta; si está entre 0 y 1, más ancha</li></ul>`,
    ej:[
     {e:"¿Cuál es el vértice de f(x) = (x − 2)² + 3?",s:["h = 2, k = 3","a = 1 > 0: mínimo"],r:"V(2, 3), valor mínimo 3"},
-    {e:"¿Cuál es el vértice de f(x) = −(x + 1)² + 4?",s:["(x + 1) = (x − (−1)) → h = −1","k = 4 y a = −1 &lt; 0: máximo"],r:"V(−1, 4), valor máximo 4"}
+    {e:"¿Cuál es el vértice de f(x) = −(x + 5)² + 2?",s:["(x + 5) = (x − (−5)) → h = −5","k = 2 y a = −1 &lt; 0: máximo"],r:"V(−5, 2), valor máximo 2"}
    ]},
   {t:"Problemas de máximos y mínimos",
    body:`<p>Cuando preguntan "altura máxima", "área máxima" o "costo mínimo", la respuesta está en el <b>vértice</b>:</p>
