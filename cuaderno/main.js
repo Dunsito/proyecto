@@ -1186,7 +1186,7 @@ function ensGrid(){
   document.getElementById("sheetTitle").textContent=rev?"Revisar preguntas":`Ensayo ${e.n}`;
   const cls=i=>{if(rev) return st.a[i]===undefined?" blank":(st.a[i]===corIdx(e.qs[i])?" ok":" no"); return (st.a[i]!==undefined?" ans":"")+(st.mk.includes(i)?" mk":"")};
   const nA=Object.keys(st.a).length;
-  body.innerHTML=`<p class="sheet-note">${rev?"Verde: correcta · Rojo: incorrecta · Gris: sin responder.":`${nA} de ${e.qs.length} respondidas${st.mk.length?` · ${st.mk.length} marcadas ★`:""}. Toca un número para ir a esa pregunta.`}</p>
+  body.innerHTML=`<p class="sheet-note">${rev?"Verde: correcta · Rojo: incorrecta · Gris: sin responder.":`${nA} de ${e.qs.length} respondidas${st.mk.length?` · ${st.mk.length} marcada${st.mk.length>1?"s":""} ★`:""}. Toca un número para ir a esa pregunta.`}</p>
     ${v.E.groups.map(G=>{const ej=G.id;const idx=e.qs.map((q,i)=>q.g===ej?i:-1).filter(i=>i>=0); if(!idx.length) return "";
       return `<h4><i style="background:${gColor(v.E,ej)}"></i>${G.name}</h4><div class="ens-grid">${idx.map(i=>`<button type="button" class="eg${cls(i)}${i===st.cur?" cur":""}" data-i="${i}">${i+1}</button>`).join("")}</div>`}).join("")}
     ${rev?"":`<button class="btn primary wide" type="button" id="gridEnd" style="margin-top:14px">Terminar ensayo</button>`}`;
@@ -2671,7 +2671,7 @@ function renderCrear(p){
             return `<label class="cr-tema${S.temas.has(t.id)?" on":""}"><input type="checkbox" data-t="${t.id}"${S.temas.has(t.id)?" checked":""}><span>${t.n}. ${esc(t.name)}</span></label>`}).join("")}</div>`}).join("")}</div>
       <div class="cr-step"><h3><span>3</span> Cantidad de preguntas</h3><div class="cr-pills">${[5,10,20,30,45,65].map(x=>`<button class="cr-pill${S.n===x?" on":""}" type="button" data-n="${x}"${!ia&&x>a&&x>10?" disabled":""}>${x}</button>`).join("")}</div>
         <p class="cr-note">${ia?"La IA escribe preguntas nuevas de los temas que elegiste y otra IA las revisa antes de dártelas. Tarda unos 20 segundos (hasta 1 minuto con 45 o 65 preguntas). Máximo 10 ensayos con IA al día.":a?(a>=S.n?"Cada ensayo sale distinto: se arma al azar con los temas que marcaste y primero usa las preguntas que aún no has visto.":"Con lo que elegiste alcanzan pocas preguntas: marca más temas u otra dificultad para ensayos más largos."):"No hay preguntas con esa combinación: elige más temas u otra dificultad."}</p></div>
-      <div class="cr-go"><div><b>${n} preguntas</b><span>${ICON.clock} ${min} min · como en la PAES, ~${Math.round(segQ/6)/10} min por pregunta</span></div>
+      <div class="cr-go"><div><b>${n} preguntas</b><span>${ICON.clock} ${min} min · como en la PAES, ~${String(Math.round(segQ/6)/10).replace(".",",")} min por pregunta</span></div>
         <button class="btn primary lp-big" type="button" id="crGo"${n&&S.temas.size&&!(ia&&accountsOn()&&!session)?"":" disabled"}>Generar ensayo</button></div>
     </div>
     ${customListHTML(p)}`;

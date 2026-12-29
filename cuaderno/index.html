@@ -351,10 +351,10 @@ main{min-width:0}
 /* pizarra flotante: pizarra verde con marco de madera y repisa; se mueve desde el marco de arriba y se agranda desde la esquina */
 .drawer{position:fixed;z-index:38;left:12px;top:80px;width:360px;height:400px;display:flex;flex-direction:column;padding:0 11px;background-color:#8a5a2b}
 .drawer.dragging{opacity:.95}
-.pz-bar{display:flex;align-items:center;gap:2px;height:40px;padding:0 0 0 2px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;flex:none}
+.pz-bar{display:flex;align-items:center;gap:2px;height:44px;padding:0 0 0 2px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;flex:none}
 .drawer.dragging .pz-bar{cursor:grabbing}
 .grip{flex:1;height:22px;min-width:20px}
-.pz-btn{height:34px;min-width:34px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:8px;border:0;background:transparent;color:#fbeed6;padding:0 6px;cursor:pointer;font-weight:700;font-size:.8rem;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.pz-btn{height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:8px;border:0;background:transparent;color:#fbeed6;padding:0 6px;cursor:pointer;font-weight:700;font-size:.8rem;text-shadow:0 1px 0 rgba(0,0,0,.3)}
 .pz-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 0 rgba(0,0,0,.35))}
 .pz-btn:hover{background:rgba(0,0,0,.14)}
 .pz-btn:disabled{opacity:.35;cursor:default}
@@ -394,7 +394,7 @@ main{min-width:0}
 .acct-form small{color:var(--ink-soft);font-size:.82rem;margin-top:-4px}
 .acct-form .pw{display:flex;gap:6px}
 .acct-form .pw .btn{min-height:46px;flex:none}
-.acct-form .chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:.88rem;line-height:1.4}
+.acct-form .chk{display:flex;gap:10px;align-items:flex-start;min-height:44px;font-weight:400;font-size:.88rem;line-height:1.4}
 .acct-form .chk input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--ink)}
 .acct-form .chk a{color:var(--accent);font-weight:700}
 .form-err{color:var(--red);font-weight:700;font-size:.88rem;min-height:1.2em;margin:0}
@@ -790,15 +790,14 @@ body.landing #pick,body.landing #crumb,body.landing #score,body.landing #tbInten
 }
 /* ===== Animaciones suaves (se apagan con "reducir movimiento") ===== */
 .tb-intens[hidden]{display:none!important}
-@keyframes dp-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes dp-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes dp-pop{0%{transform:scale(.96);opacity:0}60%{transform:scale(1.02);opacity:1}100%{transform:scale(1)}}
 @keyframes dp-shine{from{background-position:-200% 0}to{background-position:200% 0}}
 @media (prefers-reduced-motion:no-preference){
-  #view>*{animation:dp-in .45s cubic-bezier(.2,.8,.2,1) both}
-  #view>*:nth-child(2){animation-delay:.06s}
-  #view>*:nth-child(3){animation-delay:.12s}
-  #view>*:nth-child(4){animation-delay:.18s}
-  #view>*:nth-child(n+5){animation-delay:.22s}
+  #view>*{animation:dp-in .22s cubic-bezier(.2,.8,.2,1) both}
+  #view>*:nth-child(2){animation-delay:.02s}
+  #view>*:nth-child(3){animation-delay:.04s}
+  #view>*:nth-child(n+4){animation-delay:.05s}
   .trow,a.card,.card{transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease,border-color .18s ease}
   .cr-pill:hover,a.card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.28)}
   .cr-pill:active,.opt:active{transform:translateY(0) scale(.97)}
@@ -1034,6 +1033,7 @@ body.landing .tb-nav{gap:2px}
 .dq-badge{background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:.78rem;padding:4px 11px}
 .dq-n{font-size:.8rem}
 .dq-p{font-weight:600}
+.dq-p .texto{font-weight:400}   /* el texto de lectura no va en negrita */
 .dq-hint{font-size:.84rem;color:var(--ink-faint)}
 /* ======================= INICIO DE CADA PRUEBA ======================= */
 @media (min-width:1000px){
@@ -1304,10 +1304,6 @@ body.exam main{max-width:760px;margin:0 auto}
 .res-gauge circle{fill:none;stroke-width:9}
 .res-gauge .bg{stroke:rgba(255,255,255,.1)}
 .res-gauge .fg{stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}
-@media (prefers-reduced-motion:no-preference){
-  .res-gauge .fg{animation:gaugeIn 1s var(--ease) both}
-}
-@keyframes gaugeIn{from{stroke-dasharray:0 400}}
 .res-score b{position:relative;font-family:var(--f-display);letter-spacing:-.05em;line-height:1;color:var(--ink)}
 .res-score small{opacity:1;color:var(--ink-soft);font-weight:700;max-width:18ch}
 .res-side{display:grid;gap:12px}
@@ -1577,13 +1573,13 @@ body:not(.landing) .crumb{display:none}
     .ens-card:hover,.meta-card:hover{transform:translate3d(0,-2px,0);box-shadow:0 16px 32px -20px color-mix(in srgb,var(--pc,#ffb48a) 55%,rgba(8,4,16,.8))}
   }
   .btn:active,.opt:active:not(:disabled){transform:scale(.97)}
-  .tl-bar i,.re-bar i,.ec-bar i,.side-now .tl-bar i{transform-origin:0 50%;animation:grow .6s var(--ease) both}
+  .tl-bar i,.re-bar i,.ec-bar i,.side-now .tl-bar i{transform-origin:0 50%;animation:grow .25s var(--ease) both}
   @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
   .q{animation:qIn .22s var(--ease) both}
   @keyframes qIn{from{opacity:0;transform:translate3d(0,6px,0)}to{opacity:1;transform:none}}
   .feedback{animation:fbIn .25s var(--ease) both}
   @keyframes fbIn{from{opacity:0;transform:translate3d(0,6px,0)}to{opacity:1;transform:none}}
-  .feedback.ok::before,.opt.right::after{animation:popIn .35s cubic-bezier(.3,1.5,.5,1) both}
+  .feedback.ok::before,.opt.right::after{animation:popIn .22s cubic-bezier(.3,1.5,.5,1) both}
   @keyframes popIn{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
   .opt.wrong{animation:shake .3s ease-out both}
   @keyframes shake{0%,100%{transform:none}25%{transform:translate3d(-3px,0,0)}50%{transform:translate3d(3px,0,0)}75%{transform:translate3d(-2px,0,0)}}
@@ -1684,6 +1680,8 @@ body.exam .tb-rep{display:none!important}
 .sm-q.ok .sm-st,.sm-q.ok .sm-n{color:var(--green)}
 .sm-q.no .sm-st,.sm-q.no .sm-n{color:var(--red)}
 .sm-q.blank .sm-st{color:var(--ink-faint)}
+@media (max-width:560px){.sm-q>summary .sm-t{white-space:normal;line-height:1.35}}
+.sm-t .i{display:inline-block;width:15px;height:15px;margin-right:2px;vertical-align:-3px}
 .sm-t{font-size:.86rem;color:var(--ink-soft);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sm-qb{display:grid;gap:10px;padding:2px 16px 16px}
 .sm-qb .opt{min-height:52px;font-size:1rem;cursor:default}
@@ -2126,10 +2124,11 @@ body.exam{background-image:none}
 @keyframes titila{from{opacity:.28}to{opacity:.62}}
 @keyframes nube{from{transform:translate3d(-34px,0,0)}to{transform:translate3d(46px,0,0)}}
 @keyframes respira{from{transform:scale(.94);opacity:.7}to{transform:scale(1.08);opacity:1}}
+@media (prefers-reduced-motion:reduce){.sol::before{animation:none}}
 @keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes caer{0%{transform:translate3d(0,0,0) rotate(0);opacity:1}75%{opacity:1}100%{transform:translate3d(var(--dx),72vh,0) rotate(var(--r));opacity:0}}
 @media (prefers-reduced-motion:no-preference){
-  .lp-hero .sol{animation:sale .9s var(--ease) both}
+  .lp-hero .sol{animation:sale .25s var(--ease) both}
   @keyframes sale{from{transform:translate3d(0,34px,0);opacity:.2}to{transform:none;opacity:1}}
 }
 /* == A: lección == */
@@ -2268,6 +2267,13 @@ body.foco .lt-guias{display:none}
 
 /* == C: menús == */
 #score:empty{display:none}
+/* respuesta al tocar y al pasar el mouse donde faltaba */
+.lt-link:active,.pf-salir:active,.pf-link:active,.pf-como>summary:active,.res-det>summary:active,.alc-det>summary:active,.mn-corto:active,.side-back:active{opacity:.65}
+@media (hover:hover){
+  .lt-row:hover{border-color:color-mix(in srgb,var(--pc) 60%,transparent)}
+  .mn-it:hover{border-color:var(--c)}
+  .mn-atajo:hover,.mn-pr:hover,.pf-chip:hover{filter:brightness(1.18)}
+}
 /* con la letra muy grande la barra de abajo pasa a dos filas en vez de cortar las palabras */
 .appbar{flex-wrap:wrap}
 .ab{flex:1 1 5em}
@@ -3608,7 +3614,7 @@ function ensGrid(){
   document.getElementById("sheetTitle").textContent=rev?"Revisar preguntas":`Ensayo ${e.n}`;
   const cls=i=>{if(rev) return st.a[i]===undefined?" blank":(st.a[i]===corIdx(e.qs[i])?" ok":" no"); return (st.a[i]!==undefined?" ans":"")+(st.mk.includes(i)?" mk":"")};
   const nA=Object.keys(st.a).length;
-  body.innerHTML=`<p class="sheet-note">${rev?"Verde: correcta · Rojo: incorrecta · Gris: sin responder.":`${nA} de ${e.qs.length} respondidas${st.mk.length?` · ${st.mk.length} marcadas ★`:""}. Toca un número para ir a esa pregunta.`}</p>
+  body.innerHTML=`<p class="sheet-note">${rev?"Verde: correcta · Rojo: incorrecta · Gris: sin responder.":`${nA} de ${e.qs.length} respondidas${st.mk.length?` · ${st.mk.length} marcada${st.mk.length>1?"s":""} ★`:""}. Toca un número para ir a esa pregunta.`}</p>
     ${v.E.groups.map(G=>{const ej=G.id;const idx=e.qs.map((q,i)=>q.g===ej?i:-1).filter(i=>i>=0); if(!idx.length) return "";
       return `<h4><i style="background:${gColor(v.E,ej)}"></i>${G.name}</h4><div class="ens-grid">${idx.map(i=>`<button type="button" class="eg${cls(i)}${i===st.cur?" cur":""}" data-i="${i}">${i+1}</button>`).join("")}</div>`}).join("")}
     ${rev?"":`<button class="btn primary wide" type="button" id="gridEnd" style="margin-top:14px">Terminar ensayo</button>`}`;
@@ -5093,7 +5099,7 @@ function renderCrear(p){
             return `<label class="cr-tema${S.temas.has(t.id)?" on":""}"><input type="checkbox" data-t="${t.id}"${S.temas.has(t.id)?" checked":""}><span>${t.n}. ${esc(t.name)}</span></label>`}).join("")}</div>`}).join("")}</div>
       <div class="cr-step"><h3><span>3</span> Cantidad de preguntas</h3><div class="cr-pills">${[5,10,20,30,45,65].map(x=>`<button class="cr-pill${S.n===x?" on":""}" type="button" data-n="${x}"${!ia&&x>a&&x>10?" disabled":""}>${x}</button>`).join("")}</div>
         <p class="cr-note">${ia?"La IA escribe preguntas nuevas de los temas que elegiste y otra IA las revisa antes de dártelas. Tarda unos 20 segundos (hasta 1 minuto con 45 o 65 preguntas). Máximo 10 ensayos con IA al día.":a?(a>=S.n?"Cada ensayo sale distinto: se arma al azar con los temas que marcaste y primero usa las preguntas que aún no has visto.":"Con lo que elegiste alcanzan pocas preguntas: marca más temas u otra dificultad para ensayos más largos."):"No hay preguntas con esa combinación: elige más temas u otra dificultad."}</p></div>
-      <div class="cr-go"><div><b>${n} preguntas</b><span>${ICON.clock} ${min} min · como en la PAES, ~${Math.round(segQ/6)/10} min por pregunta</span></div>
+      <div class="cr-go"><div><b>${n} preguntas</b><span>${ICON.clock} ${min} min · como en la PAES, ~${String(Math.round(segQ/6)/10).replace(".",",")} min por pregunta</span></div>
         <button class="btn primary lp-big" type="button" id="crGo"${n&&S.temas.size&&!(ia&&accountsOn()&&!session)?"":" disabled"}>Generar ensayo</button></div>
     </div>
     ${customListHTML(p)}`;
