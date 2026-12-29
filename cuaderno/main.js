@@ -76,9 +76,13 @@ function legacyH(h){
   let m=h.match(/^inicio-([a-z0-9]+)$/); if(m&&PBY[m[1]]) return "inicio"+m[1];
   m=h.match(/^([tp])-([a-z0-9]+)$/); return m?`m1-${m[1]}-${m[2]}`:h;
 }
+const conHoja=()=>!!(history.state&&history.state.hoja);   // la entrada del historial que agrega una hoja abierta
 function nav(h,replace){
   if(!PATHS){location.hash=h;return}
-  if(curH()!==h||location.hash) history[replace?"replaceState":"pushState"](null,"",L(h));
+  if(conHoja()){   // enlace dentro de una hoja: ocupa la entrada de la hoja, así Atrás vuelve de una a la página anterior
+    if(curH()===h&&!location.hash){closeSheet();return}
+    history.replaceState(null,"",L(h)); history.scrollRestoration="auto"}
+  else if(curH()!==h||location.hash) history[replace?"replaceState":"pushState"](null,"",L(h));
   route();
 }
 const navTo=href=>nav(String(href).replace(/^[#/]/,""));
@@ -249,34 +253,127 @@ function inkDots(){document.querySelectorAll("[data-board]").forEach(b=>b.classL
 /* hojas: temas y pruebas */
 const sheet=document.getElementById("sheet"), backdrop=document.getElementById("backdrop");
 let CUR=PBY[String(store.get("paes:prueba","m1"))]||PBY.m1, curTemaId=null;
-function openSheet(mode){
-  document.getElementById("sheet").classList.toggle("sheet-acct",mode==="cuenta");
+function openSheet(mode,pid){
+  hojaSuelta();
+  sheet.classList.toggle("sheet-acct",mode==="cuenta"); sheet.classList.toggle("mn-alta",mode==="temas");
   /* Con la pantalla de registro a la vista, el formulario ya está en la página: no se abre otro igual. */
   if(mode==="cuenta"&&document.body.classList.contains("gated")){const f=document.querySelector("#gateForm input"); if(f) f.focus(); return}
-  const body=document.getElementById("sheetBody");
+  const body=document.getElementById("sheetBody"), titulo=document.getElementById("sheetTitle");
   if(mode==="cuenta"){renderAccount(body)}
+  else if(mode==="mas"){titulo.textContent="Más"; hojaMas(body)}
   else if(mode==="pruebas"){
-    document.getElementById("sheetTitle").textContent="Elige la prueba";
-    body.innerHTML=`<p class="sheet-note">Tu avance se guarda por separado en cada prueba.</p>`+PRUEBAS.map(p=>{const r=pruebaProgress(p);
-      return `<a class="trow${p===CUR?" on":""}" href="${homeHref(p)}"><span class="tn tn-p">${p.short}</span><span class="tname">${p.name}<small>${p.tipo} · ${p.temas.length} temas</small></span>${ring(r.ok,r.n)}</a>`}).join("");
+    titulo.textContent="Elige la prueba";
+    body.innerHTML=`<p class="sheet-note">Tu avance se guarda por separado en cada prueba.</p>`+PRUEBAS.map(p=>{const r=pruebaProgress(p), pct=r.n?Math.round(r.ok/r.n*100):0;
+      return `<a class="trow${p===CUR?" on":""}" href="${homeHref(p)}"${p===CUR?' aria-current="true"':""}><span class="tn" style="background:${P_COL[p.id]}">${P_IC[p.id]||ICON.book}</span><span class="tname">${p.name}<small>${p.tipo} · ${p.temas.length} temas</small></span><span class="mn-pct">${pct}%</span></a>`}).join("");
   } else {
-    const p=CUR;
-    document.getElementById("sheetTitle").textContent=`Temas · ${p.short}`;
-    body.innerHTML=(ensOf(p)?`<a class="trow" href="${ensHomeHref(p)}"><span class="tn tn-p" style="background:var(--marker);color:var(--marker-ink)">${ICON.flag}</span><span class="tname">Ensayos completos<small>${ensOf(p).ensayos.length} ensayos completos con puntaje</small></span><span></span></a>`:"")+p.ejes.map(e=>{const ts=p.temas.filter(t=>t.eje===e.id);if(!ts.length) return "";
-      return `<h4><i style="background:${ejeColor(p,e.id)}"></i>${e.name}</h4>`+ts.map(t=>{const r=temaProgress(p,t);const [,lbl]=LEVEL[t.level];
-      return `<a class="trow${t.id===curTemaId?" on":""}" href="${temaHref(p,t,"t")}"><span class="tn" style="background:${ejeColor(p,t.eje)}">${t.n}</span><span class="tname">${t.name}<small>${lbl} · ${rangeTxt(t)}</small></span>${ring(r.ok,r.n)}</a>`}).join("")}).join("")+
-      `<a class="trow" href="#" data-switch><span class="tn tn-p">${ICON.swap}</span><span class="tname">Cambiar de prueba<small>Lectora, M1, M2, Ciencias, Historia</small></span><span></span></a>`;
-    const sw=body.querySelector("[data-switch]"); if(sw) sw.onclick=e=>{e.preventDefault();openSheet("pruebas")};
+    body.innerHTML=`<div class="mn-pruebas" role="group" aria-label="Prueba">${PRUEBAS.map(x=>`<button type="button" class="mn-pr" data-pr="${x.id}" style="--dc:${P_COL[x.id]}" aria-pressed="false" aria-label="${x.name}">${x.short}</button>`).join("")}</div><div class="mn-mapa" id="mnMapa"></div>`;
+    body.querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>{mapaTemas(PBY[b.dataset.pr]); centraAqui()});
+    mapaTemas(PBY[pid]||CUR);
   }
   sheet.hidden=false; backdrop.hidden=false; document.body.classList.add("locked");
-  document.getElementById("sheetClose").focus();
+  body.scrollTop=0; if(mode==="temas") centraAqui();   // con la hoja ya visible: antes no se puede mover
+  document.getElementById("sheetClose").focus({preventScroll:true});
 }
-function closeSheet(){if(PATHS&&curH()==="login") history.replaceState(null,"",L("")); sheet.hidden=true;backdrop.hidden=true;document.body.classList.remove("locked")}
-document.getElementById("sheetClose").onclick=closeSheet;
-backdrop.onclick=closeSheet;
+/* El tema en que estás: el que tienes abierto o el último que usaste en esa prueba */
+function temaAqui(p){
+  if(p===CUR&&curTemaId&&document.body.classList.contains("en-tema")) return {tid:curTemaId,tab:/(^|-)p-/.test(curH())?"p":"t"};
+  const a=aquiGet(); return a&&a.pid===p.id?{tid:a.tid,tab:a.tab}:null;
+}
+/* Temas como la cordillera: un campamento por eje, el sendero y las mismas marcas del inicio */
+function mapaTemas(p){
+  const box=document.getElementById("mnMapa"), aq=temaAqui(p), E=ensOf(p); let k=0;
+  const EST={hecho:"hecho",curso:"en curso",porhacer:"por hacer"};
+  document.getElementById("sheetTitle").textContent=`Temas · ${p.short}`;
+  document.querySelectorAll("#sheetBody [data-pr]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.pr===p.id));
+  box.style.setProperty("--pc",P_COL[p.id]);
+  box.innerHTML=`<div class="mn-atajos"><a class="mn-atajo" href="${homeHref(p)}">${P_IC[p.id]||ICON.home}<span>Inicio de ${p.short}</span></a>${E?`<a class="mn-atajo" href="${ensHomeHref(p)}">${ICON.flag}<span>Ensayos completos</span></a>`:""}</div>`+
+    p.ejes.map(e=>{const ts=p.temas.filter(t=>t.eje===e.id); if(!ts.length) return "";
+      return `<section class="camp" style="--c:${ejeColor(p,e.id)}"><h3>${ICON.tent}<span>${e.name}</span></h3><ol>${ts.map(t=>{
+        const r=temaProgress(p,t), est=r.done===r.n?"hecho":r.done?"curso":"porhacer", yo=!!aq&&aq.tid===t.id;
+        return `<li class="est ${r.ok===r.n?"dom":est}${yo?" sigue":""}" style="--d:${Math.min(k++,12)}"><a href="${temaHref(p,t,yo?aq.tab:"t")}" aria-label="Tema ${t.n}, ${t.name}, ${EST[est]}${yo?", estás aquí":""}"${yo?' aria-current="step"':""}><span class="est-m" style="--f:${r.n?Math.round(r.done/r.n*100):0}" aria-hidden="true">${est==="hecho"?ICON.check:""}</span><span class="est-t">${yo?"<em>Estás aquí</em>":""}<b>${t.n}. ${t.name}</b></span></a></li>`}).join("")}</ol></section>`}).join("");
+  box.classList.remove("mn-nuevo"); void box.offsetWidth; box.classList.add("mn-nuevo");   // fundido corto y el sendero se dibuja
+}
+/* deja el tema actual al medio de la hoja (mueve la hoja, no la página) */
+function centraAqui(){
+  const body=document.getElementById("sheetBody"), el=body.querySelector(".est.sigue");
+  if(!el){body.scrollTop=0;return}
+  body.scrollTop+=el.getBoundingClientRect().top-body.getBoundingClientRect().top-(body.clientHeight-el.offsetHeight)/2;
+}
+/* "Más": todo lo que no es la lección, en dos grupos */
+function hojaMas(body){
+  const p=CUR, h=curH(), n=repCuenta();
+  const aqui=/(^|-)ensayos$|^ens-/.test(h)?"ensayos":/(^|-)crear$/.test(h)?"crear":h;
+  let k=0;
+  const it=(id,ic,txt,col,href,extra)=>`<a class="mn-it" href="${href}" style="--c:${col};--d:${k++}"${aqui===id?' aria-current="page"':""}><span class="mn-ic" aria-hidden="true">${ic}</span><span class="mn-tx">${txt}</span>${extra||""}</a>`;
+  body.innerHTML=`<h4 class="mn-g">Entrenar</h4><div class="mn-gr">
+    <button type="button" class="mn-it" id="mnTemas" style="--c:${P_COL[p.id]};--d:${k++}"><span class="mn-ic" aria-hidden="true">${ICON.tent}</span><span class="mn-tx">Temas de ${p.short}</span></button>
+    ${ensOf(p)?it("ensayos",ICON.flag,"Ensayos","var(--sol)",ensHomeHref(p)):""}
+    ${it("repaso",ICON.rep,"Repaso","var(--accent)",L("repaso"),n?`<b class="mn-n">${n}<span class="sr-only"> por repasar</span></b>`:"")}
+    ${it("desafio",ICON.flame,"Desafío de hoy","#ffb07a",L("desafio"))}
+    ${it("semanal",ICON.week,"Mini-ensayo semanal","#b9a3ff",L("semanal"))}
+    ${it("crear",ICON.plus,"Crea tu ensayo","#7fdbe8",L(p.id+"-crear"))}
+  </div><h4 class="mn-g">Tu meta</h4><div class="mn-gr">
+    ${it("me-alcanza",ICON.goal,"¿Me alcanza?","var(--mint)",L("me-alcanza"))}
+    ${it("meta",ICON.peak,"Mi meta","#ff9ccf",L("meta"))}
+  </div>
+  <nav class="mn-pie" aria-label="Otras páginas"><a href="${L("")}"${aqui===""?' aria-current="page"':""}>Portada</a><a href="${L("planes")}"${aqui==="planes"?' aria-current="page"':""}>Planes</a></nav>`;
+  document.getElementById("mnTemas").onclick=()=>openSheet("temas");
+}
+function closeSheet(){if(PATHS&&curH()==="login"){history.replaceState(null,"",L("")); routedPath=location.pathname} hojaSuelta(); sheet.hidden=true;backdrop.hidden=true;document.body.classList.remove("locked")}
+document.getElementById("sheetClose").onclick=hojaBajar;
+backdrop.onclick=hojaBajar;
 document.getElementById("pick").onclick=()=>openSheet("pruebas");
 document.getElementById("acct").onclick=()=>openSheet("cuenta");
-document.addEventListener("keydown",e=>{if(e.key!=="Escape") return; if(!sheet.hidden) closeSheet(); else if(!drawer.hidden) closeDrawer()});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape") return; if(!sheet.hidden) hojaBajar(); else if(!drawer.hidden) closeDrawer()});
+
+/* ---------- hojas: Atrás las cierra, se arrastran hacia abajo y devuelven el foco ----------
+   Se resuelve aquí mirando el atributo "hidden" de la hoja, porque varias pantallas la abren por su cuenta. */
+let hojaAbierta=false, hojaPend=0, hojaVolviendo=false, hojaFoco=null, hojaRuta="", hojaBaja=0;
+const quieto=()=>window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+const aquiRuta=()=>location.pathname+location.hash;
+if(PATHS&&conHoja()){history.replaceState(null,"",location.href); history.scrollRestoration="auto"}   // se recargó con una hoja abierta
+const anotaFoco=e=>{const el=e.target.closest&&e.target.closest("a[href],button,input,select,textarea,summary,[tabindex]"); if(el&&!sheet.contains(el)) hojaFoco=el};
+document.addEventListener("focusin",anotaFoco); document.addEventListener("click",anotaFoco,true);
+function hojaEstado(){
+  const abierta=!sheet.hidden;
+  if(abierta){
+    if(PATHS&&curH()!=="login"&&!conHoja()){
+      history.scrollRestoration="manual"; history.replaceState({y:Math.round(window.scrollY)},"",location.href); history.pushState({hoja:1},"",location.href)}
+    if(!hojaAbierta){hojaRuta=aquiRuta(); sheet.setAttribute("aria-modal","true")}
+  } else if(PATHS&&conHoja()){hojaVolviendo=true; history.back()}
+  [".topbar",".layout",".appbar",".skip","#drawer","#focoFab"].forEach(q=>{const el=document.querySelector(q); if(el) el.inert=abierta});
+  if(!abierta&&hojaAbierta&&hojaRuta===aquiRuta()){
+    const a=document.activeElement, f=hojaFoco&&(hojaFoco.isConnected?hojaFoco:hojaFoco.id&&document.getElementById(hojaFoco.id));
+    if(f&&(!a||a===document.body||sheet.contains(a))) f.focus({preventScroll:true})}
+  hojaAbierta=abierta;
+}
+new MutationObserver(()=>{clearTimeout(hojaPend); hojaPend=setTimeout(hojaEstado,0)}).observe(sheet,{attributes:true,attributeFilter:["hidden"]});
+/* quita lo que dejó un arrastre o una bajada */
+function hojaSuelta(){clearTimeout(hojaBaja); sheet.style.cssText=""; backdrop.style.cssText=""}
+/* cerrar con la mano (Cerrar, fondo, Escape o arrastre): baja y recién ahí se cierra */
+function hojaBajar(){
+  if(sheet.hidden) return; clearTimeout(hojaBaja);
+  if(quieto()){closeSheet();return}
+  sheet.style.animation="none"; sheet.style.transition="transform .18s ease-in,opacity .18s ease-in"; backdrop.style.transition="opacity .18s ease-in";
+  void sheet.offsetHeight;
+  sheet.style.transform="translateY(100%)"; sheet.style.opacity="0"; backdrop.style.opacity="0";
+  hojaBaja=setTimeout(closeSheet,180);
+}
+/* arrastrar desde la manija o el título: la hoja sigue al dedo; pasados 80 px se va, si no vuelve */
+[sheet.querySelector(".grab"),sheet.querySelector(".sheet-head")].forEach(z=>{
+  let y0=null, dy=0, id=null;
+  z.addEventListener("pointerdown",e=>{if(e.button>0||y0!==null||e.target.closest("button")) return;
+    y0=e.clientY; dy=0; id=e.pointerId; z.setPointerCapture(id); clearTimeout(hojaBaja);
+    sheet.style.animation="none"; sheet.style.transition=backdrop.style.transition="none"});
+  z.addEventListener("pointermove",e=>{if(y0===null||e.pointerId!==id) return;
+    const d=e.clientY-y0; dy=d>0?d:Math.max(-24,d/4);
+    sheet.style.transform=`translateY(${dy}px)`; backdrop.style.opacity=1-Math.max(0,dy)/(sheet.offsetHeight||1)*.8});
+  const fin=e=>{if(y0===null||e.pointerId!==id) return; y0=null;
+    if(e.type==="pointerup"&&dy>80){hojaBajar();return}
+    if(!quieto()){sheet.style.transition="transform .2s var(--ease)"; backdrop.style.transition="opacity .2s"}
+    sheet.style.transform=""; backdrop.style.opacity=""};
+  ["pointerup","pointercancel","lostpointercapture"].forEach(t=>z.addEventListener(t,fin));
+});
 
 /* ======================= páginas legales y datos ======================= */
 const CFG=Object.assign({contacto:"",supabaseUrl:"",supabaseKey:"",exigirCuenta:"todo",adManagerIzq:"",adManagerDer:"",adsenseCliente:"",adsenseSlotIzq:"",adsenseSlotDer:"",anunciosDemo:false,estadisticasCloudflare:""},window.PAES_CONFIG||{});
@@ -313,7 +410,7 @@ const DOCS=Object.assign(Object.create(null),{
   <p>Cloudflare conserva copias automáticas de seguridad de la base por hasta 30 días; lo que borras también desaparece de ellas al cumplirse ese plazo. Antes las cuentas estaban en Supabase, donde queda una copia de respaldo que borraremos a más tardar 30 días después del cambio.</p>`:""}
   <p>Como cualquier servicio en internet, ${CUENTAS_CF?"Cloudflare (que aloja el sitio y las cuentas) procesa":"Supabase y Cloudflare (que aloja el sitio) procesan"} datos técnicos de cada conexión (como la dirección IP) para entregar la página y protegerse de ataques, y ${CUENTAS_CF?"los conserva":"los conservan"} por un tiempo limitado según sus propias políticas. Nosotros no los guardamos en nuestra base de datos ni los usamos.</p>
   <h2>5. Qué se guarda en tu dispositivo</h2>
-  <p>Tu avance queda en el <b>almacenamiento local</b> de tu navegador: las alternativas que marcaste, lo que dibujaste en la pizarra, la última prueba que abriste y, si iniciaste sesión, tu sesión (que dura 30 días). Los puntajes que escribes en «¿Me alcanza?», la carrera de «Mi meta» y la racha del «Desafío diario», tu cola del «Repaso inteligente» (qué preguntas repasar y cuándo) y los resultados del «Mini-ensayo semanal» también quedan solo en tu navegador: nunca se envían a ningún servidor. Las tarjetas de racha y de resultado son imágenes que se arman en tu dispositivo, sin nombre ni datos personales, y no se suben a ningún lado. Si no tienes cuenta, nada de esto sale de tu dispositivo. Si tienes cuenta y aceptaste guardar tu avance, las respuestas, ensayos y puntajes también se copian a tu cuenta (la pizarra no). En computadores compartidos, al cerrar sesión puedes borrar el avance de ese equipo.</p>
+  <p>Tu avance queda en el <b>almacenamiento local</b> de tu navegador: las alternativas que marcaste, lo que dibujaste en la pizarra, la última prueba que abriste y, si iniciaste sesión, tu sesión (que dura 30 días). Los puntajes que escribes en «¿Me alcanza?», la carrera de «Mi meta» y la racha del «Desafío diario», tu cola del «Repaso inteligente» (qué preguntas repasar y cuándo) y los resultados del «Mini-ensayo semanal» también quedan solo en tu navegador: nunca se envían a ningún servidor. Las tarjetas de racha y de resultado son imágenes que se arman en tu dispositivo, sin nombre ni datos personales, y no se suben a ningún lado. Si no tienes cuenta, nada de esto sale de tu dispositivo. Si tienes cuenta y aceptaste guardar tu avance, las respuestas, ensayos y puntajes también se copian a tu cuenta (la pizarra no). En computadores compartidos, al cerrar sesión puedes borrar el avance de ese equipo. También recordamos en tu dispositivo dónde vas (el último tema, tramo y pregunta) y, si lo marcas, por qué fallaste una pregunta. No se envía a ningún servidor.</p>
   <div class="doc-box" id="dataBox"></div>
   <h2>6. Servicios de terceros${ADS_REAL?" y anuncios":""}</h2>
   <ul>${ADS_REAL?`<li><b>Anuncios de Google:</b> en pantallas grandes mostramos anuncios en los costados de la página. Nunca bloquean el contenido y no es obligatorio verlos. Para mostrarlos, medirlos y evitar fraudes, Google recibe tu dirección IP y datos de tu navegador y usa cookies. Pedimos a Google anuncios <b>no personalizados</b>, es decir, que no se basen en tu historial de navegación. Nosotros no recibimos de Google datos que te identifiquen. Más información en <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">cómo usa Google la información de los sitios que usan sus servicios</a>.</li>`:""}${STATS_ON?`<li><b>Estadísticas de visitas:</b> usamos Cloudflare Web Analytics para saber cuántas personas visitan el sitio, desde qué país y qué secciones se usan, siempre en forma agregada. No usa cookies, no guarda nada en tu dispositivo y no te sigue entre sitios. Ver la <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">política de privacidad de Cloudflare</a>.</li>`:""}<li><b>Fuentes tipográficas:</b> las letras vienen incluidas en el propio sitio, así que tu navegador no se conecta a Google Fonts ni a otros servidores para mostrarlas.</li><li><b>Enlaces externos:</b> las guías y pruebas oficiales están en sitios del DEMRE, del Ministerio de Educación y de otras instituciones, con sus propias políticas.</li></ul>
@@ -625,10 +722,8 @@ function renderGate(){
   if(!gateTabSet){gateTabSet=true; if(!store.get("paes:visto",false)) acctTab="signup"}
   document.getElementById("view").innerHTML=`<section class="gate">
     <div class="gate-intro">
-      <p class="hero-kicker">Gratis · PAES 2027</p>
-      <h1>Dale<em>PAES</em></h1>
-      <p class="hero-lead">${ACCOUNT_MODE==="todo"?"Crea tu cuenta gratis para empezar.":"Para practicar necesitas una cuenta gratis."} Solo te pedimos tu nombre, tu correo y una contraseña.</p>
-      <ul class="gate-list"><li><b>${PRUEBAS.length} pruebas:</b> Lectora, M1, M2, Biología, Física, Química e Historia</li><li><b>Preguntas</b> estilo PAES que se corrigen solas</li><li>Explicaciones con ejemplos, guías y pizarra para cada pregunta</li></ul>
+      <h1>${session?"Completa tu cuenta":"Crea tu cuenta gratis"}</h1>
+      <p>Así guardas tu avance. Solo nombre, correo y contraseña.</p>
     </div>
     <div class="gate-form" id="gateForm"></div>
   </section>`;
@@ -758,7 +853,7 @@ function refreshAfterSync(first){
   updateScore(); renderSide(curTemaId||"inicio");
 }
 /* Borra de este dispositivo solo el avance de estudio (no la sesión ni la pizarra). */
-function wipeStudyLocal(){localKeys().filter(k=>k==="m1v2:answers"||k.startsWith("m1v2:ens:")||k===HIST_KEY||k===TOMB_KEY||k===SYNC_KEY||k===RT_KEY||k===REP_K||k===SEM_K||k===CAUSA_K).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}}); _rep=null}
+function wipeStudyLocal(){localKeys().filter(k=>k==="m1v2:answers"||k.startsWith("m1v2:ens:")||k===HIST_KEY||k===TOMB_KEY||k===SYNC_KEY||k===RT_KEY||k===REP_K||k===SEM_K||k==="paes:aqui"||k==="paes:tramo"||k==="paes:causa").forEach(k=>{try{localStorage.removeItem(k)}catch(e){}}); _rep=null}
 function downloadMyData(){
   const data={sitio:SITE.name,descargado:new Date().toISOString().slice(0,10),
     cuenta:session?{correo:session.correo,nombre:session.nombre,usuario:session.usuario}:null,avance:collectLocal(),
@@ -1003,6 +1098,7 @@ function renderEnsayo(p,E,e,rev){
   const st=ensState(e);
   if(rev&&!st.done){navTo(ensHref(e));return}
   if(st.done&&!rev){renderEnsResult(p,E,e,st);return}
+  if(!rev&&!st.started&&!e.custom){ensFicha(p,E,e,st);return}   // sin empezar: primero la ficha, el reloj todavía no corre
   ensView={p,E,e,st,rev}; if(rev) st.cur=0; document.body.classList.toggle("exam",!rev);
   document.getElementById("crumb").textContent=`Ensayo ${e.n}${rev?" · revisión":""}`; document.title=`Ensayo ${e.n} · ${p.short}`;
   document.getElementById("view").innerHTML=`<div class="ens-top" id="ensTop"></div><div id="ensQ"></div>`;
@@ -1011,6 +1107,24 @@ function renderEnsayo(p,E,e,rev){
     let last=Date.now();
     ensTimer=setInterval(()=>{const now=Date.now();if(document.visibilityState==="visible") st.el+=(now-last)/1000; last=now; ensClock(); if(Math.round(st.el)%5===0) ensSave(e,st)},1000);
   }
+}
+function ensFicha(p,E,e,st){
+  ensView=null; const h=Math.floor(E.minutos/60), m=E.minutos%60;
+  document.getElementById("crumb").textContent=`Ensayo ${e.n}`; document.title=`Ensayo ${e.n} · ${p.short}`;
+  document.getElementById("view").innerHTML=`<section class="mn-ficha" aria-labelledby="fichaH">
+    <span class="mn-ficha-i" aria-hidden="true">${ICON.flag}</span>
+    <h1 id="fichaH" tabindex="-1">Ensayo ${e.n} · ${p.short}</h1>
+    <p class="mn-dato">${e.qs.length} preguntas · ${[h?`${h} h`:"",m?`${m} min`:""].filter(Boolean).join(" ")}</p>
+    <p>El reloj parte cuando toques Partir. Si sales del ensayo, se detiene y tus respuestas quedan guardadas.</p>
+    <a class="mn-corto" href="${L("semanal")}">¿Tienes poco rato? Haz el mini-ensayo de 10 preguntas</a>
+    <button class="btn primary wide" type="button" id="ensPartir">Partir</button>
+    <button class="btn wide" type="button" id="ensLuego">Ahora no</button>
+  </section>`;
+  document.getElementById("ensPartir").onclick=()=>{ensSave(e,st); renderEnsayo(p,E,e,false); window.scrollTo(0,0)};
+  document.getElementById("ensLuego").onclick=()=>nav(`${p.id}-ensayos`,true);
+  appbar([{icon:"home",label:"Inicio",href:homeHref(p)}]);
+  updateScore();
+  document.getElementById("fichaH").focus({preventScroll:true});
 }
 function ensClock(){
   const v=ensView; if(!v) return; const el=document.getElementById("ensClock"); if(!el) return;
@@ -1154,20 +1268,18 @@ function renderEnsResult(p,E,e,st){
 }
 
 /* ======================= navegación ======================= */
-/* Selector de prueba: píldora grande (ícono + nombre), flechas ‹ › (en PC) y una fila de óvalos, uno por prueba.
-   En celular se desliza con el dedo sobre la píldora (bindPP). */
+/* Selector de prueba: píldora (abre el mapa de temas) y flechas ‹ › en PC. En celular se desliza sobre la píldora. */
 function ppSel(p,extra){
   const k=PRUEBAS.indexOf(p), n=PRUEBAS.length, prev=PRUEBAS[(k-1+n)%n], next=PRUEBAS[(k+1)%n];
   return `<div class="pp2${extra?" "+extra:""}" data-pp style="--pc:${P_COL[p.id]||"#3d7bff"}">
     <div class="pp2-main">
       <a class="pp2-arr" href="${homeHref(prev)}" aria-label="Prueba anterior: ${prev.name}" title="${prev.name}">‹</a>
-      <a class="pp2-cur" href="${homeHref(p)}" aria-current="page" title="${p.name}"><span class="pp2-ic" aria-hidden="true">${P_IC[p.id]||ICON.book}</span><span class="pp2-txt"><b>${p.short}</b><small>${esc(p.tipo||p.name)}</small></span></a>
+      <button type="button" class="pp2-cur" data-temas="${p.id}" aria-haspopup="dialog" aria-label="${p.name}: ver temas y cambiar de prueba" title="Temas y pruebas"><span class="pp2-ic" aria-hidden="true">${P_IC[p.id]||ICON.book}</span><span class="pp2-txt"><b>${p.short}</b><small>${esc(p.tipo||p.name)}</small></span><svg class="pp2-v" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
       <a class="pp2-arr" href="${homeHref(next)}" aria-label="Prueba siguiente: ${next.name}" title="${next.name}">›</a>
     </div>
-    <nav class="pp2-row" aria-label="Cambiar de prueba">${PRUEBAS.map(x=>`<a class="pp2-dot${x===p?" on":""}" style="--dc:${P_COL[x.id]||"#3d7bff"}" href="${homeHref(x)}" title="${x.name}" aria-label="${x.name}"${x===p?' aria-current="page"':""}></a>`).join("")}</nav>
-    <small class="pp2-hint">Desliza para cambiar de prueba</small>
   </div>`;
 }
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-temas]"); if(b) openSheet("temas",b.dataset.temas)});
 /* Deslizar con el dedo: a la izquierda = siguiente prueba, a la derecha = anterior */
 document.addEventListener("touchstart",e=>{const pp=e.target.closest&&e.target.closest("[data-pp]"); if(!pp||e.touches.length!==1) return;
   pp._t={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
@@ -1185,14 +1297,14 @@ function renderSide(cur,tab){
     const col=ejeColor(p,e.id);
     lista+=`<h4 class="tl-h"><i style="background:${col}"></i>${e.name}</h4>`;
     ts.forEach(t=>{const r=temaProgress(p,t), pc=r.n?Math.round(r.ok/r.n*100):0, done=r.ok===r.n;
-      lista+=`<a href="${temaHref(p,t,"t")}" class="tl${cur===t.id?" on":""}${done?" done":""}" style="--c:${col}" aria-label="${t.n}. ${t.name}: ${r.ok} de ${r.n} correctas">
-        <span class="tl-n">${done?"✓":t.n}</span><span class="tl-name">${t.name}<span class="tl-bar"><i style="width:${pc}%"></i></span></span><small>${r.ok}/${r.n}</small></a>`});
+      lista+=`<a href="${temaHref(p,t,"t")}" class="tl${cur===t.id?" on":""}${done?" done":""}" style="--c:${col}" aria-label="${t.n}. ${t.name}: ${pc}% logrado">
+        <span class="tl-n">${done?"✓":t.n}</span><span class="tl-name">${t.name}<span class="tl-bar"><i style="width:${pc}%"></i></span></span>${done?"":`<small>${pc}%</small>`}</a>`});
   });
   if(tNow){
     const r=temaProgress(p,tNow), pc=r.n?Math.round(r.ok/r.n*100):0, col=ejeColor(p,tNow.eje), k=p.temas.indexOf(tNow), ant=p.temas[k-1], sig=p.temas[k+1];
     h=`<a class="side-back" href="${homeHref(p)}">${ICON.left||"‹"}<span>Volver a ${p.short}</span></a>
     <div class="side-now" style="--c:${col}"><small>Tema ${tNow.n} de ${p.temas.length}</small><b>${tNow.name}</b>
-      <span class="tl-bar"><i style="width:${pc}%"></i></span><span class="sn-meta">${r.ok} de ${r.n} correctas</span>
+      <span class="tl-bar"><i style="width:${pc}%"></i></span><span class="sn-meta">Llevas ${pc}%</span>
       <nav class="sn-tabs" aria-label="Partes del tema"><a href="${temaHref(p,tNow,"t")}"${tab==="aprende"?' class="on" aria-current="page"':""}>Aprende</a><a href="${temaHref(p,tNow,"p")}"${tab==="practica"?' class="on" aria-current="page"':""}>Practica</a></nav>
       ${tab==="aprende"?`<ol class="sn-parts">${tNow.partes.map((x,i)=>`<li><button type="button" data-goto="parte-${i+1}"><span>${i+1}</span>${x.t}</button></li>`).join("")}</ol>`:""}
       <div class="sn-step">${ant?`<a href="${temaHref(p,ant,"t")}" title="${ant.name}">‹ Anterior</a>`:"<span></span>"}${sig?`<a href="${temaHref(p,sig,"t")}" title="${sig.name}">Siguiente ›</a>`:""}</div></div>
@@ -1211,11 +1323,27 @@ function updateScore(){
   const r=pruebaProgress(CUR), tbs=document.getElementById("tbStreak");
   if(tbs){const a=actividad().racha; tbs.hidden=false; tbs.className="tb-streak"+(a?"":" off"); tbs.innerHTML=`<i aria-hidden="true">${ICON.flame}</i>${a}`; tbs.setAttribute("aria-label",a?`Racha: ${a} ${a===1?"día":"días"} estudiando. Toca para compartir tu tarjeta`:"Sin racha todavía: responde una pregunta hoy")}
   repBadge();
-  document.getElementById("score").innerHTML=`${ring(r.ok,r.n,26)}<span><b>${r.ok}</b><span class="long"> correctas</span> / ${r.n}</span>`;
+  document.getElementById("score").innerHTML=`${ring(r.ok,r.n,26)}<span><b>${r.n?Math.round(r.ok/r.n*100):0}%</b><span class="long"> logrado</span></span>`;
   renderRail();
 }
 function continueTarget(p){return p.priority.find(t=>temaProgress(p,t).done<t.qs.length)||p.priority.find(t=>temaProgress(p,t).ok<t.qs.length)||null}
+/* Dónde vas: un solo lugar, guardado solo en este dispositivo ("paes:aqui"). Lo anotan la lección (tab "t") y la práctica (tab "p"). */
+function aquiSet({pid,tid,tab,parte,q}){
+  const P=typeof pid==="string"&&PBY[pid], t=P&&P.temas.find(x=>x.id===tid); if(!t||(tab!=="t"&&tab!=="p")) return;
+  const a=aquiGet(), igual=a&&a.pid===pid&&a.tid===tid;
+  store.set("paes:aqui",{v:1,pid,tid,tab,parte:parte==null&&igual?a.parte:parte,q:q==null&&igual?a.q:q,t:Date.now()});
+}
+function aquiGet(){
+  const a=store.get("paes:aqui",null); if(!a||typeof a!=="object"||a.v!==1||typeof a.pid!=="string") return null;
+  const P=PBY[a.pid], t=P&&P.temas.find(x=>x.id===a.tid); if(!t||(a.tab!=="t"&&a.tab!=="p")) return null;
+  return {pid:a.pid,tid:a.tid,tab:a.tab,parte:Number.isInteger(a.parte)&&a.parte>=1&&a.parte<=30?a.parte:null,
+    q:Number.isInteger(a.q)&&a.q>=0&&a.q<t.qs.length?a.q:null,t:Number.isFinite(a.t)&&a.t>0?a.t:0};
+}
 function appbar(items){
+  /* "Más" reemplaza a "Prueba(s)" en todas las pantallas; la práctica y el examen quedan igual */
+  items=items.filter(it=>it.id!=="abPrueba").map(it=>it.id==="abTemas"?{...it,icon:"tent"}:it);
+  if(!items.some(it=>it.id==="abBoard"||it.id==="abGrid")){const k=items.findIndex(it=>it.primary);
+    items.splice(k<0?items.length:k,0,{icon:"list",label:"Más",id:"abMas",onclick:()=>openSheet("mas")})}
   document.getElementById("appbar").innerHTML=items.map(it=>{
     const cls=`ab${it.on?" on":""}${it.primary?" primary":""}${it.chalk?" chalk":""}`;
     return it.href?`<a class="${cls}" href="${it.href}">${ICON[it.icon]}<span>${it.label}</span></a>`
@@ -1401,7 +1529,7 @@ async function compartir(texto,btn){
    Usa el mismo cálculo de Mi meta (metaCalc). Los puntajes se guardan SOLO en este dispositivo ("paes:alcanza"). */
 const ALC_K="paes:alcanza", ALC_CERCA=25, ALC_PASO=40;
 const ALC_F=[["nem","NEM","ej. 750",0],["rk","Ranking","ej. 800",0],["cl","Lectora (CL)","ej. 700",0],["m1","Matemática 1 (M1)","ej. 650",0],
-  ["m2","Matemática 2 (M2)","ej. 600",1],["his","Historia","ej. 650",1],["cien","Ciencias","ej. 600",1]];
+  ["m2","Matemática 2 (M2)","ej. 600","opcional"],["his","Historia","ej. 650","una de las dos"],["cien","Ciencias","ej. 600","una de las dos"]];
 const ALC_PB={cl:"cl",m1:"m1",m2:"m2",his:"his",bio:"cien",fis:"cien",qui:"cien"};
 const ALC_NOM={cl:"Lectora",m1:"M1",m2:"M2",his:"Historia",cien:"Ciencias"};
 const ALC_FILTROS=[["cerca","Alcanzables"],["alcanza","Te alcanza"],["justo","Justo"],["falta","Te falta"],["todas","Todas"]];
@@ -1455,8 +1583,8 @@ function renderAlcanza(){
     <p class="sub">Escribe tus puntajes y mira en qué carreras tu ponderado supera, o queda cerca, del último puntaje de corte. Sin cuenta y sin pagar.</p>
     <details class="alc-det" id="alcDet"${alcListo(s)?"":" open"}><summary><span id="alcRes">${alcResumen(s)}</span><em>Cambiar</em></summary>
     <form class="meta-form alc-form" id="alcForm" autocomplete="off" novalidate>
-      <div class="alc-campos">${ALC_F.map(f=>`<label>${f[1]}${f[3]?` <small>(opcional)</small>`:""}<input id="a_${f[0]}" data-k="${f[0]}" type="number" inputmode="numeric" min="100" max="1000" placeholder="${f[2]}" value="${s[f[0]]||""}" aria-describedby="e_${f[0]}"><span class="alc-err" id="e_${f[0]}" role="alert"></span></label>`).join("")}</div>
-      <p class="meta-note">Con M2, Historia y Ciencias ves más carreras; sin ellas aparecen solo las que no las piden. Si una carrera acepta Historia o Ciencias, cuenta la mejor.</p>
+      <div class="alc-campos">${ALC_F.map(f=>`<label>${f[1]}${f[3]?` <small>(${f[3]})</small>`:""}<input id="a_${f[0]}" data-k="${f[0]}" type="number" inputmode="numeric" min="100" max="1000" placeholder="${f[2]}" value="${s[f[0]]||""}" aria-describedby="e_${f[0]}"><span class="alc-err" id="e_${f[0]}" role="alert"></span></label>`).join("")}</div>
+      <p class="meta-note">Las carreras piden además Historia o Ciencias (si aceptan las dos, cuenta la mejor). Con M2 ves más.</p>
       <div class="alc-acts"><button class="btn" type="button" id="alcBorrar">Borrar mis puntajes</button></div>
     </form>
     </details>
@@ -1480,44 +1608,61 @@ function renderAlcanza(){
   loadCarreras().then(()=>{if(curH()==="me-alcanza") drawAlcLista()})
     .catch(()=>{const o=document.getElementById("alcOut"); if(o&&curH()==="me-alcanza") o.innerHTML=`<p>No pude cargar la lista de carreras. Revisa tu conexión y vuelve a intentarlo.</p>`});
 }
+/* Los controles (buscador, selectores, chips) se arman una sola vez. Al cambiar un puntaje solo se actualizan
+   los números y la lista: así el primer toque después de escribir no se pierde. */
+let alcPintado="";
 function drawAlcLista(){
   const out=document.getElementById("alcOut"); if(!out) return;
   const s=alcGet();
-  if(!alcListo(s)){out.innerHTML=`<div class="alc-vacio"><b>Escribe tus puntajes para ver tus carreras</b><p>Necesito tu NEM, Ranking, Lectora y M1. M2, Historia y Ciencias son opcionales.</p><button class="btn primary" type="button" id="alcIr">Escribir mis puntajes</button></div>`;
+  if(!alcListo(s)){
+    if(out.querySelector("#alcIr")) return;
+    out.innerHTML=`<div class="alc-vacio"><b>Escribe tus puntajes para ver tus carreras</b><p>Necesito tu NEM, Ranking, Lectora y M1. Después, Historia o Ciencias.</p><button class="btn primary" type="button" id="alcIr">Escribir mis puntajes</button></div>`;
     document.getElementById("alcIr").onclick=()=>{document.getElementById("alcDet").open=true; const i=ALC_F.map(f=>document.getElementById("a_"+f[0])).find(x=>x&&!x.value)||document.getElementById("a_nem"); i.focus()}; return}
-  const res=alcResultados(s), q=normTxt(alcUi.q).trim();
-  const base=res.filter(x=>(alcUi.u<0||x.c.u===alcUi.u)&&(!q||x.txt.includes(q)));
+  if(!out.querySelector("#alcLista")) alcArmar(out);
+  alcPintar(out,s);
+}
+function alcArmar(out){
+  alcPintado="";
+  const opsU=CARR.u.map((u,i)=>[u,i]).sort((a,b)=>a[0].localeCompare(b[0],"es")).map(([u,i])=>`<option value="${i}"${i===alcUi.u?" selected":""}>${esc(u)}</option>`).join("");
+  out.innerHTML=`<div class="alc-filtros">
+      <label>Universidad<select id="alcU"><option value="-1">Todas las universidades</option>${opsU}</select></label>
+      <label>Buscar carrera<input id="alcQ" type="search" placeholder="ej. Medicina, Ingeniería…" value="${esc(alcUi.q)}" autocomplete="off"></label>
+      <label>Ordenar por<select id="alcO"><option value="margen"${alcUi.orden==="margen"?" selected":""}>Más margen primero</option><option value="menor"${alcUi.orden==="menor"?" selected":""}>Menos margen primero</option><option value="nombre"${alcUi.orden==="nombre"?" selected":""}>Nombre (A a Z)</option></select></label>
+    </div>
+    <div class="alc-chips" role="group" aria-label="Qué carreras mostrar">${ALC_FILTROS.map(f=>`<button type="button" class="alc-chip" data-f="${f[0]}" aria-pressed="false">${f[1]} <b>0</b></button>`).join("")}</div>
+    <div id="alcLista"></div>
+    <p class="alc-leyenda">El <b>margen</b> es tu ponderado menos el corte. <b>Te alcanza</b>: 10 puntos o más sobre el corte. <b>Justo</b>: entre 0 y 10 sobre el corte. <b>Te falta</b>: estás bajo el corte (en «Alcanzables» salen las que te faltan hasta ${ALC_CERCA}).</p>
+    <div class="alc-share"><button class="btn primary" type="button" id="alcShare">Compartir ¿Me alcanza?</button><small>Se comparte solo un texto con el enlace, sin tus puntajes.</small></div>
+    <p class="alc-nota">Mi meta guarda tu carrera y te arma un plan diario; pide una cuenta gratis.</p>`;
+  const sel=id=>document.getElementById(id), desdeArriba=()=>{alcUi.n=ALC_PASO;drawAlcLista()};
+  sel("alcU").onchange=e=>{alcUi.u=Number(e.target.value);desdeArriba()};
+  sel("alcO").onchange=e=>{alcUi.orden=e.target.value;drawAlcLista()};
+  let t2=0; sel("alcQ").oninput=e=>{alcUi.q=e.target.value;clearTimeout(t2);t2=setTimeout(desdeArriba,200)};
+  out.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{alcUi.f=b.dataset.f;desdeArriba()});
+  sel("alcLista").onclick=e=>{
+    if(e.target.closest("#alcMas")){alcUi.n+=ALC_PASO;drawAlcLista();const m=sel("alcMas");if(m) m.focus();return}
+    if(e.target.closest("#alcPuntaje")){sel("alcDet").open=true;sel("a_cien").focus();return}
+    const b=e.target.closest("[data-llevar]"); if(!b) return;
+    const s=alcGet(), m=metaGet(); m.cod=b.dataset.llevar; m.nem=s.nem; m.rk=s.rk; m.corte=null; metaSet(m); metaFiltro=null; nav("meta")};
+  sel("alcShare").onclick=e=>compartir("🎓 Descubre a qué carreras te alcanza con ¿Me alcanza? de DalePAES (gratis y sin cuenta) · dalepaes.online/me-alcanza",e.currentTarget);
+}
+function alcPintar(out,s){
+  const q=normTxt(alcUi.q).trim(), firma=JSON.stringify([s,alcUi.u,q,alcUi.orden,alcUi.f,alcUi.n]);
+  if(firma===alcPintado) return; alcPintado=firma;
+  const res=alcResultados(s), base=res.filter(x=>(alcUi.u<0||x.c.u===alcUi.u)&&(!q||x.txt.includes(q)));
   const cuenta={}; ALC_FILTROS.forEach(f=>cuenta[f[0]]=base.filter(x=>alcPasa(x,f[0])).length);
+  out.querySelectorAll("[data-f]").forEach(b=>{const on=b.dataset.f===alcUi.f; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); b.querySelector("b").textContent=cuenta[b.dataset.f]});
   const lista=base.filter(x=>alcPasa(x,alcUi.f));
   const nom=(a,b)=>a.c.nombre.localeCompare(b.c.nombre,"es")||a.c.sede.localeCompare(b.c.sede,"es");
   lista.sort(alcUi.orden==="nombre"?nom:(a,b)=>{
     const x=a.margen,y=b.margen; if(x===undefined||y===undefined) return x===y?nom(a,b):x===undefined?1:-1;
     return (alcUi.orden==="menor"?x-y:y-x)||nom(a,b)});
-  const opsU=CARR.u.map((u,i)=>[u,i]).sort((a,b)=>a[0].localeCompare(b[0],"es")).map(([u,i])=>`<option value="${i}"${i===alcUi.u?" selected":""}>${esc(u)}</option>`).join("");
-  const prom=Math.round((s.cl+s.m1)/2), tieneFoco=document.activeElement&&document.activeElement.id;
-  out.innerHTML=`${prom<458?`<p class="meta-warn">Ojo: el promedio entre Lectora y M1 (${prom}) está bajo 458, el mínimo que piden casi todas las carreras para postular.</p>`:""}
-    <div class="alc-filtros">
-      <label>Universidad<select id="alcU"><option value="-1">Todas las universidades</option>${opsU}</select></label>
-      <label>Buscar carrera<input id="alcQ" type="search" placeholder="ej. Medicina, Ingeniería…" value="${esc(alcUi.q)}" autocomplete="off"></label>
-      <label>Ordenar por<select id="alcO"><option value="margen"${alcUi.orden==="margen"?" selected":""}>Más margen primero</option><option value="menor"${alcUi.orden==="menor"?" selected":""}>Menos margen primero</option><option value="nombre"${alcUi.orden==="nombre"?" selected":""}>Nombre (A a Z)</option></select></label>
-    </div>
-    <div class="alc-chips" role="group" aria-label="Qué carreras mostrar">${ALC_FILTROS.map(f=>`<button type="button" class="alc-chip${alcUi.f===f[0]?" on":""}" data-f="${f[0]}" aria-pressed="${alcUi.f===f[0]}">${f[1]} <b>${cuenta[f[0]]}</b></button>`).join("")}</div>
+  const prom=Math.round((s.cl+s.m1)/2), sinElec=!s.his&&!s.cien&&!cuenta.cerca;
+  document.getElementById("alcLista").innerHTML=`${prom<458?`<p class="meta-warn">Ojo: el promedio entre Lectora y M1 (${prom}) está bajo 458, el mínimo que piden casi todas las carreras para postular.</p>`:""}
+    ${sinElec?`<div class="alc-vacio mn-falta" role="status"><p>Las carreras piden además Historia o Ciencias. Agrega al menos una para ver tus resultados.</p><button class="btn primary" type="button" id="alcPuntaje">Agregar puntaje</button></div>`:""}
     ${lista.length?`<ul class="alc-lista">${lista.slice(0,alcUi.n).map(alcFila).join("")}</ul>
       <p class="alc-pie" role="status">Mostrando ${Math.min(alcUi.n,lista.length)} de ${lista.length}${lista.length>alcUi.n?` <button class="btn" type="button" id="alcMas">Mostrar más</button>`:""}</p>`
-      :`<div class="alc-vacio"><b>No hay carreras con estos filtros</b><p>Prueba con «Todas» o cambia la universidad o la búsqueda.</p></div>`}
-    <p class="alc-leyenda">El <b>margen</b> es tu ponderado menos el corte. <b>Te alcanza</b>: 10 puntos o más sobre el corte. <b>Justo</b>: entre 0 y 10 sobre el corte. <b>Te falta</b>: estás bajo el corte (en «Alcanzables» salen las que te faltan hasta ${ALC_CERCA}).</p>
-    <div class="alc-share"><button class="btn primary" type="button" id="alcShare">Compartir ¿Me alcanza?</button><small>Se comparte solo un texto con el enlace, sin tus puntajes.</small></div>
-    <p class="alc-nota">Mi meta guarda tu carrera y te arma un plan diario; pide una cuenta gratis.</p>`;
-  const sel=id=>document.getElementById(id);
-  sel("alcU").onchange=e=>{alcUi.u=Number(e.target.value);alcUi.n=ALC_PASO;drawAlcLista()};
-  sel("alcO").onchange=e=>{alcUi.orden=e.target.value;drawAlcLista()};
-  let t2=0; sel("alcQ").oninput=e=>{alcUi.q=e.target.value;alcUi.n=ALC_PASO;clearTimeout(t2);t2=setTimeout(()=>{drawAlcLista();const i=sel("alcQ");if(i){i.focus();const l=i.value.length;i.setSelectionRange(l,l)}},200)};
-  out.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{alcUi.f=b.dataset.f;alcUi.n=ALC_PASO;drawAlcLista();const n=out.querySelector(`[data-f="${alcUi.f}"]`);if(n) n.focus()});
-  const mas=sel("alcMas"); if(mas) mas.onclick=()=>{alcUi.n+=ALC_PASO;drawAlcLista();const m=sel("alcMas");if(m) m.focus()};
-  out.querySelectorAll("[data-llevar]").forEach(b=>b.onclick=()=>{
-    const m=metaGet(); m.cod=b.dataset.llevar; m.nem=s.nem; m.rk=s.rk; m.corte=null; metaSet(m); metaFiltro=null; nav("meta")});
-  sel("alcShare").onclick=e=>compartir("🎓 Descubre a qué carreras te alcanza con ¿Me alcanza? de DalePAES (gratis y sin cuenta) · dalepaes.online/me-alcanza",e.currentTarget);
-  if(tieneFoco==="alcQ"){const i=sel("alcQ");if(i) i.focus()}
+      :sinElec?"":`<div class="alc-vacio"><b>No hay carreras con estos filtros</b><p>Prueba con «Todas» o cambia la universidad o la búsqueda.</p></div>`}`;
 }
 /* ======================= Desafío diario (ruta /desafio) =======================
    1 pregunta al día, la misma para todos: se elige con la fecha de Chile desde el banco de preguntas (sin servidor).
@@ -2281,7 +2426,16 @@ window.addEventListener("hashchange",()=>{
   nav(legacyH(h),true);
 });
 document.getElementById("brand").href=L("");   // el logo lleva a la portada
-window.addEventListener("popstate",()=>{if(PATHS&&location.pathname!==routedPath) route()});   // si solo cambió el #, es un salto dentro de la página
+window.addEventListener("popstate",()=>{
+  if(!PATHS) return;
+  setTimeout(()=>{if(!conHoja()) history.scrollRestoration="auto"},0);
+  if(hojaVolviendo){hojaVolviendo=false; setTimeout(()=>{if(!sheet.hidden) hojaEstado()},0)}   // volvió sola al cerrar la hoja
+  else if(!sheet.hidden) closeSheet();   // botón Atrás con una hoja abierta: solo la cierra
+  else if(conHoja()) history.replaceState(null,"",location.href);   // "adelante" hacia una hoja ya cerrada
+  if(location.pathname===routedPath) return;   // si solo cambió el #, es un salto dentro de la página
+  route();
+  const y=history.state&&history.state.y; if(y) window.scrollTo(0,y);
+});
 document.addEventListener("click",e=>{
   if(!PATHS||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
   const a=e.target.closest&&e.target.closest("a[href]"); if(!a||a.target||a.hasAttribute("download")) return;
@@ -2797,8 +2951,8 @@ function rsAvance(p,full){
   const r=pruebaProgress(p), pct=r.n?Math.round(r.ok/r.n*100):0;
   const ejes=full?p.ejes.map(e=>{let ok=0,n=0;p.temas.filter(t=>t.eje===e.id).forEach(t=>{const x=temaProgress(p,t);ok+=x.ok;n+=x.n});return {e,ok,n}}).filter(x=>x.n):[];
   return `<div class="rs-card"><h4>Tu avance en ${p.short}</h4>
-    <div class="rs-big">${ring(r.ok,r.n,52)}<p><b>${pct}%</b><small>${r.ok} de ${r.n} correctas<br>${r.done} respondidas</small></p></div>
-    ${ejes.length?`<div class="rs-ejes">${ejes.map(x=>`<div class="rs-eje"><span>${x.e.name}</span><i><b style="width:${(x.ok/x.n*100).toFixed(0)}%;background:${ejeColor(p,x.e.id)}"></b></i><em>${x.ok}/${x.n}</em></div>`).join("")}</div>`:""}
+    <div class="rs-big">${ring(r.ok,r.n,52)}<p><b>${pct}%</b><small>logrado<br>${r.done} respondidas</small></p></div>
+    ${ejes.length?`<div class="rs-ejes">${ejes.map(x=>`<div class="rs-eje"><span>${x.e.name}</span><i><b style="width:${(x.ok/x.n*100).toFixed(0)}%;background:${ejeColor(p,x.e.id)}"></b></i><em>${Math.round(x.ok/x.n*100)}%</em></div>`).join("")}</div>`:""}
   </div>`;
 }
 function rsRitmo(){
@@ -3323,9 +3477,9 @@ window.addEventListener("resize",()=>requestAnimationFrame(fitSticky));
 function showWelcome(){
   let seen=false; try{seen=sessionStorage.getItem("paes:bienvenida")==="1"}catch(e){}
   const h=curH();
-  if(seen||document.body.classList.contains("gated")||document.body.classList.contains("landing")||DOCS[h]||/^ens-/.test(h)) return;
+  if(seen||session||document.body.classList.contains("gated")||document.body.classList.contains("landing")||DOCS[h]||/^ens-/.test(h)) return;
   try{sessionStorage.setItem("paes:bienvenida","1")}catch(e){}
-  const d=daysLeft(), invitar=accountsOn()&&!session;
+  const d=daysLeft(), invitar=accountsOn();
   if(d<=0&&!invitar) return;
   const w=document.createElement("div"); w.className="welcome"; w.setAttribute("role","dialog"); w.setAttribute("aria-modal","true"); w.setAttribute("aria-labelledby","wTitle");
   w.innerHTML=`<div class="welcome-box">

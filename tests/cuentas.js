@@ -60,7 +60,7 @@ const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'
   await A.click('#qbox .opt >> nth=0'); await A.click('#qNextIn'); await A.click('#qbox .opt >> nth=1');
   const answersA=await ls(A,'m1v2:answers');
   // un ensayo terminado (queda en el historial)
-  await A.evaluate(()=>{location.hash='#ens-his-1'}); await A.waitForSelector('#ensQ .opt');
+  await A.evaluate(()=>{location.hash='#ens-his-1'}); await A.click('#ensPartir'); await A.waitForSelector('#ensQ .opt');
   await A.click('#ensQ .opt >> nth=0'); await A.click('#ensEnd'); await A.click('#endYes');
   await A.waitForSelector('.ens-res'); await sync(A);
   let r=await row();
