@@ -3158,9 +3158,10 @@ function dealUnique(pool,nEns,n){
 }
 /* Erratas: si solo se corrige la redacción de una pregunta publicada, la huella sigue usando el texto anterior
    para no borrar el avance guardado (bio:mitosis:1 está en los ensayos bio-2, fis-1 y qui-1). */
-const qsHash=qs=>{let h=2166136261;qs.forEach(q=>{const s=String(q.p).replace("sin poder separar sus cromosomas?","sin poder alinear sus cromosomas?")
+const textoViejo=q=>String(q.p0||q.p)   /* p0: enunciado publicado antes de una corrección de redacción */
   /* antes los coeficientes de las ecuaciones salían como subíndices ("₂ Na"): la huella sigue usando ese texto */
-  .replace(/(Según la ecuación balanceada )([^,]+)/,(m,a,eq)=>a+eq.replace(/(^| )(\d+)(?= )/g,(n,sp,d)=>sp+[...d].map(x=>"₀₁₂₃₄₅₆₇₈₉"[x]).join("")));for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}});return (h>>>0).toString(36)};
+  .replace(/(Según la ecuación balanceada )([^,]+)/,(m,a,eq)=>a+eq.replace(/(^| )(\d+)(?= )/g,(n,sp,d)=>sp+[...d].map(x=>"₀₁₂₃₄₅₆₇₈₉"[x]).join("")));
+const qsHash=qs=>{let h=2166136261;qs.forEach(q=>{const s=textoViejo(q).replace("sin poder separar sus cromosomas?","sin poder alinear sus cromosomas?");for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}});return (h>>>0).toString(36)};
 /* M1 también lleva huella: los ensayos se remodelaron al estilo PAES y el avance de la versión anterior no se mezcla */
 if(ENS.m1) ENS.m1.ensayos.forEach(e=>{e.h=qsHash(e.qs);e.legacyChanged=true});
 function bankEnsayos(id,spec,nEns,minutos,groups,unique){
@@ -3192,7 +3193,9 @@ if(PBY.bio&&PBY.fis&&PBY.qui){
 if(PBY.his){
   ENS.his=bankEnsayos("his",[{pid:"his",g:"HIS",n:65,mix:true}],5,120,PBY.his.ejes.map(e=>({id:e.id,name:e.name})),true);
   const ejeDe={}; PBY.his.temas.forEach(t=>ejeDe[t.id]=t.eje);
-  ENS.his.ensayos.forEach(e=>{e.qs=e.qs.map(q=>Object.assign({},q,{g:ejeDe[q.t]||"K"}));
+  /* redacción: "antes de el golpe" y "Constitución de 1833 (1833)"; p0 guarda el texto anterior para las huellas */
+  const erratas=x=>String(x||"").replace(/(<\/b>) de el (?=[a-zñ])/g,"$1 del ").replace(/ de (\d{4}) \(\1\)/g," de $1");
+  ENS.his.ensayos.forEach(e=>{e.qs=e.qs.map(q=>Object.assign({},q,{p:erratas(q.p),p0:q.p,ex:erratas(q.ex),g:ejeDe[q.t]||"K"}));
     const ord=PBY.his.ejes.map(x=>x.id); e.qs.sort((a,b)=>ord.indexOf(a.g)-ord.indexOf(b.g))});
 }
 const corIdx=q=>q.c||0;
@@ -3969,7 +3972,7 @@ const isoDia=n=>new Date(n*864e5).toISOString().slice(0,10);
 ICON.rep='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 12a8 8 0 0 1-14 5.3L4 15M20 4v5h-5M4 20v-5h5"/></svg>';
 const REP_K="paes:repaso", REP_INT=[1,3,7,14], REP_MAX=10, REP_TOPE=4000, REP_KEY=/^[a-z0-9.:#\-_]{1,64}$/;
 const repHoy=()=>diaNum(hoyCL());
-const repHash=q=>hash(String(q.p).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim()).toString(36).slice(0,8);
+const repHash=q=>hash(textoViejo(q).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim()).toString(36).slice(0,8);
 let _rep=null;
 /* Cola: q[clave]=[nivel 0..3 (4 = dominada), día en que toca (número de día), huella, día del último repaso]; a[día]=respuestas de repaso de ese día */
 function repGet(){
