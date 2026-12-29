@@ -351,10 +351,10 @@ main{min-width:0}
 /* pizarra flotante: pizarra verde con marco de madera y repisa; se mueve desde el marco de arriba y se agranda desde la esquina */
 .drawer{position:fixed;z-index:38;left:12px;top:80px;width:360px;height:400px;display:flex;flex-direction:column;padding:0 11px;background-color:#8a5a2b}
 .drawer.dragging{opacity:.95}
-.pz-bar{display:flex;align-items:center;gap:2px;height:40px;padding:0 0 0 2px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;flex:none}
+.pz-bar{display:flex;align-items:center;gap:2px;height:44px;padding:0 0 0 2px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;flex:none}
 .drawer.dragging .pz-bar{cursor:grabbing}
 .grip{flex:1;height:22px;min-width:20px}
-.pz-btn{height:34px;min-width:34px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:8px;border:0;background:transparent;color:#fbeed6;padding:0 6px;cursor:pointer;font-weight:700;font-size:.8rem;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.pz-btn{height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:8px;border:0;background:transparent;color:#fbeed6;padding:0 6px;cursor:pointer;font-weight:700;font-size:.8rem;text-shadow:0 1px 0 rgba(0,0,0,.3)}
 .pz-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 0 rgba(0,0,0,.35))}
 .pz-btn:hover{background:rgba(0,0,0,.14)}
 .pz-btn:disabled{opacity:.35;cursor:default}
@@ -394,7 +394,7 @@ main{min-width:0}
 .acct-form small{color:var(--ink-soft);font-size:.82rem;margin-top:-4px}
 .acct-form .pw{display:flex;gap:6px}
 .acct-form .pw .btn{min-height:46px;flex:none}
-.acct-form .chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:.88rem;line-height:1.4}
+.acct-form .chk{display:flex;gap:10px;align-items:flex-start;min-height:44px;font-weight:400;font-size:.88rem;line-height:1.4}
 .acct-form .chk input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--ink)}
 .acct-form .chk a{color:var(--accent);font-weight:700}
 .form-err{color:var(--red);font-weight:700;font-size:.88rem;min-height:1.2em;margin:0}
@@ -1033,6 +1033,7 @@ body.landing .tb-nav{gap:2px}
 .dq-badge{background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:.78rem;padding:4px 11px}
 .dq-n{font-size:.8rem}
 .dq-p{font-weight:600}
+.dq-p .texto{font-weight:400}   /* el texto de lectura no va en negrita */
 .dq-hint{font-size:.84rem;color:var(--ink-faint)}
 /* ======================= INICIO DE CADA PRUEBA ======================= */
 @media (min-width:1000px){
@@ -1679,6 +1680,8 @@ body.exam .tb-rep{display:none!important}
 .sm-q.ok .sm-st,.sm-q.ok .sm-n{color:var(--green)}
 .sm-q.no .sm-st,.sm-q.no .sm-n{color:var(--red)}
 .sm-q.blank .sm-st{color:var(--ink-faint)}
+@media (max-width:560px){.sm-q>summary .sm-t{white-space:normal;line-height:1.35}}
+.sm-t .i{display:inline-block;width:15px;height:15px;margin-right:2px;vertical-align:-3px}
 .sm-t{font-size:.86rem;color:var(--ink-soft);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sm-qb{display:grid;gap:10px;padding:2px 16px 16px}
 .sm-qb .opt{min-height:52px;font-size:1rem;cursor:default}
