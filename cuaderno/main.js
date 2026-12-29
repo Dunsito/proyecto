@@ -758,7 +758,7 @@ function refreshAfterSync(first){
   updateScore(); renderSide(curTemaId||"inicio");
 }
 /* Borra de este dispositivo solo el avance de estudio (no la sesión ni la pizarra). */
-function wipeStudyLocal(){localKeys().filter(k=>k==="m1v2:answers"||k.startsWith("m1v2:ens:")||k===HIST_KEY||k===TOMB_KEY||k===SYNC_KEY||k===RT_KEY||k===REP_K||k===SEM_K).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}}); _rep=null}
+function wipeStudyLocal(){localKeys().filter(k=>k==="m1v2:answers"||k.startsWith("m1v2:ens:")||k===HIST_KEY||k===TOMB_KEY||k===SYNC_KEY||k===RT_KEY||k===REP_K||k===SEM_K||k===CAUSA_K).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}}); _rep=null}
 function downloadMyData(){
   const data={sitio:SITE.name,descargado:new Date().toISOString().slice(0,10),
     cuenta:session?{correo:session.correo,nombre:session.nombre,usuario:session.usuario}:null,avance:collectLocal(),
@@ -2937,8 +2937,42 @@ function checkMetaHoy(antes){
 function firstPending(p,t){for(let i=0;i<t.qs.length;i++){if(answers[qidOf(p,t,i)]===undefined) return i}return 0}
 const ckey=(p,t)=>p.id+"."+t.id;
 
+/* ---------- practicar: rehacer a ciegas, qué pasó al fallar y volver donde quedaste ---------- */
+let rehacer=null;            // {key:"pid.tid",ids:Set,ord:{id:orden}}: solo en memoria, las respuestas guardadas no se tocan
+const pfMal=Object.create(null);   // malas seguidas por tema
+let pfAviso=null, pfNueva=null;    // pregunta con el aviso de "tres seguidas" y la recién respondida (para animar)
+const CAUSA_K="paes:causa", PF_CAUSAS=["No lo sabía","Calculé mal","Leí mal","Me apuré"];
+const pfConfusion=p=>["cl","his","bio"].includes(p.id);   // acá no se calcula: "me confundí"
+const pfSuave=()=>matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth";
+/* Causa marcada por pregunta (solo en este dispositivo); lo que no calza se descarta y se guardan las últimas 500 */
+function causaGet(){const r=store.get(CAUSA_K,null), o={};
+  if(r&&typeof r==="object"&&!Array.isArray(r)) Object.keys(r).slice(-500).forEach(k=>{const v=r[k]; if(/^[a-z0-9.\-]{1,60}$/.test(k)&&Number.isInteger(v)&&v>=1&&v<=4) o[k]=v});
+  return o}
+function causaSet(id,v){const o=causaGet(); if(!v&&!o[id]) return; delete o[id]; if(v) o[id]=v;
+  const k=Object.keys(o); while(k.length>500) delete o[k.shift()]; store.set(CAUSA_K,o)}
+const pfRojo=(p,t)=>rehacer&&rehacer.key===ckey(p,t)?rehacer:null;
+/* Rehacer: las malas (o todas, si el tema está completo y sin malas) vuelven a verse sin responder y con las alternativas en otro orden */
+function pfRehacer(p,t){
+  const todas=t.qs.map((_,j)=>qidOf(p,t,j));
+  let l=todas.filter(id=>answers[id]!==undefined&&!isRight(id));
+  if(!l.length&&todas.every(id=>answers[id]!==undefined)) l=todas;
+  if(!l.length){rehacer=null;return false}
+  const ord={}; l.forEach(id=>{const x=QS[id], o=x.order.slice();
+    if(!x.q.keep&&o.length>1) do{for(let j=o.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[o[j],o[k]]=[o[k],o[j]]}}while(o.join()===x.order.join());
+    ord[id]=o});
+  rehacer={key:ckey(p,t),ids:new Set(l),ord}; curQ[ckey(p,t)]=todas.indexOf(l[0]); return true;
+}
+/* En qué pregunta se abre la práctica: donde ibas; si esa ya está respondida y queda por hacer, la primera sin responder */
+function pfIndice(p,t){
+  if(curQ[ckey(p,t)]!==undefined) return curQ[ckey(p,t)];
+  const a=typeof aquiGet==="function"?aquiGet():null;
+  if(a&&a.pid===p.id&&a.tid===t.id&&a.tab==="p"&&Number.isInteger(a.q)&&t.qs[a.q]){const r=temaProgress(p,t); if(answers[qidOf(p,t,a.q)]===undefined||r.done===r.n) return a.q}
+  return firstPending(p,t);
+}
+
 function renderPractica(p,t){
-  if(curQ[ckey(p,t)]===undefined) curQ[ckey(p,t)]=firstPending(p,t);
+  if(rehacer&&rehacer.key!==ckey(p,t)) rehacer=null;
+  curQ[ckey(p,t)]=pfIndice(p,t);
   document.getElementById("tabBody").innerHTML=`<div class="prac">
     <div class="prac-top"><div class="prac-row"><p class="prac-count" id="pracCount"></p><span id="pracErrBox"></span></div><div class="dots" id="dots" role="group" aria-label="Preguntas del tema"></div></div>
     <div class="prac-grid">
@@ -2950,35 +2984,63 @@ function renderPractica(p,t){
 }
 
 function answerQ(id,oi){
-  const antes=actividad().hoy;
-  answers[id]=oi; store.set("m1v2:answers",answers); stampAnswer(id); syncSoon(); repResQ(id,oi===QS[id].correct);
-  const {p,t}=QS[id]; showQ(p,t); updateScore(); renderSide(t.id);
-  try{navigator.vibrate&&navigator.vibrate(oi===QS[id].correct?15:[30,40,30])}catch(e){}
-  const fb=document.querySelector("#qbox .feedback"); if(fb) fb.scrollIntoView({block:"nearest",behavior:"smooth"});
+  const antes=actividad().hoy, {p,t,correct}=QS[id], ok=oi===correct, k=ckey(p,t);
+  answers[id]=oi; store.set("m1v2:answers",answers); stampAnswer(id); syncSoon(); repResQ(id,ok);
+  const red=pfRojo(p,t); if(red) red.ids.delete(id);
+  pfAviso=null;
+  if(ok){pfMal[k]=0; causaSet(id,0)}
+  else if((pfMal[k]=(pfMal[k]||0)+1)>=3){pfMal[k]=0; pfAviso=id}
+  pfNueva=id; showQ(p,t); pfNueva=null; updateScore(); renderSide(t.id);
+  try{navigator.vibrate&&navigator.vibrate(ok?15:[30,40,30])}catch(e){}
+  const fb=document.querySelector("#qbox .pf-fb"); if(fb) fb.scrollIntoView({block:"nearest",behavior:pfSuave()});
   checkMetaHoy(antes);
 }
-function goQ(p,t,i){curQ[ckey(p,t)]=i;showQ(p,t);document.getElementById("dots").scrollIntoView({block:"nearest",behavior:"smooth"})}
+function goQ(p,t,i){pfAviso=null; curQ[ckey(p,t)]=i; showQ(p,t); document.getElementById("dots").scrollIntoView({block:"nearest",behavior:pfSuave()})}
+
+/* Arriba de la pregunta: avance del tema y "Rehacer las que fallé", o lo que queda por rehacer */
+function pfBarra(p,t){
+  const red=pfRojo(p,t), r=temaProgress(p,t), nErr=r.done-r.ok;
+  document.getElementById("pracCount").innerHTML=`<span class="pf-cuenta"><b>${r.ok}</b> correctas de <b>${r.n}</b></span><span class="prac-bar" aria-hidden="true"><i style="width:${r.n?(r.done/r.n*100).toFixed(0):0}%"></i></span>`;
+  document.getElementById("pracErrBox").innerHTML=red?`<span class="pf-redo" role="status">${red.ids.size?`Te quedan <b>${red.ids.size}</b> por rehacer`:"Ya rehiciste todas"}</span> · <button class="pf-salir" type="button" id="pfSalir">Salir</button>`
+    :nErr?`<button class="btn err-btn" type="button" id="pracErr">${ICON.pencil}Rehacer las que fallé (${nErr})</button>`:"";
+  const pe=document.getElementById("pracErr"); if(pe) pe.onclick=()=>{if(pfRehacer(p,t)) showQ(p,t)};
+  const sa=document.getElementById("pfSalir"); if(sa) sa.onclick=()=>{rehacer=null; showQ(p,t)};
+}
+/* "¿Qué pasó?": un toque, se puede ignorar. La línea de abajo dice qué hacer. */
+function pfLinea(p,t,v,aviso){
+  const ver=`<a class="btn pf-acc" href="${temaHref(p,t,"t")}">Ver lección</a>`;
+  if(aviso) return `<p>Vas probando, está bien. Mira un ejemplo y sigue.</p>${ver}`;
+  if(v===1) return `<p>Mira cómo se hace en la lección.</p>${ver}`;
+  if(v===2) return pfConfusion(p)?`<p>Compara tu alternativa con la correcta antes de seguir.</p>`:`<p>Rehazla en la pizarra, paso a paso.</p><button class="btn pf-acc" type="button" id="pfPizarra">Abrir pizarra</button>`;
+  return v===3?`<p>Antes de marcar, fíjate qué te piden.</p>`:v===4?`<p>Date unos segundos más y relee antes de marcar.</p>`:"";
+}
+function pfCausaHTML(p,t,id){
+  const v=causaGet()[id]||0;
+  return `<div class="pf-causa"><p class="pf-causa-h"><b>¿Qué pasó?</b><small>Se guarda solo en este dispositivo.</small></p>
+    <div class="pf-chips" role="group" aria-label="¿Qué pasó?">${PF_CAUSAS.map((x,i)=>`<button type="button" class="pf-chip" data-causa="${i+1}" aria-pressed="${v===i+1}">${i===1&&pfConfusion(p)?"Me confundí":x}</button>`).join("")}</div>
+    <div class="pf-linea" id="pfLinea" aria-live="polite">${pfLinea(p,t,v,pfAviso===id)}</div></div>`;
+}
 
 function showQ(p,t){
-  const i=curQ[ckey(p,t)], id=qidOf(p,t,i), {q,correct,order}=QS[id];
-  const chosen=answers[id];
+  const i=curQ[ckey(p,t)], id=qidOf(p,t,i), {q,correct}=QS[id];
+  const red=pfRojo(p,t), chosen=red&&red.ids.has(id)?undefined:answers[id], order=(red&&red.ord[id])||QS[id].order;
+  if(typeof aquiSet==="function") aquiSet({pid:p.id,tid:t.id,tab:"p",q:i});
   const dots=document.getElementById("dots");
-  dots.innerHTML=t.qs.map((_,j)=>{const qid=qidOf(p,t,j);const st=answers[qid]===undefined?"":(isRight(qid)?" ok":" no");
-    return `<button class="qdot${st}${j===i?" cur":""}" type="button" data-j="${j}" aria-label="Pregunta ${j+1}${st===" ok"?", correcta":st===" no"?", incorrecta":""}">${j+1}</button>`}).join("");
+  dots.innerHTML=t.qs.map((_,j)=>{const qid=qidOf(p,t,j);const st=red&&red.ids.has(qid)?" redo":answers[qid]===undefined?"":(isRight(qid)?" ok":" no");
+    return `<button class="qdot${st}${j===i?" cur":""}" type="button" data-j="${j}" aria-label="Pregunta ${j+1}${st===" ok"?", correcta":st===" no"?", incorrecta":st===" redo"?", por rehacer":""}">${j+1}</button>`}).join("");
   dots.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>goQ(p,t,+b.dataset.j));
   const cur=dots.querySelector(".cur"); if(cur) centerInRow(cur);
-  const r=temaProgress(p,t);
-  document.getElementById("pracCount").innerHTML=`<b>${r.ok}</b> correctas de <b>${r.n}</b><span class="prac-bar" aria-hidden="true"><i style="width:${r.n?(r.done/r.n*100).toFixed(0):0}%"></i></span>`;
-  const nErr=t.qs.filter((_,j)=>{const qid=qidOf(p,t,j);return answers[qid]!==undefined&&!isRight(qid)}).length;
-  document.getElementById("pracErrBox").innerHTML=nErr?`<button class="btn err-btn" type="button" id="pracErr">${ICON.pencil}Repasar mis errores <b>${nErr}</b></button>`:"";
-  const pe=document.getElementById("pracErr"); if(pe) pe.onclick=()=>{const j=t.qs.findIndex((_,k)=>{const qid=qidOf(p,t,k);return answers[qid]!==undefined&&!isRight(qid)&&k!==i}); goQ(p,t,j>=0?j:firstWrong(p,t))};
+  pfBarra(p,t);
   let fb="";
   if(chosen!==undefined){
     const ok=chosen===correct, pos=order.indexOf(correct);
-    fb=`<div class="feedback ${ok?"ok":"no"}" role="status"><span class="verdict">${ok?"¡Correcta!":`Casi. La respuesta correcta es la ${LETTERS[pos]}.`}</span><span class="fb-ex">${q.ex}</span></div>`;
+    fb=`<div class="pf-fb"><div class="feedback ${ok?"ok":"no"}" role="status"><span class="verdict">${ok?"¡Correcta!":`Casi. La respuesta correcta es la ${LETTERS[pos]}.`}</span><span class="fb-ex">${q.ex}</span></div>${ok?"":pfCausaHTML(p,t,id)}</div>`;
   }
-  const last=i===t.qs.length-1;
-  document.getElementById("qbox").innerHTML=`<div class="q">
+  /* la siguiente: la de al lado o, al rehacer, la próxima que queda */
+  let sig=i<t.qs.length-1?i+1:null;
+  if(red){const l=t.qs.map((_,j)=>j).filter(j=>j!==i&&red.ids.has(qidOf(p,t,j))); sig=l.length?(l.find(j=>j>i)??l[0]):null}
+  const last=sig===null;
+  document.getElementById("qbox").innerHTML=`<div class="q${pfNueva===id?" pf-nueva":""}">
     <div class="q-top"><span class="q-num">Pregunta ${i+1} de ${t.qs.length}</span><span class="lvl lvl-${q.lvl}">${LVL[q.lvl]}</span></div>
     ${q.st?`<p class="q-style">${q.st}</p>`:""}
     ${textoBlock(t,q,true)}
@@ -2990,16 +3052,23 @@ function showQ(p,t){
     ${fb}
     ${chosen!==undefined&&validContact()?`<p class="q-report"><a href="${reportHref(p,t,i,id)}">¿Ves un error en esta pregunta? Avísanos</a></p>`:""}
     <div class="q-actions">
-      ${chosen!==undefined&&chosen!==correct?`<button class="btn" type="button" id="qRetry">Intentar de nuevo</button>`:"<span></span>"}
+      <span></span>
       <button class="btn primary" type="button" id="qNextIn">${last?"Ver resultado":"Siguiente →"}</button>
     </div>
   </div>`;
   syncDrawerToQ(id,`Pregunta ${i+1} · ${t.name}`);
-  const openQB=()=>openDrawer({title:`Pregunta ${i+1} · ${t.name}`,key:"q-"+id,qid:id,opener:document.getElementById("qBoard")});
+  const openQB=()=>{const b=document.getElementById("qBoard"); openDrawer({title:`Pregunta ${i+1} · ${t.name}`,key:"q-"+id,qid:id,opener:b.offsetParent?b:document.getElementById("abBoard")})};
   document.getElementById("qBoard").onclick=openQB;
   document.querySelectorAll("#qbox .opt").forEach(b=>b.onclick=()=>answerQ(id,+b.dataset.oi));
-  const rt=document.getElementById("qRetry"); if(rt) rt.onclick=()=>{delete answers[id];store.set("m1v2:answers",answers);tomb("a",id);syncSoon();showQ(p,t);updateScore();renderSide(t.id)};
-  const next=()=>{if(!last) goQ(p,t,i+1); else showSummary(p,t)};
+  const cz=document.querySelector("#qbox .pf-causa");
+  if(cz) cz.onclick=e=>{
+    const c=e.target.closest("[data-causa]");
+    if(c){const v=causaGet()[id]===+c.dataset.causa?0:+c.dataset.causa; causaSet(id,v);
+      cz.querySelectorAll("[data-causa]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.causa===v));
+      const l=cz.querySelector(".pf-linea"); l.innerHTML=pfLinea(p,t,v,pfAviso===id); if(l.firstChild) l.scrollIntoView({block:"nearest",behavior:pfSuave()})}
+    else if(e.target.closest("#pfPizarra")) openQB();
+  };
+  const next=()=>{if(!last) goQ(p,t,sig); else showSummary(p,t)};
   document.getElementById("qNextIn").onclick=next;
   document.getElementById("pracSummary").innerHTML="";
   inkDots();
@@ -3015,28 +3084,39 @@ function showQ(p,t){
 function tramoHTML(p,t){
   const k=p.temas.indexOf(t), r=temaProgress(p,t), sig=p.temas[k+1], ant=p.temas[k-1];
   const punto=(x,cls)=>{if(!x) return ""; const q=temaProgress(p,x), c=cls||(q.ok===q.n?" dom":q.done===q.n?" hecho":""); return `<li class="${c.trim()}"><i>${q.done===q.n?ICON.check:""}</i><span>${x.n}. ${x.name}</span></li>`};
-  return `<ol class="tramo" aria-label="Tu avance en el sendero">${punto(ant)}${punto(t,r.done===r.n?" actual listo":" actual")}${sig?punto(sig," proximo"):""}</ol>`;
+  return `<ol class="tramo" aria-label="Tu avance en el sendero">${punto(ant)}${punto(t,r.ok===r.n?" actual listo":r.done===r.n?" actual hecho":" actual")}${sig?punto(sig," proximo"):""}</ol>`;
 }
 function showSummary(p,t){
-  const r=temaProgress(p,t);
-  const idxs=t.qs.map((_,j)=>j);
-  const wrong=idxs.filter(j=>answers[qidOf(p,t,j)]!==undefined&&!isRight(qidOf(p,t,j)));
-  const pending=idxs.filter(j=>answers[qidOf(p,t,j)]===undefined);
+  if(pfRojo(p,t)){rehacer=null; pfBarra(p,t)}
+  const r=temaProgress(p,t), ids=t.qs.map((_,j)=>qidOf(p,t,j));
+  const wrong=ids.filter(id=>answers[id]!==undefined&&!isRight(id)), pend=ids.findIndex(id=>answers[id]===undefined), faltan=r.n-r.done;
   const next=p.temas[p.temas.indexOf(t)+1];
+  const botonR=cls=>wrong.length?`<button class="btn ${cls}" type="button" id="pfRehacer">Rehacer las que fallé (${wrong.length})</button>`:"";
+  const sigue=next?`<a class="btn primary" href="${temaHref(p,next,"t")}">Siguiente: ${next.name}</a>`:`<a class="btn primary" href="${homeHref(p)}">Volver al inicio</a>`;
+  const chico=next?`<a class="pf-link" href="${temaHref(p,next,"t")}">Siguiente tema</a>`:`<a class="pf-link" href="${homeHref(p)}">Volver al inicio</a>`;
+  let msg, acc, link="";
+  if(pend>=0){msg=`Te ${faltan===1?"falta":"faltan"} ${faltan} por responder.`; acc=`<button class="btn primary" type="button" id="pfFaltan">Responder las que faltan</button>${botonR("")}`; link=chico}
+  else if(r.ok===r.n){msg="Tema dominado."; acc=sigue}
+  else if(r.ok>=r.n*0.7){msg="Bien. Rehaz las que fallaste."; acc=sigue+botonR("")}
+  else {msg="Te costó, y está bien. Rehazlas sin mirar."; acc=botonR("primary")+`<a class="btn" href="${temaHref(p,t,"t")}">Ver lección</a>`; link=chico}
+  /* si marcaste qué pasó, la causa que más se repite */
+  const C=causaGet(), cn=[0,0,0,0,0]; wrong.forEach(id=>{if(C[id]) cn[C[id]]++}); const top=cn.indexOf(Math.max(...cn));
+  const causa=cn[top]>=2?`<p class="pf-causas">Varias fueron ${["","porque no lo sabías",pfConfusion(p)?"por confusión":"por cálculo","por leer mal","por apuro"][top]}.</p>`:"";
   const el=document.getElementById("pracSummary");
   el.innerHTML=`<div class="summary">
     <p class="eyebrow">Resultado del tema ${t.n}</p>
     <p class="big">${r.ok} / ${r.n}</p>
     ${tramoHTML(p,t)}
-    <p>${r.ok===r.n?"Tema dominado. Pasa al siguiente.":r.ok>=r.n*0.7?"Bien. Repasa las que fallaste y vuelve a intentarlas.":"Vuelve a Aprende, revisa las partes de las preguntas que fallaste y vuelve a intentarlo."}</p>
-    ${wrong.length?`<p><b>Para repasar:</b></p><div class="jump">${wrong.map(j=>`<button class="btn" type="button" data-go="${j}">Pregunta ${j+1}</button>`).join("")}</div>`:""}
-    ${pending.length?`<p><b>Sin responder:</b></p><div class="jump">${pending.map(j=>`<button class="btn" type="button" data-go="${j}">Pregunta ${j+1}</button>`).join("")}</div>`:""}
-    <div class="cta" style="margin-top:4px"><a class="btn" href="${temaHref(p,t,"t")}">Repasar la lección</a>${next?`<a class="btn primary" href="${temaHref(p,next,"t")}">Siguiente: ${next.name} →</a>`:`<a class="btn primary" href="${homeHref(p)}">Volver al inicio</a>`}</div>
+    <p class="pf-msg">${msg}</p>
+    ${causa}
+    <div class="pf-cta">${acc}</div>
+    ${link}
     ${desInvita()}
   </div>`;
-  el.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>goQ(p,t,+b.dataset.go));
-  el.scrollIntoView({block:"start",behavior:"smooth"});
-  if(r.ok===r.n) celebra(`¡Tema ${t.n} dominado! ${r.ok} de ${r.n} correctas.`,true); else if(!pending.length&&wrong.length===0) celebra("Terminaste el tema.",false);
+  const rb=document.getElementById("pfRehacer"); if(rb) rb.onclick=()=>{if(pfRehacer(p,t)) goQ(p,t,curQ[ckey(p,t)])};
+  const fa=document.getElementById("pfFaltan"); if(fa) fa.onclick=()=>goQ(p,t,pend);
+  el.scrollIntoView({block:"start",behavior:pfSuave()});
+  if(r.ok===r.n) celebra(`¡Tema ${t.n} dominado! ${r.ok} de ${r.n} correctas.`,true);
 }
 
 /* Teclado en el ensayo: A–E eligen (o quitan) la alternativa, ← → cambian de pregunta, M marca para revisar */
