@@ -1,6 +1,6 @@
 """Más preguntas de Física y Química para los ensayos de esas menciones.
 Las de cálculo se arman con datos y la respuesta se calcula aquí (nunca a mano)."""
-import random
+import random, re
 from lib import Q, opts, fnum, money
 from cien2_qs import F2, Q2
 
@@ -207,7 +207,8 @@ FORM = {"H2O": {"H": 2, "O": 1}, "CO2": {"C": 1, "O": 2}, "NaCl": {"Na": 1, "Cl"
         "H2SO4": {"H": 2, "S": 1, "O": 4}, "CaCO3": {"Ca": 1, "C": 1, "O": 3}, "NaOH": {"Na": 1, "O": 1, "H": 1}, "C6H12O6": {"C": 6, "H": 12, "O": 6},
         "MgO": {"Mg": 1, "O": 1}, "KCl": {"K": 1, "Cl": 1}, "HCl": {"H": 1, "Cl": 1}, "C2H6O": {"C": 2, "H": 6, "O": 1}, "O2": {"O": 2}, "N2": {"N": 2}}
 masa = lambda f: sum(MA[e] * n for e, n in FORM[f].items())
-fs = lambda f: f.translate(SUB)
+# Solo van como subíndice los números pegados a un elemento o paréntesis; el coeficiente (delante de la fórmula) queda normal.
+fs = lambda f: re.sub(r"(?<=[A-Za-z)])\d+", lambda m: m.group().translate(SUB), f)
 TABLA = lambda f: "(" + ", ".join(f"{e} = {fnum(MA[e])}" for e in FORM[f]) + " g/mol)"
 
 def q_masamolar(r):
