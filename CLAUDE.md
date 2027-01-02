@@ -17,6 +17,7 @@ El dueño es principiante en programación: explícale los cambios en español s
 - `ens/` — generadores en Python de los ensayos.
   - `gen_m1.py` + `tpl_*.py` + `lib.py` → `cuaderno/d-ens-m1.js` (8 × 65, tabla oficial de conversión M1). Estilo PAES real: casi sin cálculo directo; `tpl_paes.py` trae situaciones cotidianas, "¿qué expresión representa…?" y análisis de errores (calibrado con las PAES oficiales, sin copiar preguntas). Los ensayos M1 llevan huella `e.h` (el avance de otra versión se descarta).
   - `gen_extra.py` → `cuaderno/d-ens-extra.js`: M2 (`tpl_m2.py`), Biología (`bio_qs.py`), Física/Química (`extra_cien.py` y `extra_cien2.py` + `cien2_qs.py`), Historia (`extra_his.py` + `his_qs.py`), CL (`cl_e2.py`…`cl_e5.py`, textos originales).
+  - **Generador de preguntas nuevas** (`generador.py`, dic 2026; con doble clic en `Generador de ensayos.bat` sale un menú): arma ensayos de muestra (`python ens/generador.py ensayo m1` → `build/ensayos/`, no se publica) y **agrega preguntas al banco** de "Crea tu ensayo" (`python ens/generador.py agregar todas`). Las plantillas están en `ens/nv_*.py` (`nv_base.py` = ayudas; `nv_e_*.py` = escritas por especialistas) y las reglas para escribir más en `ens/COMO_ESCRIBIR_PREGUNTAS.md`. Cada pregunta pasa por `revisar()` (4 alternativas distintas, tema válido, solo HTML permitido, español, explicación). Lo agregado queda en `ens/tandas.json`: **no borrar, editar ni reordenar una tanda ya publicada**, porque los ensayos guardados apuntan a la posición de cada pregunta. `gen_pool.py` vuelve a sumar las tandas al final y se detiene si cambió el banco base. Después de agregar: `npm run build` y `npm test`.
   - **No cambiar el orden de las listas ya publicadas** (las de M2, Biología, y el comienzo de las de Física y Química): los ensayos guardan las respuestas por posición. Lo nuevo se agrega al final. `npm test` revisa con una "huella" que los ensayos de Biología no cambien.
   - En `main.js`, los ensayos nuevos usan `mix:true` en `bankEnsayos` (barajan banco + extras); los antiguos no.
   - Dentro de un ensayo no se repite el mismo "molde" (mismo enunciado con otros números: `moldeOf`). M2, Ciencias e Historia se reparten con `dealUnique`; cada ensayo lleva una huella `e.h` y el avance guardado de otra versión se descarta (`ensClean`). `npm test` lo revisa.
@@ -61,6 +62,7 @@ Idea: estudiar es subir un cerro, un tramo cada día. El plan está en `revision
 ## Comandos
 - `python3 build_index.py` — después de editar `cuaderno/main.js`.
 - `npm run ensayos` — regenerar ensayos después de tocar `ens/`.
+- `python ens/generador.py` — generador de ensayos y preguntas (menú). `… revisar` revisa todo lo que se agregó.
 - `npm run build` — arma todo localmente (`pwa/`).
 - `npm test` — prueba con Playwright (rutas, ensayos, preguntas repetidas, huella de ensayos publicados). Correrla antes de cada commit.
 - `npm run build && npm run test:d1` y `npm run test:cuentas` — las cuentas (Supabase y Cloudflare), con cuentas inventadas y sin internet. `test:d1` necesita Node 22.5 o más nuevo.

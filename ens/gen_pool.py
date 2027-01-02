@@ -47,7 +47,10 @@ for pid in ["fis","qui","bio"]:
 OTROS["his"]=armar("his",HG.plan(),130)
 for pid,L in OTROS.items():
     for q in L: q["lvl"]=3 if q.get("st")=="Análisis de afirmaciones" else (1 if q.get("st")=="Concepto clave" else 2)
-js="/* Banco para \"Crea tu ensayo\": preguntas originales estilo PAES armadas con plantillas (respuestas verificadas). */\nwindow.GEN_POOL="+json.dumps(dict({"m1":M1,"m2":M2},**OTROS),ensure_ascii=False,separators=(",",":"))+";\n"
+# las tandas de generador.py van siempre al final, para no mover de lugar las preguntas antiguas
+import generador
+POOL=generador.sumar_tandas(dict({"m1":M1,"m2":M2},**OTROS))
+js="/* Banco para \"Crea tu ensayo\": preguntas originales estilo PAES armadas con plantillas (respuestas verificadas). */\nwindow.GEN_POOL="+json.dumps(POOL,ensure_ascii=False,separators=(",",":"))+";\n"
 open(os.path.join(os.path.dirname(__file__),"..","cuaderno","d-gen.js"),"w",encoding="utf-8",newline="\n").write(js)
 from collections import Counter
 print(len(M1),len(M2),{k:len(v) for k,v in OTROS.items()},len(js)//1024,"KB",Counter(q["lvl"] for q in M1),Counter(q["lvl"] for q in M2))
